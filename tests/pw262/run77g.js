@@ -271,7 +271,8 @@ const KAKAO_FAKE2 = "(function(){ window.__kk={maps:0,markers:0,moves:0,hide:0,b
       return { ok, before, after, timer, api: window.__api.join(','), gone: !_live };
     });
     say(r.ok && /제공 내역은 곧/.test(r.before), ('운행 시작 → 머리줄 자리').padEnd(52) + r.before);
-    say(/보호자 2건에 위치 제공 · 최근 15:00 곳1 보호자\(…0001\) · 귀가 차량 위치·도착 예정 안내/.test(r.after), ('provided → 시각·누구·번호 끝·목적').padEnd(52) + r.after);
+    /* ★ 90-N(v379): 「보호자」 → 업종 말(학원 학부모 · 공공 보호자 · 물류 담당자 · 택배 받는분) — 이 묶음은 그 업종 말로 잰다 */
+    say(/(보호자|학부모|담당자|받는분) 2건에 위치 제공 · 최근 15:00 곳1 (보호자|학부모|담당자|받는분)\(…0001\) · 귀가 차량 위치·도착 예정 안내/.test(r.after), ('provided → 시각·누구·번호 끝·목적').padEnd(52) + r.after);
     say(r.timer && r.gone && /stop/.test(r.api), ('  60초 타이머 · stopLive 가 거둠(로그아웃 짝)').padEnd(52) + r.api);
     await p.__ctx.close();
   }

@@ -307,7 +307,7 @@ console.log(NL + '════ ⑧ 앱 ⚙ 설정 · 안드로이드 알림줄 �
   ck('★ 앱 ⚙ 설정 창 — 잠시 멈춤·다시 켜기·철회·다시 동의', /function openDrvSet\(\)/.test(APP) && /⏸ 위치 잠시 멈춤/.test(APP) && /▶ 위치 다시 켜기/.test(APP) && /위치 동의 철회/.test(APP) && /위치 공유에 다시 동의/.test(APP), true);
   ck('  창은 뒤로가기로 닫힌다(BACK_PANEL_IDS)', /'drv-set-modal'/.test(APP.slice(APP.indexOf('var BACK_PANEL_IDS'), APP.indexOf('var BACK_PANEL_SKIP'))), true);
   ck('★ 운행 화면(renderDrive)에 새 단추 0 — 멈춤·철회 단추는 renderDrive 밖', (() => { const a = APP.indexOf('function renderDrive(){'), b = APP.indexOf('\nfunction ', a + 20); const rd = APP.slice(a, b); return /livePause|liveConsentOp|openDrvSet/.test(rd); })(), false);
-  ck('  머리줄 글(단추 아님) — 멈춤 중 「⏸ 위치 공유 잠시 멈춤」', /⏸ 위치 공유 잠시 멈춤 — 보호자 화면에 위치가 안 보여요/.test(APP), true);
+  ck('  머리줄 글(단추 아님) — 멈춤 중 「⏸ 위치 공유 잠시 멈춤」', /⏸ 위치 공유 잠시 멈춤 — (보호자|'\+escapeMasterHtml\(T\('학부모'\)\)\+') 화면에 위치가 안 보여요/.test(APP)   /* ★ 90-N: 「보호자」 → 업종 말(T('학부모')) */, true);
   ck('  머리줄은 운행 화면 맨 위(날씨 카드보다 앞)', APP.indexOf("html+=liveHeadHtml();") > 0 && APP.indexOf("html+=liveHeadHtml();") < APP.indexOf("html+=wxDrvCardHtml();"), true);
   ck('★ 안드로이드 알림줄 「📍 위치 공유 중 — 코스로드」 · 멈춤 글', /<string name="live_notice">📍 위치 공유 중 — 코스로드<\/string>/.test(STR) && /<string name="live_paused">⏸ 위치 공유 잠시 멈춤 — 코스로드<\/string>/.test(STR), true);
   ck('★ 알림줄 작업 단추(잠시 멈춤 / 다시 켜기) · 서비스가 위치 요청을 뗀다', /\.addAction\(Notification\.Action\.Builder/.test(SVC) && /ACT_PAUSE ->/.test(SVC) && /fused\.removeLocationUpdates\(callback\)/.test(SVC), true);
