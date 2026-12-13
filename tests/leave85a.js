@@ -290,7 +290,9 @@ console.log(NL + '════ ⑤ 앱 — 카드 단추 · 출발 알림 단추
   ck('  하원 단계 판정은 `isDropLeg()`(학원·공공만)', /var b = getBizType\(\), drop = isDropLeg\(\)/.test(look) && /function isDropLeg\(\)\{ return driveLeg==='dropoff' && \(getBizType\(\)==='academy'\|\|getBizType\(\)==='public'\); \}/.test(CODE), true);
   const sd = grab(CODE, 'sendDepartNotify');
   ck('★ 보내기 — 하원 단계는 위치 꺼짐에도 지나간다', /if\(!LIVE_APP_ON && !isDropLeg\(\)\)\{/.test(sd), true);
-  ck('  하원 단계는 타는 «회원» 만 보낸다(`ridesDropToday`)', /if\(isDropLeg\(\)\) ids = ids\.filter\([^\n]*ridesDropToday\(mm, todayDay\(\)\)/.test(sd), true);
+  /* ★ 90-M(v378): 그 거름은 차례 한 벌 `departOrderNow` 로 옮겼다(단추·완료가 같이 쓴다) — 뜻(하원 단계는 타는 «회원» 만)은 그대로 */
+  ck('  하원 단계는 타는 «회원» 만 보낸다(`ridesDropToday`)', /if\(isDropLeg\(\)\) ids = ids\.filter\([^\n]*ridesDropToday\(mm, todayDay\(\)\)/.test(sd)
+    || (/var ord = departOrderNow\(\)/.test(sd) && /return !isDropLeg\(\) \|\| ridesDropToday\(m, todayDay\(\)\);/.test(grab(CODE, 'departOrderNow'))), true);
   ck('  위치 꺼짐이면 「위치 없이」 줄을 안 적는다', /var note = \(LIVE_APP_ON && sum\.sent > sum\.live\)/.test(sd), true);
   /* PIN 결과 글 — `_padView` 를 돌려 본다 */
   const PV = new Function('var LEAVE_GAP_MIN=30; function fmtNum(n){return String(n);}' + NL + grab(CODE, '_padView') + NL + 'return _padView;')();

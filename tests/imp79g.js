@@ -164,7 +164,9 @@ console.log(NL + '════ ① 탑승/하차 토글 — 오늘만');
       + 'function getBizType(){ return "academy"; }' + NL
       + 'function saveRideStateFromMembers(){ SAVED++; }' + NL
       + 'function renderDrive(){}' + NL
-      + 'function showToast(s){ TOASTS.push(String(s)); }' + NL;
+      + 'function showToast(s){ TOASTS.push(String(s)); }' + NL
+      /* ★ 90-M(v378): 토글이 등원 탑승(끔)이면 다음 곳 출발 알림을 부른다 — 그 둘은 이 시험 밖(빈 함수) */
+      + 'function isLogiBiz(){ return false; } function departChainNext(){}' + NL;
     // eslint-disable-next-line no-new-func
     return new Function(pre + body + NL
       + 'toggleStudent(0); return { saved:SAVED, on:members[0].on, toasts:TOASTS, today:todayDay() };')();
