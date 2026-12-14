@@ -301,13 +301,15 @@ async function doEta(A, res, b, now) {
   const ref = runRef(A, b);
   /* ★ 90-O: 차례를 보내 왔으면 비교용 선도 그 칸으로(차량 기록 한 번 읽기 · 운행 문서의 구간으로) */
   let sd = null;
-  if (Array.isArray(b.order)) { try { const s0 = await ref.get(); const c0 = (s0.exists && s0.data()) || {}; if (c0.leg) sd = ord.length ? await RR.seedLine(A, b.org, b.carId, c0.leg, ord, now) : { rline: '', rkey: '' }; } catch (e) {} }
+  /* ★ 90-O2: 다시 받은 길(rgeo)과 같은 차례면 그대로 둔다 · 차례가 바뀌면 다시 받은 길은 버린다(옛 차례 길) */
+  const same = (x) => Array.isArray(x) && x.length === ord.length && x.every((v, i) => String(v) === ord[i]);
+  if (Array.isArray(b.order)) { try { const s0 = await ref.get(); const c0 = (s0.exists && s0.data()) || {}; if (c0.leg && !same(c0.rgeoIds)) sd = ord.length ? await RR.seedLine(A, b.org, b.carId, c0.leg, ord, now) : { rline: '', rkey: '' }; } catch (e) {} }
   const out = await A.db.runTransaction(async (tx) => {
     const r = checkRun(await tx.get(ref), b.key, now);
     if (!r.c) return r;
     const upd = { eta: eta };
     if (Array.isArray(b.order)) upd.order = ord;
-    if (sd) { upd.rline = sd.rline; upd.rkey = sd.rkey; upd.roff = 0; }
+    if (sd) { upd.rline = sd.rline; upd.rkey = sd.rkey; upd.roff = 0; upd.rgeo = null; upd.rgeoIds = null; }
     tx.set(ref, Object.assign({}, r.c, upd));
     return { ok: true };
   });

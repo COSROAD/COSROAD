@@ -387,7 +387,9 @@
       판단은 **서버**(`lib/live-reroute.js` · api/live push — 안드로이드가 뒤에서 올려도 된다) · 티맵 보내기·읽기는 **`lib/tmap-route.js` 한 벌**(rc-quick 도 이것 · 응답 바이트 그대로) ·
       가) 출발 알림 → 앱 `liveReroute()` → `api/live action:'reroute'`(열쇠) — 위치가 30초 안이면 바로 · 아니면 `rpend` 표시 → 3분 안 첫 push 때 ·
       나) push 가 운행 문서 `rline`(그 칸 남은 구간 · start·eta 때 차량 기록 한 번 읽어 심음 · 판단에 읽기 0)에서 **300m 넘게 연속 2번**(`roff`) · 마지막(`rat`)에서 3분 → 다시 받기 ·
-      본체 `rerouteCar` — 칸 = 운행 차례(carLive.order)와 **같은 ids** · 남은 곳(끝난 곳·좌표 없는 곳 뺌 · 차례 그대로) 다중 경유지 1번(출발 = 차 GPS) → `routeLast[칸].geo` 교체(끝난 곳 빈 칸 · 그 사이 칸이 바뀌면 안 덮음) ·
+      본체 `rerouteCar` — 칸 = 운행 차례(carLive.order)와 **같은 ids** · 남은 곳(끝난 곳·좌표 없는 곳 뺌 · 차례 그대로) 다중 경유지 1번(출발 = 차 GPS) →
+      ★★ **90-O2: 운행 문서에만** `carLive.rgeo`(ids 차례 · 끝난 곳 빈 칸)·`rgeoIds` — 차량 기록 `routeLast.geo`(7일 보관 · 업체·기사가 읽음)는 **안 건드린다**
+      (길 첫 점 = 그때 차 위치 → 운행 뒤 남으면 「운행이 끝나면 지움 · 이력 0」과 어긋남) · 운행이 닫히면 같이 사라짐 · 보기는 rgeo(차례 맞을 때) 먼저 → 없으면 routeLast · eta 로 차례가 바뀌면 rgeo 버림 ·
       하루 셈 서버 전용 **`liveReroute/{org}_{차량}`** = {day, n, at, dep:{칸:시각}}(규칙 글자 0 · `rulestest/t90o.mjs`) · 차량당 하루 **10** · 같은 칸 출발 알림 10분 · 멈춤 0 · 실패 = 종전 선 ·
       보기 화면·live-core·규칙 0줄 · 도착 예정은 그대로(앱 eta) · 묶음 `live90o.mjs`.
     앱 도착 예정은 `etaPlanFromOptimize`·`etaRecalc` 한 벌 · 기준 = 「출발 알림」 누른 때(`_departAt`) → 없으면 코스 출발 ·

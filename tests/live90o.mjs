@@ -5,7 +5,8 @@ const COS_ROOT = _cosR(_cosD(_cosF(import.meta.url)), '..').replace(/\\/g, '/');
 /* 코스로드90-O(v380) — 위치 화면 도로 선을 차 위치에서 다시 받기 (스텁 · 실서버 0 · 티맵 0 · 발송 0)
    ① 한 벌(칸 고르기·남은 선·거리) ② 가: 출발 알림 때 reroute(위치 없으면 첫 위치 때 · 차 GPS 출발 · 끝난 곳 뺌 · 10분 안 0 · 보기 새 길)
    ③ GPS 없음·티맵 실패·멈춤 → 종전 선 ④ 나: 300m 연속 2번 · 3분 · 하루 10번 · 날 바뀜 · 멈춤
-   ⑤ 선 없음·차례 다름·다른 차량·그 사이 칸 바뀜·eta 로 선 심기 ⑥ 티맵 호출 수 표 ⑦ 앱 ⑧ 소스 약속 */
+   ⑤ 선 없음·차례 다름·다른 차량·그 사이 칸 바뀜·eta 로 선 심기 ⑥ 티맵 호출 수 표 ⑦ 앱 ⑧ 소스 약속
+   ★ 90-O2: 다시 받은 길은 운행 문서(carLive.rgeo)에만 — 차량 기록 routeLast.geo 바이트 그대로 · 보기는 rgeo 먼저 · 운행이 닫히면 0 */
 import fs from 'fs';
 import cp from 'child_process';
 import { registerHooks } from 'module';
@@ -128,6 +129,7 @@ console.log('════ ① 한 벌 — 칸 고르기 · 남은 선 · 거리'
 console.log(NL + '════ ② 가 — 출발 알림 때(reroute) · 차 위치에서 · 끝난 곳 빼고 · 차례 그대로');
 {
   seed(CS(G, { 1: { on: false, offDay: KDATE } })); T = NOW; CALLS.length = 0;
+  const CS0 = S.docs['orgs/' + ORG + '/carState/car1'].value;
   const st0 = await start();
   ck('  운행 열림 · 비교용 선(rline) 심음', !!(st0.ok && runDoc().rline && runDoc().rkey === SLOT), true);
   const r1 = await reroute(st0.key);
@@ -137,10 +139,10 @@ console.log(NL + '════ ② 가 — 출발 알림 때(reroute) · 차 위
   const q = CALLS[0].q;
   ck('★ 출발 = 차 GPS · 경유 = 2 · 도착 = 3(끝난 1 뺌 · 차례 그대로)', [q.startY, q.startX, q.viaPoints.length, q.viaPoints[0].viaY, q.endY].join(','), '37.450500,126.700500,1,37.452000,37.453000');
   ck('  키는 머리말로 · 서버 env 그 값', CALLS[0].key, 'test-key-x');
-  const rl = csOf().routeLast[SLOT];
-  const g1 = LV.lineDecode(rl.geo[1]), g2 = LV.lineDecode(rl.geo[2]);
-  ck('★ routeLast.geo 교체 — ids 그대로 · 끝난 곳 빈 칸 · 2번째 = 차→2 · 3번째 = 2→3', JSON.stringify(rl.ids) + ' "' + rl.geo[0] + '" ' + (near(g1[0], ON, 2) && near(g1[g1.length - 1], P2, 2)) + ' ' + (near(g2[0], P2, 2) && near(g2[g2.length - 1], P3, 2)), '["1","2","3"] "" true true');
-  ck('  그 칸의 다른 값(at) 그대로', rl.at, NOW - 3600e3);
+  const rd = runDoc();
+  const g1 = LV.lineDecode(rd.rgeo[1]), g2 = LV.lineDecode(rd.rgeo[2]);
+  ck('★ 다시 받은 길 = 운행 문서 rgeo — ids 그대로 · 끝난 곳 빈 칸 · 2번째 = 차→2 · 3번째 = 2→3', JSON.stringify(rd.rgeoIds) + ' "' + rd.rgeo[0] + '" ' + (near(g1[0], ON, 2) && near(g1[g1.length - 1], P2, 2)) + ' ' + (near(g2[0], P2, 2) && near(g2[g2.length - 1], P3, 2)), '["1","2","3"] "" true true');
+  ck('★ 90-O2 — 차량 기록(7일 보관 칸) 바이트 그대로 · 차 위치 0', S.docs['orgs/' + ORG + '/carState/car1'].value === CS0, true);
   ck('  하루 셈 = 1 · 칸 시각 적음', quota().n + ' ' + (quota().dep[SLOT] === T), '1 true');
   ck('  운행 문서 비교용 선 = 새 선(차 위치에서 시작)', near(LV.lineDecode(runDoc().rline)[0], ON, 2), true);
   const r2 = await reroute(st0.key);
@@ -152,7 +154,16 @@ console.log(NL + '════ ② 가 — 출발 알림 때(reroute) · 차 위
   const iv = await LV.issueView(FB, ORG, M[2], 'pick', { now: T });
   const v = (await call(LIVE_API, { action: 'view', t: iv.token })).body;
   const vr = LV.lineDecode(v.route);
-  ck('★ 보호자 보기 — 차 자리부터 · 우리(3) 까지 · 새 길', v.state + ' ' + (vr.length > 2 && near(vr[0], ON, 3) && near(vr[vr.length - 1], P3, 2)), 'live true');
+  ck('★ 보호자 보기 — 차 자리부터 · 우리(3) 까지 · 새 길(rgeo)', v.state + ' ' + (vr.length > 2 && near(vr[0], ON, 3) && near(vr[vr.length - 1], P3, 2)), 'live true');
+  /* 운행 닫힘 → 다시 받은 길도 같이 사라짐 · 다음 운행 보기는 차량 기록 길(출발지 기준) */
+  await call(LIVE_API, { action: 'stop', org: ORG, carId: 'car1', key: st0.key });
+  ck('★ 운행 닫힘 → 운행 문서에 rgeo·rgeoIds·rline 0', ['rgeo', 'rgeoIds', 'rline'].some((k) => k in runDoc()), false);
+  const st1 = await start();
+  ck('  다음 운행 문서에도 rgeo 0', 'rgeo' in runDoc(), false);
+  await push(st1.key, 37.4512, 126.7012);
+  const v2 = (await call(LIVE_API, { action: 'view', t: iv.token })).body, v2r = LV.lineDecode(v2.route);
+  ck('★ 다음 운행 보기 = 차량 기록 길(2→3 구간 · 출발지 기준 · 차 위치 시작 아님)', v2.state + ' ' + (v2r.length > 2 && near(v2r[v2r.length - 1], P3, 2) && near(v2r[0], [37.4512, 126.7012], 3) && !near(v2r[0], ON, 30)), 'live true');
+  ck('  그동안 차량 기록 바이트 그대로', S.docs['orgs/' + ORG + '/carState/car1'].value === CS0, true);
 }
 
 console.log(NL + '════ ③ 가 — GPS 없음·실패·멈춤 → 종전 선');
@@ -162,13 +173,13 @@ console.log(NL + '════ ③ 가 — GPS 없음·실패·멈춤 → 종전
   await reroute(s1.key);
   T += 4 * 60 * 1000;                                   /* 3분 넘게 위치가 안 옴 */
   await push(s1.key, ...ON);
-  ck('★ 위치가 3분 안에 안 오면 다시 받기 없음 · 선 그대로', CALLS.length + ' ' + (csOf().routeLast[SLOT].geo[0] === G[0]), '0 true');
+  ck('★ 위치가 3분 안에 안 오면 다시 받기 없음 · 선 그대로', CALLS.length + ' ' + (csOf().routeLast[SLOT].geo[0] === G[0]) + ' ' + ('rgeo' in runDoc()), '0 true false');
   ck('  표시(rpend)는 지워짐', Number(runDoc().rpend) || 0, 0);
   T += 11 * 60 * 1000; await push(s1.key, ...ON);
   TMAP_MODE = 'fail';
   const r = await reroute(s1.key);
   TMAP_MODE = 'ok';
-  ck('★ 티맵 실패 → 선 그대로 · 응답 ok(알림 막지 않음) · 셈은 1(부른 것은 셈)', [r.ok, r.done, r.why, csOf().routeLast[SLOT].geo[1] === G[1], quota().n].join(','), 'true,false,tmap,true,1');
+  ck('★ 티맵 실패 → 선 그대로 · 응답 ok(알림 막지 않음) · 셈은 1(부른 것은 셈)', [r.ok, r.done, r.why, csOf().routeLast[SLOT].geo[1] === G[1] && !('rgeo' in runDoc()), quota().n].join(','), 'true,false,tmap,true,1');
   await call(LIVE_API, { action: 'pause', org: ORG, carId: 'car1', key: s1.key, paused: true });
   const rp = await reroute(s1.key);
   ck('★ 잠시 멈춤이면 아무것도 안 함', rp.paused + ' ' + CALLS.length, 'true 1');
@@ -222,13 +233,16 @@ console.log(NL + '════ ⑤ 나 — 선 없음 · 차례 다름 · 다른
   seed(CS(G), CS(G)); T = NOW;
   const s3 = await start();
   await push(s3.key, ...OFF); await push(s3.key, ...OFF);
-  ck('★ 다른 차량(car2) 문서 섞임 0 · 셈 칸은 그 차량 것만', (csOf('car2').routeLast[SLOT].geo[0] === G[0]) + ' ' + !!quota() + ' ' + !S.docs['liveReroute/' + ORG + '_car2'], 'true true true');
+  ck('★ 다른 차량(car2) 문서 섞임 0 · 셈 칸은 그 차량 것만', (csOf('car2').routeLast[SLOT].geo[0] === G[0]) + ' ' + !!quota() + ' ' + !S.docs['liveReroute/' + ORG + '_car2'] + ' ' + !S.docs['carLive/' + ORG + '_car2'], 'true true true true');
   seed(CS(G)); T = NOW; CALLS.length = 0;
   const s4 = await start();
   onCall = () => { const st = csOf(); st.routeLast[SLOT] = { ids: ['3', '2', '1'], at: T }; S.docs['orgs/' + ORG + '/carState/car1'].value = JSON.stringify(st); };
   await push(s4.key, ...OFF); await push(s4.key, ...OFF);
   onCall = null;
-  ck('★ 부르는 사이 그 칸이 다시 최적화되면 → 새 칸 그대로(덮지 않음)', CALLS.length + ' ' + JSON.stringify(csOf().routeLast[SLOT].ids) + ' ' + ('geo' in csOf().routeLast[SLOT]), '1 ["3","2","1"] false');
+  ck('★ 부르는 사이 그 칸이 다시 최적화돼도 차량 기록은 안 건드림(새 칸 그대로)', CALLS.length + ' ' + JSON.stringify(csOf().routeLast[SLOT].ids) + ' ' + ('geo' in csOf().routeLast[SLOT]), '1 ["3","2","1"] false');
+  /* 그 뒤 차례가 바뀌어 eta 가 오면 다시 받은 길(옛 차례)은 버린다 */
+  await call(LIVE_API, { action: 'eta', org: ORG, carId: 'car1', key: s4.key, eta: {}, order: ['3', '2', '1'] });
+  ck('★ 차례가 바뀌면(eta) 다시 받은 길 버림', runDoc().rgeo + ' ' + runDoc().rgeoIds, 'null null');
   /* eta 로 차례가 바뀌면 비교용 선도 그 칸으로 */
   seed(CS(G)); T = NOW;
   const s5 = await start(['2', '1', '3']);
@@ -268,7 +282,12 @@ console.log(NL + '════ ⑧ 소스 약속');
   ck('  새 env 0(위치 서버도 RC_TMAP_KEY·TMAP_KEY)', envs(RRS + TR) === 'process.env.RC_TMAP_KEY,process.env.TMAP_KEY' && envs(gshow(BASE, 'api/rc-quick.js')).indexOf('RC_TMAP_KEY') >= 0, true);
   ck('★ 규칙 0줄 · 새 칸 liveReroute 는 규칙 글자 0(= 앱 거부)', READ('firestore.rules') === gshow(BASE, 'firestore.rules') && READ('firestore.rules').indexOf('liveReroute') < 0, true);
   ck('  보기 화면 share/view.js·view.css 0줄', READ('share/view.js') === gshow(BASE, 'share/view.js') && READ('share/view.css') === gshow(BASE, 'share/view.css'), true);
-  ck('  lib/live-core.js 0줄(묶음 헬퍼가 붙이는 한 벌 그대로)', READ('lib/live-core.js') === gshow(BASE, 'lib/live-core.js'), true);
+  /* ★ 90-O2: live-core 는 보기(view)에서 다시 받은 길을 고르는 세 줄만 — 작업트리로 잰다(그 회차 약속) */
+  const LCN = LF(fs.readFileSync(COS_ROOT + '/lib/live-core.js', 'utf8')), LCO = gshow(BASE, 'lib/live-core.js');
+  const addL = LCN.split(NL).filter((x) => LCO.split(NL).indexOf(x) < 0);
+  ck('  lib/live-core.js — 바뀐 줄은 보기 다시 받은 길 고르기뿐(runGeo)', addL.length + ' ' + addL.every((x) => /runGeo|90-O2|routeCut\(rg, /.test(x)), '5 true');
+  const RRN = LF(fs.readFileSync(COS_ROOT + '/lib/live-reroute.js', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  ck('★ 90-O2 — 다시 받기 본체에 차량 기록 쓰기 0(carState 는 읽기만)', /collection\('carState'\)[^;]*\.get\(\)/.test(RRN) && !/carState[^;]*tx\.set|tx\.set\(ref,\s*\{\s*value/.test(RRN), true);
   ck('  api 함수 14', fs.readdirSync(COS_ROOT + '/api').filter((f) => /\.js$/.test(f)).length, 14);
   ck('  push 판단에 읽기 0 — 운행 문서 rline 으로만(본체만 읽는다)', /RR\.lineOffM\(r\.c\.rline/.test(LIVE) && !/seedLine/.test(LIVE.slice(LIVE.indexOf('async function doPush'), LIVE.indexOf('async function doReroute'))), true);
   ck('  APP_VERSION = version.json = 380', ((/const APP_VERSION = (\d+);/.exec(APP) || [])[1]) + '/' + JSON.parse(READ('version.json')).version, '380/380');
