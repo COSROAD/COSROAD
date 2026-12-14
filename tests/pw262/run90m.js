@@ -60,7 +60,9 @@ const calls = (p) => p.evaluate(async () => { await new Promise((r) => setTimeou
       const { ctx, p } = await boot(b, c);
       /* 확인 창 글 */
       const title = await p.evaluate(() => { sendDepartNotify(); const t = document.querySelector('#confirm-modal div div:nth-child(2)'); const v = t ? t.textContent : ''; try { closeModal('confirm-modal'); document.getElementById('confirm-modal').style.display = 'none'; } catch (e) {} return v; });
-      say(title === '첫 곳 1명에게 지금 보내고, 나머지는 완료를 누를 때마다 다음 곳에 차례로 가요', tag + '★ 확인 창 글 = 첫 곳 N명 · 나머지는 완료 때 차례로', title);
+      /* ★ 90-P(v381): 학원·공공은 「나머지는 도착 5분 전에 자동으로」 · 물류·택배는 90-M 그대로 */
+      const want = (c.biz === 'academy' || c.biz === 'public') ? '첫 곳 1명에게 지금 보내고, 나머지는 도착 5분 전에 자동으로 가요(도착 예정이 없으면 완료 때)' : '첫 곳 1명에게 지금 보내고, 나머지는 완료를 누를 때마다 다음 곳에 차례로 가요';
+      say(title === want, tag + '★ 확인 창 글 = 첫 곳 N명 · 나머지(학원·공공 5분 전 자동 · 물류·택배 완료 때)', title);
       await p.evaluate(() => sendDepartNotify(true));
       let cl = await calls(p);
       say(cl.join(' | ') === '1', tag + '★ 단추 = 첫 곳(1)만 · 번호 없는 곳(5)·다른 차량(6) 차례 밖', cl.join(' | '));

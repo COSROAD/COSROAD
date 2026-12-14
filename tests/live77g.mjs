@@ -209,7 +209,8 @@ console.log(NL + '════ ③ 이용·제공사실 확인자료 · 기사 �
   S.docs['liveProvideLog/old1'] = Object.assign({}, d, { expireAt: NOW - 1 });
   await LV.cleanOrg(FB, ORG, NOW);
   ck('cleanOrg — 보존 끝난 기록만 지움', [!!S.docs['liveProvideLog/old1'], !!S.docs[k[0]]].join(','), 'false,true');
-  const SA = LF(fs.readFileSync(COS_ROOT + '/api/send-alimtalk.js', 'utf8'));
+  /* ★ 90-P(v381): 일괄 발송 고리가 `lib/depart-core.js` 로 옮겼다 — 둘을 합쳐 본다 */
+  const SA = LF(fs.readFileSync(COS_ROOT + '/api/send-alimtalk.js', 'utf8')) + (fs.existsSync(COS_ROOT + '/lib/depart-core.js') ? LF(fs.readFileSync(COS_ROOT + '/lib/depart-core.js', 'utf8')) : '');
   const DA = LF(fs.readFileSync(COS_ROOT + '/api/driver-auth.js', 'utf8'));
   ck('보내는 두 길이 기록을 남긴다(일괄 발송 · 하원 PIN)', [/LV\.logProvide\(A, \{ org: org, carId: carId, leg: leg/.test(SA), /LV\.logProvide\(A, \{ org: org, carId: iv\.carId/.test(DA)].join(','), 'true,true');
   ck('  위치 링크가 **나간** 번호만(liveRcv)', [/if \(ok\) \{ liveAny = true; liveRcv\.push\(rcv\); \}/.test(SA), /if \(okSent\) liveRcv\.push\(rcv\);/.test(DA)].join(','), 'true,true');

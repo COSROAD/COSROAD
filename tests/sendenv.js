@@ -230,7 +230,14 @@ function makeHandler(src, S) {
          + 'return { ' + [...new Set(lvNames)].map((n) => n + ': ' + n).join(', ') + ' };'
          + String.fromCharCode(10) + '})();' + String.fromCharCode(10);
   }
+  /* ★★ 90-P: 출발 알림 보내기 한 벌(`lib/depart-core.js`)을 **위 넷(send-guard·alimtalk·sms·LV·DP) 뒤에** 붙인다 —
+     그 파일은 그 이름들을 그대로 쓴다(import 줄만 지운다 · 옛 판에는 그 import 가 없어 아무것도 안 붙는다). */
+  const DC_IMP = /^import \{[^}]*\} from '\.\.\/lib\/depart-core\.js';.*$/m;
+  if (DC_IMP.test(src)) {
+    pre += read('lib/depart-core.js').replace(/^import .*$/mg, '/* 위에 붙였다 */').replace(/^export /mg, '') + String.fromCharCode(10);
+  }
   const code = pre + src
+    .replace(DC_IMP, '/* lib/depart-core.js 는 위에 붙였다 */')
     .replace(LV_IMP, '/* lib/live-core.js 는 위에 붙였다 */')
     .replace(AT_IMP, '/* lib/alimtalk-core.js 는 위에 붙였다 */')
     .replace(SMSC_IMP, '/* lib/sms-core.js 는 위에 붙였다 */')

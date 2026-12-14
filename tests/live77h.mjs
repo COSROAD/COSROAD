@@ -263,7 +263,7 @@ console.log(NL + '════ ⑤ 제공 기록 보강 — subject·source·ser
   await LV.logProvide(FB, { org: ORG, carId: 'car2', leg: 'drop', memberId: 4, rcv: ['010-1111-0004'], via: 'leave' }, NOW);
   const q = Object.keys(S.docs).filter((k) => k.indexOf('liveProvideLog/') === 0).map((k) => S.docs[k])[0] || {};
   ck('★ 운행 문서 없음(위치 안 켠 차) → subject·source 빈칸 · 기록은 남음', JSON.stringify([q.subject, q.source, q.service]), JSON.stringify(['', '', 'COSROAD-LIVE']));
-  ck('  부르는 곳 둘 — send-alimtalk·driver-auth 모두 carId 를 넘김', ['api/send-alimtalk.js', 'api/driver-auth.js'].every((f) => /LV\.logProvide\(A, \{ org: org, carId: /.test(LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8')))), true);
+  ck('  부르는 곳 둘 — send-alimtalk·driver-auth 모두 carId 를 넘김', ['lib/depart-core.js', 'api/driver-auth.js'].every((f) => /LV\.logProvide\(A, \{ org: org, carId: /.test(LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8'))))   /* ★ 90-P: 일괄 발송 고리는 lib/depart-core.js 로 옮김 */, true);
 }
 
 console.log(NL + '════ ⑥ 청소 — 6개월 지난 받음 기록도 그 업체 것만');

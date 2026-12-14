@@ -27,6 +27,7 @@ import { buildAlimtalkMessage, alimtalkForm, postAlimtalk, atOk, tplLiveFor, liv
 /* ★★ 77-D: 출발 알림 일괄 발송(`mode:'depart'`) — 위치 토큰 발급·하루 한 번 표시는 `lib/live-core.js` 한 벌 */
 import * as LV from '../lib/live-core.js';
 import { postSms, smsOk } from '../lib/sms-core.js';
+import { departSendCore } from '../lib/depart-core.js';   /* ★ 90-P: 출발 알림 보내기 한 벌 */
 
 /* ★★ v319(73-B): **하차 알림톡은 그날 하원 알림이 이미 갔으면 보내지 않는다.**
    왜 — 패드·출석 기기에서 **두 번째 PIN**(하원)을 누르면 서버가 귀가 알림을 보낸다(73-B).
@@ -103,72 +104,9 @@ async function departBulk(A, req, res, b) {
   const ids = Array.isArray(b.ids) ? b.ids.map((x) => String(x)).filter((x) => /^[A-Za-z0-9_.:-]{1,40}$/.test(x)) : [];
   if (!ids.length) return fail(res, 400, '보낼 사람이 없어요.');
   if (ids.length > 50) return fail(res, 400, '한 번에 50명까지 보낼 수 있어요.');
-  let list = [];
-  try {
-    const snap = await A.db.collection('orgs').doc(org).collection('data').doc('members').get();
-    list = JSON.parse(String(((snap.exists && snap.data()) || {}).value || '[]'));
-    if (!Array.isArray(list)) list = [];
-  } catch (e) { return fail(res, 500, '회원 명부를 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
-  const allow = await orgPhones(A, org, carId);
-  if (allow === null) return fail(res, 500, '회원 명부를 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.');
-  const day = DP.todayDay(now);
-  const dpLeg = (leg === 'drop') ? 'drop' : 'pick';
-  const kst = new Date(now + 9 * 3600 * 1000);
-  const timeStr = String(kst.getUTCHours()).padStart(2, '0') + ':' + String(kst.getUTCMinutes()).padStart(2, '0');
-  const out = { ok: true, sent: 0, already: 0, nophone: 0, failed: 0, skipped: 0, live: 0, why: '' };
-  /* ★★ 85-A: 하원 단계는 그날 **타는** «회원» 만 — 오늘 하원을 뺀 «회원» 은 PIN 때 이미 받았거나(안 타는 «회원») 차에 없다.
-     판정은 `DP.ridesDropToday` 한 벌(하원 PIN `leaveNotify` 와 같은 뜻) · 토글 칸은 그 차 문서 **한 번** 읽는다. */
-  let offMap = {};
-  if (leg === 'drop') {
-    try {
-      const cs = await A.db.collection('orgs').doc(org).collection('carState').doc(String(carId)).get();
-      if (cs.exists) offMap = (JSON.parse(String((cs.data() || {}).value || '{}')) || {}).rideOff || {};
-    } catch (e) { offMap = {}; }
-  }
-  const kd = LV.kstDateStr(now);
-  for (const id of ids) {
-    const m = list.find((x) => x && String(x.id) === id);
-    if (!m || DP.dayCarOf(m, day, dpLeg, biz) !== carId) { out.skipped++; continue; }
-    if (leg === 'drop' && !DP.ridesDropToday(m, day, offMap[id] || null, kd, biz)) { out.skipped++; continue; }
-    const already = (leg === 'drop') ? await leaveSentToday(A, org, id) : await LV.departSentToday(A, org, id, now);
-    if (already) { out.already++; continue; }
-    const phones = [m.phone, m.phone2].map(phoneDigits).filter((p, i, a) => /^0\d{8,10}$/.test(p) && allow.has(p) && a.indexOf(p) === i);
-    if (!phones.length) { out.nophone++; continue; }
-    const over = await rateHit(A, 'org.' + sha256(org), orgLimits(), phones.length);
-    if (over) return res.status(200).json(Object.assign(out, { ok: false, message: over }));
-    const iv = await LV.issueView(A, org, m, leg, { now: now, info: info, list: list });   /* ★ 77-G: 읽은 명단으로 지점 목록 */
-    if (!iv.ok && !out.why) out.why = iv.why || 'error';
-    const place = (leg === 'pick') ? String((DP.dayPlaceOf(m, day, 'pick', biz) || {}).loc || '') : '';
-    let sentAny = false, liveAny = false;
-    const liveRcv = [];                                         /* ★ 77-G: 위치 링크가 나간 번호 — 제공사실 기록 */
-    for (const rcv of phones) {
-      let ok = false;
-      if (iv.ok) {                                              /* 위치 판 */
-        const form = alimtalkForm({ tplCode: tplLiveFor(biz, leg), receiver: rcv, name: m.name,
-          message: buildLiveMessage(biz, leg, info.orgName, m.name, timeStr, place, m.invoice, m.courier),
-          biz: biz, button: liveButton(iv.token) });
-        try { ok = !!form && atOk(await postAlimtalk(form)); } catch (e) { ok = false; }
-        if (ok) { liveAny = true; liveRcv.push(rcv); }
-      }
-      if (!ok && leg === 'drop' && tplLeaveCodeFor(biz)) {      /* 위치 없는 귀가 알림톡 */
-        const form = alimtalkForm({ tplCode: tplLeaveCodeFor(biz), receiver: rcv, name: m.name,
-          message: buildLeaveMessage(biz, info.orgName, m.name, timeStr), biz: biz, noButton: true });
-        try { ok = !!form && atOk(await postAlimtalk(form)); } catch (e) { ok = false; }
-      }
-      if (!ok) {                                                /* 문자 */
-        const txt = (leg === 'drop') ? buildLeaveSmsText(biz, info.orgName, m.name, timeStr)
-          : buildDepartSmsText(biz, leg, info.orgName, m.name, timeStr, place, m.invoice, m.courier);
-        try { ok = smsOk(await postSms({ receiver: rcv, msg: txt, title: (leg === 'drop' ? '귀가 알림' : '출발 알림'), msgType: 'LMS' })); }
-        catch (e) { ok = false; }
-      }
-      if (ok) sentAny = true;
-    }
-    if (liveRcv.length) await LV.logProvide(A, { org: org, carId: carId, leg: leg, memberId: id, rcv: liveRcv, via: 'depart' }, now);
-    if (sentAny) {
-      out.sent++; if (liveAny) out.live++;
-      try { if (leg === 'drop') await markLeaveSent(A, org, id); else await LV.markDepartSent(A, org, id, now); } catch (e) {}
-    } else { out.failed++; console.log('[depart] 출발 알림 실패 (알림톡·문자 둘 다)'); }
-  }
+  /* ★★ 90-P: 보내는 일은 `lib/depart-core.js` 한 벌(위치 서버 「도착 5분 전 자동」과 같이 쓴다) */
+  const out = await departSendCore(A, org, carId, leg, ids, now, info);
+  if (out.code) return fail(res, out.code, out.message);
   return res.status(200).json(out);
 }
 

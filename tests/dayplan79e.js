@@ -393,7 +393,8 @@ console.log(NL + '════ ⑤ 「귀가 알림 나감」 표시 — 정말 
 
 console.log(NL + '════ ⑥ 보완 C — 「이 기사 차량 «회원» 인가」 판정 전수');
 {
-  const files = ['api/send-sms.js', 'api/send-alimtalk.js', 'api/driver-auth.js', 'lib/send-guard.js'];
+  /* ★ 90-P(v381): 일괄 발송 고리가 `lib/depart-core.js`(한 벌)로 옮겼다 — 그 파일도 같이 센다 */
+  const files = ['api/send-sms.js', 'api/send-alimtalk.js', 'api/driver-auth.js', 'lib/send-guard.js'].concat(fs.existsSync(COS_ROOT + '/lib/depart-core.js') ? ['lib/depart-core.js'] : []);
   const all = files.map((f) => LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8'))).join(NL);
   ck('★ 판정은 `orgPhones` **한 자리**',
     (all.match(/export async function orgPhones/g) || []).length, 1);
