@@ -279,7 +279,9 @@ console.log(NL + '════ ⑤ 보존 — 확인자료·동의 기록 6개�
   await LV.cleanOrg(FB, ORG, NOW);
   ck('★ 지난 둘 지움 · 남은 것 그대로 · 남의 업체 안 건드림', ['liveProvideLog/old1', 'liveProvideLog/new1', 'liveConsentLog/old2', 'liveConsentLog/new2', 'liveConsentLog/other'].map((p) => !!S.docs[p]).join(','), 'false,true,false,true,true');
   ck('  보존 = 183일(6개월)', Math.round(LV.PROVIDE_KEEP_MS / 864e5), 183);
-  ck('★ 위치 이력 0 — carLive 는 덮어쓰기 한 문서(set) · 운행 문서에 점 목록 칸 없음', /tx\.set\(ref, Object\.assign\(\{\}, r\.c, \{ lat: Number\(b\.lat\)/.test(LIVESRC) && !/arrayUnion|points|history/.test(LIVESRC + CORE), true);
+  /* ★ 90-O(v380): push 가 `const nx = Object.assign({}, r.c, { lat… })` → `tx.set(ref, nx)` 꼴이 됐다(다시 받기 셈 칸을 더하려고) — 여전히 덮어쓰기 한 문서 */
+  ck('★ 위치 이력 0 — carLive 는 덮어쓰기 한 문서(set) · 운행 문서에 점 목록 칸 없음', (/tx\.set\(ref, Object\.assign\(\{\}, r\.c, \{ lat: Number\(b\.lat\)/.test(LIVESRC)
+    || (/const nx = Object\.assign\(\{\}, r\.c, \{ lat: Number\(b\.lat\)/.test(LIVESRC) && /tx\.set\(ref, nx\);/.test(LIVESRC))) && !/arrayUnion|points|history/.test(LIVESRC + CORE), true);
 }
 
 /* ═══ ⑥ 빈 차량 — 마지막 완료 뒤 공유 끝 ═══ */

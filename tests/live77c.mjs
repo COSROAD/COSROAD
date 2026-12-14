@@ -102,7 +102,8 @@ const coreOn = CORE_SRC.replace('export const LIVE_ON = false;', 'export const L
 fs.writeFileSync(join(TMP, 'core.mjs'), coreOn);
 const apiOn = API_SRC.replace("from '../lib/live-core.js'", "from '" + pathToFileURL(join(TMP, 'core.mjs')).href + "'")
   .replace("from '../lib/send-guard.js'", "from '" + U('lib/send-guard.js') + "'")
-  .replace("from '../lib/rate-limit.js'", "from '" + U('lib/rate-limit.js') + "'");
+  .replace("from '../lib/rate-limit.js'", "from '" + U('lib/rate-limit.js') + "'")
+  .replace("from '../lib/live-reroute.js'", "from '" + U('lib/live-reroute.js') + "'");   /* ★ 90-O: 도로 선 다시 받기 한 벌(없는 판에서는 바꿀 글이 없다) */
 fs.writeFileSync(join(TMP, 'api.mjs'), apiOn);
 
 const OFF_API = (await import(U('api/live.js'))).default;

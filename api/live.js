@@ -8,6 +8,7 @@
 //   stop  — 열쇠 또는 그 차량 로그인으로 운행을 닫는다(좌표를 지운다 · 멱등)
 //   view  — 보호자(로그인 없음)가 **토큰**으로 그 아이 몫만 본다(B-2 칸 전수 · 이 밖의 칸 0)
 //   pause — ★ 77-G2: 열쇠로 「잠시 멈춤 / 다시 켜기」(위치정보법 제24조② 일시 중지 · 안드로이드 알림줄 단추·기사 설정이 부른다)
+//   reroute — ★ 90-O: 열쇠로 「출발 알림 때 도로 선을 차 위치에서 다시 받기」(위치가 아직 없으면 첫 위치 때 · lib/live-reroute.js)
 //   consent — ★ 77-G2: 기사·도우미 로그인으로 동의 상태 보기(get) · 철회(revoke) · 다시 동의(grant) — 기록은 서버(`liveConsentLog`)
 //
 // ★★ 깃발 `LIVE_ORGS`(lib/live-core.js · 기관 목록)에 없는 기관이면 **다섯 동작 모두** `why:'off'` 로 끝난다 —
@@ -20,6 +21,7 @@
 import { admin, whoIsCalling, callerCarScope, canSendFor, ALLOWED } from '../lib/send-guard.js';
 import { rlGuard } from '../lib/rate-limit.js';
 import * as LV from '../lib/live-core.js';
+import * as RR from '../lib/live-reroute.js';   /* ★ 90-O: 도로 선 다시 받기(출발 알림 때 · 길 벗어나면) */
 
 const OFF_MSG = '실시간 위치는 아직 준비 중이에요.';
 
@@ -47,13 +49,13 @@ export default async function handler(req, res) {
   const b = (req.body && typeof req.body === 'object') ? req.body : {};
   const action = String(b.action || '');
   if (gate(req, res, action)) return;
-  if (['start', 'push', 'eta', 'stop', 'view', 'provided', 'pause', 'consent'].indexOf(action) < 0) return no(res, 400, 'action', '알 수 없는 요청이에요.');
+  if (['start', 'push', 'eta', 'stop', 'view', 'provided', 'pause', 'consent', 'reroute'].indexOf(action) < 0) return no(res, 400, 'action', '알 수 없는 요청이에요.');
 
   /* ★★ 깃발 — 켜진 기관이 하나도 없으면 다섯 동작 모두 여기서 끝난다(읽기·쓰기·빈도 기록 0).
      ★ 77-G: 기관 목록이 되었다 — 본문에 기관이 있는 셋(push·eta·stop)은 **여기서** 그 기관으로 본다(읽기 0) ·
        start 는 토큰의 기관이 정해진 뒤 · view 는 보기 문서의 기관으로(`viewOf`). */
   if (!LV.liveAny()) return send(res, 200, { ok: false, why: 'off', message: OFF_MSG });
-  if ((action === 'push' || action === 'eta' || action === 'stop' || action === 'pause') && !LV.liveOnFor(String(b.org || ''))) return send(res, 200, { ok: false, why: 'off', message: OFF_MSG });
+  if ((action === 'push' || action === 'eta' || action === 'stop' || action === 'pause' || action === 'reroute') && !LV.liveOnFor(String(b.org || ''))) return send(res, 200, { ok: false, why: 'off', message: OFF_MSG });
 
   /* 빈도 — IP 별(lib/rate-limit.js 한 벌). push 는 세지 않는다(아래 push 쪽지). */
   if (action !== 'push') {
@@ -73,6 +75,7 @@ export default async function handler(req, res) {
     if (action === 'push') return await doPush(A, res, b, now);
     if (action === 'eta') return await doEta(A, res, b, now);
     if (action === 'pause') return await doPause(A, res, b, now);
+    if (action === 'reroute') return await doReroute(A, res, b, now);
     if (action === 'consent') return await doConsent(A, req, res, b, now);
     return await doStop(A, req, res, b, now);
   } catch (e) {
@@ -152,6 +155,8 @@ async function doStart(A, req, res, b, now) {
   };
   /* ★ 90-J: 순서 id 목록 — 있을 때만 칸을 만든다(없으면 문서 꼴 종전 그대로) */
   const ord = LV.cleanOrder(b.order); if (ord.length) run.order = ord;
+  /* ★ 90-O: 길 벗어남 판단용 선(그 칸 남은 구간 · 차량 기록 한 번 읽기) — 출발 알림 때 다시 받기는 앱이 reroute 로 부른다 */
+  if (ord.length) { const sd = await RR.seedLine(A, org, carId, leg, ord, now); if (sd.rline) { run.rline = sd.rline; run.rkey = sd.rkey; } }
   await A.db.collection(LV.COL_CAR).doc(LV.carDocId(org, carId)).set(run);
   return send(res, 200, { ok: true, runId: run.runId, key: key, expiresAt: run.expiresAt, every: LV.PUSH_EVERY });
 }
@@ -183,17 +188,50 @@ async function doPush(A, res, b, now) {
     if (!r.c) return r;
     if (r.c.paused) return { ok: true, paused: true };       /* ★ 77-G2: 잠시 멈춤 — 받되 **적지 않는다**(쓰기 0 · 좌표 0) */
     if (now - Number(r.c.at || 0) < LV.PUSH_MIN_MS) return { code: 429, why: 'soon', message: '너무 자주 올리고 있어요.' };
-    tx.set(ref, Object.assign({}, r.c, { lat: Number(b.lat), lon: Number(b.lon), acc: accV, at: now }));
-    return { ok: true, by: String(r.c.by || ''), source: String(r.c.source || '') };
+    /* ★★ 90-O: 도로 선 다시 받기 — ① 출발 알림 때 표시(rpend · 3분 안 첫 위치) ② 선에서 300m 넘게 벗어난 위치가 연속 2번 · 마지막에서 3분 ·
+       하루 10번은 본체(takeQuota)가 센다 · 판단에 읽기 0(운행 문서에 든 비교용 선 rline) · 선이 없으면 셈 0 */
+    const nx = Object.assign({}, r.c, { lat: Number(b.lat), lon: Number(b.lon), acc: accV, at: now });
+    let trig = '';
+    if (r.c.rline) nx.roff = (RR.lineOffM(r.c.rline, b.lat, b.lon) > LV.ROUTE_OFF_M) ? (Number(r.c.roff) || 0) + 1 : 0;
+    if (Number(r.c.rpend) > 0) { if (now - Number(r.c.rpend) < RR.REROUTE_PEND) trig = 'depart'; nx.rpend = 0; }
+    if (!trig && Number(nx.roff) >= RR.REROUTE_OFF_N && now - Number(r.c.rat || 0) >= RR.REROUTE_GAP) trig = 'off';
+    if (trig) { nx.rat = now; nx.roff = 0; }
+    tx.set(ref, nx);
+    return { ok: true, by: String(r.c.by || ''), source: String(r.c.source || ''), trig: trig, run: nx };
   });
   if (!out.ok) return no(res, out.code, out.why, out.message);
   if (out.paused) return send(res, 200, { ok: true, paused: true });
+  /* ★ 90-O: 다시 받기 — 실패해도 올리기는 성공(종전 선 그대로) */
+  if (out.trig) { try { await RR.rerouteCar(A, out.run, Number(b.lat), Number(b.lon), out.trig, now); } catch (e) { console.log('[REROUTE_FAIL] run'); } }
   /* ★ 77-H: 받음 확인자료(초 단위) — 실제로 적은 점만 · 실패해도 올리기는 성공(기록 실패만 한 줄) */
   try {
     const okLog = await LV.logRecv(A, { org: b.org, carId: b.carId, subject: out.by, source: out.source }, now);
     if (!okLog) console.log('[LIVE_LOG_FAIL] recv');
   } catch (e) { console.log('[LIVE_LOG_FAIL] recv'); }
   return send(res, 200, { ok: true, at: now });
+}
+
+/* ── reroute (90-O) ─────────────────────────────────────────────────────
+   출발 알림을 누를 때 앱이 부른다(열쇠 · push 와 같은 문지기). 위치가 30초 안에 들어와 있으면 **지금** 다시 받고,
+   아니면 표시(rpend)만 — 3분 안 첫 위치(push)에서 받는다. 잠시 멈춤이면 아무것도 안 한다. 실패·상한·10분 안은 조용히(종전 선). */
+async function doReroute(A, res, b, now) {
+  if (!idOk(b.org) || !idOk(b.carId) || !LV.isKey(b.key)) return no(res, 400, 'bad', '요청이 올바르지 않아요.');
+  const ref = runRef(A, b);
+  const out = await A.db.runTransaction(async (tx) => {
+    const r = checkRun(await tx.get(ref), b.key, now);
+    if (!r.c) return r;
+    if (r.c.paused) return { ok: true, paused: true };
+    const fresh = LV.geoOk(r.c.lat, r.c.lon) && now - Number(r.c.at || 0) < 30000;
+    const nx = Object.assign({}, r.c, fresh ? { rat: now, rpend: 0, roff: 0 } : { rpend: now });
+    tx.set(ref, nx);
+    return { ok: true, fresh: fresh, run: nx };
+  });
+  if (!out.ok) return no(res, out.code, out.why, out.message);
+  if (out.paused) return send(res, 200, { ok: true, paused: true });
+  if (!out.fresh) return send(res, 200, { ok: true, pending: true });
+  let rr = { ok: false, why: 'error' };
+  try { rr = await RR.rerouteCar(A, out.run, Number(out.run.lat), Number(out.run.lon), 'depart', now); } catch (e) { console.log('[REROUTE_FAIL] run'); }
+  return send(res, 200, { ok: true, done: !!rr.ok, why: rr.ok ? '' : String(rr.why || '') });
 }
 
 /* ── pause (77-G2) ───────────────────────────────────────────────────────
@@ -261,11 +299,15 @@ async function doEta(A, res, b, now) {
   const eta = LV.cleanEta(b.eta);
   const ord = LV.cleanOrder(b.order);   /* ★ 90-J: 보내 왔으면(빈 목록 포함 · 배열일 때만) 그 값으로 · 안 보냈으면 그대로 */
   const ref = runRef(A, b);
+  /* ★ 90-O: 차례를 보내 왔으면 비교용 선도 그 칸으로(차량 기록 한 번 읽기 · 운행 문서의 구간으로) */
+  let sd = null;
+  if (Array.isArray(b.order)) { try { const s0 = await ref.get(); const c0 = (s0.exists && s0.data()) || {}; if (c0.leg) sd = ord.length ? await RR.seedLine(A, b.org, b.carId, c0.leg, ord, now) : { rline: '', rkey: '' }; } catch (e) {} }
   const out = await A.db.runTransaction(async (tx) => {
     const r = checkRun(await tx.get(ref), b.key, now);
     if (!r.c) return r;
     const upd = { eta: eta };
     if (Array.isArray(b.order)) upd.order = ord;
+    if (sd) { upd.rline = sd.rline; upd.rkey = sd.rkey; upd.roff = 0; }
     tx.set(ref, Object.assign({}, r.c, upd));
     return { ok: true };
   });

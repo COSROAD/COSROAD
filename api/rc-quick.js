@@ -13,7 +13,7 @@ const TMAP = (process.env.RC_TMAP_KEY || process.env.TMAP_KEY || '').trim();
    창구를 지운 것과 **같은 꼴**). 숫자·까닭은 `lib/rate-limit.js` 에 모아 두었다.
    ★ **CORS `'*'` 는 그대로 둔다** — 바로 아래 쪽지대로 카톡 인앱 브라우저 때문이다. */
 import { rlGuard } from '../lib/rate-limit.js';
-import { lineEncode, lineCap, LINE_MAX_PTS, LINE_TOL_M } from '../lib/live-core.js';   /* ★ 90-L: 도로 선 한 벌 */
+import { tmapStartTime, tmapRouteFetch, tmapParse } from '../lib/tmap-route.js';   /* ★ 90-O: 최적화·다중 경유지 한 벌(보내기·읽기 · 90-L 도로 선 포함) — 위치 서버 다시 받기와 같이 쓴다 */
 
 export default async function handler(req, res) {
   /* 카카오톡 인앱 브라우저는 origin을 다르게 보내 허용목록 방식이 CORS로 막힌다.
@@ -137,41 +137,9 @@ export default async function handler(req, res) {
             + ' — 해당 지점의 주소를 「주소 검색」으로 다시 등록해 주세요.'
         });
       }
-      const size = seq ? (vias.length <= 30 ? '30' : vias.length <= 100 ? '100' : '200')
-                       : (vias.length <= 10 ? '10' : vias.length <= 20 ? '20' : vias.length <= 30 ? '30' : '100');
-
-      /* startTime: 한국시간 yyyyMMddHHmm (필수 입력) */
-      const kst = new Date(Date.now() + 9 * 3600 * 1000);
-      const p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-      const startTime = '' + kst.getUTCFullYear() + p2(kst.getUTCMonth() + 1) + p2(kst.getUTCDate())
-                      + p2(kst.getUTCHours()) + p2(kst.getUTCMinutes());
-
-      /* 티맵 규칙: 이름(startName·endName·viaPointName)은 URL 인코딩해서 보내야 함.
-         인코딩 없이 한글을 보내면 400 이 남. */
-      /* 공식 샘플과 동일한 본문 구성 — 빈 값이라도 키가 다 있어야 함 (9401 방지) */
-      const r = await fetch('https://apis.openapi.sk.com/tmap/routes/' + (seq ? 'routeSequential' : 'routeOptimization') + size + '?version=1', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', appKey: TMAP },
-        body: JSON.stringify({
-          reqCoordType: 'WGS84GEO', resCoordType: 'WGS84GEO',
-          startName: encodeURIComponent(sname || '출발'), startX: c6(sx), startY: c6(sy),
-          startTime: startTime,
-          endName: encodeURIComponent(ename || '도착'), endX: c6(ex), endY: c6(ey),
-          endPoiId: '',
-          searchOption: '0', carType: '4',
-          viaPoints: vias.map(function (v, i) {
-            /* 공식 샘플은 viaPointId 가 1부터 — 0은 구식 검증기가 「값 없음」으로 볼 수 있어 1부터 매김 */
-            return { viaPointId: String(i + 1), viaPointName: encodeURIComponent(v.name || ('경유' + (i + 1))),
-                     viaDetailAddress: '',
-                     viaX: c6(v.lon), viaY: c6(v.lat),
-                     viaPoiId: '', viaTime: 600,
-                     wishStartTime: '', wishEndTime: '' };
-          })
-        })
-      });
-      const raw = await r.text();
-      let j = {};
-      try { j = JSON.parse(raw); } catch (e) {}
+      /* ★ 90-O: 보내기·읽기는 `lib/tmap-route.js` 한 벌(상품 크기·startTime·본문·Point·도착 예정·LineString) — 응답 바이트 그대로 */
+      const startTime = tmapStartTime(Date.now());
+      const { r, raw, j } = await tmapRouteFetch(TMAP, seq, { sx: sx, sy: sy, sname: sname, ex: ex, ey: ey, ename: ename, vias: vias }, startTime);
       if (!r.ok || j.error) {
         /* 거절 사유 전문을 서버 기록에 남긴다 — 지점 이름·좌표는 개인정보가 아님 */
         console.error('최적화 T맵 거절 (' + r.status + '):', raw.replace(/\s+/g, ' ').slice(0, 400));
@@ -185,79 +153,7 @@ export default async function handler(req, res) {
       }
       const p = j.properties;
       if (!p) return res.status(200).json({ ok: false, message: '경로를 찾지 못했습니다.' });
-
-      /* 방문 순서 복원: 응답의 Point 지점들(features)을 index순으로 정렬해
-         우리가 보낸 viaPointId(=원래 배열 번호)만 뽑는다. 출발·도착 지점은 숫자 id가 아니라 걸러짐. */
-      const points = (j.features || []).filter(function (f) {
-        return f && f.geometry && f.geometry.type === 'Point' && f.properties;
-      });
-      points.sort(function (a, b) { return Number(a.properties.index || 0) - Number(b.properties.index || 0); });
-      const order = [];
-      points.forEach(function (f) {
-        const id = String(f.properties.viaPointId === undefined ? '' : f.properties.viaPointId);
-        if (/^[0-9]+$/.test(id)) {
-          const n = Number(id) - 1;   /* viaPointId 는 1부터 매겼으므로 */
-          if (n >= 0 && n < vias.length && order.indexOf(n) === -1) order.push(n);
-        }
-      });
-
-      /* ★ 77-C: **지점별 도착 예정** — 칸을 **더하기만** 한다(로드잡이 받는 order·timeSec·distanceM 은 그대로).
-         공식 문서(티맵 「경유지 순서 최적화 10/100」 Response · tmapapi.tmapmobility.com 2026-12-01 확인):
-           Point 의 properties.arriveTime = 「배송지 차량 도착 예정시간 (YYYYMMDDHH24MISS)」
-           · deliveryTime = 「상하차 시간 (sec)」 · waitTime = 「대기 시간 (sec)」
-           · pointType = S(출발)·B1…(경유지)·E(도착) · 요청 startTime = 「출발 시간(YYYYMMDDHHMM)」
-         → 지점 도착 시각 − 출발 시각 = 그 지점까지 걸리는 초 · 그 사이 **앞 지점 머문 시간**(우리가 보낸 viaTime
-           600초가 deliveryTime 으로 돌아온다)은 **뺀다** — 앱이 자기 「승하차 1분」을 더한다(머무는 시간을 서버가 정하지 않는다).
-         stops: [{ i: 원래 경유지 번호, sec: 출발부터 그 지점까지 주행 초 }] (방문 순서대로) · endSec: 도착지까지
-         ★ 시각을 못 읽으면 그 지점은 넣지 않는다 — 앱은 칸이 비면 「도착 예정 정보 없음」. */
-      const ymd14 = function (s) {
-        const x = String(s || '');
-        if (!/^\d{14}$/.test(x)) return null;
-        return Date.UTC(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6, 8), +x.slice(8, 10), +x.slice(10, 12), +x.slice(12, 14));
-      };
-      const t0 = ymd14(startTime + '00');
-      const stops = [];
-      let endSec = null, stayed = 0;
-      if (t0 !== null) {
-        points.forEach(function (f) {
-          const q = f.properties;
-          const at = ymd14(q.arriveTime);
-          if (at === null) return;
-          const sec = Math.max(0, Math.round((at - t0) / 1000) - stayed);
-          const pt = String(q.pointType || '');
-          const id = String(q.viaPointId === undefined ? '' : q.viaPointId);
-          if (/^B/.test(pt) && /^[0-9]+$/.test(id)) {
-            const n = Number(id) - 1;
-            if (n >= 0 && n < vias.length && !stops.some(function (s) { return s.i === n; })) stops.push({ i: n, sec: sec });
-            stayed += (Number(q.deliveryTime) || 0) + (Number(q.waitTime) || 0);
-          } else if (pt === 'E') {
-            endSec = sec;
-          }
-        });
-      }
-
-      /* ★★ 90-L: **도로 선(LineString)** — 공식 문서 「경유지 순서 최적화」·「다중 경유지 안내」 Response 예시에서 Point 마다 뒤에
-         geometry.type = LineString · properties(index·viaPointId·pointType)가 **그 지점으로 들어가는 선**이다(B1 = 출발→1번째 … E = 도착지로).
-         구간별로 모아(같은 지점 여러 줄이면 잇는다) 함께 줄이고(전체 1,500점 이하) polyline 6자리로 보낸다.
-         geo: [{ i: 원래 경유지 번호 · 도착지는 -1, line }] (방문 순서) · LineString 이 없으면 칸 자체가 없다(종전 응답 그대로). */
-      const segMap = {}, segOrd = [];
-      (j.features || []).forEach(function (f) {
-        if (!f || !f.geometry || f.geometry.type !== 'LineString' || !f.properties || !Array.isArray(f.geometry.coordinates)) return;
-        const q = f.properties, pt = String(q.pointType || ''), id = String(q.viaPointId === undefined ? '' : q.viaPointId);
-        let key = null;
-        if (pt === 'E') key = -1;
-        else if (/^B/.test(pt) && /^[0-9]+$/.test(id)) { const n = Number(id) - 1; if (n >= 0 && n < vias.length) key = n; }
-        if (key === null) return;
-        const pts = f.geometry.coordinates.filter(function (c) { return Array.isArray(c) && isFinite(c[0]) && isFinite(c[1]); })
-          .map(function (c) { return [Number(c[1]), Number(c[0])]; });
-        if (!pts.length) return;
-        if (!segMap[key]) { segMap[key] = []; segOrd.push({ key: key, idx: Number(q.index || 0) }); }
-        segMap[key] = segMap[key].concat(pts);
-      });
-      segOrd.sort(function (a, b) { return a.idx - b.idx; });
-      const capped = lineCap(segOrd.map(function (x) { return segMap[x.key]; }), LINE_MAX_PTS, LINE_TOL_M);
-      const geo = segOrd.map(function (x, n) { return { i: x.key, line: lineEncode(capped[n]) }; }).filter(function (g) { return g.line; });
-
+      const { order, stops, endSec, geo } = tmapParse(j, vias.length, startTime);
       const body = {
         ok: true,
         order: order,                           // 경유지 최적 순서 (원래 배열 번호)

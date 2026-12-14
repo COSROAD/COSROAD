@@ -383,6 +383,13 @@
       서버 `LV.routeCut` — 지금 차례 = 그 칸 ids 일 때만 · 끝난 구간 건너뜀 · 차 위치부터(300m 넘게 벗어나면 '') · 우리 다음 구간 0 · 멈춤이면 0 ·
       view 에 `route`·`minLeft`(올림 · 지나면 음수)·`startLabel`(orgDriver.destName → 토큰 문서) · 읽기 추가 0 · 도로 선 한 벌 `lineEncode/lineDecode/lineSimplify/lineCap`(화면 `share/view.js lineDecode` 와 맞댐) ·
       화면 = 위 큰 지도(58vh · 진한 실선 · 「도착」·출발 전 「출발」 말풍선 · 처음 한 번 맞춤 · 「⌖ 전체 보기」) + 아래 카드(꼬리표 · 「N분 이내에 도착해요」 · 「업체 · 1호차」 · ● 출발/● 도착) · 묶음 `live90l.mjs`·`pw262/run90l.js`.
+    ★★ **90-O(v380 · 사장님 12-14 09:31 「권고대로」): 도로 선을 차 위치에서 다시 받기** — 90-L 선은 업체 출발지 기준이라 기사가 실제 가는 길과 달랐다 ·
+      판단은 **서버**(`lib/live-reroute.js` · api/live push — 안드로이드가 뒤에서 올려도 된다) · 티맵 보내기·읽기는 **`lib/tmap-route.js` 한 벌**(rc-quick 도 이것 · 응답 바이트 그대로) ·
+      가) 출발 알림 → 앱 `liveReroute()` → `api/live action:'reroute'`(열쇠) — 위치가 30초 안이면 바로 · 아니면 `rpend` 표시 → 3분 안 첫 push 때 ·
+      나) push 가 운행 문서 `rline`(그 칸 남은 구간 · start·eta 때 차량 기록 한 번 읽어 심음 · 판단에 읽기 0)에서 **300m 넘게 연속 2번**(`roff`) · 마지막(`rat`)에서 3분 → 다시 받기 ·
+      본체 `rerouteCar` — 칸 = 운행 차례(carLive.order)와 **같은 ids** · 남은 곳(끝난 곳·좌표 없는 곳 뺌 · 차례 그대로) 다중 경유지 1번(출발 = 차 GPS) → `routeLast[칸].geo` 교체(끝난 곳 빈 칸 · 그 사이 칸이 바뀌면 안 덮음) ·
+      하루 셈 서버 전용 **`liveReroute/{org}_{차량}`** = {day, n, at, dep:{칸:시각}}(규칙 글자 0 · `rulestest/t90o.mjs`) · 차량당 하루 **10** · 같은 칸 출발 알림 10분 · 멈춤 0 · 실패 = 종전 선 ·
+      보기 화면·live-core·규칙 0줄 · 도착 예정은 그대로(앱 eta) · 묶음 `live90o.mjs`.
     앱 도착 예정은 `etaPlanFromOptimize`·`etaRecalc` 한 벌 · 기준 = 「출발 알림」 누른 때(`_departAt`) → 없으면 코스 출발 ·
     칸이 없으면 **고르게 나누지 않고** 「도착 예정 정보 없음」.
   - `helper-chat.js` 코스 AI(Anthropic Messages · `claude-haiku-4-5`) — ★★ **88-A(v356): 실패를 조용히 삼키지 않는다**
@@ -1338,7 +1345,7 @@ C. **오류 수정**: 오류 원문(로그·스크린샷) 확보가 먼저다. �
   **새 회차 묶음도 거기에** 넣고 돌림판(`tests/runall275.sh`
   ·`tests/rulestest/runall41.sh`·`tests/pw262/runall41.sh`)에 **적는다.**
   · **돌지 않는 묶음은 통과도 실패도 아니다** — 회귀를 돌릴 때 **돌림판 끝줄의 「돈 묶음 수」를
-    먼저 본다**(기대: 스텁 **145** · 에뮬레이터 **35** · 크롬 **103**). 통과율부터 보지 말 것.
+    먼저 본다**(기대: 스텁 **146** · 에뮬레이터 **36** · 크롬 **103**). 통과율부터 보지 말 것.
   · **묶음이 아닌 것은 돌림판에 적지 않는다** — 공용 헬퍼(`env246`·`detect`·`qa252`·`drvenv`·`thisref`
     ·`sendenv`·`otpenv`·`env261`) · 측정 도구(`pw262/run262.js`) · 씨앗 자료.
     통과 문구를 내지 않는 것은 묶음이 아니다(41에서 「문제 1건」으로 잡혔다).
