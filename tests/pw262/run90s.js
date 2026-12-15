@@ -39,7 +39,8 @@ const band = (p) => p.evaluate(() => {
   return { vis: el.offsetParent !== null && r.height > 0, text: el.innerText.replace(/\s+/g, ' ').trim(), btn: !!document.getElementById('inapp-open-btn'),
            url: inappOpenUrl(inappKind()), kind: inappKind(), before: !!(el.nextElementSibling && el.nextElementSibling.id === 'login-pick') };
 });
-const TXT = (who) => who + ' 안에서 열렸어요. 기기가 이 화면에 묶이니 크롬으로 열어 로그인해 주세요.';
+/* ★ 90-U: 아이폰이면 「Safari로」(글·단추) · 안드로이드는 「크롬으로」 그대로 */
+const TXT = (who, br) => who + ' 안에서 열렸어요. 기기가 이 화면에 묶이니 ' + (br || '크롬으로') + ' 열어 로그인해 주세요.';
 
 (async () => {
   const b = await chromium.launch();
@@ -65,7 +66,7 @@ const TXT = (who) => who + ' 안에서 열렸어요. 기기가 이 화면에 묶
   {
     const { ctx, p } = await open(b, UA.kakaoIos);
     const s = await band(p);
-    say(s.vis && s.btn && s.kind === 'kakao', '★ 띠 + 단추(아이폰도 카카오톡 openExternal)', s.text);
+    say(s.vis && s.btn && s.kind === 'kakao' && s.text === TXT('카카오톡', 'Safari로') + ' Safari로 열기', '★ 띠 + 단추(아이폰도 카카오톡 openExternal · 90-U 「Safari로 열기」)', s.text);
     say(s.url === 'kakaotalk://web/openExternal?url=' + encodeURIComponent(URL0), '  주소 = kakaotalk://web/openExternal…', s.url);
     await ctx.close();
   }
@@ -82,7 +83,7 @@ const TXT = (who) => who + ' 안에서 열렸어요. 기기가 이 화면에 묶
   {
     const { ctx, p } = await open(b, UA.naverIos);
     const s = await band(p);
-    say(s.vis && !s.btn && s.text === TXT('앱') + ' 오른쪽 위(또는 아래) ⋯ → 『Safari로 열기』', '★ 단추 없이 안내 줄', s.text);
+    say(s.vis && !s.btn && s.text === TXT('앱', 'Safari로') + ' 오른쪽 위(또는 아래) ⋯ → 『Safari로 열기』', '★ 단추 없이 안내 줄(90-U · 글도 Safari)', s.text);
     await ctx.close();
   }
   console.log('════ ⑤ 띠 0 자리');

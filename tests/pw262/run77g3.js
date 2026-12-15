@@ -232,16 +232,20 @@ const miniProbe = (p) => p.evaluate(async () => {
   }
 
   console.log('\n════ ③ 다른 업체(위치 꺼짐) 기사 화면 — 앞 판과 바이트 같음');
-  const OLD = path.join(require('os').tmpdir(), 'cos77g3_old_index.html');
-  fs.writeFileSync(OLD, require('child_process').execSync('git show HEAD:index.html', { cwd: COS_ROOT, maxBuffer: 64 << 20 }));
+  /* ★ 90-U: 이 칸은 **77-G3 회차의 약속**(그 판이 위치 꺼진 업체 기사 화면을 안 바꿨다)이라 양쪽을 커밋에 고정한다 —
+     전에는 작업트리 ↔ HEAD 를 견줘, 뒷 회차가 학원·공공 기사 카드를 바꾸는 동안(커밋 전) 거짓으로 깨지고 커밋 뒤엔 늘 같았다(CLAUDE.md 검사 묶음 규칙). */
+  const R357 = require('../thisref.js').thisRef(357) || 'HEAD';
+  const OLD = path.join(require('os').tmpdir(), 'cos77g3_old_index.html'), NEW = path.join(require('os').tmpdir(), 'cos77g3_new_index.html');
+  fs.writeFileSync(OLD, require('child_process').execSync('git show ' + R357 + '^:index.html', { cwd: COS_ROOT, maxBuffer: 64 << 20 }));
+  fs.writeFileSync(NEW, require('child_process').execSync('git show ' + R357 + ':index.html', { cwd: COS_ROOT, maxBuffer: 64 << 20 }));
   const grab = (p) => p.evaluate(() => { renderDrive(); return document.getElementById('header-btns').innerHTML + '||' + document.getElementById('app-content').innerHTML; });
   for (const biz of BIZ) {
-    const pn = await boot(b, 'biz_acme', biz, 390), po = await boot(b, 'biz_acme', biz, 390, OLD);
+    const pn = await boot(b, 'biz_acme', biz, 390, NEW), po = await boot(b, 'biz_acme', biz, 390, OLD);
     const a = await grab(pn), o = await grab(po);
     say(a === o && a.length > 500, biz + ' ★ biz_acme 머리줄 + 운행 화면 바이트 같음', a.length + 'B');
     await pn.__ctx.close(); await po.__ctx.close();
   }
-  try { fs.unlinkSync(OLD); } catch (e) {}
+  try { fs.unlinkSync(OLD); fs.unlinkSync(NEW); } catch (e) {}
 
   S0.srv.close();
   await b.close();
