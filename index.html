@@ -7925,8 +7925,12 @@ function mlrTime(sec){
 }
 function mlrMinute(m){ m = String(m || ''); return m.length === 12 ? m.slice(8, 10) + ':' + m.slice(10, 12) : m; }
 function masterLiveRecHtml(){
-  var seen = {}, opts = '<option value="_test">_test (시험)</option>';
-  seen['_test'] = 1;
+  /* ★ 90-Q 덧붙임: 옛 「_test」 글자 칸은 그런 업체가 없어 늘 0건이었다 — 시험 업체 넷을 맨 앞에(첫 선택 = 지금 위치를 쓰는 물류 시험) */
+  var seen = {}, opts = '';
+  [['academy_test','학원 시험'],['public_test','공공 시험'],['logistics_test','물류 시험 ((주) 프리존)'],['delivery_test','택배 시험']].forEach(function(t){
+    seen[t[0]] = 1;
+    opts += '<option value="' + t[0] + '"' + (t[0]==='logistics_test' ? ' selected' : '') + '>' + escapeMasterHtml(t[1]) + '</option>';
+  });
   (signupUsers || []).forEach(function(u){
     if(!u || u.role === 'driver' || u.role === 'helper' || !u.orgId || seen[u.orgId]) return;
     seen[u.orgId] = 1;

@@ -64,5 +64,16 @@ console.log('\n════ ④ 앱 동의 문구 · 도움말');
   ck('  위치 도움말 8번 「약관 전문: 홈페이지 맨 아래 「위치기반서비스 이용약관」」', /\\n8\. 약관 전문: 홈페이지 맨 아래 「위치기반서비스 이용약관」/.test(APP), true);
   ck('  APP_VERSION = version.json = 382', ((/const APP_VERSION = (\d+);/.exec(APP) || [])[1]) + '/' + JSON.parse(READ('version.json')).version, '382/382');
 }
+console.log('\n════ ⑤ 덧붙임 — 마스터 「📍 위치 확인자료」 업체 고르기');
+{
+  const APP = READ('index.html');
+  const a = APP.indexOf('function masterLiveRecHtml(){'), src = APP.slice(a, APP.indexOf(NL + '}', a) + 2);
+  const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const users = [{ orgId: 'academy_test', orgName: '겹침' }, { orgId: 'acme_x', orgName: '에이크미' }, { orgId: 'drv', role: 'driver' }];
+  const html = new Function('signupUsers', 'escapeMasterHtml', 'todayStr', src + '; return masterLiveRecHtml();')(users, esc, () => '2026-12-15');
+  const opts = (html.match(/<option value="([^"]+)"( selected)?>([^<]*)<\/option>/g) || []).map((o) => { const m = /value="([^"]+)"( selected)?>([^<]*)</.exec(o); return m[1] + (m[2] ? '*' : '') + '=' + m[3]; });
+  ck('★ 시험 업체 넷 맨 앞 · 첫 선택 logistics_test · 그 뒤 가입 업체(겹침·기사 빼고)', opts.join(' | '), 'academy_test=학원 시험 | public_test=공공 시험 | logistics_test*=물류 시험 ((주) 프리존) | delivery_test=택배 시험 | acme_x=에이크미');
+  ck('  옛 「_test」 글자 칸 0', /value="_test"/.test(html), false);
+}
 console.log(NL + (fail ? '✘ 실패 ' + fail + '건 / 통과 ' + pass : '✔ ' + pass + '/' + pass + ' 전부 통과'));
 process.exit(fail ? 1 : 0);
