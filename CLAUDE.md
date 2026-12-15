@@ -729,6 +729,16 @@
   - ★★ **90-S(v384 · 사장님 12-15 12:42): 앱 안 화면(카카오톡 등)이면 로그인 화면에 「크롬으로 열기」 띠** — 기기 묶기는 그대로(인앱에서 로그인하면 그 인앱에 묶인다) → 처음부터 크롬으로 열게 돕는다.
     `#inapp-band`(로그인 고르기 칸 위 · 로그인 뒤엔 화면째 숨음) · `inappBandSync`(isInAppBrowser && !isNativeApp) · **자동 이동 0**(단추만) · 주소 = 지금 주소 그대로 ·
     카카오톡 `kakaotalk://web/openExternal?url=` · 안드로이드 다른 앱 = 크롬 intent(+fallback) · 아이폰 다른 앱 = 안내 줄(⋯ → Safari로 열기) · 홈·공유 화면·서버 0 · 묶음 `pw262/run90s.js`.
+  - ★★★ **90-T(v385 · 결과_90T0 재현): Firebase 로그인은 브라우저(출처)마다 하나 — 탭이 자기 계정을 기억하고, 다른 탭 때문에 바뀌면 멈춘다.**
+    전에는 탭B 에서 학원 기사로 로그인하면 탭A(물류) 계정도 말없이 학원 기사가 되어 ① 보내기 403 → 학원 글 대체 문자 창 ② 새로고침 + 로그인 유지면 **학원 업체 + 물류 업종**으로 떠
+    학원 «회원» 에게 물류 「납품 완료」 알림톡이 실제로 나갔다(업종은 주소 `getUrlBizGroup`, 업체는 계정 `_driverOrg` 에서 와 어긋남).
+    · 표시 `tabUidMark()` = 화면에 들어갈 때 넷(`onDriverLoggedIn`·`onAdminLoggedIn`·`onKioskLoggedIn`·`renderMasterPanel`) · 메모리 `_tabUid`·`_tabFrozen`·`window._tabSelfOut`
+    · 바뀜 = 모듈 `onAuthStateChanged` **맨 앞**(`_test` 게이트보다 앞) `tabAuthWatch` · 쓰기 직전 `tabAuthOk`(`okToWriteNow` · `sendMsgApi`·`liveApi`·`driverAcctApi`·PIN 판 셋·`driverPunch`·마스터 둘 ·
+      모듈에서 `setDoc`·`updateDoc`·`deleteDoc`·`runTransaction`·`uploadBytes`·`uploadString` 감쌈 — **노출 줄은 그대로**(list72 ⑦)) → `tabFreeze`(막음 화면 `tab-switch-block` · 리스너·위치 끊기 · 새로고침만)
+    · 스스로 로그아웃은 `signOut` 감싸기가 `_tabSelfOut` 을 세워 멈춤으로 안 센다.
+    · 주소 `?org=` ≠ 계정 업체면 들어가지 않는다 — 기사·출석 기기는 `onDriverLoggedIn`·`onKioskLoggedIn` 맨 앞(타이핑·자동 둘 다) · 관리자는 자동 로그인에서 **마스터만** 통과(시험 업체는 종전 마스터·테스트 출입 검사) · `tabOrgRefuse` 가 유지 키를 지우고 로그인 화면.
+    · 알림톡 실패 대체 문자 `sendCheckinSMSText` 업종별(물류 납품 완료 · 택배 배송 완료 · 학원·공공 그대로).
+    · 측정 도구 `pw262/real90t.mjs`(돌림판 밖 · Auth·Firestore 에뮬레이터 + gstatic · 장면 TA·TB·D1·OW·MS·TA2·KS·LO).
   - ★★ **기기 번호는 「저장한 뒤 다시 읽어」 확인한다 — 못 하면 로그인을 막는다** (v322 · 78-A2).
     `driverDeviceId()` 는 `tkd_drvdev` 를 만들어 저장한 **뒤 다시 읽어** 같은지 보고, 다르거나
     없거나 던지면 **`null`** 을 돌려준다. 기사·출석기기 로그인은 `null` 이면 **서버를 아예 안 부르고**
