@@ -62,7 +62,9 @@ console.log('\n════ ④ 앱 동의 문구 · 도움말');
   ck('★ 다시 묻지 않음 — 동의 판 번호·재동의 칸 0 · 서버 동의 판정 0줄', !/consentVer|consentRev|CONSENT_VER/.test(APP) && READ('api/live.js') === OLD('api/live.js'), true);
   ck('  안드로이드 공개 창 글 0줄(앱 배포 전)', READ('android/app/src/main/res/values/strings.xml') === OLD('android/app/src/main/res/values/strings.xml'), true);
   ck('  위치 도움말 8번 「약관 전문: 홈페이지 맨 아래 「위치기반서비스 이용약관」」', /\\n8\. 약관 전문: 홈페이지 맨 아래 「위치기반서비스 이용약관」/.test(APP), true);
-  ck('  APP_VERSION = version.json = 382', ((/const APP_VERSION = (\d+);/.exec(APP) || [])[1]) + '/' + JSON.parse(READ('version.json')).version, '382/382');
+  /* ★ 90-R: 판 번호는 **그 회차 커밋**(v382)으로 잰다 — 작업트리로 재면 다음 회차(v383)에 거짓으로 깨진다(CLAUDE.md 검사 묶음 규칙) */
+  const TR = require('./thisref.js'), R382 = TR.thisRef(382);
+  ck('  APP_VERSION = version.json = 382 (v382 커밋)', ((/const APP_VERSION = (\d+);/.exec(TR.srcAt(R382)) || [])[1]) + '/' + JSON.parse(TR.srcAt(R382, 'version.json')).version, '382/382');
 }
 console.log('\n════ ⑤ 덧붙임 — 마스터 「📍 위치 확인자료」 업체 고르기');
 {

@@ -734,7 +734,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 382;
+const APP_VERSION = 383;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -11007,7 +11007,8 @@ async function liveStart(leg){
   /* ★ 77-G3: ⚙ 에서 동의를 거둔 사람은 **다시 묻지 않는다** — 위치만 안 올린다(출발 알림은 위치 없는 판 · 다시 켜기는 ⚙ 다시 동의) */
   if(r.body && r.body.why==='revoked') return false;
   if(r.body && r.body.why==='consent'){
-    if(!confirm(LIVE_CONSENT_MSG)) return false;            /* 동의 안 하면 위치만 안 올린다(알림은 77-D 가 위치 없는 판으로) */
+    var _ans = confirm(LIVE_CONSENT_MSG); _liveAskEnd = Date.now();   /* ★ 90-R: 답한 때 — confirm 동안은 타이머가 멈추므로 출발 알림 기다림(20초)은 여기서부터 센다 */
+    if(!_ans) return false;            /* 동의 안 하면 위치만 안 올린다(알림은 77-D 가 위치 없는 판으로) */
     body.consent = true; r = await liveApi(body, true);
   }
   if(!r.body || !r.body.ok || !r.body.key) return false;
@@ -11058,6 +11059,19 @@ function livePos(pos){
    `DEPART_AUTO_MIN` = 서버 `lib/depart-core.js` 같은 값(묶음이 맞댄다).
    ★ 로그아웃 짝: 새 함수 둘(`liveAutoDep`·`liveAutoToast`) · 새 전역·기기 칸·리스너·타이머 0(운행 문서 칸은 운행이 닫히면 같이 사라짐). */
 var DEPART_AUTO_MIN = 5;
+var DEPART_WAIT_MS = 20000;   /* ★ 90-R: 출발 알림 — 위치 동의(liveStart)를 기다리는 상한(누른 때 · 동의 창에 답한 때부터 각각) */
+var _liveAskEnd = 0;           /* ★ 90-R: 위치 동의 창에 마지막으로 답한 때(메모리 · 로그아웃은 새로 받기가 비운다) */
+/* ★ 90-R: liveStart 가 끝날 때까지 기다리되, 동의 창을 뺀 시간이 상한을 넘으면 그만 기다린다 —
+   네이티브 confirm 은 그동안 타이머를 멈추므로 「창에 답한 때」(_liveAskEnd)부터 다시 센다(안 그러면 20초 넘게 고민한 기사의 첫 곳이 다시 동의 요청과 겨룬다 · 재현). */
+async function departWaitLive(lp, t0){
+  var done = false; lp.then(function(){ done = true; }, function(){ done = true; });
+  while(!done){
+    var left = Math.max(t0, _liveAskEnd) + DEPART_WAIT_MS - Date.now();
+    if(left <= 0) return 'late';
+    await Promise.race([ lp.catch(function(){}), new Promise(function(r){ setTimeout(r, Math.min(left, 1000)); }) ]);
+  }
+  return 'done';
+}
 function departAutoBiz(){ var b=getBizType(); return b==='academy' || b==='public'; }
 function liveAutoDep(ord, sent){
   var L = _live; if(!L || !departAutoBiz()) return;
@@ -11294,10 +11308,17 @@ function sendDepartNotify(_okd){
   rec.sent = (rec.sent||[]).concat(ids); all[slot] = rec; saveDepartChainLocal(all);
   try{ saveCarState(); }catch(e){}
   _departAt = Date.now(); etaRecalc();
-  Promise.resolve(liveStart(liveLeg())).then(function(ok){ if(ok){ liveReroute(); liveAutoDep(rec.ord, rec.sent); } }).catch(function(){});   /* ★ 90-P: 학원·공공 도착 5분 전 자동 */   /* ★ 90-O: 도로 선을 차 위치에서 다시 받기(서버 · 실패면 종전 선) */
+  /* ★★ 90-R(v383): **동의(liveStart)를 먼저 끝내고** 첫 곳을 보낸다 — 전에는 기다리지 않아 처음 동의하는 기사의 첫 곳이 늘 위치 없는 판(문자)이었다(결과_90R0 재현).
+     기다림은 위치를 올릴 수 있을 때만(`liveCan()` — 위치 꺼진 업체·관리자 화면은 그 자리에서 보낸다) · 상한 `DEPART_WAIT_MS`(넘으면 보내고 위치는 늦게 붙어도 이어 감) ·
+     거짓(취소·철회·불가)이어도 **보내기는 막지 않는다**(위치 없는 판 — 종전 그대로).
+     ★ 로그아웃 짝: 새 전역 둘(상수 `DEPART_WAIT_MS` · 메모리 `_liveAskEnd` — 새로 받기가 비움) · 타이머는 이 한 번의 기다림뿐(끝나면 저절로 사라짐) · 기기 칸·리스너 0. */
+  var _waitLive = liveCan(), _t0 = Date.now();
+  var _lp = Promise.resolve(liveStart(liveLeg()));
+  _lp.then(function(ok){ if(ok){ liveReroute(); liveAutoDep(rec.ord, rec.sent); } }).catch(function(){});   /* ★ 90-P: 학원·공공 도착 5분 전 자동 */   /* ★ 90-O: 도로 선을 차 위치에서 다시 받기(서버 · 실패면 종전 선) */
   var leg = liveLeg(), sum, err = '';
-  showToast('📩 출발 알림을 보내는 중…');
   (async function(){
+    if(_waitLive){ try{ await departWaitLive(_lp, _t0); }catch(e){} }
+    showToast('📩 출발 알림을 보내는 중…');
     sum = await departSend(ids, leg, currentCarId); err = sum.err;
     if(leg==='drop' && (sum.sent + sum.already) > 0) dropWatchMark(dropPendCar(), 'depart');   /* ★ 85-B: 띠 기준 */
     var line = '보냄 '+fmtNum(sum.sent)+' · 이미 받음 '+fmtNum(sum.already)+' · 번호 없음 '+fmtNum(sum.nophone)+' · 실패 '+fmtNum(sum.failed);

@@ -270,6 +270,10 @@
       앱 단추 → 첫 곳 + `liveAutoDep` → `api/live action:'autodep'`(열쇠 · 학원·공공만) → 운행 문서 `adep{day,ids}`·`asent` ·
       push 가 `autoDue`(운행 문서 eta 로 · 읽기 0 · 5분 = `DEPART_AUTO_MIN` 앱·서버 같은 값)로 고르고 asent 에 먼저 적은 뒤 끝난 곳 빼고 보냄 → 응답 `auto`(정말 나간 아이디) → 앱 토스트 ·
       도착 예정 없음·위치 꺼짐·멈춤·운행 없음이면 90-M 완료 때 그대로(겹침은 서버 「한 분 하루 1회」가 막음) · 묶음 `live90p.mjs`.
+    ★★ **90-R(v383 · 결과_90R0 재현): 출발 알림은 위치 동의(liveStart)가 끝난 뒤 첫 곳을 보낸다** — 전에는 기다리지 않아 처음 동의하는 기사의 첫 곳이 **늘 위치 없는 판(문자)**이었다
+      (depart 요청이 start 와 1ms 차이로 서버 도착 · 동의는 두 번째 start 에서만 적힘). `departWaitLive` — `liveCan()` 일 때만 기다림 · 상한 `DEPART_WAIT_MS` 20초 ·
+      ★ 네이티브 confirm 동안은 **타이머가 멈춘다** → 상한은 「누른 때」와 「동의 창에 답한 때(`_liveAskEnd`)」 중 늦은 쪽부터 센다(안 그러면 20초 넘게 고민한 기사의 첫 곳이 다시 동의와 겨룬다 · 재현) ·
+      취소·철회·불가여도 보내기는 막지 않음(위치 없는 판) · 위치 꺼진 업체·관리자 화면은 그 자리에서 보냄 · 재현 도구는 저장소 밖(에뮬레이터 + 진짜 api 셋 + 진짜 index.html).
     · 완료 시각: carState 에 `delivAt`·`dropAt`(HH:MM · 날짜 칸 옆) → `view doneAt`.
     · 기사 카드 📞·📞²·💬·곧도착은 `LIVE_APP_ON` 이 켜질 때만 숨긴다(꺼진 동안 그대로).
     · ★ 묶음 헬퍼 둘(`sendenv`·`drvenv`)이 `lib/live-core.js` 를 **괄호 안에 가둬** 붙인다(이름 겹침) · `sendenv` 에 `where`·`limit`·`delete`
