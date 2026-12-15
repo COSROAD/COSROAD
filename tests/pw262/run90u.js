@@ -37,7 +37,7 @@ async function boot(b, c, mode) {
     window.__tmap = []; window.__toasts = []; window.__alerts = []; window.__confirms = 0; window.__chain = [];
     new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((nd) => { if (nd.tagName === 'IFRAME' && /^tmap:/.test(nd.src)) window.__tmap.push(nd.src); }))).observe(document.body, { childList: true });
     window.sendMsgApi = async function () { return { ok: true, code: 0, sent: 1 }; };
-    window.showToast = function (t) { window.__toasts.push(String(t)); };
+    window.__realToast = window.showToast; window.showToast = function (t) { window.__toasts.push(String(t)); };
     window.alert = function (t) { window.__alerts.push(String(t)); };
     window.confirm = function () { window.__confirms++; return false; };
     const dcn = window.departChainNext; window.departChainNext = function (id, leg) { window.__chain.push(id + ':' + leg); };
@@ -90,6 +90,29 @@ const ids = (u) => { const q = decodeURIComponent(u); const out = []; const g = 
       const { ctx, p } = await boot(b, c, 'driver');
       const t = await p.evaluate((fn) => { currentDay = ['일','월','화','수','목','금','토'][(new Date().getDay() + 1) % 7]; window[fn](1); return window.__tmap.length; }, c.done);
       say(t === 0, tag + '  다른 요일 보기 → 막힘 · T맵 0', t);
+      await ctx.close();
+    }
+  }
+  /* ★ 90-U2(v387): 앱(liveNative) → 바로 · 웹 + 위치 공유 중 → 띠 단추(누르면 연다) · 웹 + 위치 없음 → 바로 — 업종 넷 */
+  console.log('════ 90-U2 — 앱 · 웹+위치 공유 중 · 웹+위치 없음 × 4업종');
+  for (const c of [CASES[0], CASES[2], CASES[3], CASES[4]]) {
+    const tag = (c.biz + '·' + c.drive).padEnd(17) + ' ';
+    for (const mode of ['app', 'webLive', 'web']) {
+      const { ctx, p } = await boot(b, c, 'driver');
+      const r = await p.evaluate(async ({ fn, mode }) => {
+        window.showToast = window.__realToast;   /* ★ 90-U2: 띠는 showToast(action) 한 벌로 그린다 — 진짜를 쓴다 */
+        if (mode === 'app') { window.CosroadNative = { startLive() {}, stopLive() {}, liveStatus() { return '{}'; } }; }
+        if (mode !== 'web') { _live = { org: 'x', carId: 'car1', key: 'k', leg: 'pick' }; }
+        window[fn](1);
+        await new Promise((res) => setTimeout(res, 120));
+        const ask = document.getElementById('tmap-ask');
+        const out = { tmap: window.__tmap.length, ask: ask ? ask.textContent : '' };
+        if (ask) { ask.querySelector('button').click(); await new Promise((res) => setTimeout(res, 120)); out.afterTap = window.__tmap.length; out.askGone = !document.getElementById('tmap-ask'); }
+        return out;
+      }, { fn: c.done, mode });
+      if (mode === 'web') say(r.tmap === 1 && !r.ask, tag + '  웹 + 위치 없음 → 종전대로 바로 T맵', JSON.stringify(r));
+      if (mode === 'app') say(r.tmap === 1 && !r.ask, tag + '★ 앱(liveNative) + 위치 공유 중 → 바로 T맵', JSON.stringify(r));
+      if (mode === 'webLive') say(r.tmap === 0 && r.ask === '🧭 T맵 열기 — 여는 동안 위치 공유가 멈춰요(코스로드 앱에서는 계속돼요)' && r.afterTap === 1 && r.askGone, tag + '★ 웹 + 위치 공유 중 → 저절로 0 · 띠 단추 · 누르면 T맵', JSON.stringify(r));
       await ctx.close();
     }
   }
