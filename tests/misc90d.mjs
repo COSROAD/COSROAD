@@ -205,7 +205,10 @@ console.log(NL + '════ ③ 안 쓰는 알림톡 템플릿 UI_7310·UJ_49
 console.log(NL + '════ ① 자정 넘김 — 소스(크롬은 pw262/run90d.js)');
 {
   ck('★ 90-B 확인 길에 얹음 — 보일 때 · 30분 · 누른 뒤', /if\(document\.visibilityState === 'visible'\)\{ try\{ dayRollCheck\(\); \}catch\(e\)\{\} \}/.test(APP) && /verCheck\('timer'\); \} \}, VER_CHECK_MS\)/.test(APP) && /setTimeout\(function\(\)\{ try\{ dayRollCheck\(\); \}catch\(e\)\{\} \}, 400\)/.test(APP), true);
-  ck('  새 타이머 0(setInterval 수 = 90-B 와 같음)', (APP.match(/setInterval\(/g) || []).length, (LF(execSync('git show 0a27d91:index.html', { cwd: COS_ROOT, maxBuffer: 64 * 1024 * 1024 }).toString()).match(/setInterval\(/g) || []).length);   /* v364(77-H) 커밋 글과 맞댐 */
+  /* ★ 90-U2: 「90-D 가 새 타이머를 안 만들었다」는 **그 회차 약속**이라 90-D 커밋(v365) 글로 잰다 — 작업트리로 재면 뒷 회차 타이머(90-U2 도착 예정 5분)에 거짓으로 깨진다 */
+  const _r365 = (execSync('git -C ' + COS_ROOT + ' log --format=%H%x09%s -400').toString().split(NL).find((x) => /\(v365\)\s*$/.test(x)) || '').split('\t')[0];
+  const _app365 = _r365 ? LF(execSync('git show ' + _r365 + ':index.html', { cwd: COS_ROOT, maxBuffer: 64 * 1024 * 1024 }).toString()) : APP;
+  ck('  새 타이머 0(setInterval 수 = 90-B 와 같음 · v365 커밋)', (_app365.match(/setInterval\(/g) || []).length, (LF(execSync('git show 0a27d91:index.html', { cwd: COS_ROOT, maxBuffer: 64 * 1024 * 1024 }).toString()).match(/setInterval\(/g) || []).length);   /* v364(77-H) 커밋 글과 맞댐 */
   const roll = APP.slice(APP.indexOf('function dayRollApply('), APP.indexOf('function dayRollCheck('));
   ck('★ 옮기는 자리 = 요일·날짜 넷·연월 넷·탑승 토글·머리줄', ['currentDay', 'driverAttViewDate', 'deliverySelDate', 'attViewDate', 'invoiceDate', 'attCalYear', 'payViewYear', 'logiPayYear', 'invListYear', 'rideRollover(members)', 'todayHeadText()'].every((k) => roll.indexOf(k) >= 0), true);
   ck('  미루는 때 넷(입력·창·저장·운행)', /liveEditing\(\)/.test(APP.slice(APP.indexOf('function dayRollOk('), APP.indexOf('function dayRollApply('))) && /verDriving\(\)/.test(APP.slice(APP.indexOf('function dayRollOk('), APP.indexOf('function dayRollApply('))), true);
