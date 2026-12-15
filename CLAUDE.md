@@ -726,6 +726,9 @@
     ★ Firebase `getAuth()` 는 이미 indexedDB → localStorage → sessionStorage 차례로 「되는 첫 저장소」를 쓴다(공식 custom-dependencies·Dependencies 문서) → 저장소 대안을 따로 넣지 않았다.
     ★ 사장님 할 일: 저장소 Settings → Pages → **Enforce HTTPS** 켜기(깃허브 공식: http 요청을 https 로 넘김) — 앱의 넘김 줄은 그 받침이다.
     ★ 시험: 크롬이 `https://cosroad.com` 을 내 파일로 받게(route) + host-resolver 로 http 화면 — **진짜 보안 맥락/아님**을 둘 다 만든다(`pw262/run90e.js`).
+  - ★★ **90-S(v384 · 사장님 12-15 12:42): 앱 안 화면(카카오톡 등)이면 로그인 화면에 「크롬으로 열기」 띠** — 기기 묶기는 그대로(인앱에서 로그인하면 그 인앱에 묶인다) → 처음부터 크롬으로 열게 돕는다.
+    `#inapp-band`(로그인 고르기 칸 위 · 로그인 뒤엔 화면째 숨음) · `inappBandSync`(isInAppBrowser && !isNativeApp) · **자동 이동 0**(단추만) · 주소 = 지금 주소 그대로 ·
+    카카오톡 `kakaotalk://web/openExternal?url=` · 안드로이드 다른 앱 = 크롬 intent(+fallback) · 아이폰 다른 앱 = 안내 줄(⋯ → Safari로 열기) · 홈·공유 화면·서버 0 · 묶음 `pw262/run90s.js`.
   - ★★ **기기 번호는 「저장한 뒤 다시 읽어」 확인한다 — 못 하면 로그인을 막는다** (v322 · 78-A2).
     `driverDeviceId()` 는 `tkd_drvdev` 를 만들어 저장한 **뒤 다시 읽어** 같은지 보고, 다르거나
     없거나 던지면 **`null`** 을 돌려준다. 기사·출석기기 로그인은 `null` 이면 **서버를 아예 안 부르고**
@@ -1356,7 +1359,7 @@ C. **오류 수정**: 오류 원문(로그·스크린샷) 확보가 먼저다. �
   **새 회차 묶음도 거기에** 넣고 돌림판(`tests/runall275.sh`
   ·`tests/rulestest/runall41.sh`·`tests/pw262/runall41.sh`)에 **적는다.**
   · **돌지 않는 묶음은 통과도 실패도 아니다** — 회귀를 돌릴 때 **돌림판 끝줄의 「돈 묶음 수」를
-    먼저 본다**(기대: 스텁 **148** · 에뮬레이터 **36** · 크롬 **103**). 통과율부터 보지 말 것.
+    먼저 본다**(기대: 스텁 **148** · 에뮬레이터 **36** · 크롬 **104**). 통과율부터 보지 말 것.
   · **묶음이 아닌 것은 돌림판에 적지 않는다** — 공용 헬퍼(`env246`·`detect`·`qa252`·`drvenv`·`thisref`
     ·`sendenv`·`otpenv`·`env261`) · 측정 도구(`pw262/run262.js`) · 씨앗 자료.
     통과 문구를 내지 않는 것은 묶음이 아니다(41에서 「문제 1건」으로 잡혔다).
