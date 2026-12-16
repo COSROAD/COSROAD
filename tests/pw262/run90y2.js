@@ -49,7 +49,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   say(SRC.indexOf('https://www.tmap.co.kr') < 0 && !/(open|href)[^\n]*tmap\.co\.kr/.test(SRC), '★ tmap.co.kr(404) 주소로 여는 곳 0 (주석 언급만)', (SRC.match(/tmap\.co\.kr/g) || []).length + '곳 언급');
   const ot = SRC.slice(SRC.indexOf('function openTmap('), SRC.indexOf('function tmapGoDest('));
   say(ot.length > 100 && !/createElement\('iframe'\)/.test(ot) && !/confirm\(/.test(ot), '★ openTmap·tmapLaunch 에 숨은 iframe 0 · confirm 0', ot.length);
-  say(/const APP_VERSION = 391;/.test(SRC) && /"version"\s*:\s*391/.test(fs.readFileSync(COS_ROOT + '/version.json', 'utf8')), '  판 391 (APP_VERSION = version.json)');
+  { const TR = require('../thisref.js'), R = TR.thisRef(391);   /* 그 회차(v391)의 약속 — 커밋 글로 잰다 */
+    say(/const APP_VERSION = 391;/.test(String(TR.srcAt(R) || '')) && /"version"\s*:\s*391/.test(String(TR.srcAt(R, 'version.json') || '')), '  판 391 (APP_VERSION = version.json · v391 커밋)'); }
   say(/3-2\. <b>T맵이 폰에 없으면<\/b>/.test(SRC), '  문답 「T맵 5곳씩 이어가기」 3-2 (T맵 없으면 설치)');
 
   console.log('════ ② 웹(안드로이드 크롬) — 누름 안 주소 이동 · 두 번 막기 · 안 열림 띠');

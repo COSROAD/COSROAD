@@ -190,7 +190,7 @@ const seed = `(function(){
       try { document.getElementById('helper-chat').style.display = 'none'; } catch (e) {}
       currentMode = 'admin'; currentDay = td; driveLeg = 'dropoff';
       currentCarId = 'car1'; currentCourseId = 'c1';
-      optimizedOrder = null; switchTab('drive'); renderDrive();
+      optimizedOrder = null; switchTab('drive'); if (typeof _cardFold === 'object') { _cardFold.done = true; _cardFold.off = true; } /* 91-A: 완료·뺀 카드는 접힘 — 펼쳐서 잰다 */ renderDrive();
       await new Promise((x) => setTimeout(x, 200));
       const host = document.getElementById('app-content');
       const cs = getComputedStyle(document.body);

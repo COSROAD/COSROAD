@@ -111,7 +111,7 @@ const seed = `(function(){
     const r = await p.evaluate(async (a) => {
       const draw = (day) => { currentDay = day; driveLeg = 'pickup';
         currentCarId = 'car1'; currentCourseId = 'c1';
-        optimizedOrder = null; switchTab('drive'); renderDrive(); };
+        optimizedOrder = null; switchTab('drive'); if (typeof _cardFold === 'object') { _cardFold.done = true; _cardFold.off = true; } /* 91-A: 완료·뺀 카드는 접힘 — 펼쳐서 잰다 */ renderDrive(); };
       /* 다른 요일에서 눌러 본다 */
       draw(a.other);
       await new Promise((x) => setTimeout(x, 200));
@@ -226,7 +226,7 @@ const seed = `(function(){
   {
     const r = await p.evaluate(async (td) => {
       currentDay = td; driveLeg = 'pickup'; currentCarId = 'car1'; currentCourseId = 'c1';
-      optimizedOrder = null; switchTab('drive'); renderDrive();
+      optimizedOrder = null; switchTab('drive'); if (typeof _cardFold === 'object') { _cardFold.done = true; _cardFold.off = true; } /* 91-A: 완료·뺀 카드는 접힘 — 펼쳐서 잰다 */ renderDrive();
       await new Promise((x) => setTimeout(x, 250));
       const host = document.getElementById('app-content');
       const cards = Array.from(host.querySelectorAll('.student-card')).map((c) => ({
@@ -292,7 +292,7 @@ const seed = `(function(){
       const o = loadOrgSettings() || {}; o.bizType = a.bz; saveOrgSettings(o);
       currentMode = 'admin'; currentDay = a.other; driveLeg = 'pickup';
       currentCarId = 'car1'; currentCourseId = 'c1';
-      optimizedOrder = null; switchTab('drive'); renderDrive();
+      optimizedOrder = null; switchTab('drive'); if (typeof _cardFold === 'object') { _cardFold.done = true; _cardFold.off = true; } /* 91-A: 완료·뺀 카드는 접힘 — 펼쳐서 잰다 */ renderDrive();
       await new Promise((x) => setTimeout(x, 220));
       window.__writes = []; window.__toasts = [];
       const before = JSON.stringify(loadRideState());
@@ -314,7 +314,7 @@ const seed = `(function(){
     const r = await p.evaluate(async (td) => {
       currentMode = 'admin'; currentDay = td; driveLeg = 'pickup';
       currentCarId = 'car1'; currentCourseId = 'c1';
-      optimizedOrder = null; switchTab('drive'); renderDrive();
+      optimizedOrder = null; switchTab('drive'); if (typeof _cardFold === 'object') { _cardFold.done = true; _cardFold.off = true; } /* 91-A: 완료·뺀 카드는 접힘 — 펼쳐서 잰다 */ renderDrive();
       await new Promise((x) => setTimeout(x, 200));
       const host = document.getElementById('app-content');
       return { cards: host.querySelectorAll('.student-card').length,

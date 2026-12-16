@@ -42,7 +42,7 @@ async function boot(b, c, mode) {
     window.confirm = function () { window.__confirms++; return false; };
     const dcn = window.departChainNext; window.departChainNext = function (id, leg) { window.__chain.push(id + ':' + leg); };
     window.saveCarState = function () { return Promise.resolve(true); };
-    window.__rd = window.renderDrive; window.renderDrive = function () {};   /* 운행 화면 다시 그리기는 카드 검사에서만 진짜로 */
+    if (typeof _cardFold === 'object') { _cardFold.done = true; _cardFold.off = true; } /* 91-A: 완료·뺀 카드는 접힘 — 펼쳐서 잰다 */ window.__rd = window.renderDrive; window.renderDrive = function () {};   /* 운행 화면 다시 그리기는 카드 검사에서만 진짜로 */
     try { ['tkd_delivery_done_', 'tkd_dropoff_done_', 'tkd_pick_at_'].forEach((k) => localStorage.removeItem(k + getFbOrgId())); } catch (e) {}
   }, { c, mode });
   return { ctx, p };

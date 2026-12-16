@@ -743,7 +743,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 391;
+const APP_VERSION = 392;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8191,9 +8191,9 @@ var HELP_QA=[
   {role:'all', keys:['최적화','코스','경로','순서','순서정하기','경유지'], t:'코스 최적화',
    a:'1. 운행 화면 → 「🔀 최적화」\n2. T맵 실시간 교통을 반영해 최적 순서로 정렬돼요\n3. <b>위치(좌표)가 없는 지점</b>은 카드에 <b>「⚠ 위치 확인 필요」</b>로 보여요 (v326) — 그분은 최적화·T맵 안내에서 <b>빠지고</b> 「위치가 없는 N명은 빼고 계산해요」라고 알려 드려요\n4. 그 지점은 «회원» 수정 → 주소 「📍 검색」으로 위치를 잡아 주세요. <b>기관 좌표로 대신 넣지 않아요</b> — 엉뚱한 곳으로 안내되면 더 위험하니까요\n5. 요일별 장소를 쓰는 분은 <b>그 요일 장소의 위치</b>를 봐요 (고른 요일 기준)\n6. <b>순서를 직접 정할 수도 있어요</b> (90-I) — 순서 목록 머리의 「✏ 순서 정하기」 → 줄마다 ▲▼ 로 옮기고 「저장」 · 관리자·기사·동승 도우미 모두 같은 단추예요\n7. 저장하면 「📌 직접 정한 순서」가 붙고 카드·T맵 길안내도 그 순서를 따라요 · 차량·코스·요일·픽업/하차마다 따로 저장되고 <b>지울 때까지 그대로</b>예요 (날이 바뀌어도)\n8. 정한 순서가 있으면 아래 단추가 「🔀 도착 예정 셈」으로 바뀌어요 — 순서는 그대로 두고 T맵으로 도착 예정만 셈해요\n9. 그날 빠진 곳은 건너뛰고, 새로 생긴 곳은 끝에 붙어요 · 다시 자동으로 하려면 「↺ 자동 순서로」\n10. <b>맨 앞·맨 끝만 고정할 수도 있어요</b> (90-J) — 「✏ 순서 정하기」 위 고르기에서 「앞·끝만 고정」 → 줄마다 [맨 앞] [맨 끝] 을 눌러 고르고 「저장」 · 「🔀 최적화」가 맨 앞 → (나머지 자동) → 맨 끝 순서로 정해요\n11. 고정과 직접 순서는 함께 쓰지 않아요 — 하나를 저장하면 다른 하나는 지워져요 · 그날 고정한 곳이 빠졌거나 끝났으면 그 고정만 건너뛰어요\n12. 정한 순서·고정이 있으면 «학부모» 위치 화면의 번호도 그 차례를 따라요'},
   {role:'all', keys:['티맵','tmap','5곳','출발','내비'], t:'T맵 5곳씩 이어가기',
-   a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
+   a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n3-3. 운행 카드는 <b>셋으로</b> 나뉘어요 — 남은 곳(번호 1부터 · 위 순서 목록과 같은 차례) · <b>✅ 완료 n곳</b>(접힘 · 누르면 펼침 · 완료 시각) · <b>⏸ 오늘 뺀 곳 n곳</b>(토글 끔·결석 · 접힘 · 「↩ 다시 넣기」) — 차량 칸 머리에 「남은 · 완료 · 뺀」 수가 보여요 (91-A)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
   {role:'all', keys:['공유','위치공유','카톡공유','출발알림','픽업출발','귀가출발','납품출발','배송출발'], t:'출발 알림 보내기 (옛 「📍 공유」)',
-   a:'1. 운행 화면 아래 줄 맨 왼쪽 단추 — 이름이 <b>업종·단계에 따라</b> 달라요: 픽업 「🚐 픽업 출발 알림」 · 하원 「🏠 귀가 출발 알림」 · 물류 「📦 납품 출발 알림」 · 택배 「🚚 배송 출발 알림」 (폰이 좁으면 「알림」이 빠져요). 누르면 지금은 <b>「🚐 운행 안내」</b> 창이 열려요 (실시간 위치가 켜지면 그 이름의 「… 보내기」 창이 되고, 단추가 <b>카톡 노란색</b>으로 바뀌어요 — 노란색은 누르면 카톡이 실제로 나갈 때만이에요)\n1-1. <b>학원·공공 하원 단계의 「🏠 귀가 출발 알림」은 지금부터 열려요</b> (85-A) — 카톡 노란색이고, 창 안 「📩 귀가 출발 알림 보내기 (○명)」를 누르면 그날 <b>차량을 타는 «회원»</b> «학부모»께 귀가 알림톡이 <b>첫 곳부터 차례로</b> 가요 — 누를 때 첫 곳, 나머지는 <b>그 곳 도착 5분 전에 자동으로</b>(위치가 켜져 있고 도착 예정이 있을 때 · 아니면 「🏠 하차완료」를 누를 때마다 다음 곳 · 90-P · 위치 링크는 실시간 위치가 켜지면 붙어요)\n2. 차량·요일·반·출발 시각·도착 예정이 보이고, 오늘 그 차 «회원» 수가 함께 나와요\n3. <b>«회원» 이름·주소는 «학부모»에게 보이지 않아요</b> — 전에는 오늘 타는 아이 <b>전원의 이름과 집 주소</b>가 글에 들어가 있었어요 (받는 분이 남의 집 주소를 보게 돼서 없앴어요)\n4. 전에 있던 「📋 복사」·「📱 문자 보내기」는 없앴어요 — 문자는 <b>첫 «학부모» 한 명에게만</b> 그 목록을 보내는 것이어서요\n5. 창 안의 <b>「📩 … 출발 알림 보내기」</b>는 <b>실시간 위치가 켜지면</b> 열려요 — 그때는 「○명에게 보낼까요?」를 확인하면 오늘 차례의 <b>첫 곳</b>에 먼저 가고, 나머지는 <b>완료를 누를 때마다 다음 곳</b>에 차례로 가요(같은 장소 여럿이면 함께 · 건너뛴 곳은 건너뜀 · 단추를 누른 날만) — <b>학원·공공</b>은 나머지 곳이 <b>도착 5분 전에 자동으로</b> 가요(도착 예정이 없으면 완료 때 · 90-P) · <b>한 분에게 하루 한 번만</b> 가요 (받는 번호·횟수는 서버가 정해요 · 90-M)\n5-1. 위치가 켜진 뒤 보내면 「보냄 · 이미 받음 · 번호 없음 · 실패」 수가 떠요 — <b>이미 받음</b>은 오늘 벌써 보낸 분이에요(하원 단계라면 하원 PIN 귀가 알림을 받은 분도 포함)\n5-2. 실시간 위치는 <b>업체별로 차례로</b> 켜요 (77-G) — 아직 안 켜진 업체에는 <b>픽업·납품·배송 출발</b> 단추가 <b>없어요</b> — 하원 「🏠 귀가 출발 알림」(1-1)·하원 PIN 귀가 알림(차량 안 타는 분)·출석 알림·하차 알림은 그대로 나가요\n5-3. 켜진 업체에서 보내면 «학부모» 화면에 <b>지도·🚐·그날 노선 선·들르는 곳 번호(N곳 중 K번째 · 앞에 M곳)</b>가 보여요 — 다른 집은 <b>번호만</b>(이름·주소 0)이에요 · 도로 선은 <b>출발 알림을 누를 때 차 위치에서 남은 곳까지</b> 다시 받고, 차가 그 길에서 300m 넘게 벗어나면 저절로 다시 받아요(차량당 하루 10번까지 · 90-O)\n6. 「🗺 네이버지도」·「🗺 T맵으로 경로 확인」은 그대로예요 — <b>기사님 길찾기</b>용이에요 (아래 「T맵 출발 →」는 경유지까지 넣어 띄우는 다른 단추예요)\n7. 실시간 위치는 업체별로 차례로 켜요 (77-G) — 켜지면 <b>기사·동승 도우미 폰</b>의 위치만 올라가고, «학부모»에게 위치가 갈 때마다 기사 운행 화면 위에 <b>「«학부모» ○건에 위치 제공 · 최근 시각·누구·목적」</b>이 떠요(법에 따른 알림). 관리자 화면에서 운행해도 위치는 올리지 않아요(관리자 기기가 차에 없을 수 있어서요)'},
+   a:'1. 운행 화면 아래 줄 맨 왼쪽 단추 — 이름이 <b>업종·단계에 따라</b> 달라요: 픽업 「🚐 픽업 출발 알림」 · 하원 「🏠 귀가 출발 알림」 · 물류 「📦 납품 출발 알림」 · 택배 「🚚 배송 출발 알림」 (폰이 좁으면 「알림」이 빠져요). 누르면 지금은 <b>「🚐 운행 안내」</b> 창이 열려요 (실시간 위치가 켜지면 그 이름의 「… 보내기」 창이 되고, 단추가 <b>카톡 노란색</b>으로 바뀌어요 — 노란색은 누르면 카톡이 실제로 나갈 때만이에요)\n1-1. <b>학원·공공 하원 단계의 「🏠 귀가 출발 알림」은 지금부터 열려요</b> (85-A) — 카톡 노란색이고, 창 안 「📩 귀가 출발 알림 보내기 (○명)」를 누르면 그날 <b>차량을 타는 «회원»</b> «학부모»께 귀가 알림톡이 <b>첫 곳부터 차례로</b> 가요 — 누를 때 첫 곳, 나머지는 <b>그 곳 도착 5분 전에 자동으로</b>(위치가 켜져 있고 도착 예정이 있을 때 · 아니면 「🏠 하차완료」를 누를 때마다 다음 곳 · 90-P · 위치 링크는 실시간 위치가 켜지면 붙어요)\n2. 차량·요일·반·출발 시각·도착 예정이 보이고, 오늘 그 차 «회원» 수가 함께 나와요\n3. <b>«회원» 이름·주소는 «학부모»에게 보이지 않아요</b> — 전에는 오늘 타는 아이 <b>전원의 이름과 집 주소</b>가 글에 들어가 있었어요 (받는 분이 남의 집 주소를 보게 돼서 없앴어요)\n4. 전에 있던 「📋 복사」·「📱 문자 보내기」는 없앴어요 — 문자는 <b>첫 «학부모» 한 명에게만</b> 그 목록을 보내는 것이어서요\n5. 창 안의 <b>「📩 … 출발 알림 보내기」</b>는 <b>실시간 위치가 켜지면</b> 열려요 — 그때는 「○명에게 보낼까요?」를 확인하면 오늘 차례의 <b>첫 곳</b>에 먼저 가고, 나머지는 <b>완료를 누를 때마다 다음 곳</b>에 차례로 가요(같은 장소 여럿이면 함께 · 건너뛴 곳은 건너뜀 · 단추를 누른 날만) — <b>학원·공공</b>은 나머지 곳이 <b>도착 5분 전에 자동으로</b> 가요(도착 예정이 없으면 완료 때 · 90-P) · <b>한 분에게 하루 한 번만</b> 가요 (받는 번호·횟수는 서버가 정해요 · 90-M)\n5-0. 운행 중에 <b>순서를 다시 정하고</b> 단추를 다시 누르면 <b>새 순서의 첫 곳</b>에 가요 — 그 곳이 이미 받았으면 <b>아무에게도 새로 안 보내고</b> 「○○에 이미 출발 알림이 갔어요」가 떠요(다음 곳은 완료 때 · 학원·공공은 도착 5분 전 자동) · 토글로 <b>오늘 뺀 곳</b>에는 출발 알림이 안 가요 (91-A)\n5-1. 위치가 켜진 뒤 보내면 「보냄 · 이미 받음 · 번호 없음 · 실패」 수가 떠요 — <b>이미 받음</b>은 오늘 벌써 보낸 분이에요(하원 단계라면 하원 PIN 귀가 알림을 받은 분도 포함)\n5-2. 실시간 위치는 <b>업체별로 차례로</b> 켜요 (77-G) — 아직 안 켜진 업체에는 <b>픽업·납품·배송 출발</b> 단추가 <b>없어요</b> — 하원 「🏠 귀가 출발 알림」(1-1)·하원 PIN 귀가 알림(차량 안 타는 분)·출석 알림·하차 알림은 그대로 나가요\n5-3. 켜진 업체에서 보내면 «학부모» 화면에 <b>지도·🚐·그날 노선 선·들르는 곳 번호(N곳 중 K번째 · 앞에 M곳)</b>가 보여요 — 다른 집은 <b>번호만</b>(이름·주소 0)이에요 · 도로 선은 <b>출발 알림을 누를 때 차 위치에서 남은 곳까지</b> 다시 받고, 차가 그 길에서 300m 넘게 벗어나면 저절로 다시 받아요(차량당 하루 10번까지 · 90-O)\n6. 「🗺 네이버지도」·「🗺 T맵으로 경로 확인」은 그대로예요 — <b>기사님 길찾기</b>용이에요 (아래 「T맵 출발 →」는 경유지까지 넣어 띄우는 다른 단추예요)\n7. 실시간 위치는 업체별로 차례로 켜요 (77-G) — 켜지면 <b>기사·동승 도우미 폰</b>의 위치만 올라가고, «학부모»에게 위치가 갈 때마다 기사 운행 화면 위에 <b>「«학부모» ○건에 위치 제공 · 최근 시각·누구·목적」</b>이 떠요(법에 따른 알림). 관리자 화면에서 운행해도 위치는 올리지 않아요(관리자 기기가 차에 없을 수 있어서요)'},
   {role:'admin', keys:['명세서','거래명세','명세서수정'], biz:['logistics'], t:'거래명세서 작성',
    a:'1. 물류 → 거래명세서 탭\n2. 날짜·거래처 선택 → 품목 선택(또는 바코드 스캔)\n2-1. 거래처·품목 칸은 <b>글자를 치면 걸러져요</b> (86-A) — 거래처는 이름·전화·사업자번호, 품목은 이름·규격·바코드로 찾고, 첫 글자 자음(ㄱㄴㄷ)만 쳐도 돼요. 칸을 누르면 전체 목록이 펼쳐지고, 「찾는 항목이 없어요」가 뜨면 글자를 지워 보세요\n3. 품목을 고르면 명세서 종류에 맞는 단가만 자동으로 들어와요 — 매입은 「입고가」, 매출은 「출고가」 (0원이면 단가는 비어 있어요)\n4. 「💾 저장」 → 목록에서 「📄 보기 · 인쇄 · 💬 카톡」(매출)과 「🧾 영수증」\n5. 저장 목록 위 「날짜로 보기」 달력을 열면 날짜마다 거래처·매출/매입·금액이 색으로 표시되고, 날짜를 누르면 그날 명세서만 모아 볼 수 있어요.\n6. 품목이 많으면 인쇄·PDF가 자동으로 여러 장으로 나뉘어요 (합계는 마지막 장에).\n7. 고치려면 목록의 「✏ 날짜·품목 수정」 — 위 작성 칸으로 불러와 맨 위에 「✏ 수정 중」 띠가 떠요. <b>거래일자·거래처·구분·품목 모두</b> 고칠 수 있고, 다 고친 뒤 「✏ 수정 저장」(그만두려면 띠의 「수정 취소」). «알림장»·차계부 기록 「수정」도 같은 띠가 떠요.'},
   {role:'admin', keys:['영수증','감열','프린터','rawbt','구매'], biz:['logistics'], t:'영수증 인쇄 (감열 프린터)',
@@ -10380,6 +10380,35 @@ function helperBarHtml(car){
        + 'border-radius:12px;font-size:13px;font-weight:700;color:#3538CD;">🧑‍🤝‍🧑 동승 도우미'
        + (nm ? ' · ' + escapeMasterHtml(nm) : '') + '</div>';
 }
+/* ══ ★★ 91-A 덧붙임(사장님 12-16 15:04 「정리 구분이 필요해 보인다」): 운행 카드·순서 목록을 **셋으로** — 4업종 공통 ══
+   · 남은 곳(번호 1부터 · 순서 목록과 같은 차례) / ✅ 완료 n곳(접힘 · 완료 시각) / ⏸ 오늘 뺀 곳 n곳(접힘 · 「↩ 다시 넣기」) · 머리 「남은 · 완료 · 뺀」.
+   · 판정 한 벌 `cardGroup(s)` — 물류·택배: 납품·배송완료 기록 → 완료 · 토글 끔 → 뺀 / 하원: 하차완료 기록 → 완료 · 하원 토글 끔 → 뺀 /
+     등원: 토글 끔 + 그날 「✅ 픽업완료」 시각(90-U) → 완료 · 시각 없이 끔 → 뺀(결석 등) · 그 밖 → 남은 곳.
+   ★ 로그아웃 짝: 메모리 전역 하나(`_cardFold` — 접힘 상태 · 새로 받기가 비운다) · 기기 칸·리스너·타이머 0 */
+var _cardFold = { done:false, off:false };   /* 펼쳤나(기본 접힘) */
+function cardGroup(s){
+  if(isLogiBiz()) return isDeliveryDoneToday(s.id) ? 'done' : (s.on===false ? 'off' : 'rem');
+  if(isDropLeg()) return isDropoffDoneToday(s.id) ? 'done' : (s.offOn===false ? 'off' : 'rem');
+  if(s.on===false) return pickAtToday(s.id) ? 'done' : 'off';
+  return 'rem';
+}
+function cardDoneHm(id){
+  try{
+    if(isLogiBiz()) return String((loadDeliveryAt()||{})[id]||'');
+    if(isDropLeg()) return String((loadDropoffAt()||{})[id]||'');
+    return pickAtToday(id);
+  }catch(e){ return ''; }
+}
+function cardGroupCount(list){ var c={rem:0,done:0,off:0}; (list||[]).forEach(function(s){ c[cardGroup(s)]++; }); return c; }
+function cardSumLine(c){ return '남은 '+fmtNum(c.rem)+' · 완료 '+fmtNum(c.done)+' · 뺀 '+fmtNum(c.off); }
+function cardFoldToggle(k){ _cardFold[k] = !_cardFold[k]; renderDrive(); }
+function cardFoldHead(k, list){
+  var open = !!_cardFold[k], n = list.length;
+  var names = list.map(function(s){ var t = (k==='done') ? cardDoneHm(s.id) : ''; return escapeMasterHtml(s.name)+(t?' '+t:''); }).join(' · ');
+  var label = (k==='done') ? '✅ 완료 '+fmtNum(n)+'곳' : '⏸ 오늘 뺀 곳 '+fmtNum(n)+'곳';
+  return '<button type="button" class="card-fold" data-fold="'+k+'" onclick="cardFoldToggle(\''+k+'\')" style="display:block;width:100%;text-align:left;margin:10px 0 8px;padding:10px 12px;border-radius:10px;border:1px solid var(--gray-200);background:var(--gray-100);color:var(--gray-600);font-size:13px;font-weight:700;cursor:pointer;">'
+    + (open?'▾ ':'▸ ') + label + '<div style="font-size:11px;font-weight:400;color:var(--gray-400);margin-top:3px;">'+names+'</div></button>';
+}
 function renderDrive(){
   cars=loadCars(); members=loadMembers(); courses=loadCourses();
   try{ shareBtnSync(); }catch(e){}   /* ★ 82-A ①: 단계·요일·차량이 바뀔 때마다 아래 줄 이름·색을 다시 적는다 */
@@ -10440,13 +10469,13 @@ function renderDrive(){
   /* v256 보정2: 기사는 **자기 차량 한 칸만** — 누를 수 없는 이름표다(바꿀 길이 없다) */
   var _carTabs = _lockCar ? cars.filter(function(c){ return c.id===_lockCar; }) : cars;
   _carTabs.forEach(car=>{
-    const cnt=todayM.filter(m=>(_logiDrive||dayCourseOf(m,currentDay)===currentCourseId)&&legCarOf(m)===car.id&&legOn(m)).length;   /* v273 · v326 그날 코스 */
+    const cnt=cardSumLine(cardGroupCount(todayM.filter(m=>(_logiDrive||dayCourseOf(m,currentDay)===currentCourseId)&&legCarOf(m)===car.id).map(legView)));   /* v273 · v326 그날 코스 · ★ 91-A 덧붙임: 남은·완료·뺀 */
     const isActive=car.id===currentCarId;
     if(_lockCar){
-      tabHtml+=`<div style="flex:1;padding:10px;border-radius:10px;background:#ABEFC6;color:#067647;font-size:12px;font-weight:700;text-align:center;">${escapeMasterHtml(car.name)}<br><span style="font-size:10px;font-weight:400;">${cnt}곳</span></div>`;
+      tabHtml+=`<div style="flex:1;padding:10px;border-radius:10px;background:#ABEFC6;color:#067647;font-size:12px;font-weight:700;text-align:center;">${escapeMasterHtml(car.name)}<br><span style="font-size:10px;font-weight:400;">${cnt}</span></div>`;
       return;
     }
-    tabHtml+=`<button onclick="currentCarId='${car.id}';optimizedOrder=null;etaMap={};renderDrive()" style="flex:1;padding:10px;border-radius:10px;border:none;background:${isActive?'#ABEFC6':'var(--gray-100)'};color:${isActive?'#067647':'var(--gray-600)'};font-size:12px;font-weight:700;cursor:pointer;">${car.name}<br><span style="font-size:10px;font-weight:400;">${cnt}곳</span></button>`;
+    tabHtml+=`<button onclick="currentCarId='${car.id}';optimizedOrder=null;etaMap={};renderDrive()" style="flex:1;padding:10px;border-radius:10px;border:none;background:${isActive?'#ABEFC6':'var(--gray-100)'};color:${isActive?'#067647':'var(--gray-600)'};font-size:12px;font-weight:700;cursor:pointer;">${car.name}<br><span style="font-size:10px;font-weight:400;">${cnt}</span></button>`;
   });
   tabHtml += '</div></div>';
   document.getElementById('drive-tabs').innerHTML = tabHtml;
@@ -10533,10 +10562,8 @@ function renderDrive(){
         <div style="font-size:11px;color:var(--gray-400);">${course?.depart||''}</div></div>`;
     }
     /* 완료된 지점은 ✓ 취소선으로 남겨 진행 상황이 보이게 (T맵 5곳씩 이어가기) */
-    clsSt.filter(s=>isStopCompleted(s.id)).forEach(s=>{
-      html+=`<div class="route-stop"><div class="stop-dot" style="background:#D0D5DD;"></div>
-        <div class="stop-name" style="color:#98A2B3;text-decoration:line-through;">✓ ${s.name} <span style="font-size:11px;">— ${fullLoc(s)}</span></div></div>`;
-    });
+    /* ★ 91-A 덧붙임: 끝난 곳·오늘 뺀 곳은 목록 **끝에 한 줄씩**(전에는 끝난 곳만 위에 줄 긋기 · 뺀 곳은 목록에 없었다) */
+    const _rgDone=clsSt.filter(s=>cardGroup(s)==='done'), _rgOff=clsSt.filter(s=>cardGroup(s)==='off');
     if(_roEdit) html+=routeEditRowsHtml(activeSt);   /* ★ 90-I: 편집 중 — ▲▼ · 저장 · 취소 */
     else activeSt.forEach((s,i)=>{
       const eta=etaMap[s.id]||'';
@@ -10549,6 +10576,8 @@ function renderDrive(){
         <div class="stop-name" style="color:var(--danger);font-weight:700;">${getBizType()==='public'?'🏢':'🏫'} ${orgSettings.destName} ${_drop?'복귀':'도착'}</div>
         <div style="font-size:11px;color:var(--gray-400);">${_drop?'하차 완료 후 복귀':(course?.arrive||'')}</div></div>`;
     }
+    if(_rgDone.length) html+=`<div class="route-stop route-grp" data-grp="done"><div class="stop-dot" style="background:#D0D5DD;"></div><div class="stop-name" style="color:#98A2B3;">✅ 완료 ${fmtNum(_rgDone.length)}곳 <span style="font-size:11px;">— ${_rgDone.map(s=>escapeMasterHtml(s.name)+(cardDoneHm(s.id)?' '+cardDoneHm(s.id):'')).join(' · ')}</span></div></div>`;
+    if(_rgOff.length) html+=`<div class="route-stop route-grp" data-grp="off"><div class="stop-dot" style="background:#EAECF0;"></div><div class="stop-name" style="color:#98A2B3;">⏸ 오늘 뺀 곳 ${fmtNum(_rgOff.length)}곳 <span style="font-size:11px;">— ${_rgOff.map(s=>escapeMasterHtml(s.name)).join(' · ')}</span></div></div>`;
     html+=`</div>`;
   } else if(clsSt.length>0 && clsSt.every(s=>isStopCompleted(s.id))){
     /* 전부 완료 — T맵 출발 대신 완료 안내 (5곳씩 이어가기 마무리) */
@@ -10559,8 +10588,10 @@ function renderDrive(){
   }
 
   html+=`<div class="section"><div class="section-label">${_logiDrive?'납품 관리':(_drop?'하차 관리':'탑승 관리')} — ${car.name}</div>`;
-  clsSt.forEach(s=>{
-    const order=activeSt.findIndex(a=>a.id===s.id)+1;
+  /* ★ 91-A: 카드 번호는 **번호가 붙는 카드끼리 1부터 빈틈 없이** — 전에는 activeSt 안 자리(+1)라, 그 목록에 있는데 번호 카드가 아닌 곳이 있으면 번호가 비었다(사장님 캡처 1·2·4·5) */
+  const _numIds=activeSt.filter(a=>clsSt.some(s=>s.id===a.id&&s.on)).map(a=>a.id);
+  const _card=s=>{
+    const order=_numIds.indexOf(s.id)+1;
     const mIdx=members.findIndex(m=>m.id===s.id);
     const _done=((_logiDrive||getBizType()==='delivery')&&isDeliveryDoneToday(s.id)) || (_drop&&isDropoffDoneToday(s.id));
     /* ★★ 86-A(사장님 메모 12-04 18:48 ⑥): 카드 **두 줄** — ① 순번·이름(·🚶) ② 📞·📞²·(곧도착)·…·완료·토글을 **한 줄 같은 높이·가운데**.
@@ -10605,7 +10636,12 @@ function renderDrive(){
       ${vs(s.note)?`<div class="card-note">※ ${escapeMasterHtml(s.note)}</div>`:''}
       ${etaMap[s.id]?`<div class="card-eta">⏱ ${etaMap[s.id]} 도착예정</div>`:''}
     </div>`;
-  });
+  };
+  /* ★★ 91-A 덧붙임: 남은 곳(순서 목록과 같은 차례·번호) → ✅ 완료(접힘) → ⏸ 오늘 뺀 곳(접힘 · ↩ 다시 넣기) */
+  const _cg={rem:[],done:[],off:[]}; clsSt.forEach(s=>{ _cg[cardGroup(s)].push(s); });
+  _cg.rem.sort((a,b)=>{ const x=_numIds.indexOf(a.id), y=_numIds.indexOf(b.id); return (x<0?1e9:x)-(y<0?1e9:y); }).forEach(_card);
+  if(_cg.done.length){ html+=cardFoldHead('done', _cg.done); if(_cardFold.done) _cg.done.forEach(_card); }
+  if(_cg.off.length){ html+=cardFoldHead('off', _cg.off); if(_cardFold.off) _cg.off.forEach(s=>{ _card(s); html+=`<div style="margin:-4px 0 10px;text-align:right;"><button type="button" class="card-back" onclick="toggleStudent(${members.findIndex(m=>m.id===s.id)})" style="padding:6px 12px;border-radius:8px;border:1px solid var(--primary);background:#fff;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer;">↩ 다시 넣기</button></div>`; }); }
   if(clsSt.length===0)html+=`<div class="empty-state">오늘(${currentDay}) ${_logiDrive?escapeMasterHtml(car.name)+' 배송 거래처':escapeMasterHtml(course?.name||'')+' '+escapeMasterHtml(car.name)+' 이용자'}가 없습니다.</div>`;
   html+=`</div>`;
   content.innerHTML=html; _drvOdoRestore(_odoSt);
@@ -11502,7 +11538,7 @@ function departGroups(ord){
 function departDoneToday(id, leg){
   leg = leg || liveLeg();
   if(leg==='drop') return isDropoffDoneToday(id);
-  if(leg==='depart') return isDeliveryDoneToday(id);
+  if(leg==='depart'){ var _md = _mById(id); return isDeliveryDoneToday(id) || !!(_md && _md.on === false); }   /* ★ 91-A: 물류·택배 토글 끔 = 오늘 뺌 → 출발 알림 안 감(전에는 다음 곳으로 갔다 · 재현) */
   var m = _mById(id); return !!(m && m.on === false);   /* 등원 — 탑승 토글 끔 = 태움(isStopCompleted 와 같은 뜻 · 아이디 꼴 차이 없이) */
 }
 /* 보낼 첫 곳 — after 아이디 다음부터(없으면 처음부터) · 아직 안 받았고 안 끝난 사람이 있는 첫 곳의 그 사람들 */
@@ -11515,6 +11551,19 @@ function departNextIds(rec, afterId, leg){
     if(ids.length) return ids;
   }
   return [];
+}
+/* ★★ 91-A(사장님 12-16 13:43 APK): 단추를 다시 누를 때 받는 곳 = **지금 차례의 첫 미완료 곳** 하나 —
+   전에는 departNextIds(rec, null) 이 「이미 받은 곳」을 건너뛰고 그다음 곳으로 갔다(순서를 바꾼 뒤 누르면 새 1번이 이미 받아 2번에게 감 · 재현).
+   그 곳 사람이 모두 이미 받았으면 **아무에게도 새로 안 보낸다**(중복·엉뚱한 곳 0) → 부르는 쪽이 「○○에 이미 출발 알림이 갔어요」 한 줄.
+   반환 { ids: 아직 안 받은 사람, names: 그 곳 이름, all: 그 곳 미완료 사람 } · 없으면 null */
+function departFirstOpen(rec, leg){
+  var g = departGroups(rec.ord||[]), sent = {}; (rec.sent||[]).forEach(function(x){ sent[String(x)] = 1; });
+  for(var j=0;j<g.length;j++){
+    var open = g[j].filter(function(id){ return !departDoneToday(id, leg); });
+    if(!open.length) continue;
+    return { all: open, ids: open.filter(function(id){ return !sent[id]; }), names: open.map(function(id){ var m=_mById(id); return m ? m.name : id; }).join('·') };
+  }
+  return null;
 }
 /* 서버로 보내기 한 벌(50명씩 · 결과 합) — 첫 곳·다음 곳이 같이 쓴다 */
 async function departSend(ids, leg, carId){
@@ -11559,8 +11608,16 @@ function sendDepartNotify(_okd){
   var ord = departOrderNow(), slot = String(currentCarId||'') + '|' + routeLegKey();
   var all = loadDepartChain(), rec = all[slot];
   if(!rec || rec.day !== todayStr()) rec = { day: todayStr(), ord: ord, sent: [] }; else rec.ord = ord;
-  var ids = departNextIds(rec, null);
-  if(!ids.length){ alert('오늘 보낼 '+조사(T('회원'),'이','가')+' 없어요.'); return; }
+  var _fo = departFirstOpen(rec, liveLeg());   /* ★ 91-A: 지금 차례의 첫 미완료 곳 */
+  if(!_fo){ alert('오늘 보낼 '+조사(T('회원'),'이','가')+' 없어요.'); return; }
+  if(!_fo.ids.length){
+    /* 그 곳은 이미 받았다 — 새로 보내지 않는다 · 차례 기록(새 순서)만 남기고 위치·자동(90-P)은 종전대로 이어 간다 */
+    all[slot] = rec; saveDepartChainLocal(all); try{ saveCarState(); }catch(e){}
+    try{ Promise.resolve(liveStart(liveLeg())).then(function(ok){ if(ok){ liveAutoDep(rec.ord, rec.sent); } }).catch(function(){}); }catch(e){}
+    alert('📩 '+_fo.names+'에 이미 출발 알림이 갔어요\n'+(departAutoBiz() ? '다음 곳은 도착 '+DEPART_AUTO_MIN+'분 전에 자동으로 가요(도착 예정이 없으면 완료 때)' : '다음 곳은 지금 곳 완료를 누르면 차례로 가요'));
+    return;
+  }
+  var ids = _fo.ids;
   if(!_okd){
     showConfirmModal(function(){ sendDepartNotify(true); }, '첫 곳 '+fmtNum(ids.length)+'명에게 지금 보내고, '+(departAutoBiz() ? '나머지는 도착 '+DEPART_AUTO_MIN+'분 전에 자동으로 가요(도착 예정이 없으면 완료 때)' : '나머지는 완료를 누를 때마다 다음 곳에 차례로 가요'), '보내기');
     return;
