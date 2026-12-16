@@ -113,6 +113,7 @@ body.ver-band-on .header{top:var(--verh,0px);}   /* ★ 90-B: 새 판 띠가 맨
 .student-card{background:white;border-radius:var(--radius);padding:13px 15px;margin-bottom:8px;border:1.5px solid var(--gray-200);}
 .student-card.son{border-color:var(--primary);background:var(--primary-light);}
 .student-card.soff{opacity:0.42;}
+.student-card.card-off [onclick*="Done("],.student-card.card-off [onclick*="Soon"]{display:none !important;}   /* ★ 91-B: 오늘 뺀 곳 카드는 완료 단추(납품·배송·하차·픽업완료 · 💬)·곧도착 숨김 — 「↩ 다시 넣기」만 */
 .card-row{display:flex;align-items:center;gap:9px;}
 .card-order{width:26px;height:26px;border-radius:50%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--gray-600);flex-shrink:0;}
 .son .card-order{background:var(--primary);color:white;}
@@ -743,7 +744,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 392;
+const APP_VERSION = 393;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8191,9 +8192,9 @@ var HELP_QA=[
   {role:'all', keys:['최적화','코스','경로','순서','순서정하기','경유지'], t:'코스 최적화',
    a:'1. 운행 화면 → 「🔀 최적화」\n2. T맵 실시간 교통을 반영해 최적 순서로 정렬돼요\n3. <b>위치(좌표)가 없는 지점</b>은 카드에 <b>「⚠ 위치 확인 필요」</b>로 보여요 (v326) — 그분은 최적화·T맵 안내에서 <b>빠지고</b> 「위치가 없는 N명은 빼고 계산해요」라고 알려 드려요\n4. 그 지점은 «회원» 수정 → 주소 「📍 검색」으로 위치를 잡아 주세요. <b>기관 좌표로 대신 넣지 않아요</b> — 엉뚱한 곳으로 안내되면 더 위험하니까요\n5. 요일별 장소를 쓰는 분은 <b>그 요일 장소의 위치</b>를 봐요 (고른 요일 기준)\n6. <b>순서를 직접 정할 수도 있어요</b> (90-I) — 순서 목록 머리의 「✏ 순서 정하기」 → 줄마다 ▲▼ 로 옮기고 「저장」 · 관리자·기사·동승 도우미 모두 같은 단추예요\n7. 저장하면 「📌 직접 정한 순서」가 붙고 카드·T맵 길안내도 그 순서를 따라요 · 차량·코스·요일·픽업/하차마다 따로 저장되고 <b>지울 때까지 그대로</b>예요 (날이 바뀌어도)\n8. 정한 순서가 있으면 아래 단추가 「🔀 도착 예정 셈」으로 바뀌어요 — 순서는 그대로 두고 T맵으로 도착 예정만 셈해요\n9. 그날 빠진 곳은 건너뛰고, 새로 생긴 곳은 끝에 붙어요 · 다시 자동으로 하려면 「↺ 자동 순서로」\n10. <b>맨 앞·맨 끝만 고정할 수도 있어요</b> (90-J) — 「✏ 순서 정하기」 위 고르기에서 「앞·끝만 고정」 → 줄마다 [맨 앞] [맨 끝] 을 눌러 고르고 「저장」 · 「🔀 최적화」가 맨 앞 → (나머지 자동) → 맨 끝 순서로 정해요\n11. 고정과 직접 순서는 함께 쓰지 않아요 — 하나를 저장하면 다른 하나는 지워져요 · 그날 고정한 곳이 빠졌거나 끝났으면 그 고정만 건너뛰어요\n12. 정한 순서·고정이 있으면 «학부모» 위치 화면의 번호도 그 차례를 따라요'},
   {role:'all', keys:['티맵','tmap','5곳','출발','내비'], t:'T맵 5곳씩 이어가기',
-   a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n3-3. 운행 카드는 <b>셋으로</b> 나뉘어요 — 남은 곳(번호 1부터 · 위 순서 목록과 같은 차례) · <b>✅ 완료 n곳</b>(접힘 · 누르면 펼침 · 완료 시각) · <b>⏸ 오늘 뺀 곳 n곳</b>(토글 끔·결석 · 접힘 · 「↩ 다시 넣기」) — 차량 칸 머리에 「남은 · 완료 · 뺀」 수가 보여요 (91-A)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
+   a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n3-3. 운행 카드는 <b>셋으로</b> 나뉘어요 — 남은 곳(번호 1부터 · 위 순서 목록과 같은 차례) · <b>✅ 완료 n곳</b>(접힘 · 누르면 펼침 · 완료 시각) · <b>⏸ 오늘 뺀 곳 n곳</b>(토글 끔·결석 · 접힘 · 완료 단추 없이 「↩ 다시 넣기」만 · 91-B) — 차량 칸 머리에 「남은 · 완료 · 뺀」 수가 보여요 (91-A)\n3-4. 크롬·카톡 등 <b>브라우저로 쓰는 기사님</b>께는 운행 화면 위에 「📲 코스로드 앱을 쓰면 T맵을 열어도 위치 공유가 계속돼요」 띠가 하루 한 번 떠요(✕ 로 닫으면 그날은 안 떠요 · 앱 설치는 관리자에게 문의 · 91-B) · 도착 예정은 <b>1분마다</b> 다시 셈해요(늦을 때만 바뀜)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
   {role:'all', keys:['공유','위치공유','카톡공유','출발알림','픽업출발','귀가출발','납품출발','배송출발'], t:'출발 알림 보내기 (옛 「📍 공유」)',
-   a:'1. 운행 화면 아래 줄 맨 왼쪽 단추 — 이름이 <b>업종·단계에 따라</b> 달라요: 픽업 「🚐 픽업 출발 알림」 · 하원 「🏠 귀가 출발 알림」 · 물류 「📦 납품 출발 알림」 · 택배 「🚚 배송 출발 알림」 (폰이 좁으면 「알림」이 빠져요). 누르면 지금은 <b>「🚐 운행 안내」</b> 창이 열려요 (실시간 위치가 켜지면 그 이름의 「… 보내기」 창이 되고, 단추가 <b>카톡 노란색</b>으로 바뀌어요 — 노란색은 누르면 카톡이 실제로 나갈 때만이에요)\n1-1. <b>학원·공공 하원 단계의 「🏠 귀가 출발 알림」은 지금부터 열려요</b> (85-A) — 카톡 노란색이고, 창 안 「📩 귀가 출발 알림 보내기 (○명)」를 누르면 그날 <b>차량을 타는 «회원»</b> «학부모»께 귀가 알림톡이 <b>첫 곳부터 차례로</b> 가요 — 누를 때 첫 곳, 나머지는 <b>그 곳 도착 5분 전에 자동으로</b>(위치가 켜져 있고 도착 예정이 있을 때 · 아니면 「🏠 하차완료」를 누를 때마다 다음 곳 · 90-P · 위치 링크는 실시간 위치가 켜지면 붙어요)\n2. 차량·요일·반·출발 시각·도착 예정이 보이고, 오늘 그 차 «회원» 수가 함께 나와요\n3. <b>«회원» 이름·주소는 «학부모»에게 보이지 않아요</b> — 전에는 오늘 타는 아이 <b>전원의 이름과 집 주소</b>가 글에 들어가 있었어요 (받는 분이 남의 집 주소를 보게 돼서 없앴어요)\n4. 전에 있던 「📋 복사」·「📱 문자 보내기」는 없앴어요 — 문자는 <b>첫 «학부모» 한 명에게만</b> 그 목록을 보내는 것이어서요\n5. 창 안의 <b>「📩 … 출발 알림 보내기」</b>는 <b>실시간 위치가 켜지면</b> 열려요 — 그때는 「○명에게 보낼까요?」를 확인하면 오늘 차례의 <b>첫 곳</b>에 먼저 가고, 나머지는 <b>완료를 누를 때마다 다음 곳</b>에 차례로 가요(같은 장소 여럿이면 함께 · 건너뛴 곳은 건너뜀 · 단추를 누른 날만) — <b>학원·공공</b>은 나머지 곳이 <b>도착 5분 전에 자동으로</b> 가요(도착 예정이 없으면 완료 때 · 90-P) · <b>한 분에게 하루 한 번만</b> 가요 (받는 번호·횟수는 서버가 정해요 · 90-M)\n5-0. 운행 중에 <b>순서를 다시 정하고</b> 단추를 다시 누르면 <b>새 순서의 첫 곳</b>에 가요 — 그 곳이 이미 받았으면 <b>아무에게도 새로 안 보내고</b> 「○○에 이미 출발 알림이 갔어요」가 떠요(다음 곳은 완료 때 · 학원·공공은 도착 5분 전 자동) · 토글로 <b>오늘 뺀 곳</b>에는 출발 알림이 안 가요 (91-A)\n5-1. 위치가 켜진 뒤 보내면 「보냄 · 이미 받음 · 번호 없음 · 실패」 수가 떠요 — <b>이미 받음</b>은 오늘 벌써 보낸 분이에요(하원 단계라면 하원 PIN 귀가 알림을 받은 분도 포함)\n5-2. 실시간 위치는 <b>업체별로 차례로</b> 켜요 (77-G) — 아직 안 켜진 업체에는 <b>픽업·납품·배송 출발</b> 단추가 <b>없어요</b> — 하원 「🏠 귀가 출발 알림」(1-1)·하원 PIN 귀가 알림(차량 안 타는 분)·출석 알림·하차 알림은 그대로 나가요\n5-3. 켜진 업체에서 보내면 «학부모» 화면에 <b>지도·🚐·그날 노선 선·들르는 곳 번호(N곳 중 K번째 · 앞에 M곳)</b>가 보여요 — 다른 집은 <b>번호만</b>(이름·주소 0)이에요 · 도로 선은 <b>출발 알림을 누를 때 차 위치에서 남은 곳까지</b> 다시 받고, 차가 그 길에서 300m 넘게 벗어나면 저절로 다시 받아요(차량당 하루 10번까지 · 90-O)\n6. 「🗺 네이버지도」·「🗺 T맵으로 경로 확인」은 그대로예요 — <b>기사님 길찾기</b>용이에요 (아래 「T맵 출발 →」는 경유지까지 넣어 띄우는 다른 단추예요)\n7. 실시간 위치는 업체별로 차례로 켜요 (77-G) — 켜지면 <b>기사·동승 도우미 폰</b>의 위치만 올라가고, «학부모»에게 위치가 갈 때마다 기사 운행 화면 위에 <b>「«학부모» ○건에 위치 제공 · 최근 시각·누구·목적」</b>이 떠요(법에 따른 알림). 관리자 화면에서 운행해도 위치는 올리지 않아요(관리자 기기가 차에 없을 수 있어서요)'},
+   a:'1. 운행 화면 아래 줄 맨 왼쪽 단추 — 이름이 <b>업종·단계에 따라</b> 달라요: 픽업 「🚐 픽업 출발 알림」 · 하원 「🏠 귀가 출발 알림」 · 물류 「📦 납품 출발 알림」 · 택배 「🚚 배송 출발 알림」 (폰이 좁으면 「알림」이 빠져요). 누르면 지금은 <b>「🚐 운행 안내」</b> 창이 열려요 (실시간 위치가 켜지면 그 이름의 「… 보내기」 창이 되고, 단추가 <b>카톡 노란색</b>으로 바뀌어요 — 노란색은 누르면 카톡이 실제로 나갈 때만이에요)\n1-1. <b>학원·공공 하원 단계의 「🏠 귀가 출발 알림」은 지금부터 열려요</b> (85-A) — 카톡 노란색이고, 창 안 「📩 귀가 출발 알림 보내기 (○명)」를 누르면 그날 <b>차량을 타는 «회원»</b> «학부모»께 귀가 알림톡이 <b>첫 곳부터 차례로</b> 가요 — 누를 때 첫 곳, 나머지는 <b>그 곳 도착 5분 전에 자동으로</b>(위치가 켜져 있고 도착 예정이 있을 때 · 아니면 「🏠 하차완료」를 누를 때마다 다음 곳 · 90-P · 위치 링크는 실시간 위치가 켜지면 붙어요)\n2. 차량·요일·반·출발 시각·도착 예정이 보이고, 오늘 그 차 «회원» 수가 함께 나와요\n3. <b>«회원» 이름·주소는 «학부모»에게 보이지 않아요</b> — 전에는 오늘 타는 아이 <b>전원의 이름과 집 주소</b>가 글에 들어가 있었어요 (받는 분이 남의 집 주소를 보게 돼서 없앴어요)\n4. 전에 있던 「📋 복사」·「📱 문자 보내기」는 없앴어요 — 문자는 <b>첫 «학부모» 한 명에게만</b> 그 목록을 보내는 것이어서요\n5. 창 안의 <b>「📩 … 출발 알림 보내기」</b>는 <b>실시간 위치가 켜지면</b> 열려요 — 그때는 「○명에게 보낼까요?」를 확인하면 오늘 차례의 <b>첫 곳</b>에 먼저 가고(결과 창 끝에 <b>「오늘 받은 곳: ○·○」</b> 한 줄 · 91-B), 나머지는 <b>완료를 누를 때마다 다음 곳</b>에 차례로 가요(같은 장소 여럿이면 함께 · 건너뛴 곳은 건너뜀 · 단추를 누른 날만) — <b>학원·공공</b>은 나머지 곳이 <b>도착 5분 전에 자동으로</b> 가요(도착 예정이 없으면 완료 때 · 90-P) · <b>한 분에게 하루 한 번만</b> 가요 (받는 번호·횟수는 서버가 정해요 · 90-M)\n5-0. 운행 중에 <b>순서를 다시 정하고</b> 단추를 다시 누르면 <b>새 순서의 첫 곳</b>에 가요 — 그 곳이 이미 받았으면 <b>아무에게도 새로 안 보내고</b> 「○○에 이미 출발 알림이 갔어요」가 떠요(다음 곳은 완료 때 · 학원·공공은 도착 5분 전 자동) · 토글로 <b>오늘 뺀 곳</b>에는 출발 알림이 안 가요 (91-A)\n5-1. 위치가 켜진 뒤 보내면 「보냄 · 이미 받음 · 번호 없음 · 실패」 수가 떠요 — <b>이미 받음</b>은 오늘 벌써 보낸 분이에요(하원 단계라면 하원 PIN 귀가 알림을 받은 분도 포함)\n5-2. 실시간 위치는 <b>업체별로 차례로</b> 켜요 (77-G) — 아직 안 켜진 업체에는 <b>픽업·납품·배송 출발</b> 단추가 <b>없어요</b> — 하원 「🏠 귀가 출발 알림」(1-1)·하원 PIN 귀가 알림(차량 안 타는 분)·출석 알림·하차 알림은 그대로 나가요\n5-3. 켜진 업체에서 보내면 «학부모» 화면에 <b>지도·🚐·그날 노선 선·들르는 곳 번호(N곳 중 K번째 · 앞에 M곳)</b>가 보여요 — 다른 집은 <b>번호만</b>(이름·주소 0)이에요 · 도로 선은 <b>출발 알림을 누를 때 차 위치에서 남은 곳까지</b> 다시 받고, 차가 그 길에서 300m 넘게 벗어나면 저절로 다시 받아요(차량당 하루 10번까지 · 90-O)\n6. 「🗺 네이버지도」·「🗺 T맵으로 경로 확인」은 그대로예요 — <b>기사님 길찾기</b>용이에요 (아래 「T맵 출발 →」는 경유지까지 넣어 띄우는 다른 단추예요)\n7. 실시간 위치는 업체별로 차례로 켜요 (77-G) — 켜지면 <b>기사·동승 도우미 폰</b>의 위치만 올라가고, «학부모»에게 위치가 갈 때마다 기사 운행 화면 위에 <b>「«학부모» ○건에 위치 제공 · 최근 시각·누구·목적」</b>이 떠요(법에 따른 알림). 관리자 화면에서 운행해도 위치는 올리지 않아요(관리자 기기가 차에 없을 수 있어서요)'},
   {role:'admin', keys:['명세서','거래명세','명세서수정'], biz:['logistics'], t:'거래명세서 작성',
    a:'1. 물류 → 거래명세서 탭\n2. 날짜·거래처 선택 → 품목 선택(또는 바코드 스캔)\n2-1. 거래처·품목 칸은 <b>글자를 치면 걸러져요</b> (86-A) — 거래처는 이름·전화·사업자번호, 품목은 이름·규격·바코드로 찾고, 첫 글자 자음(ㄱㄴㄷ)만 쳐도 돼요. 칸을 누르면 전체 목록이 펼쳐지고, 「찾는 항목이 없어요」가 뜨면 글자를 지워 보세요\n3. 품목을 고르면 명세서 종류에 맞는 단가만 자동으로 들어와요 — 매입은 「입고가」, 매출은 「출고가」 (0원이면 단가는 비어 있어요)\n4. 「💾 저장」 → 목록에서 「📄 보기 · 인쇄 · 💬 카톡」(매출)과 「🧾 영수증」\n5. 저장 목록 위 「날짜로 보기」 달력을 열면 날짜마다 거래처·매출/매입·금액이 색으로 표시되고, 날짜를 누르면 그날 명세서만 모아 볼 수 있어요.\n6. 품목이 많으면 인쇄·PDF가 자동으로 여러 장으로 나뉘어요 (합계는 마지막 장에).\n7. 고치려면 목록의 「✏ 날짜·품목 수정」 — 위 작성 칸으로 불러와 맨 위에 「✏ 수정 중」 띠가 떠요. <b>거래일자·거래처·구분·품목 모두</b> 고칠 수 있고, 다 고친 뒤 「✏ 수정 저장」(그만두려면 띠의 「수정 취소」). «알림장»·차계부 기록 「수정」도 같은 띠가 떠요.'},
   {role:'admin', keys:['영수증','감열','프린터','rawbt','구매'], biz:['logistics'], t:'영수증 인쇄 (감열 프린터)',
@@ -10409,6 +10410,35 @@ function cardFoldHead(k, list){
   return '<button type="button" class="card-fold" data-fold="'+k+'" onclick="cardFoldToggle(\''+k+'\')" style="display:block;width:100%;text-align:left;margin:10px 0 8px;padding:10px 12px;border-radius:10px;border:1px solid var(--gray-200);background:var(--gray-100);color:var(--gray-600);font-size:13px;font-weight:700;cursor:pointer;">'
     + (open?'▾ ':'▸ ') + label + '<div style="font-size:11px;font-weight:400;color:var(--gray-400);margin-top:3px;">'+names+'</div></button>';
 }
+/* ══ ★ 91-B: 크롬·인앱(웹)으로 쓰는 기사에게 「앱 사용 권장」 한 줄 — 운행 화면 위 작은 띠 · 닫으면 그날은 0 ══
+   · 기사·도우미 화면만(currentMode==='driver') · 코스로드 앱(isNativeApp — 다리·?app=android)·관리자·둘러보기·위치 화면(track) 0 ·
+     설치 길은 지금 「관리자에게 문의」(Play 출시 전) · 띠는 운행 글(#app-content) **밖** 자리 `#app-hint` 에 둔다(운행 글 바이트 그대로).
+   ★ 로그아웃 짝: 기기 칸 `cosroad_app_hint_off`(**기기 설정** · 닫은 날짜 하나 · 꼬리 없음) · 화면 조각 하나 · 전역·리스너·타이머 0 */
+var APP_HINT_MSG = '📲 코스로드 앱을 쓰면 T맵을 열어도 위치 공유가 계속되고, T맵 열기 확인 창도 없어요. 설치는 관리자에게 문의해 주세요.';
+function appHintWanted(){
+  try{
+    if(currentMode!=='driver') return false;
+    if(typeof isNativeApp==='function' && isNativeApp()) return false;
+    if(typeof isDemoMode==='function' && isDemoMode()) return false;
+    var ds=document.getElementById('drive-screen'); if(!ds || ds.style.display==='none') return false;
+    var off=''; try{ off=localStorage.getItem('cosroad_app_hint_off')||''; }catch(e){}
+    return off!==todayStr();
+  }catch(e){ return false; }
+}
+function appHintSync(){
+  var el=document.getElementById('app-hint'), want=appHintWanted();
+  if(!want){ if(el) el.remove(); return; }
+  if(el) return;
+  var ac=document.getElementById('app-content'); if(!ac || !ac.parentNode) return;
+  el=document.createElement('div'); el.id='app-hint';
+  el.style.cssText='display:flex;align-items:flex-start;gap:8px;margin:8px 12px 0;padding:9px 10px 9px 12px;border-radius:10px;background:#EFF8FF;border:1px solid #B2DDFF;color:#175CD3;font-size:12px;font-weight:700;line-height:1.5;';
+  var t=document.createElement('div'); t.style.cssText='flex:1;min-width:0;'; t.textContent=APP_HINT_MSG;
+  var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','닫기'); x.textContent='✕';
+  x.style.cssText='flex-shrink:0;border:none;background:none;color:#175CD3;font-size:14px;font-weight:700;cursor:pointer;padding:0 2px;';
+  x.onclick=function(){ try{ localStorage.setItem('cosroad_app_hint_off', todayStr()); }catch(e){} try{ el.remove(); }catch(e){} };
+  el.appendChild(t); el.appendChild(x);
+  ac.parentNode.insertBefore(el, ac);
+}
 function renderDrive(){
   cars=loadCars(); members=loadMembers(); courses=loadCourses();
   try{ shareBtnSync(); }catch(e){}   /* ★ 82-A ①: 단계·요일·차량이 바뀔 때마다 아래 줄 이름·색을 다시 적는다 */
@@ -10608,7 +10638,7 @@ function renderDrive(){
     /* ★ 86-A2(사장님 12-05 23:24 「권고대로」): 학원·공공 **등원** 카드는 완료 단추가 없어 **한 줄**(순번·이름·📞·📞²·토글) — 키를 86-A 전 수준으로.
        하원(하차완료)·물류·택배는 86-A 두 줄 그대로. */
     const _oneRow=(_acadPub && !_drop);
-    html+=`<div class="student-card ${s.on?'son':'soff'}" data-mid="${s.id}" style="${_done?'opacity:0.5;background:#F2F4F7;':''}">
+    html+=`<div class="student-card ${s.on?'son':'soff'}${cardGroup(s)==='off'?' card-off':''}" data-mid="${s.id}" style="${_done?'opacity:0.5;background:#F2F4F7;':''}">
       <div class="card-row">
         <div class="card-order">${(s.on&&order)?order:'–'}</div>
         <span class="card-name" style="min-width:0;">${s.name}</span>
@@ -10645,6 +10675,7 @@ function renderDrive(){
   if(clsSt.length===0)html+=`<div class="empty-state">오늘(${currentDay}) ${_logiDrive?escapeMasterHtml(car.name)+' 배송 거래처':escapeMasterHtml(course?.name||'')+' '+escapeMasterHtml(car.name)+' 이용자'}가 없습니다.</div>`;
   html+=`</div>`;
   content.innerHTML=html; _drvOdoRestore(_odoSt);
+  try{ appHintSync(); }catch(e){}   /* ★ 91-B */
 }
 
 /* 탑승·하차 토글 — v250부터 rideState 에 저장한다(members 는 건드리지 않는다) */
@@ -11199,8 +11230,8 @@ function etaRecalc(){
   });
   liveEta();
 }
-/* 5분마다(보일 때) 다시 셈 — 오늘·계획 있음·입력 중 아님일 때만 · 값이 바뀌었으면 운행 화면만 다시 그린다 */
-var ETA_TICK_MS = 5*60*1000, _etaTimer = null;
+/* 1분마다(보일 때 · ★ 91-B: 5분 → 1분) 다시 셈 — 오늘·계획 있음·입력 중 아님일 때만 · 값이 바뀌었으면 운행 화면만 다시 그린다 */
+var ETA_TICK_MS = 60*1000, _etaTimer = null;   /* ★ 91-B: 5분 → 1분 — 값은 늦을 때만 바뀌고(90-V3) 서버로는 바뀌었을 때만 보낸다(liveEta) */
 function etaTick(){
   try{
     if(document.visibilityState !== 'visible' || !etaPlanOk() || !viewingToday()) return;
@@ -11384,7 +11415,10 @@ function liveEta(){
   /* ★ 90-V: 지난 시각(지금보다 이른 HH:MM)은 빼고 보낸다 — 서버 90-P `autoDue` 는 지난 예정을 「곧」으로 센다(재현: 남은 곳 다섯이 한꺼번에) */
   var _e = {}, _n = new Date(), _nm = _n.getHours()*60 + _n.getMinutes();
   Object.keys(etaMap||{}).forEach(function(k){ var v = String(etaMap[k]||''), p = v.split(':'); if(p.length===2 && (+p[0])*60 + (+p[1]) >= _nm) _e[k] = v; });
-  liveApi({ action:'eta', org: L.org, carId: L.carId, key: L.key, eta: _e, order: liveOrderIds() }, false);   /* ★ 90-J: 위치 화면 번호 차례 */
+  var _ord = liveOrderIds(), _k = JSON.stringify([_e, _ord]);
+  if(L.etaSent === _k) return;   /* ★ 91-B: 지난번 보낸 것과 같으면 안 보낸다(1분 다시 셈에도 서버 요청은 바뀐 때만) · 운행(_live)마다 새로 센다 */
+  L.etaSent = _k;
+  liveApi({ action:'eta', org: L.org, carId: L.carId, key: L.key, eta: _e, order: _ord }, false);   /* ★ 90-J: 위치 화면 번호 차례 */
 }
 /* 끝 — **한 벌**. 여러 번 불려도 된다(멱등) · 서버 stop 도 멱등 */
 function stopLive(why){
@@ -11565,6 +11599,8 @@ function departFirstOpen(rec, leg){
   }
   return null;
 }
+/* ★ 91-B: 오늘 받은 곳 이름 한 줄(차례 기록 sent · 같은 장소 여럿이면 이름 그대로 나열) */
+function departSentLine(rec){ var n = (rec && rec.sent || []).map(function(id){ var m=_mById(id); return m ? m.name : ''; }).filter(Boolean); return n.length ? '\n오늘 받은 곳: '+n.join('·') : ''; }
 /* 서버로 보내기 한 벌(50명씩 · 결과 합) — 첫 곳·다음 곳이 같이 쓴다 */
 async function departSend(ids, leg, carId){
   var sum = { sent:0, already:0, nophone:0, failed:0, skipped:0, live:0, why:'' }, err = '';
@@ -11614,7 +11650,7 @@ function sendDepartNotify(_okd){
     /* 그 곳은 이미 받았다 — 새로 보내지 않는다 · 차례 기록(새 순서)만 남기고 위치·자동(90-P)은 종전대로 이어 간다 */
     all[slot] = rec; saveDepartChainLocal(all); try{ saveCarState(); }catch(e){}
     try{ Promise.resolve(liveStart(liveLeg())).then(function(ok){ if(ok){ liveAutoDep(rec.ord, rec.sent); } }).catch(function(){}); }catch(e){}
-    alert('📩 '+_fo.names+'에 이미 출발 알림이 갔어요\n'+(departAutoBiz() ? '다음 곳은 도착 '+DEPART_AUTO_MIN+'분 전에 자동으로 가요(도착 예정이 없으면 완료 때)' : '다음 곳은 지금 곳 완료를 누르면 차례로 가요'));
+    alert('📩 '+_fo.names+'에 이미 출발 알림이 갔어요\n'+(departAutoBiz() ? '다음 곳은 도착 '+DEPART_AUTO_MIN+'분 전에 자동으로 가요(도착 예정이 없으면 완료 때)' : '다음 곳은 지금 곳 완료를 누르면 차례로 가요')+departSentLine(rec));   /* ★ 91-B */
     return;
   }
   var ids = _fo.ids;
@@ -11643,7 +11679,7 @@ function sendDepartNotify(_okd){
     var note = (LIVE_APP_ON && sum.sent > sum.live) ? '\n(위치를 붙이지 못한 분에게는 위치 없이 보냈어요)' : '';   /* ★ 85-A: 위치가 꺼져 있으면 늘 위치 없는 판이라 안 적는다 */
     /* ★ 77-G: 제공 알림(제19조③) — 위치 링크가 나간 수 · 목적 */
     if(sum.live > 0) note += '\n📍 '+T('학부모')+' '+fmtNum(sum.live)+'명에게 이 차 위치를 보여 드려요 (목적: 출발·도착 안내 · 운행이 끝나면 꺼져요)';
-    alert('📩 출발 알림\n'+line+note+(err ? '\n⚠ '+err : ''));
+    alert('📩 출발 알림\n'+line+note+departSentLine(rec)+(err ? '\n⚠ '+err : ''));   /* ★ 91-B: 오늘 받은 곳 */
     try{ closeModal('share-modal'); }catch(e){}
   })();
 }

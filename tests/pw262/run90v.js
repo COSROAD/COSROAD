@@ -68,7 +68,7 @@ const etas = (p) => p.evaluate(() => JSON.stringify(etaMap));
     say(e3 === e1 && JSON.parse(sent)['4'] === '16:49', '★ 16:44 — 서버로 보낸 값 4 → 16:49 그대로(90-P autoDue 가 4를 「곧」으로 셈 · 보고서 표)', sent);
     await p.clock.runFor(11 * 60 * 1000);   /* 16:55 · 4 미완료 — 마지막 5분 다시 셈은 16:53(페이지 연 16:23 부터 5분마다) */
     const e53 = await etas(p);
-    say(e53 === JSON.stringify({ 4: '16:53', 5: '17:13', 6: '17:43' }), '  16:53 다시 셈(4번이 지난 뒤 첫 다시 셈) → 그때 지금만큼 밀림(4 → 16:53)', e53);
+    say(e53 === JSON.stringify({ 4: '16:55', 5: '17:15', 6: '17:45' }), '  16:55 다시 셈(★ 91-B: 1분마다) → 4번이 지난 만큼 밀림(4 → 16:55 = 지금)', e53);
     const e4 = await p.evaluate(() => { etaRecalc(); return JSON.stringify(etaMap); });
     say(e4 === JSON.stringify({ 4: '16:55', 5: '17:15', 6: '17:45' }), '★ 16:55 · 4 미완료 → 다음 곳이 지났으니 6분 밀림(4 → 16:55 · 5 → 17:15 · 6 → 17:45)', e4);
     await ctx.close();
@@ -118,7 +118,7 @@ const etas = (p) => p.evaluate(() => JSON.stringify(etaMap));
     const n0 = await p.evaluate(() => window.__eta.length);
     await p.clock.runFor(8 * 60 * 1000);    /* 11:25·11:30 다시 셈 */
     const e2 = await etas(p), n1 = await p.evaluate(() => window.__eta.length);
-    say(e2 === e1 && n1 > n0, '★ 11:25·11:30 다시 셈 → 남은 곳 값 바뀌지 않음 · 서버에도 다시 보냄', e2 + ' · eta 보냄 +' + (n1 - n0));
+    say(e2 === e1 && n1 === n0, '★ 11:23~11:30 다시 셈 → 남은 곳 값 바뀌지 않음 · ★ 91-B: 값이 같으면 서버로 안 보냄(+0)', e2 + ' · eta 보냄 +' + (n1 - n0));
     const dep = await p.evaluate(() => etaSummaryDep(courses[0]) + ' · ' + logiLastEta());
     say(dep === '11:00 · 13:40', '  위 「출발」 = 출발 알림 누른 때 · 「도착」 = 마지막 곳 예정', dep);
     const sent = await p.evaluate(() => { etaMap = { 2: '10:00', 3: '12:30' }; liveEta(); return window.__eta[window.__eta.length - 1]; });
