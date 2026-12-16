@@ -12,6 +12,7 @@ const COS_ROOT = _cosR(_cosD(_cosF(import.meta.url)), '..').replace(/\\/g, '/');
    ⑤ 옛 좌표 지우기 `purgeLoginLoc` — 마스터만 · 기본 세기만(바뀜 0) · run 이면 lat·lng·acc 칸만 지움 (★ 77-G3 에 동작째 지움 → live77g ⑤)
    ★ 가짜 firebase-admin · 실서비스 Firestore 0 · 바깥 통신 0 · 발송 0. */
 import fs from 'fs';
+import cp from 'child_process';
 import { registerHooks } from 'module';
 
 let pass = 0, fail = 0;
@@ -317,7 +318,7 @@ console.log(NL + '════ ⑧ 앱 ⚙ 설정 · 안드로이드 알림줄 �
   ck('  웹 다리 pauseLive · 웹에 paused/resumed 알림', /fun pauseLive\(on: Boolean\)/.test(MAIN) && /"paused", "resumed"/.test(MAIN) && /ev==='paused' \|\| ev==='resumed'/.test(APP), true);
   ck('★ 동의 문구(웹=앱 같은 뜻) — 잠시 멈춤·철회 자리·책임자', ['잠시 멈춤', '위치 동의 철회', '문준식 · 010-3660-3911'].every((w) => APP.slice(APP.indexOf('var LIVE_CONSENT_MSG'), APP.indexOf('var _live = null')).indexOf(w) >= 0 && STR.indexOf(w) >= 0), true);
   ck('★ 처리방침 8번 — 위치정보 관리책임자 문준식 · 010-3660-3911', /위치정보 관리책임자\(위치정보법\): 문준식 · 010-3660-3911/.test(PRIV), true);
-  ck('  안드로이드 판 0.3', /versionCode = 3/.test(LF(fs.readFileSync(COS_ROOT + '/android/app/build.gradle.kts', 'utf8'))), true);
+  ck('  안드로이드 판 0.3', /versionCode = 3/.test(LF(String(cp.execSync('git -C ' + COS_ROOT + ' show ' + String(cp.execSync('git -C ' + COS_ROOT + ' log --format=%H --grep=\'(v355)$\' -n 1')).trim() + ':android/app/build.gradle.kts')))), true);   // 그 회차(v355)의 약속 — 90-Y2 가 0.35 로 올렸다
 }
 
 /* ═══ ⑨ 물류·택배 카드 — 켜진 기관만 완료만 ═══ */

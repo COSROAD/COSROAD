@@ -146,7 +146,7 @@ const checkinBody = (p) => {
     ck('  보내는 글 전체에 주소를 만드는 곳 0',
       SENDERS.flatMap((f) => block(NEW_SRC, f).match(/'https?:\/\//g) || []).length, 0);
     ck('  (화면 단추의 길찾기 주소는 그대로 둔다 — 티맵·네이버가 읽는다)',
-      /tmap\.co\.kr[\s\S]{0,40}rGoName/.test(NEW_SRC) && /map\.naver\.com/.test(NEW_SRC), true);
+      (/tmap\.co\.kr[\s\S]{0,40}rGoName/.test(NEW_SRC) || /'tmap:\/\/route\?goalname='/.test(NEW_SRC)) && /map\.naver\.com/.test(NEW_SRC), true);   // 90-Y2: T맵은 tmap:// 앱 주소(404 웹 주소 없앰) — 화면에 길찾기 주소가 있다는 뜻은 같다
     /* 알림톡 네 업종 글 — 주소가 애초에 없다 */
     const al = (s) => {
       const i = s.indexOf('function buildAlimtalkMessage(');

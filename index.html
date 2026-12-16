@@ -743,7 +743,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 390;
+const APP_VERSION = 391;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8191,7 +8191,7 @@ var HELP_QA=[
   {role:'all', keys:['최적화','코스','경로','순서','순서정하기','경유지'], t:'코스 최적화',
    a:'1. 운행 화면 → 「🔀 최적화」\n2. T맵 실시간 교통을 반영해 최적 순서로 정렬돼요\n3. <b>위치(좌표)가 없는 지점</b>은 카드에 <b>「⚠ 위치 확인 필요」</b>로 보여요 (v326) — 그분은 최적화·T맵 안내에서 <b>빠지고</b> 「위치가 없는 N명은 빼고 계산해요」라고 알려 드려요\n4. 그 지점은 «회원» 수정 → 주소 「📍 검색」으로 위치를 잡아 주세요. <b>기관 좌표로 대신 넣지 않아요</b> — 엉뚱한 곳으로 안내되면 더 위험하니까요\n5. 요일별 장소를 쓰는 분은 <b>그 요일 장소의 위치</b>를 봐요 (고른 요일 기준)\n6. <b>순서를 직접 정할 수도 있어요</b> (90-I) — 순서 목록 머리의 「✏ 순서 정하기」 → 줄마다 ▲▼ 로 옮기고 「저장」 · 관리자·기사·동승 도우미 모두 같은 단추예요\n7. 저장하면 「📌 직접 정한 순서」가 붙고 카드·T맵 길안내도 그 순서를 따라요 · 차량·코스·요일·픽업/하차마다 따로 저장되고 <b>지울 때까지 그대로</b>예요 (날이 바뀌어도)\n8. 정한 순서가 있으면 아래 단추가 「🔀 도착 예정 셈」으로 바뀌어요 — 순서는 그대로 두고 T맵으로 도착 예정만 셈해요\n9. 그날 빠진 곳은 건너뛰고, 새로 생긴 곳은 끝에 붙어요 · 다시 자동으로 하려면 「↺ 자동 순서로」\n10. <b>맨 앞·맨 끝만 고정할 수도 있어요</b> (90-J) — 「✏ 순서 정하기」 위 고르기에서 「앞·끝만 고정」 → 줄마다 [맨 앞] [맨 끝] 을 눌러 고르고 「저장」 · 「🔀 최적화」가 맨 앞 → (나머지 자동) → 맨 끝 순서로 정해요\n11. 고정과 직접 순서는 함께 쓰지 않아요 — 하나를 저장하면 다른 하나는 지워져요 · 그날 고정한 곳이 빠졌거나 끝났으면 그 고정만 건너뛰어요\n12. 정한 순서·고정이 있으면 «학부모» 위치 화면의 번호도 그 차례를 따라요'},
   {role:'all', keys:['티맵','tmap','5곳','출발','내비'], t:'T맵 5곳씩 이어가기',
-   a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
+   a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
   {role:'all', keys:['공유','위치공유','카톡공유','출발알림','픽업출발','귀가출발','납품출발','배송출발'], t:'출발 알림 보내기 (옛 「📍 공유」)',
    a:'1. 운행 화면 아래 줄 맨 왼쪽 단추 — 이름이 <b>업종·단계에 따라</b> 달라요: 픽업 「🚐 픽업 출발 알림」 · 하원 「🏠 귀가 출발 알림」 · 물류 「📦 납품 출발 알림」 · 택배 「🚚 배송 출발 알림」 (폰이 좁으면 「알림」이 빠져요). 누르면 지금은 <b>「🚐 운행 안내」</b> 창이 열려요 (실시간 위치가 켜지면 그 이름의 「… 보내기」 창이 되고, 단추가 <b>카톡 노란색</b>으로 바뀌어요 — 노란색은 누르면 카톡이 실제로 나갈 때만이에요)\n1-1. <b>학원·공공 하원 단계의 「🏠 귀가 출발 알림」은 지금부터 열려요</b> (85-A) — 카톡 노란색이고, 창 안 「📩 귀가 출발 알림 보내기 (○명)」를 누르면 그날 <b>차량을 타는 «회원»</b> «학부모»께 귀가 알림톡이 <b>첫 곳부터 차례로</b> 가요 — 누를 때 첫 곳, 나머지는 <b>그 곳 도착 5분 전에 자동으로</b>(위치가 켜져 있고 도착 예정이 있을 때 · 아니면 「🏠 하차완료」를 누를 때마다 다음 곳 · 90-P · 위치 링크는 실시간 위치가 켜지면 붙어요)\n2. 차량·요일·반·출발 시각·도착 예정이 보이고, 오늘 그 차 «회원» 수가 함께 나와요\n3. <b>«회원» 이름·주소는 «학부모»에게 보이지 않아요</b> — 전에는 오늘 타는 아이 <b>전원의 이름과 집 주소</b>가 글에 들어가 있었어요 (받는 분이 남의 집 주소를 보게 돼서 없앴어요)\n4. 전에 있던 「📋 복사」·「📱 문자 보내기」는 없앴어요 — 문자는 <b>첫 «학부모» 한 명에게만</b> 그 목록을 보내는 것이어서요\n5. 창 안의 <b>「📩 … 출발 알림 보내기」</b>는 <b>실시간 위치가 켜지면</b> 열려요 — 그때는 「○명에게 보낼까요?」를 확인하면 오늘 차례의 <b>첫 곳</b>에 먼저 가고, 나머지는 <b>완료를 누를 때마다 다음 곳</b>에 차례로 가요(같은 장소 여럿이면 함께 · 건너뛴 곳은 건너뜀 · 단추를 누른 날만) — <b>학원·공공</b>은 나머지 곳이 <b>도착 5분 전에 자동으로</b> 가요(도착 예정이 없으면 완료 때 · 90-P) · <b>한 분에게 하루 한 번만</b> 가요 (받는 번호·횟수는 서버가 정해요 · 90-M)\n5-1. 위치가 켜진 뒤 보내면 「보냄 · 이미 받음 · 번호 없음 · 실패」 수가 떠요 — <b>이미 받음</b>은 오늘 벌써 보낸 분이에요(하원 단계라면 하원 PIN 귀가 알림을 받은 분도 포함)\n5-2. 실시간 위치는 <b>업체별로 차례로</b> 켜요 (77-G) — 아직 안 켜진 업체에는 <b>픽업·납품·배송 출발</b> 단추가 <b>없어요</b> — 하원 「🏠 귀가 출발 알림」(1-1)·하원 PIN 귀가 알림(차량 안 타는 분)·출석 알림·하차 알림은 그대로 나가요\n5-3. 켜진 업체에서 보내면 «학부모» 화면에 <b>지도·🚐·그날 노선 선·들르는 곳 번호(N곳 중 K번째 · 앞에 M곳)</b>가 보여요 — 다른 집은 <b>번호만</b>(이름·주소 0)이에요 · 도로 선은 <b>출발 알림을 누를 때 차 위치에서 남은 곳까지</b> 다시 받고, 차가 그 길에서 300m 넘게 벗어나면 저절로 다시 받아요(차량당 하루 10번까지 · 90-O)\n6. 「🗺 네이버지도」·「🗺 T맵으로 경로 확인」은 그대로예요 — <b>기사님 길찾기</b>용이에요 (아래 「T맵 출발 →」는 경유지까지 넣어 띄우는 다른 단추예요)\n7. 실시간 위치는 업체별로 차례로 켜요 (77-G) — 켜지면 <b>기사·동승 도우미 폰</b>의 위치만 올라가고, «학부모»에게 위치가 갈 때마다 기사 운행 화면 위에 <b>「«학부모» ○건에 위치 제공 · 최근 시각·누구·목적」</b>이 떠요(법에 따른 알림). 관리자 화면에서 운행해도 위치는 올리지 않아요(관리자 기기가 차에 없을 수 있어서요)'},
   {role:'admin', keys:['명세서','거래명세','명세서수정'], biz:['logistics'], t:'거래명세서 작성',
@@ -10906,20 +10906,53 @@ function openTmap(opts){
     url += '&via'+(i+1)+'name='+encodeURIComponent(s.name)+'&via'+(i+1)+'x='+s.lon+'&via'+(i+1)+'y='+s.lat;
   });
 
-  var f=document.createElement('iframe');f.style.display='none';f.src=url;document.body.appendChild(f);
-  setTimeout(function(){try{document.body.removeChild(f);}catch(e){}},1500);
-
-  var path = vias.map(function(s){return s.name;}).concat([goal.name]).join(' → ');
+  /* ★★ 90-Y2(사장님 12-16 11:20 APK): 숨은 iframe + 800ms 뒤 **늘** 뜨던 확인 창 + 죽은 tmap.co.kr 주소(404)를 없앴다 — 여는 길은 `tmapLaunch` 한 벌 */
+  tmapLaunch(url);
+  if(_auto){ showToast('🧭 다음 곳 T맵 안내 — '+batch[0].name, { id:'tmap-info' }); return; }
   var over = remaining.length > 5;
-  if(_auto){ showToast('🧭 다음 곳 T맵 안내 — '+batch[0].name); return; }
+  showToast('🧭 T맵 안내 — 남은 '+fmtNum(remaining.length)+'곳 중 '+fmtNum(batch.length)+'곳 (완료 '+fmtNum(doneCnt)+'곳)'+(over?' · 끝나면 다시 누르면 다음 5곳':''), { id:'tmap-info', ms:4000 });
+}
+
+/* ★★ 90-Y2: T맵 열기 한 벌 — 운행 「T맵 출발」·완료 뒤 자동(90-U·U2 띠)·출발 알림 창 「T맵으로 경로 확인」이 같이 쓴다.
+   ① 코스로드 앱(다리 `CosroadNative.openTmap` 있음) → 앱이 T맵을 바로 연다 · 없으면 스토어 — **확인 창 0**
+   ② 웹 → **그 누름 안에서** 주소 이동(안드로이드 = intent://…;package=T맵 — 없으면 크롬이 스토어로 · 아이폰·그 밖 = tmap://)
+      1.5초 뒤에도 화면이 그대로면(안 열림) 짧은 띠 한 줄 「T맵이 열리지 않았어요 — 눌러서 T맵 설치」(누를 때만 스토어 · 창 0)
+   ③ 같은 주소를 2초 안에 또 부르면 한 번만(여러 번 누름 막기 · 다른 곳 완료로 바뀐 주소는 그대로 연다)
+   스토어 주소 둘은 12-16 실제로 열리는 것 확인(플레이 200 「티맵」 · 앱스토어 id431589174 → 「티맵」) · tmap.co.kr/tmap2/public/tmap.jsp 는 404 라 0곳.
+   ★ 로그아웃 짝: 전역 둘(`_tmapLastUrl`·`_tmapLastAt` — 2초 막기용 · 새로 받기가 비운다) · 1.5초·10초 타이머(끝나면 사라짐 · 10초 뒤 듣기 둘을 뗀다) · 화면 조각 `tmap-info`(토스트 한 벌) · 기기 칸·리스너 0 */
+var TMAP_PKG = 'com.skt.tmap.ku';
+var TMAP_PLAY = 'https://play.google.com/store/apps/details?id=com.skt.tmap.ku';
+var TMAP_APPSTORE = 'https://apps.apple.com/kr/app/id431589174';
+var TMAP_MISS_MSG = '🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치';
+var _tmapLastUrl = '', _tmapLastAt = 0;
+function tmapIsIOS(){ var u=navigator.userAgent||''; return /iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && (navigator.maxTouchPoints||0)>1); }
+function tmapNavigate(href){ location.href = href; }        /* 주소 이동 한 자리(묶음이 이것을 바꿔 끼워 잰다) */
+function tmapLaunch(url){
+  if(!/^tmap:\/\//.test(url||'')) return 'bad';
+  var now = Date.now();
+  if(url===_tmapLastUrl && now-_tmapLastAt < 2000) return 'dup';
+  _tmapLastUrl = url; _tmapLastAt = now;
+  try{ if(window.CosroadNative && typeof window.CosroadNative.openTmap==='function'){ window.CosroadNative.openTmap(url); return 'app'; } }catch(e){}
+  var gone = false;
+  /* T맵으로 넘어가는 데 1.5초가 넘게 걸리면(에뮬레이터 크롬 실측 약 3초) 띠가 먼저 뜰 수 있다 → 화면이 숨겨지는 순간 그 띠를 걷는다(돌아왔을 때 거짓 「안 열림」 0) */
+  var drop = function(){ try{ var t=document.getElementById('tmap-info'); if(t && t.textContent===TMAP_MISS_MSG) t.remove(); }catch(e){} };
+  var mark = function(){ if(document.visibilityState==='hidden'){ gone = true; drop(); } };
+  var hide = function(){ gone = true; drop(); };
+  document.addEventListener('visibilitychange', mark); window.addEventListener('pagehide', hide);
+  var android = /Android/i.test(navigator.userAgent||'');
+  try{ tmapNavigate(android ? 'intent://' + url.slice(7) + '#Intent;scheme=tmap;package=' + TMAP_PKG + ';end' : url); }catch(e){}
+  setTimeout(function(){ document.removeEventListener('visibilitychange', mark); window.removeEventListener('pagehide', hide); }, 10000);
   setTimeout(function(){
-    var msg = 'T맵으로 출발합니다!\n남은 '+remaining.length+'곳 중 '+batch.length+'곳을 안내합니다 (완료 '+doneCnt+'곳)\n\n'+path
-      + (over ? '\n\n⚠️ T맵은 지점을 5곳까지만 받습니다.\n완료 체크 후 다시 누르면 다음 5곳이 이어집니다.' : '')
-      + '\n\nT맵 앱이 열리지 않으면 확인을 누르세요.';
-    var go = confirm(msg);
-    if(go) window.open('https://www.tmap.co.kr/tmap2/public/tmap.jsp?rGoName='+encodeURIComponent(goal.name)
-      +'&rGoX='+goal.lon+'&rGoY='+goal.lat, '_blank');
-  },800);
+    if(gone || document.visibilityState==='hidden') return;
+    showToast(TMAP_MISS_MSG, { id:'tmap-info', ms:6000, action:function(){ window.open(tmapIsIOS() ? TMAP_APPSTORE : TMAP_PLAY, '_blank'); } });
+  }, 1500);
+  return 'web';
+}
+/* 출발 알림 창 「🗺 T맵으로 경로 확인」 — 업체 도착지 한 곳(옛 tmap.co.kr 404 주소 대신) */
+function tmapGoDest(){
+  var o = orgSettings || {};
+  if(!(o.destLat && o.destLon)){ showToast('도착지 좌표가 없어요 — 설정에서 「📍 검색」으로 잡아 주세요'); return; }
+  tmapLaunch('tmap://route?goalname='+encodeURIComponent(vs(o.destName)||'도착지')+'&goalx='+o.destLon+'&goaly='+o.destLat+'&coordType=WGS84GEO');
 }
 
 // ── 학부모 공유 ──
@@ -11005,7 +11038,6 @@ function showSharePanel(){
         `${getBizType()==='public'?'🏢':'🏫'} ${orgSettings.destName} 도착예정: ${course.arrive}`
       : `📅 ${currentDay}요일`);
 
-  const tmapUrl=`https://www.tmap.co.kr/tmap2/public/tmap.jsp?rGoName=${encodeURIComponent(orgSettings.destName)}&rGoX=${orgSettings.destLon}&rGoY=${orgSettings.destLat}`;
   const _n=active.length;
   /* ★ v326(79-C · 보완 D): **오늘이 아닌 요일**이면 단추를 끈다(까닭도 적는다) —
      승인 코드가 들어와 켜진 뒤에도 어제·내일 명단으로는 나가지 않는다. */
@@ -11033,7 +11065,7 @@ function showSharePanel(){
             : ('오늘(' + todayDay() + '요일)만 보낼 수 있어요 — 지금은 ' + currentDay + '요일 명단을 보고 있어요'))
         + '</div>'}`:''}
       <button onclick="openNaverMap()" style="padding:12px;background:#03C75A;color:white;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;">🗺 네이버지도로 경로 확인</button>
-      <button onclick="window.open('${tmapUrl}','_blank')" style="padding:12px;background:#1C6EFE;color:white;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;">🗺 T맵으로 경로 확인</button>
+      <button onclick="tmapGoDest()" style="padding:12px;background:#1C6EFE;color:white;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;">🗺 T맵으로 경로 확인</button>
     </div>`;
   // 모달 제목·설명은 정적 HTML이라 열 때 업종 용어로 채운다 (학부모/담당자/보호자/받는분)
   var _guardian=T('학부모');

@@ -2,9 +2,9 @@
 # ★ 묶음이 아닌 둘은 여기서 안 돈다 — `run268_seed.js`(**씨앗 자료**, 다른 묶음이 require 한다)와
 #   `run262.js`(**측정 도구**: 화면 글자를 떠서 `res_262.json` 에 남긴다 · 통과·실패를 내지 않는다).
 #   41에서 run262 를 묶음으로 세었다가 「문제 1건」으로 잡혔다 — **통과 문구가 없는 것은 묶음이 아니다.**
-# ★ 맨 끝에 「돈 묶음 수」를 찍는다. 기대: 106 · 106 · 0.
+# ★ 맨 끝에 「돈 묶음 수」를 찍는다. 기대: 107 · 107 · 0.
 N=0; OK=0; BAD=0
-for f in run263.js run264.js run265.js run266.js run267.js run268.js run269.js run270.js run271.js run271b.js run272.js run273.js run273b.js run274.js run275.js run276.js run277.js run278.js run279.js run280.js run281.js run282.js run283.js run284.js run285.js run287.js run292.js run293.js run294.js run295.js run297.js run298.js run299.js run301.js run302.js run63.js run64.js run65.js run66.js run67.js run68.js run311.js run313.js run314.js run315.js run317.js run318.js run319.js run320.js run322.js run323.js run324.js run325.js run326.js run327.js run328.js run329.js run80a.js run80b.js run80c.js run80d.js run80d2.js run80e.js run80e2.js run77c.js run77c2.js run77d.js run81a.js run77e.js run82a.js run82b.js run83a.js run84a.js run83b.js run85a.js run85b.js run86a.js run86b.js run86c.js run77g.js run77g2.js run77g3.js run89a.js run89b.js run89c.js run90a.js run90c.js run90b.js run77h.mjs run90d.js run90e.js run90f.js run90g.js run90h.js run90i.js run90j.js run89d.js run89d2.js run90k.js run89e.js run90l.js run90m.js run90n.js run90s.js run90u.js run90v.js; do
+for f in run263.js run264.js run265.js run266.js run267.js run268.js run269.js run270.js run271.js run271b.js run272.js run273.js run273b.js run274.js run275.js run276.js run277.js run278.js run279.js run280.js run281.js run282.js run283.js run284.js run285.js run287.js run292.js run293.js run294.js run295.js run297.js run298.js run299.js run301.js run302.js run63.js run64.js run65.js run66.js run67.js run68.js run311.js run313.js run314.js run315.js run317.js run318.js run319.js run320.js run322.js run323.js run324.js run325.js run326.js run327.js run328.js run329.js run80a.js run80b.js run80c.js run80d.js run80d2.js run80e.js run80e2.js run77c.js run77c2.js run77d.js run81a.js run77e.js run82a.js run82b.js run83a.js run84a.js run83b.js run85a.js run85b.js run86a.js run86b.js run86c.js run77g.js run77g2.js run77g3.js run89a.js run89b.js run89c.js run90a.js run90c.js run90b.js run77h.mjs run90d.js run90e.js run90f.js run90g.js run90h.js run90i.js run90j.js run89d.js run89d2.js run90k.js run89e.js run90l.js run90m.js run90n.js run90s.js run90u.js run90v.js run90y2.js; do
   N=$((N+1)); printf "%-12s " "$f"
   line=$(node $f 2>&1 | grep -E "(전부 통과|전부 확인|실패 [0-9]+건|Error|error:)" | tail -1)
   if printf '%s' "$line" | grep -qE "(전부 통과|전부 확인)"; then OK=$((OK+1)); echo "$line"
@@ -12,4 +12,4 @@ for f in run263.js run264.js run265.js run266.js run267.js run268.js run269.js r
   else BAD=$((BAD+1)); echo "$line"; fi
 done
 echo "────────────────────────────────────────"
-echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 106 · 106 · 0)"
+echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 107 · 107 · 0)"

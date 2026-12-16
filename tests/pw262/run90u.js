@@ -35,7 +35,7 @@ async function boot(b, c, mode) {
     members = [1, 2, 3, 4, 5, 6, 7].map((i) => ({ id: i, name: 'm' + i, days: [D], courseId: co, carId: 'car1', phone: '010-1111-00' + String(i).padStart(2, '0'), on: true, offOn: true,
       location: 'L' + i, lat: 37.45 + i / 1000, lon: 126.70 + i / 1000, dropLocation: 'L' + i, dropLat: 37.45 + i / 1000, dropLon: 126.70 + i / 1000 }));
     window.__tmap = []; window.__toasts = []; window.__alerts = []; window.__confirms = 0; window.__chain = [];
-    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((nd) => { if (nd.tagName === 'IFRAME' && /^tmap:/.test(nd.src)) window.__tmap.push(nd.src); }))).observe(document.body, { childList: true });
+    window.tmapNavigate = function (h) { if (/^tmap:/.test(h)) window.__tmap.push(h); };   /* ★ 90-Y2: iframe 대신 주소 이동 한 자리(tmapLaunch) */
     window.sendMsgApi = async function () { return { ok: true, code: 0, sent: 1 }; };
     window.__realToast = window.showToast; window.showToast = function (t) { window.__toasts.push(String(t)); };
     window.alert = function (t) { window.__alerts.push(String(t)); };

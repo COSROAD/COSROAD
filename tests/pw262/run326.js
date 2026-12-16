@@ -143,11 +143,11 @@ const seed = `(function(){
       currentDay = '화'; driveLeg = 'pickup'; currentCarId = 'car2'; currentCourseId = 'c2';
       optimizedOrder = null; renderDrive();
       const act = getActiveStudents();
-      window.__sms = [];
+      window.__sms = []; window.__tn = []; window.tmapNavigate = function (h) { window.__tn.push(h); };   /* ★ 90-Y2: iframe 대신 주소 이동 한 자리 */
       openTmap();
       await new Promise((x) => setTimeout(x, 1200));
       return { n: act.length, lat: act[0] && act[0].lat, lon: act[0] && act[0].lon,
-               url: (window.__sms[0] || ''), iframe: Array.from(document.querySelectorAll('iframe')).map((f) => f.src).join('|') };
+               url: (window.__sms[0] || ''), iframe: (window.__tn || []).join('|') };
     });
     say(r.n === 1 && r.lat === 37.51 && r.lon === 126.71,
       '★★ 최적화에 넘기는 좌표가 **그날 값**', r.lat + '/' + r.lon);

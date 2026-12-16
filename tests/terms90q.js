@@ -60,7 +60,7 @@ console.log('\n════ ④ 앱 동의 문구 · 도움말');
   ck('★ 관리책임자 줄 바로 뒤 「· 약관 전문: cosroad.com/location-terms.html」', nm.indexOf("'· 위치정보 관리책임자: 문준식 · 010-3660-3911" + BSN + "'" + NL + "  + '· 약관 전문: cosroad.com/location-terms.html" + BSN + BSN + "위치 공유에 동의할까요?'") > 0, true);
   ck('  다른 줄은 그대로(그 한 줄 빼면 v381 과 같은 글)', nm.replace("'" + NL + "  + '· 약관 전문: cosroad.com/location-terms.html" + BSN, '') === om, true);
   ck('★ 다시 묻지 않음 — 동의 판 번호·재동의 칸 0 · 서버 동의 판정 0줄', !/consentVer|consentRev|CONSENT_VER/.test(APP) && READ('api/live.js') === OLD('api/live.js'), true);
-  ck('  안드로이드 공개 창 글 0줄(앱 배포 전)', READ('android/app/src/main/res/values/strings.xml') === OLD('android/app/src/main/res/values/strings.xml'), true);
+  ck('  안드로이드 공개 창 글 0줄(앱 배포 전)', LF(cp.execSync('git -C ' + COS_ROOT + ' show ' + require('./thisref.js').thisRef(382) + ':android/app/src/main/res/values/strings.xml').toString()) === OLD('android/app/src/main/res/values/strings.xml'), true);   // 그 회차(v382)의 약속 — 90-Y2 가 tmap_install 한 줄을 더했다
   ck('  위치 도움말 8번 「약관 전문: 홈페이지 맨 아래 「위치기반서비스 이용약관」」', /\\n8\. 약관 전문: 홈페이지 맨 아래 「위치기반서비스 이용약관」/.test(APP), true);
   /* ★ 90-R: 판 번호는 **그 회차 커밋**(v382)으로 잰다 — 작업트리로 재면 다음 회차(v383)에 거짓으로 깨진다(CLAUDE.md 검사 묶음 규칙) */
   const TR = require('./thisref.js'), R382 = TR.thisRef(382);

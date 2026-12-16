@@ -303,6 +303,15 @@
     · ★ 배경 위치 권한 **없음**(합친 매니페스트로 확인) · 권한을 묻기 **전에** 눈에 띄는 공개 창.
     · 시험판만 인텐트 값 `startUrl`·`liveApi`(`http://10.0.2.2:`)를 받는다 — 에뮬레이터 측정 도구 `tests/android/device77e.sh` + `mock77e.js`(돌림판 밖).
     · 서명 열쇠는 사장님만(`android/KEYS.md`) · `.gitignore` 가 `*.jks`·`*.keystore`·`keystore.properties`·`*.apk` 를 막는다.
+    · ★★ **90-Y(v390): 웹뷰는 `addView(web, MATCH_PARENT×MATCH_PARENT)`** — 크기 없이 넣으면(WRAP_CONTENT) 웹뷰 안 `100vh`·`dvh`·`svh` 가 **0** 이 되어
+      `max-height:90vh` 시트·창이 화면 끝 제목 줄만 남았다(에뮬레이터 API 36 · CDP 로 실측) · `applySystemBars()`(API 30+) = 바깥 틀에 상태바·내비 막대·노치·키보드 여백 ·
+      흰 바탕 · 막대 아이콘 어둡게 · 웹 `env(safe-area)` 0(두 번 안 띄움) · `textZoom` 85~**115** · 머리줄 날짜 `todayHeadHtml`(한 줄 · 430px 이하 연도 숨김 · 글 꼴은 `todayHeadText` 와 같음).
+    · ★★ **90-Y2(v391): T맵 열기는 `tmapLaunch(url)` 한 벌**(운행 「T맵 출발」·완료 뒤 자동·90-U2 띠·출발 알림 창 「T맵으로 경로 확인」 `tmapGoDest`) —
+      앱 = 다리 `CosroadNative.openTmap(tmap://)` → 네이티브 `openTmapUrl`(VIEW+BROWSABLE → BROWSABLE 없이 → 패키지 `com.skt.tmap.ku` → 스토어) · **확인 창 0** ·
+      웹 = 누름 안 주소 이동(안드로이드 `intent://…;scheme=tmap;package=com.skt.tmap.ku;end` · 그 밖 `tmap://`) · 1.5초 뒤에도 화면 그대로면 띠 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」
+      (플레이·앱스토어 id431589174 · 화면이 숨겨지면 띠를 걷음 — 에뮬레이터 크롬은 T맵이 열리는 데 약 3초) · 같은 주소 2초 안 한 번 ·
+      **숨은 iframe·800ms 뒤 늘 뜨던 confirm·`tmap.co.kr/tmap2/public/tmap.jsp`(404) 0곳** · 웹뷰의 `tmap:` 주소 이동도 같은 네이티브 한 벌 ·
+      묶음은 iframe 대신 `tmapNavigate` 를 바꿔 끼워 잰다(`run90y2.js` · run90u·90i·90j·326) · 시험용 가짜 T맵 APK 는 저장소 밖(scratchpad · tmap:// 받기만).
   - **77-G(v342) 실시간 위치 켜기 — `_test` 먼저** (사장님 12-02 18:39 · 위치기반서비스 신고 「신청 진행 중」에서 진행)
     · 깃발 = **기관 목록**: 서버 `lib/live-core.js LIVE_ORGS = ['_test']`(+ `liveOnFor(org)`·`liveAny()`) =
       앱 `index.html LIVE_APP_ORGS = ['_test']`(+ `liveAppOn()` — 지금 업체 `getFbOrgId()` 로 판정) · `'*'` = 전체(2단계 한 줄).
@@ -1383,7 +1392,7 @@ C. **오류 수정**: 오류 원문(로그·스크린샷) 확보가 먼저다. �
   **새 회차 묶음도 거기에** 넣고 돌림판(`tests/runall275.sh`
   ·`tests/rulestest/runall41.sh`·`tests/pw262/runall41.sh`)에 **적는다.**
   · **돌지 않는 묶음은 통과도 실패도 아니다** — 회귀를 돌릴 때 **돌림판 끝줄의 「돈 묶음 수」를
-    먼저 본다**(기대: 스텁 **148** · 에뮬레이터 **36** · 크롬 **106**). 통과율부터 보지 말 것.
+    먼저 본다**(기대: 스텁 **148** · 에뮬레이터 **36** · 크롬 **107**). 통과율부터 보지 말 것.
   · **묶음이 아닌 것은 돌림판에 적지 않는다** — 공용 헬퍼(`env246`·`detect`·`qa252`·`drvenv`·`thisref`
     ·`sendenv`·`otpenv`·`env261`) · 측정 도구(`pw262/run262.js`) · 씨앗 자료.
     통과 문구를 내지 않는 것은 묶음이 아니다(41에서 「문제 1건」으로 잡혔다).

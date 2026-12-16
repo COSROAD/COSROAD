@@ -21,6 +21,7 @@ import android.print.PrintManager
 import android.provider.MediaStore
 import android.util.Base64
 import android.graphics.Color
+import android.util.Log
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -184,6 +185,24 @@ class MainActivity : Activity() {
         }
     }
 
+    /** ★★ 90-Y2: T맵 열기 한 벌 — 웹 다리 `openTmap` 과 WebView 의 tmap: 주소가 같이 쓴다.
+        ① 보기(VIEW)+BROWSABLE ② BROWSABLE 없이(그 범주를 안 단 앱 대비) ③ T맵 패키지를 콕 집어 ④ 없으면 스토어(market: → 플레이 웹).
+        확인 창 0 · 돌려주는 값 "app"|"store"|"none" 은 로그에만(주소·좌표는 안 적는다). */
+    private fun openTmapUrl(url: String): String {
+        val uri = Uri.parse(url)
+        val tries = listOf(
+            Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE),
+            Intent(Intent.ACTION_VIEW, uri),
+            Intent(Intent.ACTION_VIEW, uri).setPackage(TMAP_PKG))
+        for (it in tries) {
+            try { startActivity(it); Log.i(TAG, "tmap app"); return "app" } catch (_: ActivityNotFoundException) {} catch (_: SecurityException) {}
+        }
+        for (s in listOf("market://details?id=$TMAP_PKG", "https://play.google.com/store/apps/details?id=$TMAP_PKG")) {
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(s))); toast(getString(R.string.tmap_install)); Log.i(TAG, "tmap store"); return "store" } catch (_: ActivityNotFoundException) {}
+        }
+        Log.i(TAG, "tmap none"); toast(getString(R.string.no_app)); return "none"
+    }
+
     /** intent:// — 카톡 공유·T맵·네이버 지도 등. 못 열면 fallback 주소 → 스토어 */
     private fun openIntentUrl(url: String) {
         try {
@@ -208,6 +227,7 @@ class MainActivity : Activity() {
                 "http", "https" -> if (trusted(req.url.host ?: "")) false else { openOutside(url); true }
                 "intent" -> { openIntentUrl(url); true }
                 "about", "javascript", "blob", "data" -> false
+                "tmap" -> { openTmapUrl(url); true }      // ★ 90-Y2: 옛 화면(iframe·주소 이동)도 같은 한 벌
                 else -> { openOutside(url); true }       // tel: sms: mailto: tmap: nmap: kakao… → 그 앱으로
             }
         }
@@ -477,11 +497,22 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setScrollUp(up: Boolean) { scrollUp = up }
+
+        /** ★★ 90-Y2: 웹이 만든 tmap:// 주소를 앱이 바로 연다(숨은 iframe·확인 창 대신) — tmap: 만 받는다 */
+        @JavascriptInterface
+        fun openTmap(url: String): String {
+            if (!ok()) return "no"
+            if (!url.startsWith("tmap://")) return "bad"
+            main.post { openTmapUrl(url) }
+            return "pending"
+        }
     }
 
     companion object {
         const val START_URL = "https://cosroad.com/?app=android"
         val TRUSTED = setOf("cosroad.com", "www.cosroad.com", "cosroad.vercel.app")
+        const val TAG = "CosroadApp"
+        const val TMAP_PKG = "com.skt.tmap.ku"       // ★ 90-Y2: T맵 플레이 패키지(play.google.com/store/apps/details?id=com.skt.tmap.ku 「티맵」 200 확인)
         const val REQ_FILE = 11
         const val REQ_LOC = 12
         const val REQ_CAM = 13

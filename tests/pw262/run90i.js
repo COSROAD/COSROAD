@@ -114,7 +114,7 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
       say(s.cards.join() === '곳3,곳1,곳2', tag + ' ★ 카드도 그 차례', s.cards.join());
       say(doc === JSON.stringify({ [key]: ['3', '1', '2'] }), tag + ' ★ 차량 문서 carState/car1.routeOrder 한 칸', doc);
       say(s.btn === '🔀 도착 예정 셈', tag + ' ★ 아래 단추 「🔀 도착 예정 셈」', s.btn);
-      const tm = await p.evaluate(() => { openTmap(); const f = Array.from(document.querySelectorAll('iframe')).map((x) => x.src).filter((x) => /^tmap:/.test(x)).pop() || ''; return decodeURIComponent(f); });
+      const tm = await p.evaluate(() => { window.__tn = []; window.tmapNavigate = function (h) { window.__tn.push(h); }; _tmapLastUrl = ''; openTmap(); const f = window.__tn.filter((x) => /^tmap:/.test(x)).pop() || '';   /* ★ 90-Y2: iframe 대신 주소 이동 한 자리 */ return decodeURIComponent(f); });
       say(/via1name=곳3/.test(tm) && /via2name=곳1/.test(tm) && /goalname=곳2/.test(tm), tag + ' ★ T맵 넘김 — 곳3 → 곳1 → 곳2(도착)', tm.slice(0, 90));
       p.__rq.length = 0;
       await p.evaluate(async () => { _departAt = Date.now(); await optimizeRoute(); });   /* 택배는 코스가 없어 출발 시각 = 출발 알림 누른 때 */

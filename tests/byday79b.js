@@ -177,7 +177,7 @@ console.log(NL + '════ ④ 「📍 공유」 고침');
   ck('  `departTplCode()` 로 켜고 끈다', /_on=!!departTplCode\(\)/.test(body), true);
   ck('  꺼졌을 때 까닭을 적는다', /승인 뒤에 켜집니다/.test(body), true);
   ck('  「○명」을 천단위로', /fmtNum\(_n\)/.test(body), true);
-  ck('지도 단추 둘은 남았다', /openNaverMap\(\)/.test(body) && /tmap\.co\.kr/.test(body), true);
+  ck('지도 단추 둘은 남았다', /openNaverMap\(\)/.test(body) && (/tmap\.co\.kr/.test(body) || /tmapGoDest\(\)/.test(body)), true);   // 90-Y2: T맵 단추 = tmapGoDest()
   ck('문답도 새 글로', /출발 알림 보내기 \(옛 「📍 공유」\)/.test(APP), true);
   ck('  문답에 옛 단추 안내 0', /운행 정보 복사 → 카카오톡/.test(APP), false);
 }

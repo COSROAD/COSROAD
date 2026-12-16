@@ -137,7 +137,7 @@ const fixRows = (p) => p.evaluate(() => Array.from(document.querySelectorAll('.r
       const rq = p.__rq.map((r) => r.action + ' ' + (r.sname || '').replace('시험업체(출발)', '업체') + '→' + r.ename + ' [' + (r.vias || []).map((v) => v.name).join(',') + ']').join(' | ');
       say(rq === 'optimize 곳3→곳1 [곳2,곳4] | sequential 업체→곳1 [곳3,곳4,곳2]', tag + ' ★ 🔀 최적화 — optimize 곳3→곳1 [가운데] + sequential 업체 출발(호출 2)', rq);
       say(ids(s) === '곳3,곳4,곳2,곳1' && s.cards.join() === '곳3,곳4,곳2,곳1' && Object.keys(JSON.parse(s.eta)).length === 4, tag + ' ★ 결과 — 곳3 · (T맵 가운데 곳4·곳2) · 곳1 · 도착 예정 넷', ids(s) + ' ' + s.eta);
-      const tm = await p.evaluate(() => { openTmap(); const f = Array.from(document.querySelectorAll('iframe')).map((x) => x.src).filter((x) => /^tmap:/.test(x)).pop() || ''; return decodeURIComponent(f); });
+      const tm = await p.evaluate(() => { window.__tn = []; window.tmapNavigate = function (h) { window.__tn.push(h); }; _tmapLastUrl = ''; openTmap(); const f = window.__tn.filter((x) => /^tmap:/.test(x)).pop() || '';   /* ★ 90-Y2: iframe 대신 주소 이동 한 자리 */ return decodeURIComponent(f); });
       say(/via1name=곳3/.test(tm) && /via2name=곳4/.test(tm) && /via3name=곳2/.test(tm) && /goalname=곳1/.test(tm), tag + ' ★ T맵 넘김 — 곳3→곳4→곳2→곳1', tm.slice(0, 80));
       const lv = await p.evaluate(() => { window.__lv = []; liveApi = function (b) { window.__lv.push(b); return Promise.resolve({ ok: true }); }; _live = { org: 'x', carId: 'car1', key: 'k' }; liveEta(); const o = (window.__lv[0] || {}).order; _live = null; return JSON.stringify(o); });
       say(lv === '["3","4","2","1"]', tag + ' ★ 위치 올리기(eta)에 순서 id — 위치 화면 번호가 이 차례', lv);
