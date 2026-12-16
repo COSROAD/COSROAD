@@ -43,7 +43,7 @@ const hero = (p) => p.evaluate(() => { const i = document.getElementById('hero-i
       const p = await home(b, '?hero=' + k, w, 'sun');
       const h = await hero(p);
       const want = NAMES[k] + '-' + (w > 800 ? 1600 : 800) + '.webp';
-      say(h.ok && h.src === want && Math.abs(h.nw / h.nh - 4) < 0.05 && h.cls && h.data === NAMES[k] && Math.abs(h.w / h.h - 4) < 0.05 && h.over <= 0 && !p.__bad.length && !p.__errs.length,
+      say(h.ok && h.src === want && Math.abs(h.nw / h.nh - 4) < 0.05 && h.cls && h.data === NAMES[k] && (w > 800 ? Math.abs(h.w / h.h - 4) < 0.05 : (h.h >= 215 && h.w / h.h <= 2.05)) /* ★ 91-D: 폰 그림 칸 2:1 · 최소 220px */ && h.over <= 0 && !p.__bad.length && !p.__errs.length,
         (w > 800 ? 'PC ' : '폰 ') + k.padEnd(6) + ' ★ 그림 뜸 · 받은 너비 ' + (w > 800 ? 1600 : 800) + ' · 실패·오류·넘침 0', h.src + ' ' + h.nw + '×' + h.nh + ' ' + (p.__bad.join(',') + p.__errs.join('|')));
       const got = Object.keys(p.__img);
       say(got.length === 1 && got[0] === want, (w > 800 ? 'PC ' : '폰 ') + k.padEnd(6) + '   받은 배경 그림 = 그 한 장', got.join(',') + ' ' + (p.__img[want] || ''));
@@ -55,7 +55,8 @@ const hero = (p) => p.evaluate(() => { const i = document.getElementById('hero-i
   console.log(NL + '════ ② 날씨 흐름 applyFor');
   {
     const p = await home(b, '', 1440, 'sun');
-    const A = [['winter', 'rain', 'rain'], ['winter', 'snow', 'snow'], ['summer', 'sun', 'summer_day'], ['autumn', 'overcast', 'autumn_day'], ['winter', 'sun', 'winter_day'], ['spring', 'shower', 'rain'], ['spring', 'sun', 'spring_day'], ['autumn', 'sleet', 'rain']];
+    /* ★ 91-D(사장님 12-17 00:33): 비·소나기·진눈깨비 = 그 계절 그림 + 비 캔버스(rain 그림 한 장 아님) · 눈 = 겨울만 snow */
+    const A = [['winter', 'rain', 'winter_day'], ['winter', 'snow', 'snow'], ['summer', 'sun', 'summer_day'], ['autumn', 'overcast', 'autumn_day'], ['winter', 'sun', 'winter_day'], ['spring', 'shower', 'spring_day'], ['spring', 'sun', 'spring_day'], ['autumn', 'sleet', 'autumn_day']];
     const r = await p.evaluate((A) => A.map(([sn, k]) => { window.__cosHero.applyFor(sn, k); return window.__cosHero.current(); }), A);
     A.forEach(([sn, k, want], i) => say(r[i] === want, '★ ' + sn + ' + ' + k + ' → ' + want, r[i]));
     const df = await hero(p);
@@ -66,7 +67,7 @@ const hero = (p) => p.evaluate(() => { const i = document.getElementById('hero-i
   console.log(NL + '════ ③ preview');
   {
     const p = await home(b, '', 1440, 'sun');
-    for (const [sn, k, want, fx] of [['winter', 'rain', 'rain', true], ['winter', 'snow', 'snow', true], ['summer', 'sun', 'summer_day', false], ['spring', '', 'spring_day', false]]) {
+    for (const [sn, k, want, fx] of [['winter', 'rain', 'winter_day', true], ['winter', 'snow', 'snow', true], ['summer', 'sun', 'summer_day', false], ['spring', '', 'spring_day', false]]) {
       const r = await p.evaluate(async ({ sn, k }) => { window.__cosWx.preview(sn, k); await new Promise((r) => setTimeout(r, 900)); const st = window.__cosWx.state();
         const c = document.querySelector('canvas.wx-canvas'); let ink = 0; if (c) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) ink++; }
         return { hero: st.hero, running: st.running, ink, img: document.getElementById('hero-img').currentSrc.replace(/^.*img\/hero\//, '') }; }, { sn, k });

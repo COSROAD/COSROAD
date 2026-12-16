@@ -81,6 +81,9 @@
   .hero{padding:48px 0 48px;position:relative;overflow:hidden;}
   .hero-art{width:100%;line-height:0;overflow:hidden;background:var(--cream);}
   .hero-art img{width:100%;height:auto;display:block;}
+  /* ★ 91-D(사장님 12-16 「배경이 너무 얇다」): 그림 칸 높이 — 폰(768 이하)은 2:1(전 4:1 의 약 2배) · 최소 220px · 넓은 화면은 최대 460px · 가운데 기준으로 잘라 보임 */
+  .hero-art img#hero-img{aspect-ratio:4/1;height:auto;max-height:460px;object-fit:cover;object-position:center;}
+  @media (max-width:768px){ .hero-art img#hero-img{aspect-ratio:2/1;min-height:220px;} }
   .hero .wrap{position:relative;z-index:1;}
   @media(max-width:760px){.hero{padding:36px 0 56px;}}
   .eyebrow{display:inline-block;background:#FFEAD9;color:var(--orange);font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;margin-bottom:22px;letter-spacing:.01em;}
@@ -199,6 +202,24 @@
   #formMsg{text-align:center;margin-top:18px;font-weight:600;min-height:24px;}
   @media(max-width:620px){.form-grid{grid-template-columns:1fr;}.form-band{padding:40px 22px;}}
   footer{background:var(--ink);color:#C7CDDB;padding:48px 0 40px;margin-top:20px;}
+  /* ★ 91-D: 실시간 위치 칸 */
+  .live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;}
+  @media (max-width:768px){ .live-grid{grid-template-columns:minmax(0,1fr);} }
+  .live-mock{background:#fff;border-radius:18px;box-shadow:0 8px 28px rgba(31,36,51,.10);padding:16px;display:flex;flex-direction:column;gap:12px;}
+  .lm-talk{border-radius:14px;overflow:hidden;border:1px solid #EAECF0;font-size:13px;}
+  .lm-talk-h{background:var(--kakao);color:var(--kakao-ink);font-weight:800;padding:8px 12px;}
+  .lm-talk-b{padding:10px 12px;line-height:1.6;color:#1F2433;}
+  .lm-talk-btn{margin:0 12px 12px;padding:9px;border-radius:8px;background:#F2F4F7;text-align:center;font-weight:700;color:#1F2433;}
+  .lm-map{position:relative;border-radius:14px;overflow:hidden;line-height:0;}
+  .lm-map svg{width:100%;height:auto;display:block;}
+  .lm-card{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border-radius:12px;padding:10px 12px;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.12);}
+  .lm-tag{display:inline-block;font-size:11px;font-weight:800;color:#067647;background:#ABEFC6;border-radius:8px;padding:1px 7px;}
+  .lm-min{font-size:16px;font-weight:800;color:#1F2433;margin-top:3px;}
+  .lm-sub{font-size:12px;color:#667085;}
+  .lm-note{font-size:11px;color:#98A2B3;text-align:center;}
+  .live-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+  .live-list li{background:#fff;border-radius:12px;padding:12px 14px;}
+  .live-line b{color:var(--orange);}
   .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px;}
   .foot .logo{color:#fff;}
   .foot-info{font-size:14px;line-height:1.9;}
@@ -246,10 +267,10 @@
       <a href="https://cosroad.com/?signup=delivery" class="biz-tab">택배</a>
       <a href="#features">기능</a>
       <a href="#guide">사용안내</a>
-      <a href="#price">구독료</a>
+      <a href="#price">이용 요금</a>
       <a href="#apply">QnA</a>
     </nav>
-    <a href="#apply" class="nav-cta">구독 신청하기</a>
+    <a href="#apply" class="nav-cta">이용 신청하기</a>
     <button class="hamburger" id="hamburger" aria-label="메뉴 열기" onclick="toggleMenu()"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -259,8 +280,9 @@
     <span class="eyebrow">회원 출결관리·거래처 관리·차량 코스 자동 최적화, 이제 한 곳에서</span>
     <h1 class="head">흩어진 관리 업무를<br><span class="hl">원스톱</span>으로 끝내세요</h1>
     <p class="sub">회원 출결, 기사 근태관리, 출발·도착 알림 발송, 회원 픽업 장소, 차량 코스 최적화까지. COSROAD 하나면 매일의 운영이 단순해집니다.</p>
+    <p class="sub live-line" style="margin-top:-6px;">🚐 차량이 지금 어디쯤인지 — <b>링크 하나로 실시간 위치·도착 예정</b>을 보호자·거래처에 알려요</p>
     <div class="hero-btns">
-      <a href="#biz" class="btn btn-primary">데모 체험하기 →</a>
+      <a href="#biz" class="btn btn-primary">데모 둘러보기 →</a>
     </div>
   </div>
 </section>
@@ -279,7 +301,9 @@ window.__cosHero=(function(){
   var force=''; try{ var q=new URLSearchParams(location.search); force=String(q.get('hero')||q.get('season')||'').toLowerCase(); if(!(force in HERO)) force=''; }catch(e){}
   var cur;            /* ★ 처음엔 정해지지 않음 — 아래 첫 apply 가 src 를 넣는다(봄에 옛 그림을 먼저 받지 않게 · 그림 칸 src 는 이 스크립트만 정한다) */
   /* 계절·날씨로 그림 이름 — 주소 시험값 > 비·눈 그림(있으면) > 계절 그림 > 없음(옛 그림) */
-  function nameFor(sn, kind){ if(force) return HERO[force]||null; var wet=(kind==='rain'||kind==='shower'||kind==='sleet'), sn2=(kind==='snow'); return (wet&&HERO.rain)||(sn2&&HERO.snow)||HERO[sn]||null; }
+  /* ★★ 91-D(사장님 12-17 00:33 「계절과 날씨에 맞게」): 비·소나기·진눈깨비 = **그 계절 그림** + 비 캔버스(겨울인데 가을빛 rain 한 장이던 것) ·
+     눈 = 겨울만 snow 그림(그 밖 계절은 계절 그림 + 눈 캔버스) · 맑음·흐림 = 계절 그림 · rain 그림은 주소 시험값(?hero=rain)으로만 */
+  function nameFor(sn, kind){ if(force) return HERO[force]||null; var sn2=(kind==='snow'); return (sn2&&sn==='winter'&&HERO.snow)||HERO[sn]||null; }
   function apply(name){
     var img=document.getElementById('hero-img'); if(!img) return; var art=img.parentNode;
     if(cur!==undefined && name===cur) return; cur=name;
@@ -314,15 +338,40 @@ window.__cosHero=(function(){
     </div>
     <div class="wx-panel" id="wx-panel" hidden></div>
     <div class="biz-grid">
-      <a class="biz" href="https://cosroad.com/?org=academy_demo" target="_blank"><div class="biz-head"><div class="ico">🎓</div><div class="biz-tags"><span>태권도</span><span>음악학원</span><span>미술학원</span><span>야구·축구교실</span><span>유치원·어린이집</span><span>어린이교실</span></div></div><h3>학원</h3><p>등·하원 출결, 차량 탑승 확인, 학부모 알림, 픽업 코스 동선 자동 안내와 학원 운영에 필요한 증명서 발급까지 한번에!! 코스로드와 함께해요.</p></a>
-      <a class="biz" href="https://cosroad.com/?org=logistics_demo" target="_blank"><div class="biz-head"><div class="ico">🚚</div><div class="biz-tags"><span>일일배송</span><span>고정거래처</span><span>개인사업자</span><span>편의점 물류</span><span>식자재 배송</span><span>마트 납품</span></div></div><h3>물류</h3><p>배송 코스 최적화, 거래명세서, 수납·세무 관리 원스톱으로 물류 운영을 효율화.</p></a>
-      <a class="biz" href="https://cosroad.com/?org=public_demo" target="_blank"><div class="biz-head"><div class="ico">🏛️</div><div class="biz-tags"><span>복지센터</span><span>문화센터</span><span>요양센터</span><span>재가 돌봄센터</span><span>어르신 돌봄센터</span><span>핀번호로 픽업시간 자동 체크</span></div></div><h3>공공</h3><p>이용자 출결 관리와 차량·기사 근태를 한눈에. 공공 셔틀 코스 자동 운영과 민원 증명서 발급 기능까지!! 이제 코스로드와 함께해요.</p></a>
-      <a class="biz" href="https://cosroad.com/?org=delivery_demo" target="_blank"><div class="biz-head"><div class="ico">📦</div><div class="biz-tags"><span>기사 배송코스 자동배정</span><span>지역 몰라도 코스 자동안내</span><span>일일 기사 채용관리</span></div></div><h3>택배</h3><p>일일 기사 배송 코스를 자동으로 배정하고, 지역을 몰라도 가장 빠른 코스를 자동 안내 해주는 기사 운영 앱.</p></a>
+      <a class="biz" href="https://cosroad.com/?org=academy_demo" target="_blank"><div class="biz-head"><div class="ico">🎓</div><div class="biz-tags"><span>태권도</span><span>음악학원</span><span>미술학원</span><span>야구·축구교실</span><span>유치원·어린이집</span><span>어린이교실</span></div></div><h3>학원</h3><p>등·하원 출결, 차량 탑승 확인, 학부모 알림, 픽업 코스 동선 자동 안내와 학원 운영에 필요한 증명서 발급까지 한번에!! 📍 학부모는 링크로 차량 실시간 위치·도착 예정을 봐요.</p></a>
+      <a class="biz" href="https://cosroad.com/?org=logistics_demo" target="_blank"><div class="biz-head"><div class="ico">🚚</div><div class="biz-tags"><span>일일배송</span><span>고정거래처</span><span>개인사업자</span><span>편의점 물류</span><span>식자재 배송</span><span>마트 납품</span></div></div><h3>물류</h3><p>배송 코스 최적화, 거래명세서, 수납·세무 관리 원스톱으로 물류 운영을 효율화. 📍 거래처에 납품 차량 실시간 위치·도착 예정을 알려요.</p></a>
+      <a class="biz" href="https://cosroad.com/?org=public_demo" target="_blank"><div class="biz-head"><div class="ico">🏛️</div><div class="biz-tags"><span>복지센터</span><span>문화센터</span><span>요양센터</span><span>재가 돌봄센터</span><span>어르신 돌봄센터</span><span>핀번호로 픽업시간 자동 체크</span></div></div><h3>공공</h3><p>이용자 출결 관리와 차량·기사 근태를 한눈에. 공공 셔틀 코스 자동 운영과 민원 증명서 발급 기능까지!! 📍 보호자는 링크로 셔틀 실시간 위치를 봐요.</p></a>
+      <a class="biz" href="https://cosroad.com/?org=delivery_demo" target="_blank"><div class="biz-head"><div class="ico">📦</div><div class="biz-tags"><span>기사 배송코스 자동배정</span><span>지역 몰라도 코스 자동안내</span><span>일일 기사 채용관리</span></div></div><h3>택배</h3><p>일일 기사 배송 코스를 자동으로 배정하고, 지역을 몰라도 가장 빠른 코스를 자동 안내 해주는 기사 운영 앱. 📍 받는 분께 배송 차량 실시간 위치를 알려요.</p></a>
     </div>
     <div id="demo" class="demo-guide">
-      <div class="sec-tag">데모 체험</div>
-      <p class="demo-guide-title">직접 체험하고 결정하세요</p>
-      <p class="demo-guide-desc">위 업종을 눌러 가입 없이 바로 둘러볼 수 있어요. 실제 화면을 체험용으로 자유롭게 사용해 보세요.</p>
+      <div class="sec-tag">데모 둘러보기</div>
+      <p class="demo-guide-title">직접 둘러보고 결정하세요</p>
+      <p class="demo-guide-desc">위 업종을 눌러 가입 없이 바로 둘러볼 수 있어요. 실제 화면을 자유롭게 눌러 보세요.</p>
+    </div>
+  </div>
+</section>
+
+<section id="live">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">실시간 위치</div>
+      <h2 class="sec-title">📍 실시간 차량 위치</h2>
+      <p class="sec-desc">출발 알림톡의 <b>「실시간 위치 보기」</b> 단추 하나로, 보호자·거래처가 지도에서 차량 위치와 <b>「N분 이내 도착」</b>을 봐요.</p>
+    </div>
+    <div class="live-grid">
+      <div class="live-mock" aria-label="예시 화면 — 가짜 자료">
+        <div class="lm-talk"><div class="lm-talk-h">알림톡 도착</div><div class="lm-talk-b">🚐 [예시학원] 귀가 출발 알림<br>━━━━━━━━━━<br>👤 홍길동 학생 · ⏰ 출발 16:40<br>📍 아래 단추로 차량 위치를 보실 수 있어요.</div><div class="lm-talk-btn">실시간 위치 보기</div></div>
+        <div class="lm-map"><svg viewBox="0 0 320 200" role="img" aria-label="지도 예시"><rect width="320" height="200" fill="#EAF2E3"/><path d="M0 150 L320 120 M60 0 L90 200 M210 0 L240 200" stroke="#fff" stroke-width="10"/><path d="M30 110 C80 95 110 70 160 62 S240 45 285 28" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/><circle cx="285" cy="28" r="9" fill="#EA580C"/><text x="248" y="18" font-size="12" font-weight="700" fill="#1F2433">도착</text><circle cx="150" cy="64" r="13" fill="#FACC15" stroke="#1F2433" stroke-width="2"/><text x="141" y="69" font-size="13">🚐</text></svg>
+          <div class="lm-card"><div class="lm-tag">운행 중</div><div class="lm-min">약 7분 이내에 도착해요</div><div class="lm-sub">예시학원 · 1호차</div></div></div>
+        <div class="lm-note">※ 예시 화면이에요(가짜 자료)</div>
+      </div>
+      <ul class="live-list">
+        <li><b>🔗 링크 하나</b> — 출발 알림톡의 「실시간 위치 보기」를 누르면 앱 설치 없이 지도가 열려요</li>
+        <li><b>⏱ 도착 예정</b> — 남은 곳·「N분 이내 도착」을 T맵 실제 주행 시간으로 보여 줘요</li>
+        <li><b>🎓 학원·공공</b> — 그 집 <b>도착 5분 전에 자동으로</b> 출발 알림이 가요</li>
+        <li><b>🚚 물류·택배</b> — 납품·배송 완료를 누르면 <b>다음 곳에 자동으로</b> 출발 알림이 가요</li>
+        <li><b>🔒 기사 동의 · 운행 중에만</b> — 운행이 끝나면 받는 분 화면도 닫혀요 (<a href="location-terms.html">위치기반서비스 이용약관</a>)</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -363,7 +412,7 @@ window.__cosHero=(function(){
     </div>
     <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px 22px;">
       <div style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:16px;">🚀 이렇게 시작하세요</div>
-      <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;"><span style="flex:none;width:26px;height:26px;background:var(--orange);color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;">1</span><span style="font-size:15px;color:var(--ink-soft);line-height:1.6;"><b>회원가입</b>을 하세요. (휴대폰 문자 인증 + 사업자등록번호 확인 — 사업자등록된 업체만 가입돼요.)</span></div><div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;"><span style="flex:none;width:26px;height:26px;background:var(--orange);color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;">2</span><span style="font-size:15px;color:var(--ink-soft);line-height:1.6;">안내된 계좌로 <b>입금</b>하시면 확인 후 승인해 드려요 (보통 당일). 승인된 때부터 <b>30일 체험</b>이 시작돼요.</span></div><div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;"><span style="flex:none;width:26px;height:26px;background:var(--orange);color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;">3</span><span style="font-size:15px;color:var(--ink-soft);line-height:1.6;">폰에서 브라우저 메뉴의 <b>"홈 화면에 추가"</b>를 누르면 앱 아이콘이 생겨요. 이제부터 그 아이콘으로 바로 실행! (홈페이지 <b>상단 업종</b>을 눌러도 앱이 열려요.)</span></div>
+      <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;"><span style="flex:none;width:26px;height:26px;background:var(--orange);color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;">1</span><span style="font-size:15px;color:var(--ink-soft);line-height:1.6;"><b>회원가입</b>을 하세요. (휴대폰 문자 인증 + 사업자등록번호 확인 — 사업자등록된 업체만 가입돼요.)</span></div><div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;"><span style="flex:none;width:26px;height:26px;background:var(--orange);color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;">2</span><span style="font-size:15px;color:var(--ink-soft);line-height:1.6;">안내된 계좌로 <b>입금</b>하시면 확인 후 승인해 드려요 (보통 당일). 승인된 때부터 <b>이용 기간</b>이 시작돼요.</span></div><div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;"><span style="flex:none;width:26px;height:26px;background:var(--orange);color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;">3</span><span style="font-size:15px;color:var(--ink-soft);line-height:1.6;">폰에서 브라우저 메뉴의 <b>"홈 화면에 추가"</b>를 누르면 앱 아이콘이 생겨요. 이제부터 그 아이콘으로 바로 실행! (홈페이지 <b>상단 업종</b>을 눌러도 앱이 열려요.)</span></div>
     </div>
     <div style="background:#F9FAFB;border:1px solid var(--border);border-radius:16px;padding:24px 22px;margin-top:18px;">
       <div style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:14px;">🛠️ 이럴 땐 이렇게 (자주 묻는 문제)</div>
@@ -419,11 +468,11 @@ window.__cosHero=(function(){
     </div>
     <div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;align-items:stretch;">
       <div class="price-card" style="max-width:340px;flex:1 1 280px;margin:0;padding:38px 30px;">
-        <div class="price-plan">월간 구독</div>
-        <div class="price-amt"><span class="won">월 </span>50,000<span class="won">원</span></div>
+        <div class="price-plan">1개월 이용권</div>
+        <div class="price-amt">50,000<span class="won">원</span></div>
         <div style="font-size:13px;color:var(--ink-soft);margin-top:4px;"><small>(VAT 별도)</small></div>
         <ul class="price-list" style="margin:22px 0;">
-          <li><span class="ck">✓</span>언제든 해지 가능</li>
+          <li><span class="ck">✓</span>1개월 동안 모든 기능 · 자동 결제 없음</li>
           <li><span class="ck">✓</span>모든 기능 이용</li>
         </ul>
         <div style="font-size:12px;color:var(--ink-soft);line-height:1.6;text-align:left;">
@@ -433,11 +482,11 @@ window.__cosHero=(function(){
       </div>
       <div class="price-card" style="max-width:340px;flex:1 1 280px;margin:0;padding:38px 30px;">
         <div class="price-badge">🏷 20% 할인</div>
-        <div class="price-plan">연간 구독</div>
-        <div class="price-amt"><span class="won">연 </span>480,000<span class="won">원</span></div>
+        <div class="price-plan">12개월 이용권</div>
+        <div class="price-amt">480,000<span class="won">원</span></div>
         <div style="font-size:13px;color:var(--ink-soft);margin-top:4px;"><small>(VAT 별도 · 월 40,000원 꼴)</small></div>
         <ul class="price-list" style="margin:22px 0;">
-          <li><span class="ck">✓</span>월간 대비 <b style="color:var(--orange);">120,000원 절약</b></li>
+          <li><span class="ck">✓</span><span><b style="color:var(--orange);">120,000원 절약</b> (1개월 이용권 12번보다)</span></li>
           <li><span class="ck">✓</span>모든 기능 이용</li>
         </ul>
         <div style="font-size:12px;color:var(--ink-soft);line-height:1.6;text-align:left;">
@@ -463,14 +512,15 @@ window.__cosHero=(function(){
           </div>
         </div>
         <div style="font-size:13px;color:var(--ink-soft);line-height:1.7;">
-          사업자등록번호당 <b>1회</b>만 받으실 수 있어요 · 할인 기간이 끝난 뒤 연장은 정가(월 50,000원 / 연 480,000원)예요
+          사업자등록번호당 <b>1회</b>만 받으실 수 있어요 · 할인 기간이 끝난 뒤에는 정가 이용권(1개월 50,000원 / 12개월 480,000원)으로 다시 결제해요
         </div>
       </div>
     </div>
     <div style="max-width:704px;margin:26px auto 0;text-align:center;">
-      <div class="price-free" style="margin-bottom:12px;">✔ 입금 확인 후 30일 체험이 먼저 시작돼요 — 결제 후 7일 안에는 전액 환불</div>
+      <div class="price-free" style="margin-bottom:12px;">✔ 입금이 확인되면 바로 이용 기간이 시작돼요 — 결제 후 7일 안에는 전액 환불</div>
+      <div class="price-free" style="background:#F2F4F7;color:#475467;margin-bottom:12px;">🔁 기간이 끝나면 다시 결제해 주세요 (자동 결제 없음)</div>
       <div class="price-free" style="background:#FFF7ED;margin-bottom:10px;">💬 <span class="kko">알림톡</span>·문자 발송 수수료 0원 — 발송 비용은 COSROAD가 부담합니다.</div>
-      <p style="font-size:13px;color:var(--ink-soft);margin:0 0 20px;">결제 수단(카드 자동결제)은 준비 중이며, 우선 이용을 원하시면 문의해 주세요 ☎ 010-3660-3911</p>
+      <p style="font-size:13px;color:var(--ink-soft);margin:0 0 20px;">결제는 계좌 입금으로 받아요 — 입금이 확인되면 승인해 드려요(보통 당일) · 문의 ☎ 010-3660-3911</p>
       <a href="https://cosroad.com/?signup=1" class="btn btn-signup" style="width:100%;max-width:480px;justify-content:center;">🚀 지금 바로 시작하기</a>
     </div>
   </div>
@@ -482,7 +532,7 @@ window.__cosHero=(function(){
   <div class="wrap">
     <div class="form-band">
       <div class="sec-head">
-        <div class="sec-tag">구독 신청</div>
+        <div class="sec-tag">이용 신청</div>
         <h2 class="sec-title">시작해 볼까요?</h2>
         <p class="sec-desc">신청해 주시면 담당자가 빠르게 연락드립니다.</p>
       </div>
@@ -495,7 +545,7 @@ window.__cosHero=(function(){
         <div class="field full">
           <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.6;color:#475467;cursor:pointer;font-weight:500;">
             <input type="checkbox" id="f-agree" style="margin-top:3px;flex:none;width:16px;height:16px;accent-color:var(--orange);cursor:pointer;">
-            <span><b style="color:#EA580C;">[필수]</b> 개인정보 수집·이용에 동의합니다. 수집 항목: 이름, 연락처, 상호. 목적: 구독 상담 및 서비스 안내. 보유 기간: 문의 처리 후 1년. 자세한 내용은 <a href="#" onclick="showPrivacy();return false;" style="color:#EA580C;text-decoration:underline;font-weight:700;">개인정보 처리방침</a>에서 확인하실 수 있어요.</span>
+            <span><b style="color:#EA580C;">[필수]</b> 개인정보 수집·이용에 동의합니다. 수집 항목: 이름, 연락처, 상호. 목적: 이용 상담 및 서비스 안내. 보유 기간: 문의 처리 후 1년. 자세한 내용은 <a href="#" onclick="showPrivacy();return false;" style="color:#EA580C;text-decoration:underline;font-weight:700;">개인정보 처리방침</a>에서 확인하실 수 있어요.</span>
           </label>
         </div>
         <div class="field full"><button class="btn btn-primary" style="width:100%;justify-content:center;" id="submitBtn" onclick="submitApply()">신청 보내기</button></div>
@@ -503,7 +553,7 @@ window.__cosHero=(function(){
       <div id="formMsg"></div>
       <div class="signup-divider"><span>또는</span></div>
       <a href="https://cosroad.com/?signup=1" class="btn btn-signup" style="width:100%;justify-content:center;">🚀 지금 바로 시작하기</a>
-      <p class="signup-note">입금 확인 후 승인되면 30일 체험이 먼저 시작돼요. 고유 계정은 가입할 때 자동으로 만들어집니다.</p>
+      <p class="signup-note">입금이 확인되어 승인되면 바로 이용 기간이 시작돼요. 고유 계정은 가입할 때 자동으로 만들어집니다.</p>
     </div>
   </div>
 </section>
@@ -545,6 +595,8 @@ window.__cosHero=(function(){
     <div class="foot-info" style="font-size:13px;color:#C7CDDB;">
       <div style="margin-bottom:8px;"><a href="terms.html" style="color:#C7CDDB;text-decoration:underline;">이용약관</a> · <a href="privacy.html" style="color:#C7CDDB;text-decoration:underline;">개인정보처리방침</a> · <a href="location-terms.html" style="color:#C7CDDB;text-decoration:underline;">위치기반서비스 이용약관</a></div>
       <div><b style="color:#fff">주식회사 프리존</b> · 대표 문준식 · 사업자등록번호 635-88-02710</div>
+      <div id="mail-order-no" data-no="" hidden>통신판매업 신고번호 <span></span></div>   <!-- ★ 91-D: 번호를 받으면 data-no 에 넣는다(빈 값이면 줄 숨김) -->
+      <script>(function(){ var e=document.getElementById("mail-order-no"); if(!e) return; var v=(e.getAttribute("data-no")||"").trim(); if(v){ e.querySelector("span").textContent=v; e.hidden=false; } })();</script>
       <div>문의 010-3660-3911 · <a href="mailto:freezon@freezon.net">freezon@freezon.net</a> · <a href="mailto:cosroad@cosroad.com">cosroad@cosroad.com</a></div>
       <div>인천광역시 연수구 용담로 111, 6537호</div>
       <div style="margin-top:6px;font-size:12px;opacity:.75;">날씨 정보: 기상청(공공데이터포털)</div>
@@ -622,12 +674,12 @@ function showPrivacy(){
     +'<div style="background:#fff;border-radius:16px;max-width:480px;width:100%;max-height:80vh;overflow-y:auto;padding:26px 24px;box-sizing:border-box;">'
     +'<div style="font-size:18px;font-weight:800;color:#1F2433;margin-bottom:14px;">개인정보 처리방침</div>'
     +'<div style="font-size:13.5px;color:#475467;line-height:1.75;">'
-    +'<p style="margin:0 0 12px;">주식회사 프리존(이하 \'회사\')은 구독 신청·상담을 위해 아래와 같이 개인정보를 수집·이용합니다.</p>'
+    +'<p style="margin:0 0 12px;">주식회사 프리존(이하 \'회사\')은 이용 신청·상담을 위해 아래와 같이 개인정보를 수집·이용합니다.</p>'
     +'<p style="margin:0 0 6px;"><b>1. 수집 항목</b><br>이름, 연락처, 상호/기관명, 문의 내용</p>'
-    +'<p style="margin:0 0 6px;"><b>2. 수집·이용 목적</b><br>구독 상담 및 서비스 안내, 신청 처리</p>'
+    +'<p style="margin:0 0 6px;"><b>2. 수집·이용 목적</b><br>이용 상담 및 서비스 안내, 신청 처리</p>'
     +'<p style="margin:0 0 6px;"><b>3. 보유·이용 기간</b><br>문의 처리 후 1년 (관련 법령에 따라 필요한 경우 해당 기간까지 보관)</p>'
     +'<p style="margin:0 0 6px;"><b>4. 제3자 제공</b><br>회사는 원칙적으로 이용자의 개인정보를 외부에 제공하지 않습니다.</p>'
-    +'<p style="margin:0 0 6px;"><b>5. 동의 거부 권리</b><br>이용자는 동의를 거부할 권리가 있으며, 다만 필수 항목에 동의하지 않으실 경우 구독 신청·상담이 제한될 수 있습니다.</p>'
+    +'<p style="margin:0 0 6px;"><b>5. 동의 거부 권리</b><br>이용자는 동의를 거부할 권리가 있으며, 다만 필수 항목에 동의하지 않으실 경우 이용 신청·상담이 제한될 수 있습니다.</p>'
     +'<p style="margin:0 0 6px;"><b>6. 문의처</b><br>개인정보 관련 문의: cosroad@cosroad.com</p>'
     +'</div>'
     +'<button onclick="document.getElementById(\'privacy-modal\').remove()" style="width:100%;padding:12px;margin-top:16px;background:#EA580C;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;">확인</button>'
@@ -671,7 +723,7 @@ function submitApply(){
       '<div style="font-weight:800;color:#EA580C;margin-bottom:6px;">💳 입금 계좌 안내</div>'+
       '<div>농협은행 <b>301-0354-8212-31</b></div>'+
       '<div>예금주: 주식회사 프리존</div>'+
-      '<div style="margin-top:6px;font-size:13px;color:#6B7280;">첫 결제 할인 6개월 180,000원 / 1년 310,000원 (VAT 별도, 사업자당 1회) · 이후 연장은 월 50,000원 / 연 480,000원 · 입금 확인 후 승인되면 30일 체험이 먼저 시작돼요.</div>'+
+      '<div style="margin-top:6px;font-size:13px;color:#6B7280;">첫 결제 할인 6개월 180,000원 / 1년 310,000원 (VAT 별도, 사업자당 1회) · 이후 정가 이용권 1개월 50,000원 / 12개월 480,000원 · 입금이 확인되어 승인되면 바로 이용 기간이 시작돼요(자동 결제 없음).</div>'+
       '</div>';
     document.getElementById('f-name').value='';
     document.getElementById('f-phone').value='';
@@ -712,14 +764,14 @@ function cosFaceSvg(size){
     +'</svg>';
 }
 var HELP_QA=[
-  {keys:['요금','가격','얼마','비용','구독료','유료','할인','첫결제'], t:'요금',
-   a:'🎁 첫 결제 할인 (사업자등록번호당 1회)\n· 6개월 180,000원 (VAT 별도)\n· 1년 310,000원 (VAT 별도)\n\n정가 (할인 기간이 끝난 뒤 연장)\n· 월간 50,000원 (VAT 별도) — 언제든 해지 가능\n· 연간 480,000원 (VAT 별도 · 월 40,000원 꼴, 월간 대비 20%)\n\n모든 요금제가 모든 기능을 씁니다.\n카드 자동결제는 준비 중이에요 — 먼저 쓰고 싶으시면 ☎ 010-3660-3911'},
-  {keys:['무료','체험','30일','공짜','환불'], t:'30일 체험',
-   a:'입금이 확인되어 승인되면 30일 체험이 먼저 시작돼요.\n· 체험 30일 동안 모든 기능을 그대로 쓰실 수 있어요\n· 체험이 끝난 다음 날부터 계약 기간이 시작돼요\n· 결제 후 7일 안에 요청하시면 전액 환불해 드려요 (그 뒤에는 쓴 기간을 빼고 환불)'},
+  {keys:['요금','가격','얼마','비용','구독료','이용권','유료','할인','첫결제'], t:'요금',
+   a:'🎁 첫 결제 할인 (사업자등록번호당 1회)\n· 6개월 180,000원 (VAT 별도)\n· 1년 310,000원 (VAT 별도)\n\n정가 이용권 (할인 기간이 끝난 뒤)\n· 1개월 이용권 50,000원 (VAT 별도)\n· 12개월 이용권 480,000원 (VAT 별도 · 월 40,000원 꼴, 20% 할인)\n\n모든 이용권이 모든 기능을 씁니다 · 기간이 끝나면 다시 결제해 주세요(자동 결제 없음)\n결제는 계좌 입금으로 받아요 ☎ 010-3660-3911'},
+  {keys:['무료','체험','30일','공짜','이용기간','이용 기간','언제부터'], t:'이용 기간',
+   a:'입금이 확인되어 승인되면 그날부터 바로 이용 기간이 시작돼요(따로 무료 체험 기간은 없어요).\n· 가입 없이 보시려면 「데모 둘러보기」로 실제 화면을 눌러 보실 수 있어요\n· 기간이 끝나면 다시 결제해 주세요(자동 결제 없음)\n· 결제 후 7일 안에 요청하시면 전액 환불해 드려요 (그 뒤에는 쓴 기간을 빼고 환불)'},
   {keys:['가입','시작','회원가입','신청','계정'], t:'가입 방법',
-   a:'1. 「🚀 지금 바로 시작하기」 또는 상단 업종을 누르면 앱이 열려요\n2. 휴대폰 문자 인증 + 사업자등록번호 확인을 거쳐 가입 신청을 해요 (사업자등록된 업체만 가입돼요)\n3. 안내된 계좌로 입금하시면 확인 후 승인해 드려요 (보통 당일) — 그때부터 30일 체험이 시작돼요\n4. 폰에서 브라우저 메뉴의 「홈 화면에 추가」를 누르면 앱 아이콘이 생겨요'},
-  {keys:['데모','둘러','미리','샘플'], t:'가입 없이 데모 체험',
-   a:'홈 화면 「우리 업종에 딱 맞게」에서 학원·물류·공공·택배 카드를 누르면\n가입 없이 실제 화면을 그대로 둘러볼 수 있어요. 체험용이라 자유롭게 눌러보셔도 됩니다.'},
+   a:'1. 「🚀 지금 바로 시작하기」 또는 상단 업종을 누르면 앱이 열려요\n2. 휴대폰 문자 인증 + 사업자등록번호 확인을 거쳐 가입 신청을 해요 (사업자등록된 업체만 가입돼요)\n3. 안내된 계좌로 입금하시면 확인 후 승인해 드려요 (보통 당일) — 그때부터 이용 기간이 시작돼요\n4. 폰에서 브라우저 메뉴의 「홈 화면에 추가」를 누르면 앱 아이콘이 생겨요'},
+  {keys:['데모','둘러','미리','샘플'], t:'가입 없이 데모 둘러보기',
+   a:'홈 화면 「우리 업종에 딱 맞게」에서 학원·물류·공공·택배 카드를 누르면\n가입 없이 실제 화면을 그대로 둘러볼 수 있어요. 자유롭게 눌러 보셔도 됩니다.'},
   {keys:['업종','학원','물류','공공','택배','어떤곳','누가'], t:'지원 업종',
    a:'· 학원 — 등·하원 출결, 탑승 확인, 학부모 알림, 픽업 코스, 증명서 발급\n· 물류 — 배송 코스 최적화, 거래명세서, 수납·세무\n· 공공 — 이용자 출결, 차량·기사 근태, 셔틀 코스, 민원 증명서\n· 택배 — 일일 기사 코스 자동 배정, 지역을 몰라도 코스 자동 안내'},
   {keys:['기능','뭐할수','무엇을','할수있'], t:'주요 기능',
@@ -730,10 +782,12 @@ var HELP_QA=[
    a:'COSROAD는 웹앱이라 앱스토어에서 내려받지 않아도 됩니다.\ncosroad.com 으로 접속하면 그게 곧 앱이에요.\n· 아이폰(사파리): 하단 공유 ⬆️ → 「홈 화면에 추가」\n· 안드로이드(크롬): ⋮ 메뉴 → 공유 → 「홈 화면에 추가」 (「앱 설치」가 보이면 그걸로)\n업데이트도 자동이라 다시 설치할 일이 없어요.'},
   {keys:['코스','경로','최적화','티맵','tmap','지리','길'], t:'코스 자동 만들기',
    a:'태울 사람만 고르면 가장 빠른 순서로 도는 길을 앱이 짜서 T맵으로 안내해요.\nT맵 실시간 교통을 반영하기 때문에 지리를 몰라도 운행할 수 있어요.'},
-  {keys:['동기화','여러기기','실시간','컴퓨터에서'], t:'여러 기기 동기화',
+  {keys:['실시간위치','실시간 위치','위치','어디쯤','도착예정','도착 예정','위치보기'], t:'실시간 차량 위치',
+   a:'출발 알림톡의 「실시간 위치 보기」 단추를 누르면 앱 설치 없이 지도에서 차량 위치와 「N분 이내 도착」을 보실 수 있어요.\n· 학원·공공 — 그 집 도착 5분 전에 자동으로 출발 알림이 가요\n· 물류·택배 — 납품·배송 완료를 누르면 다음 곳에 자동으로 출발 알림이 가요\n· 기사님이 동의한 운행 중에만 보이고, 운행이 끝나면 화면도 닫혀요 (위치기반서비스 이용약관: location-terms.html)'},
+  {keys:['동기화','여러기기','컴퓨터에서'], t:'여러 기기 동기화',
    a:'원장님 폰, 사무실 컴퓨터, 기사님 폰에서 같은 정보가 실시간으로 똑같이 보여요.\n자료를 따로 옮길 필요가 없습니다.'},
   {keys:['결제','입금','계좌','카드','자동결제'], t:'결제·입금',
-   a:'카드 자동결제는 준비 중이라, 지금은 계좌 입금으로 도와드려요.\n농협은행 301-0354-8212-31 (예금주: 주식회사 프리존)\n첫 결제 할인 6개월 180,000원 / 1년 310,000원 (VAT 별도, 사업자등록번호당 1회)\n이후 연장은 월 50,000원 / 연 480,000원 (VAT 별도)\n입금이 확인되면 승인해 드리고(보통 당일), 그때부터 30일 체험이 먼저 시작돼요.'},
+   a:'결제는 계좌 입금으로 받아요(자동 결제 없음).\n농협은행 301-0354-8212-31 (예금주: 주식회사 프리존)\n첫 결제 할인 6개월 180,000원 / 1년 310,000원 (VAT 별도, 사업자등록번호당 1회)\n이후 정가 이용권 1개월 50,000원 / 12개월 480,000원 (VAT 별도)\n입금이 확인되면 승인해 드리고(보통 당일), 그때부터 바로 이용 기간이 시작돼요.'},
   {keys:['환불','취소','해지','청약철회','7일','위약금'], t:'환불·해지',
    a:'· 결제 후 7일 안에 요청하시면 — 쓰셨든 안 쓰셨든 <b>전액 환불</b>해 드려요\n· 7일이 지난 뒤 해지하시면 — 이용 시작일(승인일, 30일 체험 포함)부터 해지일까지를 월간 정상 요금으로 계산해(1개월 미만은 1개월) 빼고 나머지를 환불해 드려요. 부가세도 같은 비율로 계산해요\n· <b>30일 체험과 첫 결제 할인은 결제한 기간을 끝까지 쓰실 때 드리는 혜택</b>이에요 — 7일이 지난 뒤 중도 해지하시면 이 혜택은 적용되지 않고 위와 같이 계산해요 (따로 위약금은 없어요)\n· 월간 구독은 그 달 요금은 환불되지 않고, 해지하면 다음 결제일부터 청구되지 않아요\n· 첫 결제 할인(6개월·1년)은 사업자등록번호당 1회예요 — 환불을 받으셔도 할인은 쓴 것으로 봐요\n· 환불은 요청일로부터 5영업일 이내에 처리해요 (계좌 입금은 입금 계좌로)\n자세한 기준은 이용약관 제11조(terms.html#refund)\n☎ 010-3660-3911 · cosroad@cosroad.com'},
   {keys:['약관','개인정보','처리방침','정보보호','위치약관','위치기반'], t:'약관·개인정보',
@@ -881,7 +935,7 @@ function helperInqBtnHtml(){
 function openHelperChat(){
   hideHelperLabel();
   var old=document.getElementById('helper-modal'); if(old){ old.remove(); return; }
-  var samples=['요금이 얼마예요?','30일 체험','가입 방법','데모 둘러보기'];
+  var samples=['요금이 얼마예요?','실시간 위치','가입 방법','데모 둘러보기'];
   var h='<div id="helper-modal" style="position:fixed;right:12px;bottom:12px;left:12px;max-width:400px;margin-left:auto;z-index:9998;background:white;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,0.25);display:flex;flex-direction:column;max-height:72vh;overflow:hidden;">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#0E7090;color:#fff;">'
     +'<span style="display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;"><span style="background:#fff;border-radius:50%;padding:2px;display:flex;">'+cosFaceSvg(22)+'</span>코스로드 도우미</span>'
@@ -930,7 +984,7 @@ function helperShowInquiry(){
     '<div id="inq-form" style="border:1px solid #EAECF0;border-radius:10px;padding:10px;margin:6px 0;background:#F9FAFB;">'
     +'<div style="font-size:12px;font-weight:800;color:#344054;margin-bottom:6px;">✉ 문의 보내기</div>'
     +'<select id="inq-type" style="width:100%;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;box-sizing:border-box;margin-bottom:6px;">'
-    +'<option value="요금·구독">요금·구독 문의</option><option value="기능">기능 문의</option><option value="가입">가입·설치 문의</option><option value="기타">기타</option></select>'
+    +'<option value="요금·이용권">요금·이용권 문의</option><option value="기능">기능 문의</option><option value="가입">가입·설치 문의</option><option value="기타">기타</option></select>'
     +'<textarea id="inq-text" rows="3" placeholder="궁금한 점을 적어주세요" style="width:100%;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;box-sizing:border-box;margin-bottom:6px;resize:none;"></textarea>'
     +'<input id="inq-org" type="text" placeholder="상호 / 기관명 (선택)" style="width:100%;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;box-sizing:border-box;margin-bottom:6px;"/>'
     +'<input id="inq-contact" type="tel" placeholder="회신 받을 연락처" style="width:100%;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;box-sizing:border-box;margin-bottom:6px;"/>'

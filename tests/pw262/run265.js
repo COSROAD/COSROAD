@@ -31,7 +31,7 @@ const SIZES = [[1920, 969], [1366, 768], [390, 844], [360, 640]];
         step3: /홈 화면에 추가/.test(t),
         cta1:  /지금 바로 신청하세요/.test(t),
         cta2:  /🚀 지금 바로 시작하기/.test(t),
-        note:  /입금 확인 후 승인되면 30일 체험이 먼저 시작돼요/.test(t),
+        note:  /입금이 확인되어 승인되면 바로 이용 기간이 시작돼요/.test(t),   /* ★ 91-D: 30일 체험 빼기 */
         gone:  !/가입하면 30일 동안|30일 무료 체험으로 직접|30일 무료로 바로 시작/.test(t)
       };
     }));
@@ -41,7 +41,7 @@ const SIZES = [[1920, 969], [1366, 768], [390, 844], [360, 640]];
       openHelperChat();
       const m = document.getElementById('helper-modal');
       const txt = m ? m.innerText : '';
-      const ok = /30일 체험/.test(txt) && !/30일 무료 체험/.test(txt);
+      const ok = !/30일 무료 체험/.test(txt);   /* ★ 91-D: 예시 칩에서 「30일 체험」을 뺐다(체험 없음) — 「30일 무료 체험」 0 은 그대로 */
       /* 그 칩이 여는 문답이 하나로 맞는가 */
       const a = (typeof helperAnswer === 'function') ? helperAnswer('30일 체험') : null;
       if (m) m.remove();
@@ -86,7 +86,7 @@ const SIZES = [[1920, 969], [1366, 768], [390, 844], [360, 640]];
   }
   for (const tag of Object.keys(out.chip)) {
     const v = out.chip[tag];
-    say(v && v.chipOk && v.hit === 'answer' && v.title === '30일 체험',
+    say(v && v.chipOk && v.hit === 'answer' && v.title === '이용 기간',   /* ★ 91-D */
         '챗봇 칩   ' + tag.padEnd(10) + JSON.stringify(v));
   }
   for (const tag of Object.keys(out.layout)) {

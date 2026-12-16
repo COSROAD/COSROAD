@@ -103,7 +103,7 @@ const KNOW = '지식 문서 '.repeat(50);
   ck('★ 「겨울철 통학차량 안전 수칙 알려줘」 → 문답 아님(AI 단추)', show(home.ans('겨울철 통학차량 안전 수칙 알려줘')), 'none');
   ck('  「오늘 저녁 메뉴 추천」 → 문답 아님', show(home.ans('오늘 저녁 메뉴 추천')), 'none');
   ck('  「눈길 운전 팁」 — 「길」은 「눈길」 속에 묻힘 → 문답 아님', show(home.ans('눈길 운전 팁')), 'none');
-  [['요금이 얼마예요?', 'answer:요금'], ['30일 체험', 'answer:30일 체험'], ['가입 방법', 'answer:가입 방법'], ['데모 둘러보기', 'answer:가입 없이 데모 체험']]
+  [['요금이 얼마예요?', 'answer:요금'], ['30일 체험', 'answer:이용 기간'], ['실시간 위치', 'answer:실시간 차량 위치'], ['가입 방법', 'answer:가입 방법'], ['데모 둘러보기', 'answer:가입 없이 데모 둘러보기']]   /* ★ 91-D: 체험 문답 → 「이용 기간」 · 데모 「둘러보기」 · 예시 「실시간 위치」 */
     .forEach(([q, w]) => ck('  예시 「' + q + '」 → 그대로', show(home.ans(q, 1)), w));
   ck('★ 홈 제목 그대로 ' + home.QA.length + '개 → 전부 그 문답', home.QA.filter((it) => { const r = home.ans(it.t); return r.type === 'answer' && r.item === it; }).length, home.QA.length);
   const cut = (s) => { const a = s.indexOf('/* ★★ 89-A(사장님 12-07 03:43): 문답 고르기를 엄격하게'); return s.slice(a, s.indexOf('\n/* 키워드 매칭', a)); };

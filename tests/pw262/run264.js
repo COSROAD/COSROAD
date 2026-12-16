@@ -154,7 +154,7 @@ const DATEFIELD = (id) => {
       const t = el ? (el.textContent || '') : '';
       return { promo: /6개월 180,000원/.test(t), promo12: /1년 310,000원/.test(t),
                once: /사업자당 1회/.test(t), renew: /월 50,000원/.test(t),
-               trial: /30일 체험 뒤 계약 기간 시작/.test(t), bank: /301-1234-5678-91/.test(t) };
+               trial: /바로 이용 기간 시작/.test(t),   /* ★ 91-D: 체험 일수 기본 0 → 체험 말 0 */ bank: /301-1234-5678-91/.test(t) };
     }));
     await p.screenshot({ path: path.join(SHOT, 'v264_pending_' + w + '.png') });
 
@@ -198,7 +198,7 @@ const DATEFIELD = (id) => {
   }
   for (const tag of Object.keys(out.approve_ok_fields || {})) {
     const v = out.approve_ok_fields[tag];
-    say(v && v.months === '6' && v.amount === '180,000' && v.trial === '30' && !v.promoLocked,
+    say(v && v.months === '6' && v.amount === '180,000' && v.trial === '0' && !v.promoLocked   /* ★ 91-D: 체험 일수 화면 기본값 0 */,
         '승인 창 promo6m 채움   '.padEnd(22) + tag.padEnd(10) + JSON.stringify(v));
   }
   for (const tag of Object.keys(out.approve_used || {})) {

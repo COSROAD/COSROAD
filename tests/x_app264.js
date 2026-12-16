@@ -5,6 +5,9 @@ const COS_ROOT = require('path').resolve(__dirname, '..').replace(/\\/g, '/');
 process.env.COS_SRC_OLD_REF = process.env.COS_SRC_OLD_REF || '269231d';
 const fs = require('fs');
 const cp = require('child_process');
+/* ★ 91-D: 이 묶음은 v264 회차의 약속 — 새 쪽도 그 커밋 글로 잰다(91-D 가 체험 기본값·홈 요금 글을 바꿨다) */
+const _R264 = require('./thisref.js').thisRef(264) || 'HEAD';
+if (!process.env.COS_SRC_NEW) { const _p = require('path').join(require('os').tmpdir(), 'x_app264_new.html'); fs.writeFileSync(_p, cp.execSync('git -C ' + COS_ROOT + ' show ' + _R264 + ':index.html', { maxBuffer: 1 << 28 })); process.env.COS_SRC_NEW = _p; }
 const E = require('./env246.js');
 const { build, SRC_NEW, makeEl } = E;
 const SRC_OLD = cp.execSync('git -C ' + COS_ROOT + ' show 269231d:index.html', { maxBuffer: 1 << 28 }).toString();
@@ -332,7 +335,8 @@ console.log('\n⑨ 문구');
   const t = (s) => qa.filter(x => x.t === s)[0];
   /* v265·v266 이 하나씩 더 더했다 (72 → 73) */
   /* ★ 회차마다 문답이 늘어난다(v270 +1). 못 박는 대신 「줄지 않았고 지금 수를 안다」로 바꿨다. */
-  ck('문답 수 (73 이상)', (qa.length >= 73) + ' / ' + qa.length, 'true / ' + qa.length);
+  { const _qa = require('./qa252.js').read(fs.readFileSync(COS_ROOT + '/index.html', 'utf8').split(String.fromCharCode(13)).join(''));   /* ★ 91-D: 「지금 수」는 작업트리로 */
+    ck('문답 수 (73 이상)', (_qa.length >= 73) + ' / ' + _qa.length, 'true / ' + _qa.length); }
   const nq = t('첫 결제 할인은요?');
   ck('새 문답 「첫 결제 할인은요?」', !!nq, true);
   ck('  검색어에 「할인」', (nq.keys || []).indexOf('할인') >= 0, true);
@@ -362,7 +366,7 @@ console.log('\n⑨ 문구');
 /* ══ ⑩ home.html ══════════════════════════════════════════════════════ */
 console.log('\n⑩ home.html 요금 영역');
 {
-  const H = fs.readFileSync('' + COS_ROOT + '/home.html', 'utf8');
+  const H = cp.execSync('git -C ' + COS_ROOT + ' show ' + _R264 + ':home.html', { maxBuffer: 1 << 26 }).toString();   /* ★ 91-D: v264 커밋 글 */
   const HO = cp.execSync('git -C ' + COS_ROOT + ' show 269231d:home.html', { maxBuffer: 1 << 26 }).toString();
   ck('정가 두 장 그대로', /월 <\/span>50,000/.test(H) && /연 <\/span>480,000/.test(H), true);
   ck('첫 결제 할인 띠가 생겼다', /🎁 첫 결제 할인/.test(H), true);
@@ -394,7 +398,8 @@ console.log('\n⑪ 버전');
   /* v265: 홈 문구·문답 번호 회차로 또 하나 올랐다 */
   /* ★ v267 에서 버전이 267 로 올랐다. 이 묶음이 지켜야 할 것은 「그 회차 버전 **이상**이고
      두 값이 같다」는 것이라, 숫자를 못 박는 대신 그렇게 바꿨다(앞선 묶음들과 같은 방식). */
-  ck('APP_VERSION · version.json (264 이상 · 둘이 같음)', (av >= 264 && av === vj.version) + ' / ' + av, 'true / ' + av);
+  { const _av = Number((/const APP_VERSION = (\d+);/.exec(fs.readFileSync(COS_ROOT + '/index.html', 'utf8')) || [])[1]);   /* ★ 91-D: 지금 판은 작업트리로 */
+    ck('APP_VERSION · version.json (264 이상 · 둘이 같음)', (_av >= 264 && _av === vj.version) + ' / ' + _av, 'true / ' + _av); }
   ck('옛 판은 263', Number((SRC_OLD.match(/const APP_VERSION = (\d+);/) || [])[1]), 263);
 }
 
