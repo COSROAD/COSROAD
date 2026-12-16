@@ -1,6 +1,6 @@
 /* tests/ 로 옮김(코스로드53) — 저장소 루트는 이 줄로 찾는다(절대경로 금지). */
 const COS_ROOT = require('path').resolve(__dirname, '../..').replace(/\\/g, '/');
-/* 코스로드90-V(v387) 실제 크롬 — 도착 예정을 「지금」 기준으로
+/* 코스로드90-V(v387) + ★ 90-V3(v388) 실제 크롬 — 도착 예정: 기준 = 마지막 사건(완료 시각 → 출발 알림 → 계획 출발) · 다음 곳이 지났을 때만 밀기
    계획 10:00 출발 · 곳 여섯(10:22·10:57·11:24·11:50·12:10·12:40 꼴) · 시계를 못 박아 잰다:
    ① 지금 16:23 · 완료 3 → 남은 곳 = 16:23 + (그 곳 − 3번째 곳) · 지난 시각 0 · 끝난 곳 예정 0
    ② 30분 늦은 운행(10:30 · 완료 0) → 계획 + 30분 · ③ 운행 전(09:30) → 계획 그대로 · ④ 다른 요일 보기 → 계획 그대로
@@ -50,25 +50,36 @@ const etas = (p) => p.evaluate(() => JSON.stringify(etaMap));
 
 (async () => {
   const b = await chromium.launch();
-  console.log('════ ① 계획 10:00 · 지금 16:23 · 완료 3 (학원 등원)');
+  console.log('════ ① 계획 10:00 · 지금 16:23 · 완료 3 (학원 등원) — ★ 90-V3: 기준 = 마지막 완료 시각 · 다음 곳이 지났을 때만 밀기');
   {
     const { ctx, p } = await boot(b, 'academy', '2026-12-15T16:23:00+09:00');
     const e0 = await etas(p);
-    say(e0 === JSON.stringify({ 1: '16:45', 2: '17:20', 3: '17:47', 4: '18:13', 5: '18:33', 6: '19:03' }), '  완료 0 · 지금 16:23 → 지금 + 계획 초(지난 시각 0)', e0);
+    say(e0 === JSON.stringify({ 1: '16:23', 2: '16:58', 3: '17:25', 4: '17:51', 5: '18:11', 6: '18:41' }), '  완료 0 · 출발 알림 없음 · 16:23 → 1번(10:22)이 지났으니 밀림 → 1 → 16:23 …', e0);
     await p.evaluate(() => { [1, 2, 3].forEach((i) => sendPickupDone(i)); });
     const e1 = await etas(p);
-    say(e1 === JSON.stringify({ 4: '16:49', 5: '17:09', 6: '17:39' }), '★ 완료 3 → 남은 곳 = 16:23 + (그 곳 − 3번째 곳) · 끝난 곳 0', e1);
+    say(e1 === JSON.stringify({ 4: '16:49', 5: '17:09', 6: '17:39' }), '★ 16:23 에 3번 완료 → 4 → 16:49 · 5 → 17:09 · 6 → 17:39 · 끝난 곳 0', e1);
     const past = await p.evaluate(() => Object.values(etaMap).filter((v) => v < '16:23').length);
     say(past === 0, '★ 화면에 지난 시각 0', past);
+    await p.clock.runFor(17 * 60 * 1000);   /* 16:40 — 5분 다시 셈 세 번(16:28·16:33·16:38) */
+    const e2 = await etas(p);
+    say(e2 === e1, '★ 16:40 다시 셈 → 4 → 16:49 그대로(제때 운행은 밀리지 않음)', e2);
+    await p.clock.runFor(4 * 60 * 1000);    /* 16:44 */
+    const e3 = await etas(p), sent = await p.evaluate(() => window.__eta[window.__eta.length - 1]);
+    say(e3 === e1 && JSON.parse(sent)['4'] === '16:49', '★ 16:44 — 서버로 보낸 값 4 → 16:49 그대로(90-P autoDue 가 4를 「곧」으로 셈 · 보고서 표)', sent);
+    await p.clock.runFor(11 * 60 * 1000);   /* 16:55 · 4 미완료 — 마지막 5분 다시 셈은 16:53(페이지 연 16:23 부터 5분마다) */
+    const e53 = await etas(p);
+    say(e53 === JSON.stringify({ 4: '16:53', 5: '17:13', 6: '17:43' }), '  16:53 다시 셈(4번이 지난 뒤 첫 다시 셈) → 그때 지금만큼 밀림(4 → 16:53)', e53);
+    const e4 = await p.evaluate(() => { etaRecalc(); return JSON.stringify(etaMap); });
+    say(e4 === JSON.stringify({ 4: '16:55', 5: '17:15', 6: '17:45' }), '★ 16:55 · 4 미완료 → 다음 곳이 지났으니 6분 밀림(4 → 16:55 · 5 → 17:15 · 6 → 17:45)', e4);
     await ctx.close();
   }
-  console.log('════ ② 30분 늦은 운행(10:30 · 완료 0) · ③ 운행 전(09:30) · ④ 다른 요일 보기');
+  console.log('════ ② 늦은 운행(10:30 · 완료 0) · ③ 운행 전(09:30) · ④ 다른 요일 보기 · ⑤ 출발 알림 16:00');
   {
     const { ctx, p } = await boot(b, 'academy', '2026-12-15T10:30:00+09:00');
     const e = await etas(p);
-    say(e === JSON.stringify({ 1: '10:52', 2: '11:27', 3: '11:54', 4: '12:20', 5: '12:40', 6: '13:10' }), '★ 30분 늦음 → 계획 + 30분으로 밀림', e);
+    say(e === JSON.stringify({ 1: '10:30', 2: '11:05', 3: '11:32', 4: '11:58', 5: '12:18', 6: '12:48' }), '★ 10:30 · 1번(10:22)이 지났으니 8분 밀림', e);
     const arr = await p.evaluate(() => etaSummaryArr(courses[0]));
-    say(arr === '13:30', '  위 「도착」(학원 코스 도착 13:00) + 밀린 30분', arr);
+    say(arr === '13:08', '  위 「도착」(학원 코스 도착 13:00) + 밀린 8분', arr);
     await ctx.close();
   }
   {
@@ -85,19 +96,31 @@ const etas = (p) => p.evaluate(() => JSON.stringify(etaMap));
     say(e === JSON.stringify({ 1: '10:22', 2: '10:57', 3: '11:24', 4: '11:50', 5: '12:10', 6: '12:40' }), '★ 다른 요일 보기 → 계획 그대로(종전)', e);
     await ctx.close();
   }
-  console.log('════ ⑤ 완료 뒤 유지 · ⑥ 5분마다 · ⑦ 서버로 보내는 값 · ⑧ 출발 칸 (물류)');
+  {
+    const { ctx, p } = await boot(b, 'academy', '2026-12-15T16:00:00+09:00');
+    await p.evaluate(() => { _departAt = Date.now(); etaRecalc(); });
+    await p.clock.runFor(10 * 60 * 1000);   /* 16:10 */
+    const e = await etas(p);
+    say(e === JSON.stringify({ 1: '16:22', 2: '16:57', 3: '17:24', 4: '17:50', 5: '18:10', 6: '18:40' }), '★ 16:00 출발 알림 · 완료 0 · 16:10 → 1 → 16:22 …(지금 기준 아님)', e);
+    await ctx.close();
+  }
+  console.log('════ ⑥ 물류 — 11:00 출발 · 11:22 에 1 완료 · 11:05~11:30 다시 셈 여러 번 · ⑦ 서버로 보내는 값 · ⑧ 위 칸');
   {
     const { ctx, p } = await boot(b, 'logistics', '2026-12-15T11:00:00+09:00');
-    await p.evaluate(() => { _departAt = Date.now(); etaRecalc(); sendDeliveryDone(1); });
+    await p.evaluate(() => { _departAt = Date.now(); etaRecalc(); });
+    const before = await etas(p);
+    await p.clock.runFor(22 * 60 * 1000);   /* 11:05·11:10·11:15·11:20 다시 셈 → 11:22 */
+    const mid = await etas(p);
+    say(mid === before && JSON.parse(mid)['1'] === '11:22', '  11:22 까지 다시 셈 네 번 — 값 그대로(1 → 11:22)', mid);
+    await p.evaluate(() => sendDeliveryDone(1));
     const e1 = await etas(p);
-    say(e1 === JSON.stringify({ 2: '11:35', 3: '12:02', 4: '12:28', 5: '12:48', 6: '13:18' }), '★ 완료 뒤에도 남은 곳 예정 유지(순서가 풀려도 같은 칸 계획)', e1);
-    const dep = await p.evaluate(() => etaSummaryDep(courses[0]) + ' · ' + logiLastEta());
-    say(dep === '11:00 · 13:18', '  위 「출발」 = 출발 알림 누른 때 · 「도착」 = 마지막 곳 예정', dep);
+    say(e1 === JSON.stringify({ 2: '11:57', 3: '12:24', 4: '12:50', 5: '13:10', 6: '13:40' }), '★ 11:22 에 1 완료 → 기준 = 완료 시각 · 남은 곳 유지(순서가 풀려도 같은 칸 계획)', e1);
     const n0 = await p.evaluate(() => window.__eta.length);
-    await p.clock.runFor(6 * 60 * 1000);
+    await p.clock.runFor(8 * 60 * 1000);    /* 11:25·11:30 다시 셈 */
     const e2 = await etas(p), n1 = await p.evaluate(() => window.__eta.length);
-    say(e2 === JSON.stringify({ 2: '11:40', 3: '12:07', 4: '12:33', 5: '12:53', 6: '13:23' }) && n1 > n0, '★ 5분마다 다시 셈 — 6분 동안 멈춰 있으면 5분 때 한 번 다시 셈(11:05 기준으로 밀림) · 서버에도 보냄', e2 + ' · eta 보냄 +' + (n1 - n0));
-    /* ⑦ 지난 값이 섞여도 보내지 않는다(받침) */
+    say(e2 === e1 && n1 > n0, '★ 11:25·11:30 다시 셈 → 남은 곳 값 바뀌지 않음 · 서버에도 다시 보냄', e2 + ' · eta 보냄 +' + (n1 - n0));
+    const dep = await p.evaluate(() => etaSummaryDep(courses[0]) + ' · ' + logiLastEta());
+    say(dep === '11:00 · 13:40', '  위 「출발」 = 출발 알림 누른 때 · 「도착」 = 마지막 곳 예정', dep);
     const sent = await p.evaluate(() => { etaMap = { 2: '10:00', 3: '12:30' }; liveEta(); return window.__eta[window.__eta.length - 1]; });
     say(sent === JSON.stringify({ 3: '12:30' }), '★ liveEta — 지난 시각(10:00)은 빼고 보냄', sent);
     const all = await p.evaluate(() => window.__eta.slice(0, -1).map((x) => JSON.parse(x)).every((o) => Object.values(o).every((v) => v >= '11:00')));
