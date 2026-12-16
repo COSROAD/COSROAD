@@ -89,7 +89,8 @@ body.ver-band-on .header{top:var(--verh,0px);}   /* ★ 90-B: 새 판 띠가 맨
 .header-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px;white-space:nowrap;flex-shrink:0;}
 .badge-driver{background:var(--primary-light);color:var(--primary);}
 .badge-admin{background:var(--admin-light);color:var(--admin);}
-.header-date{font-size:11px;color:var(--gray-400);}
+.header-date{font-size:11px;color:var(--gray-400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}   /* ★ 90-Y: 날짜 한 줄(낱말마다 세로로 쌓이던 것) */
+@media (max-width:430px){ .header-date .hd-y{display:none;} }   /* ★ 90-Y: 좁으면 연도 숨김 — 「12월 16일(수)」 */
 .header-btns{display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-end;flex-shrink:0;}
 .hbtn{font-size:11px;background:var(--gray-100);border:1px solid var(--gray-200);border-radius:6px;padding:5px 8px;cursor:pointer;color:var(--gray-600);white-space:nowrap;flex-shrink:0;}
 .hbtn.active{background:var(--primary-light);border-color:var(--primary);color:var(--primary);font-weight:700;}
@@ -742,7 +743,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 389;
+const APP_VERSION = 390;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -4891,6 +4892,11 @@ const now=new Date();
    ★ 로그아웃 짝: 메모리 전역 둘(`_dayNow`·`_dayPend`) — 로그아웃 새로 받기가 비운다 · 타이머·리스너 새로 0(90-B 것을 같이 씀). */
 var _dayNow = todayStr(), _dayPend = false;
 function dayOfStr(ds){ try{ var d = new Date(ds + 'T12:00:00'); return DAYS[[6,0,1,2,3,4,5][d.getDay()]] || '월'; }catch(e){ return '월'; } }
+/* ★ 90-Y: 머리줄은 연도를 따로 감싸(좁으면 숨김) 한 줄로 — 글(todayHeadText)은 그대로 둔다(다른 자리·묶음이 읽는다) */
+function todayHeadHtml(){
+  var n = new Date();
+  return '<span class="hd-y">' + n.getFullYear() + '년 </span>' + (n.getMonth()+1) + '월 ' + n.getDate() + '일 (' + ['일','월','화','수','목','금','토'][n.getDay()] + ')';   /* 글은 todayHeadText 와 같은 꼴(띄어쓰기 포함) */
+}
 function todayHeadText(){
   var n = new Date();
   return n.getFullYear() + '년 ' + (n.getMonth()+1) + '월 ' + n.getDate() + '일 (' + ['일','월','화','수','목','금','토'][n.getDay()] + ')';
@@ -4916,7 +4922,7 @@ function dayRollApply(prev, t){
   if(logiPayYear === py && logiPayMonth === pm){ logiPayYear = ty; logiPayMonth = tm; }
   if(invListYear === py && invListMonth === pm){ invListYear = ty; invListMonth = tm; }
   try{ rideRollover(members); }catch(e){}
-  try{ var h = document.getElementById('today-date'); if(h) h.textContent = todayHeadText(); }catch(e){}
+  try{ var h = document.getElementById('today-date'); if(h) h.innerHTML = todayHeadHtml(); }catch(e){}   /* ★ 90-Y */
   if(currentMode === 'kiosk' || window._kioskOrg) return;
   try{ var ap = document.getElementById('main-app'); if(ap && ap.style.display !== 'none' && currentMode) renderByTab(); }catch(e){}
 }
@@ -8955,7 +8961,7 @@ function initApp(){
   try{ if(window._isDriverAcct && typeof driverAccessCheck==='function') driverAccessCheck(); }catch(e){}
   // Firebase 동기화 (비동기)
   startFirstSync();   /* ★ v288(59-B2): 1초 어림짐작 대신 **파이어베이스가 뜨면 바로** 받는다 */
-  document.getElementById('today-date').textContent=todayHeadText();   /* ★ 90-D: 자정 넘김 때도 같은 글(dayRollApply) */
+  document.getElementById('today-date').innerHTML=todayHeadHtml();   /* ★ 90-D: 자정 넘김 때도 같은 글(dayRollApply) */
   orgHeaderSync();   /* ★ 90-G: 머리줄 업체 이름·아이콘 한 벌(서버에서 받은 뒤에도 같은 함수로 다시 쓴다) */
   const badge=document.getElementById('mode-badge');
   const header=document.getElementById('main-header');

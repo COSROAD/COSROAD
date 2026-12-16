@@ -210,9 +210,9 @@ console.log(NL + '════ ① 자정 넘김 — 소스(크롬은 pw262/run9
   const _app365 = _r365 ? LF(execSync('git show ' + _r365 + ':index.html', { cwd: COS_ROOT, maxBuffer: 64 * 1024 * 1024 }).toString()) : APP;
   ck('  새 타이머 0(setInterval 수 = 90-B 와 같음 · v365 커밋)', (_app365.match(/setInterval\(/g) || []).length, (LF(execSync('git show 0a27d91:index.html', { cwd: COS_ROOT, maxBuffer: 64 * 1024 * 1024 }).toString()).match(/setInterval\(/g) || []).length);   /* v364(77-H) 커밋 글과 맞댐 */
   const roll = APP.slice(APP.indexOf('function dayRollApply('), APP.indexOf('function dayRollCheck('));
-  ck('★ 옮기는 자리 = 요일·날짜 넷·연월 넷·탑승 토글·머리줄', ['currentDay', 'driverAttViewDate', 'deliverySelDate', 'attViewDate', 'invoiceDate', 'attCalYear', 'payViewYear', 'logiPayYear', 'invListYear', 'rideRollover(members)', 'todayHeadText()'].every((k) => roll.indexOf(k) >= 0), true);
+  ck('★ 옮기는 자리 = 요일·날짜 넷·연월 넷·탑승 토글·머리줄', ['currentDay', 'driverAttViewDate', 'deliverySelDate', 'attViewDate', 'invoiceDate', 'attCalYear', 'payViewYear', 'logiPayYear', 'invListYear', 'rideRollover(members)'].every((k) => roll.indexOf(k) >= 0) && (roll.indexOf('todayHeadText()') >= 0 || roll.indexOf('todayHeadHtml()') >= 0), true);   // 90-Y: 머리줄은 todayHeadHtml(연도 감쌈)도 같은 뜻
   ck('  미루는 때 넷(입력·창·저장·운행)', /liveEditing\(\)/.test(APP.slice(APP.indexOf('function dayRollOk('), APP.indexOf('function dayRollApply('))) && /verDriving\(\)/.test(APP.slice(APP.indexOf('function dayRollOk('), APP.indexOf('function dayRollApply('))), true);
-  ck('  머리줄 날짜 한 벌(todayHeadText)', /getElementById\('today-date'\)\.textContent=todayHeadText\(\);/.test(APP), true);
+  ck('  머리줄 날짜 한 벌(todayHeadText)', /getElementById\('today-date'\)\.(textContent=todayHeadText|innerHTML=todayHeadHtml)\(\);/.test(APP), true);
   const A365 = LF(execSync('git show 6d7dfe4:index.html', { cwd: COS_ROOT, maxBuffer: 64 * 1024 * 1024 }).toString()); /* 그 회차 커밋 글(뒷 회차가 판을 올려도 안 깨지게) */
   ck('  APP_VERSION = version.json = 365 (그 회차 커밋)', ((/const APP_VERSION = (\d+);/.exec(A365) || [])[1]) + '/' + JSON.parse(execSync('git show 6d7dfe4:version.json', { cwd: COS_ROOT }).toString()).version, '365/365');
 }

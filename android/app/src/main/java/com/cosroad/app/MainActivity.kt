@@ -20,6 +20,10 @@ import android.os.Looper
 import android.print.PrintManager
 import android.provider.MediaStore
 import android.util.Base64
+import android.graphics.Color
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions
@@ -72,8 +76,12 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         web = WebView(this)
         swipe = SwipeRefreshLayout(this)
-        swipe.addView(web)
+        /* ★★ 90-Y(사장님 12-16 11:01 APK 실운행): WebView 를 **화면 크기로**(MATCH_PARENT) 넣는다.
+           전에는 기본 LayoutParams(WRAP_CONTENT)라 크롬 WebView 가 **vh·dvh·svh 를 0 으로** 셈했다(에뮬레이터 API 36 실측 —
+           `100vh` = 0 · `100%` = 915) → `max-height:90vh` 인 출발 알림 시트·모달이 높이 0 으로 줄어 **맨 윗줄만 화면 끝에** 보였다. */
+        swipe.addView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(swipe)
+        applySystemBars()
 
         val st = web.settings
         st.javaScriptEnabled = true
@@ -116,9 +124,30 @@ class MainActivity : Activity() {
         applyTextZoom()
     }
 
-    /** 글자 크기 — 폰 설정의 글꼴 크기를 따른다(크롬과 같게) */
+    /** 글자 크기 — 폰 설정의 글꼴 크기를 따르되 ★ 90-Y: **상한 115%**(85~115) — 큰 글씨를 원하는 분도 어느 정도 커지되 화면이 깨지지 않게
+        (전에는 200% 까지 따라가 크롬보다 통째로 커지고 머리줄이 밀렸다) */
     private fun applyTextZoom() {
-        web.settings.textZoom = (resources.configuration.fontScale * 100).toInt().coerceIn(85, 200)
+        web.settings.textZoom = (resources.configuration.fontScale * 100).toInt().coerceIn(85, 115)
+    }
+
+    /** ★★ 90-Y: 맨 위 상태바·맨 아래 내비(제스처) 막대·키보드만큼 안쪽 여백 — targetSdk 36 은 Android 15+ 에서 화면 끝까지 그리기가 강제라
+        WebView 가 상태바·내비 막대 밑에 깔렸다(머리 글자 겹침 · 아래 단추 줄 가림). 웹은 손대지 않고 바깥 틀(swipe)에 여백을 준다 —
+        웹에는 `env(safe-area-inset-*)` 가 없어 두 번 띄워지지 않는다. API 30~34 도 같은 길(decorFitsSystemWindows false)로 맞춘다.
+        여백 자리는 흰 바탕 · 상태바·내비 막대 아이콘은 어둡게(흰 머리와 어울리게). API 26~29 는 종전대로(창이 막대를 비켜 그린다). */
+    private fun applySystemBars() {
+        if (Build.VERSION.SDK_INT < 30) return
+        window.setDecorFitsSystemWindows(false)
+        swipe.setBackgroundColor(Color.WHITE)
+        window.insetsController?.setSystemBarsAppearance(
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS)
+        swipe.setOnApplyWindowInsetsListener { v, ins ->
+            val bars = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            val ime = ins.getInsets(WindowInsets.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            WindowInsets.CONSUMED
+        }
+        swipe.requestApplyInsets()
     }
 
     // ── 뒤로 ── 창 닫기(웹의 뒤로) → 화면 뒤로 → 끝에서 두 번 누르면 나감
