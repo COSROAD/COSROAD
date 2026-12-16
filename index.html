@@ -744,7 +744,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 393;
+const APP_VERSION = 394;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -5536,9 +5536,55 @@ function loginAdmin(){
   var el=document.getElementById('login-err');
   if(el){ el.textContent='휴대폰 번호를 넣어 주세요.'; el.style.display='block'; }   /* v256: 칸 안내문과 같은 말 */
 }
+/* ══ ★★ 90-X(v394 · 사장님 12-15 19:26): 「🧪 시험 업체 바꾸기」 — 홈 화면 앱(start_url "/")·APK(주소창 없음)에서도 시험 업체 넷으로 가는 길 ══
+   · 보이는 계정 = **마스터**(`admins/{uid}` · 로그인 때 `checkIsAdmin` 한 번) 또는 **테스트 출입 승인 계정**(`_userTestAccess && _userApproved && !_userWithdrawn`) · 관리자 화면에서만
+     (기사·도우미·출석 기기·둘러보기·승인 대기는 관리자 화면에 못 들어오므로 0) · 자리 = ⚙ 설정 맨 위 한 칸(다른 계정은 빈 글 · 바이트 그대로).
+   · 이동 = 같은 창 `location.href` — `?org=<시험 업체>`(앱이면 `&app=android` 유지 · `isNativeApp`) · 「내 업체로」 = 주소 없음(마스터는 `?org=admin` 마스터 화면).
+   · 출입 판정은 **그대로**(`testOrgBlockedIfNotMaster` · 90-T 자동 로그인 확인은 시험 업체를 종전 검사로 넘긴다) — 이 칸은 길만.
+   · 「로그인 유지」: 가는 주소의 유지 키에 **지금 유지 상태를 그대로** 옮긴다 — 안 켜 둔 사람은 그 한 번만 들어가게 임시로 적고(`cos_sw_temp` · 이 탭 세션) 들어가자마자 지운다.
+   ★ 로그아웃 짝: 메모리 `window._isMasterUser`(새로 받기가 비움) · 세션 칸 `cos_sw_temp`(이 탭만 · 들어가면 지움) · 유지 키는 종전 그 칸(로그아웃이 지운다) · 리스너·타이머 0. */
+var TEST_ORGS = [['academy_test','학원 시험'],['public_test','공공 시험'],['logistics_test','물류 시험 ((주) 프리존)'],['delivery_test','택배 시험']];
+function testSwitchAllowed(){
+  try{
+    if(currentMode!=='admin') return false;
+    if(typeof isDemoMode==='function' && isDemoMode()) return false;
+    if(window._isDriverAcct===true || window._kioskOrg) return false;
+    return window._isMasterUser===true || (window._userTestAccess===true && window._userApproved===true && window._userWithdrawn!==true);
+  }catch(e){ return false; }
+}
+function testSwitchHtml(){
+  if(!testSwitchAllowed()) return '';
+  var cur = getUrlOrg() || '';
+  var btn = function(id, label){ var on = (id === cur) || (!id && !cur);
+    return '<button type="button" onclick="testSwitchGo(' + "'" + id + "'" + ')" style="padding:9px 10px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid ' + (on ? 'var(--primary)' : '#EAECF0') + ';background:' + (on ? 'var(--primary)' : '#fff') + ';color:' + (on ? '#fff' : '#344054') + ';">' + (on ? '✓ ' : '') + label + '</button>'; };
+  var mine = (window._isMasterUser===true && !window._userOrgId) ? '🔐 마스터 화면' : '🏠 내 업체로 돌아가기';
+  return '<div class="setting-card" id="test-switch-card" style="border:1px solid #FEC84B;background:#FFFAEB;">'
+    + '<div style="font-size:14px;font-weight:800;color:#B54708;margin-bottom:8px;">🧪 시험 업체 바꾸기</div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' + TEST_ORGS.map(function(o){ return btn(o[0], o[1]); }).join('') + '</div>'
+    + '<div style="margin-top:6px;">' + btn('', mine) + '</div>'
+    + '<div style="font-size:11px;color:#98A2B3;margin-top:6px;">마스터·테스트 출입 계정에만 보여요 — 같은 창에서 바로 넘어가요(홈 화면 앱·코스로드 앱 그대로)</div></div>';
+}
+function testSwitchGo(id){
+  if(!testSwitchAllowed()) return;
+  var app = isNativeApp() ? 'app=android' : '';
+  var url, key = '';
+  if(id){ url = location.pathname + '?org=' + encodeURIComponent(id) + (app ? '&' + app : ''); key = 'tkd_keeplogin_' + id; }
+  else if(window._isMasterUser===true && !window._userOrgId){ url = location.pathname + '?org=admin' + (app ? '&' + app : ''); }
+  else { url = location.pathname + (app ? '?' + app : ''); key = 'tkd_keeplogin_' + (localStorage.getItem('tkd_orgId') || 'cosroad_default'); }
+  try{
+    if(key){
+      var now = localStorage.getItem(keepLoginKey());
+      if(now === 'admin'){ localStorage.setItem(key, 'admin'); }
+      else { localStorage.setItem(key, 'admin'); sessionStorage.setItem('cos_sw_temp', key); }   /* 유지를 안 켠 사람 — 이번 한 번만 */
+    }
+  }catch(e){}
+  location.href = url;
+}
 function onAdminLoggedIn(){
   _autoWaitEnd();                            /* ★ 80-B */
   tabUidMark();                              /* ★ 90-T: 이 탭의 계정(둘러보기는 익명이라 표시 0) */
+  try{ var _sw = sessionStorage.getItem('cos_sw_temp'); if(_sw){ sessionStorage.removeItem('cos_sw_temp'); if(_sw === keepLoginKey()) localStorage.removeItem(_sw); } }catch(e){}   /* ★ 90-X: 바꾸기 한 번만 쓴 임시 유지 키 */
+  try{ var _mu = window._auth && window._auth.currentUser; if(_mu && !_mu.isAnonymous) checkIsAdmin(_mu.uid).then(function(ok){ window._isMasterUser = !!ok; if(ok && currentAdminTab==='settings'){ try{ renderAdminTab('settings'); }catch(e){} } }); }catch(e){}   /* ★ 90-X */
   currentMode='admin';
   document.getElementById('login-screen').classList.add('hide');
   document.getElementById('main-app').style.display='block';
@@ -8324,6 +8370,8 @@ var HELP_QA=[
   {role:'admin', keys:['옮기기','옛자료','마이그','이전자료','pin옮기기'], t:'「📦 옛 기사 자료 옮기기」가 떴어요',
    a:'1. 예전에는 기사 PIN 과 급여(시급·식대·공제·출퇴근거리)가 <b>차량 자료 안</b>에 있었어요 — 기사 폰이 차량 자료를 내려받으니 다른 기사의 PIN·급여까지 보였어요\n2. 차량관리 위에 노란 칸이 보이면 「📦 옮기기」를 <b>한 번</b> 눌러 주세요 — PIN 은 서버로, 급여는 따로 보관하는 자리로 옮기고 차량 자료에서 지워요\n3. 옮긴 뒤에는 그 칸이 사라져요 (옮길 것이 없다는 뜻이에요)\n4. 급여 금액은 그대로예요 — 근태·급여 화면과 엑셀 숫자가 바뀌지 않아요\n5. 옛 자료에 같은 PIN 을 쓰는 기사가 둘 있으면 첫 사람만 옮겨져요 — 나머지는 「🔢 PIN 정하기」로 새로 정해 주세요'},
   /* ★ 80-B: 「로그인 유지」 — 새로고침·다시 열기 뒤에도 같은 기기면 그대로 들어온다 */
+  {role:'admin', keys:['시험업체','시험 업체','업체바꾸기','테스트출입','테스트 출입'], t:'🧪 시험 업체 바꾸기 (마스터·테스트 출입 계정)',
+   a:'1. <b>마스터</b>나 마스터가 「🧪 테스트 출입」을 켜 준 계정만 ⚙ 설정 맨 위에 「🧪 시험 업체 바꾸기」가 보여요\n2. 학원·공공·물류·택배 시험 업체 가운데 하나를 누르면 <b>같은 창</b>에서 그 시험 업체로 넘어가요 — 홈 화면에 설치한 앱·코스로드 앱에서도 돼요\n3. 「🏠 내 업체로 돌아가기」(마스터는 「🔐 마스터 화면」)로 돌아와요\n4. 「로그인 상태 유지」를 켜 두었으면 넘어간 곳에서도 그대로 유지돼요 (90-X)'},
   {role:'all', keys:['로그인유지','유지가풀','유지풀림','자동로그인','새로고침하면','다시로그인','로그인확인중','로그인상태유지'], t:'「로그인 유지」가 풀려요 · 새로고침하면 로그인 화면이 나와요',
    a:'1. 로그인할 때 「로그인 상태 유지」를 켜 두면, 화면을 당겨 새로고침하거나 앱을 다시 열어도 **같은 기기·같은 브라우저**에서는 그대로 들어와요\n2. 다시 여는 동안 잠깐 「🔄 로그인 확인 중…」이 보여요 — 로그인 화면이 아니니 기다려 주세요\n3. 「서버에 연결하지 못했어요」가 나오면 인터넷이 아직 안 붙은 거예요 — 인터넷을 확인한 뒤 앱을 다시 열어 주세요. 로그인 유지는 그대로라 다시 넣을 필요가 없어요\n4. 「나가기」(로그아웃)를 누르면 유지가 풀려요 — 다음에는 다시 로그인해야 해요\n5. 다른 기기·다른 브라우저에서는 유지가 이어지지 않아요(기사는 처음 로그인한 기기에만 들어갈 수 있어요)'},
   /* ★ v322(78-A2): 새 안내 문구에 **들어 있는 말**을 검색어로 더했다 — 글자 그대로 들어가야 찾아진다
@@ -13336,7 +13384,7 @@ function deleteCourse(i){
 // ── 설정 ──
 function renderSettings(){
   /* ★ 77-E: 「📲 홈 화면에 추가」 카드는 **앱 안이면** 그리지 않는다(이미 앱이다) */
-  return`<div class="setting-section">
+  return`<div class="setting-section">${testSwitchHtml()}
     <div class="setting-card" style="background:linear-gradient(135deg,#F4EBFF,#EEF2FF);border:1px solid #E9D7FE;${isNativeApp()?'display:none;':''}">
       <div class="setting-row" style="align-items:center;justify-content:space-between;">
         <div><div style="font-size:14px;font-weight:800;color:#6941C6;">📲 홈 화면에 추가</div><div style="font-size:12px;color:#7A5AF8;margin-top:2px;">앱처럼 바로 실행하기</div></div>

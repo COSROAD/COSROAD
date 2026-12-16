@@ -39,7 +39,7 @@ const show = (r) => r.type + (r.item ? ':' + r.item.t : r.items ? ':' + r.items.
 console.log('════ ① 문답 업종 표');
 const A = mk('academy', 'admin');
 const tagged = A.QA.filter((it) => it.biz);
-ck('★ 문답 89 · 업종 표 붙은 것 25 · 나머지 공통', A.QA.length + '/' + tagged.length, '89/25');
+ck('★ 문답 89(+ 뒷 회차가 더한 공통 문답) · 업종 표 붙은 것 25 · 나머지 공통', (A.QA.length >= 89 ? '89+' : A.QA.length) + '/' + tagged.length, '89+/25');   // 90-X 가 공통 문답 하나를 더했다 — 업종 표 25 는 그대로
 ck('  업종 이름은 넷만', tagged.every((it) => it.biz.length && it.biz.every((b) => BIZ.indexOf(b) >= 0)), true);
 const T = (t) => (A.QA.find((x) => x.t === t) || {}).biz;
 ck('  거래명세서·품목·바코드·영수증 = 물류만(택배엔 그 탭이 없다)', [T('거래명세서 작성'), T('품목 관리 (물류)'), T('바코드 스캔'), T('영수증 인쇄 (감열 프린터)')].map(String).join('|'), 'logistics|logistics|logistics|logistics');
