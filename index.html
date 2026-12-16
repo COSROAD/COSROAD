@@ -90,7 +90,8 @@ body.ver-band-on .header{top:var(--verh,0px);}   /* ★ 90-B: 새 판 띠가 맨
 .badge-driver{background:var(--primary-light);color:var(--primary);}
 .badge-admin{background:var(--admin-light);color:var(--admin);}
 .header-date{font-size:11px;color:var(--gray-400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}   /* ★ 90-Y: 날짜 한 줄(낱말마다 세로로 쌓이던 것) */
-@media (max-width:430px){ .header-date .hd-y{display:none;} }   /* ★ 90-Y: 좁으면 연도 숨김 — 「12월 16일(수)」 */
+.header-date .hd-s{display:none;}
+@media (max-width:430px){ .header-date .hd-y,.header-date .hd-l{display:none;} .header-date .hd-s{display:inline;} .header-date{overflow:visible;text-overflow:clip;flex-shrink:0;} }   /* ★ 91-C: 좁으면 짧은 꼴 · 잘리지 않게 */   /* ★ 90-Y: 좁으면 연도 숨김 — 「12월 16일(수)」 */
 .header-btns{display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-end;flex-shrink:0;}
 .hbtn{font-size:11px;background:var(--gray-100);border:1px solid var(--gray-200);border-radius:6px;padding:5px 8px;cursor:pointer;color:var(--gray-600);white-space:nowrap;flex-shrink:0;}
 .hbtn.active{background:var(--primary-light);border-color:var(--primary);color:var(--primary);font-weight:700;}
@@ -744,7 +745,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 394;
+const APP_VERSION = 395;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -4896,7 +4897,9 @@ function dayOfStr(ds){ try{ var d = new Date(ds + 'T12:00:00'); return DAYS[[6,0
 /* ★ 90-Y: 머리줄은 연도를 따로 감싸(좁으면 숨김) 한 줄로 — 글(todayHeadText)은 그대로 둔다(다른 자리·묶음이 읽는다) */
 function todayHeadHtml(){
   var n = new Date();
-  return '<span class="hd-y">' + n.getFullYear() + '년 </span>' + (n.getMonth()+1) + '월 ' + n.getDate() + '일 (' + ['일','월','화','수','목','금','토'][n.getDay()] + ')';   /* 글은 todayHeadText 와 같은 꼴(띄어쓰기 포함) */
+  var w = ['일','월','화','수','목','금','토'][n.getDay()];
+  /* ★ 91-C: 좁으면(430px 이하) 「12/16(수)」 짧은 꼴만 — 단추 줄과 자리 다툼에서 말줄임으로 잘리던 것 · 긴 꼴(글)은 todayHeadText 와 같음 */
+  return '<span class="hd-y">' + n.getFullYear() + '년 </span><span class="hd-l">' + (n.getMonth()+1) + '월 ' + n.getDate() + '일 (' + w + ')</span><span class="hd-s">' + (n.getMonth()+1) + '/' + n.getDate() + '(' + w + ')</span>';
 }
 function todayHeadText(){
   var n = new Date();
@@ -6660,7 +6663,8 @@ function pwrMailPath(){
     .catch(function(e){ pwrMsg('err', e.code==='auth/user-not-found' ? '가입되지 않은 이메일이에요.' : ('보내지 못했어요: '+e.message)); });
 }
 
-function logout(){currentMode='';
+function logout(){currentMode='';try{ localStorage.removeItem(etaPlanKey()); }catch(e){}   /* ★ 91-C: 도착 예정 계획 칸 */
+
   /* 43-B: 붙여 둔 리스너를 **뗀다** — 안 떼면 다음 사람(관리자) 화면에서 깨어나
      도우미 갈래가 돌고(배정 바뀜으로 보여) 폰의 명단을 비운다. 두 겹 중 한 겹이다. */
   try{ if(window._helperCarUnsub){ window._helperCarUnsub(); window._helperCarUnsub=null; } }catch(e){}
@@ -8406,7 +8410,7 @@ var HELP_QA=[
   {role:'admin', keys:['알림톡','카카오','sms','lms','문자언제','패밀리링크','하차장소'], t:'알림톡·문자는 언제 나가나요',
    a:'1. 카카오 알림톡: 하차 완료 · 납품 완료 · PIN 체크인 알림에 나가요 — 실패하면 문자로 자동 재발송돼요\n1-1. <b>학원 출석·하차 알림톡에는 이제 단추가 없어요</b> (v339 · 「패밀리 링크 열기」 단추를 뺀 새 템플릿) — 학원 하차 알림에는 그날 <b>하차 장소</b> 한 줄이 들어가요\n1-2. 「🚐 출발 알림 보내기」는 <b>실시간 위치가 켜지면</b> 열려요 — 그때는 오늘 그 차 «학부모»께 출발을 한 번에 알릴 수 있어요(한 분에게 하루 한 번) · <b>학원·공공 하원 「🏠 귀가 출발 알림」은 지금도 열려요</b> (85-A — 그날 차량 타는 «회원» 의 귀가 알림이 이 단추로 가요)\n2. 문자(LMS): «알림장» 발송, 미납 알림, 「🚐 곧도착」(물류·택배) 안내에 쓰여요\n3. 발송 설정은 서버에만 있어서 앱에는 키가 저장되지 않아요\n4. 안 나갈 땐 받는 분 연락처가 등록돼 있는지 먼저 확인해 주세요\n5. <b>하차 완료 알림은 하루 한 번</b>이에요 (v328) — 그날 <b>귀가(하원) 알림이 실제로 나갔으면</b> 생략해요. 귀가 알림을 <b>끈 업체</b>에서는 그대로 나가요\n5-1. 다만 <b>🚶 혼자 하차</b>·<b>그날 다른 곳 하차</b>인 분에게는 귀가 알림이 갔어도 <b>또</b> 보내요\n6. <b>오늘이 아닌 요일</b>을 보고 있으면 기사 화면의 보내기·완료가 꺼져요 (v326)'},
   {role:'driver', keys:['기사화면','내화면','오늘운행','내차량','자기차량','차량탭','다른차량','회원탭','명단','탑승','카드','완료수','요약','미완료','토글','도착예정'], t:'기사 운행 화면 사용법',
-   a:'1. 오늘 돌 «회원»이 순서대로 카드로 나와요\n2. 카드의 동그란 단추를 누르면 <b>오늘 태울지(갈지) 말지</b>를 바꿔요 — 끈 것은 <b>오늘만</b>이에요. 다음 날이면 저절로 다시 켜져요 (v335)\n2-1. 위 요약 두 칸: 학원·공공 등원은 <b>탑승 예정 · 태움·뺌</b>, 하원은 <b>하차 예정 · 하차 완료</b>, 물류·택배는 <b>완료 · 미완료</b>예요. 「완료」는 <b>그날 누른 납품완료·배송완료·하차완료 수</b>예요 — 로그인만 해서는 0 이에요\n3. 이것은 <b>«출결»과 다른 기능이에요</b> — «출석» 기록은 바뀌지 않아요. 코스에서 넣고 빼는 표시일 뿐이에요\n4. 맨 위에 <b>내 차량 한 칸만</b> 보여요 — 다른 차량으로 바꿀 수 없어요. 차량이 바뀌었으면 관리자에게 말씀하세요\n4-1. 학원·공공은 <b>등원 탭과 하원 탭에 나오는 «회원»이 다를 수 있어요</b> — 등원은 다른 차량, 하원만 내 차량인 «회원»은 <b>하원 탭에만</b> 나와요 (관리자가 그렇게 배정한 거예요)\n4-2. 「«회원»」 탭에는 등원·하원 <b>어느 쪽이든</b> 내 차량인 «회원»이 모두 보여요\n5. 배정된 차량이 없으면 운행 화면·«회원» 탭에 「배정된 차량이 없어요」만 나와요 — 관리자가 차량을 배정해 주면 바로 보여요\n6. 위쪽 「📍 공유」·「🔀 최적화」·「T맵 출발 →」로 코스를 다뤄요\n6-1. 카드의 <b>「⏱ HH:MM 도착예정」</b>은 「🔀 최적화」를 누르면 <b>지점마다 T맵 실제 주행 시간</b>으로 나와요(한 곳에 1분씩 승하차를 더해요) — 최적화를 안 했으면 「도착 예정 정보 없음」이에요 (v337)\n7. 아래 「🌅 출근」·「🌆 퇴근」·「⛽ 차계부」를 써요\n7-1. <b>동승 도우미</b>로 들어오면 출근·퇴근 단추가 없고 차계부는 보기만이에요 — 운행은 기사와 똑같이 해요\n8. 위쪽 「👥 «회원»」 탭도 <b>내 차량 «회원»만</b> 나와요 — 검색·반 고르기도 내 차량 안에서만 찾아요\n9. 기사 화면에는 PIN 판이 없어요 — «회원» 출석 PIN 은 관리자 화면에서 써요\n10. 전부 완료하면 T맵 출발 자리에 완료 안내가 떠요\n11. 맨 위 <b>요일 단추</b>로 다른 요일을 미리 볼 수 있어요 — 요일마다 반·차량·장소가 다른 «회원»이 있으면 <b>그 요일 명단·주소</b>로 바뀌어요 (v326)\n11-1. <b>오늘이 아닌 요일에는 보내기·완료가 꺼져요</b> — 「⚠ 오늘(○요일)이 아니어서…」가 뜨고, 보기는 그대로 돼요 (「다른 요일을 보면 보내기·완료가 꺼져요」 참고)\n12. 하차 카드에 <b>🚶</b> 가 붙은 분은 <b>마중 없이 혼자 내리거나</b> 그날 <b>다른 곳에 하차</b>하는 분이에요 (「🚶 혼자 하차」 참고)\n13. 위치를 못 잡은 지점은 카드에 <b>「⚠ 위치 확인 필요」</b>로 보여요 — 최적화·T맵에서 빠져요. 관리자에게 주소를 다시 잡아 달라고 말씀하세요'},
+   a:'1. 오늘 돌 «회원»이 순서대로 카드로 나와요\n2. 카드의 동그란 단추를 누르면 <b>오늘 태울지(갈지) 말지</b>를 바꿔요 — 끈 것은 <b>오늘만</b>이에요. 다음 날이면 저절로 다시 켜져요 (v335)\n2-1. 위 요약 두 칸: 학원·공공 등원은 <b>탑승 예정 · 태움·뺌</b>, 하원은 <b>하차 예정 · 하차 완료</b>, 물류·택배는 <b>완료 · 미완료</b>예요. 「완료」는 <b>그날 누른 납품완료·배송완료·하차완료 수</b>예요 — 로그인만 해서는 0 이에요\n3. 이것은 <b>«출결»과 다른 기능이에요</b> — «출석» 기록은 바뀌지 않아요. 코스에서 넣고 빼는 표시일 뿐이에요\n4. 맨 위에 <b>내 차량 한 칸만</b> 보여요 — 다른 차량으로 바꿀 수 없어요. 차량이 바뀌었으면 관리자에게 말씀하세요\n4-1. 학원·공공은 <b>등원 탭과 하원 탭에 나오는 «회원»이 다를 수 있어요</b> — 등원은 다른 차량, 하원만 내 차량인 «회원»은 <b>하원 탭에만</b> 나와요 (관리자가 그렇게 배정한 거예요)\n4-2. 「«회원»」 탭에는 등원·하원 <b>어느 쪽이든</b> 내 차량인 «회원»이 모두 보여요\n5. 배정된 차량이 없으면 운행 화면·«회원» 탭에 「배정된 차량이 없어요」만 나와요 — 관리자가 차량을 배정해 주면 바로 보여요\n6. 위쪽 「📍 공유」·「🔀 최적화」·「T맵 출발 →」로 코스를 다뤄요\n6-1. 카드의 <b>「⏱ HH:MM 도착예정」</b>은 「🔀 최적화」를 누르면 <b>지점마다 T맵 실제 주행 시간</b>으로 나와요(한 곳에 1분씩 승하차를 더해요) — 최적화를 안 했으면 「도착 예정 정보 없음」이에요 (v337) · <b>앱을 다시 열거나 새로고침해도</b> 그날 셈한 도착 예정은 그대로 남아요(다음 날이면 비워요 · 91-C)\n7. 아래 「🌅 출근」·「🌆 퇴근」·「⛽ 차계부」를 써요\n7-1. <b>동승 도우미</b>로 들어오면 출근·퇴근 단추가 없고 차계부는 보기만이에요 — 운행은 기사와 똑같이 해요\n8. 위쪽 「👥 «회원»」 탭도 <b>내 차량 «회원»만</b> 나와요 — 검색·반 고르기도 내 차량 안에서만 찾아요\n9. 기사 화면에는 PIN 판이 없어요 — «회원» 출석 PIN 은 관리자 화면에서 써요\n10. 전부 완료하면 T맵 출발 자리에 완료 안내가 떠요\n11. 맨 위 <b>요일 단추</b>로 다른 요일을 미리 볼 수 있어요 — 요일마다 반·차량·장소가 다른 «회원»이 있으면 <b>그 요일 명단·주소</b>로 바뀌어요 (v326)\n11-1. <b>오늘이 아닌 요일에는 보내기·완료가 꺼져요</b> — 「⚠ 오늘(○요일)이 아니어서…」가 뜨고, 보기는 그대로 돼요 (「다른 요일을 보면 보내기·완료가 꺼져요」 참고)\n12. 하차 카드에 <b>🚶</b> 가 붙은 분은 <b>마중 없이 혼자 내리거나</b> 그날 <b>다른 곳에 하차</b>하는 분이에요 (「🚶 혼자 하차」 참고)\n13. 위치를 못 잡은 지점은 카드에 <b>「⚠ 위치 확인 필요」</b>로 보여요 — 최적화·T맵에서 빠져요. 관리자에게 주소를 다시 잡아 달라고 말씀하세요'},
   {role:'driver', keys:['기사차계부','내차계부','주유기록'], t:'기사 차계부 (내 차량 기록)',
    a:'1. 운행 화면 → 「⛽ 차계부」 — 배정된 내 차량에 바로 기록돼요\n2. 주유 · 정비 · 기타를 넣을 수 있어요\n3. 잘못 넣었으면 관리자에게 요청하세요 — 기사 화면에서는 수정·삭제가 안 돼요\n4. 관리자와 같은 기록을 함께 봐요\n5. <b>동승 도우미는 보기만</b> 할 수 있어요 — 입력 칸이 없어요. 주유·정비는 그 차량 기사나 관리자가 넣어요'},
   /* ── 43-B: 동승 도우미 — 관리자·도우미 **양쪽**이 찾아야 하므로 role:'all' 이다.
@@ -9595,7 +9599,7 @@ function routeEditSave(){
   /* 빠진 곳·완료한 곳은 **제 자리 그대로** · 지금 고른 곳들만 그 자리들에 새 차례로 */
   var k = 0; full = full.map(function(id){ return act[id] ? _roEdit[k++] : id; });
   all[slot] = full; saveRouteOrderLocal(all);
-  _roEdit = null; optimizedOrder = null; _etaPlan = null; etaMap = {}; _routeGeo = {};
+  _roEdit = null; optimizedOrder = null; _etaPlan = null; etaPlanForget(); etaMap = {}; _routeGeo = {};
   routeLastSet();                                          /* ★ 90-K */
   try{ saveCarState(); }catch(e){}
   showToast('📌 이 순서로 저장했어요 — 「🔀 도착 예정 셈」을 누르면 이 순서대로 도착 예정을 셈해요');
@@ -9607,7 +9611,7 @@ function routeFixSave(){
   if(_roFix.first || _roFix.last) all[slot] = { first: _roFix.first || '', last: _roFix.last || '' }; else delete all[slot];
   saveRouteFixLocal(all);
   var ro = loadRouteOrder(); if(ro[slot]){ delete ro[slot]; saveRouteOrderLocal(ro); }   /* 고정을 저장하면 전체 순서는 지운다 */
-  _roEdit = null; optimizedOrder = null; _etaPlan = null; etaMap = {}; _routeGeo = {};
+  _roEdit = null; optimizedOrder = null; _etaPlan = null; etaPlanForget(); etaMap = {}; _routeGeo = {};
   routeLastSet();                                          /* ★ 90-K */
   try{ saveCarState(); }catch(e){}
   showToast((_roFix.first || _roFix.last) ? '📌 맨 앞·맨 끝을 고정했어요 — 「🔀 최적화」를 누르면 나머지를 자동으로 정해요' : '고정을 풀었어요');
@@ -9620,7 +9624,7 @@ function routeOrderClearAsk(){
     var rf = loadRouteFix(); delete rf[routeOrderSlot()]; saveRouteFixLocal(rf);   /* ★ 90-J: 고정도 */
     var rl = loadRouteLast(); delete rl[routeOrderSlot()]; saveRouteLastLocal(rl);   /* ★ 90-K: 마지막 결과 차례도(★ 90-L 선도 같은 칸이라 함께 지워진다) */
     _routeGeo = {};
-    _roEdit = null; optimizedOrder = null; _etaPlan = null; etaMap = {};
+    _roEdit = null; optimizedOrder = null; _etaPlan = null; etaPlanForget(); etaMap = {};
     try{ saveCarState(); }catch(e){}
     showToast('↺ 자동 순서로 돌렸어요'); renderDrive(); try{ liveEta(); }catch(e){}
   }, '직접 정한 순서·고정을 지우고 자동 순서로 돌릴까요?', '자동 순서로');
@@ -9771,7 +9775,7 @@ async function routeFixOptimize(all, active, f){
   }catch(e){
     console.error('고정 최적화 실패('+stage+'):', e && e.message);
     if(stage === 'opt') optimizedOrder = (a ? [a] : []).concat(nearestNeighbor(mids), endPt ? [endPt] : [], noGeo);
-    _etaPlan = null; etaMap = {}; renderDrive();
+    _etaPlan = null; etaPlanForget(); etaMap = {}; renderDrive();
     showStatus(stage === 'opt' ? '⚠️ T맵 연결 실패 — 맨 앞·맨 끝은 그대로, 나머지는 직선거리로 임시 정렬했어요'
                                : '⚠️ 도착 예정을 셈하지 못했어요 — 순서는 그대로예요','warn');
   }
@@ -10488,6 +10492,7 @@ function appHintSync(){
   ac.parentNode.insertBefore(el, ac);
 }
 function renderDrive(){
+  try{ etaPlanRestore(); }catch(e){}   /* ★ 91-C: 다시 열면 오늘 계획 되살림 */
   cars=loadCars(); members=loadMembers(); courses=loadCourses();
   try{ shareBtnSync(); }catch(e){}   /* ★ 82-A ①: 단계·요일·차량이 바뀔 때마다 아래 줄 이름·색을 다시 적는다 */
   try{ optBtnLabel(); if(_roEdit && _roEditSlot !== routeOrderSlot()) _roEdit = null; }catch(e){}   /* ★ 90-I */
@@ -10919,7 +10924,7 @@ async function optimizeRoute(){
     showStatus('✅ T맵 실시간 교통 반영 최적화 완료!','success');
   } catch(e){
     console.error('T맵 최적화 실패 → 직선거리로 대체:', e);
-    optimizedOrder=nearestNeighbor(active); _etaPlan=null; etaMap={}; renderDrive();   /* ★ 77-C: 직선 순서는 도착 예정 없음 */
+    optimizedOrder=nearestNeighbor(active); _etaPlan=null; etaPlanForget(); etaMap={}; renderDrive();   /* ★ 77-C: 직선 순서는 도착 예정 없음 */
     showStatus('⚠️ T맵 연결 실패 — 직선거리로 임시 정렬했습니다 (실제 도로·교통 미반영)','warn');
   }
   btn.textContent='🔀 최적화';btn.classList.remove('loading');
@@ -10948,7 +10953,7 @@ async function routeSeqEta(all, active){
     showStatus('✅ 정한 순서대로 도착 예정을 셈했어요 (T맵 실시간 교통 반영)','success');
   }catch(e){
     console.error('정한 순서 도착 예정 실패:', e && e.message);
-    optimizedOrder=null; _etaPlan=null; etaMap={}; renderDrive();
+    optimizedOrder=null; _etaPlan=null; etaPlanForget(); etaMap={}; renderDrive();
     showStatus('⚠️ 도착 예정을 셈하지 못했어요 — 순서는 정한 그대로예요','warn');
   }
   if(btn) btn.classList.remove('loading');
@@ -11201,8 +11206,44 @@ function showSharePanel(){
 var ETA_STOP_SEC = 60;                 /* 한 지점 승하차(태우기·내리기·납품) 1분 — 서버는 머무는 시간을 빼고 준다 */
 var _etaPlan = null;                   /* { order: optimizedOrder, sec: { «회원»id: 출발부터 초 } } */
 var _departAt = 0;                     /* 「출발 알림 보내기」 누른 때(ms) */
+/* ══ ★★ 91-C(사장님 12-16 19:11 APK 0.35 「다시 열면 도착 예정 정보 없음」): 도착 예정 계획을 **오늘 것만 기기에** ══
+   `_etaPlan` 은 메모리만이라 새로고침·앱 다시 열기·폰이 앱을 정리하면 사라져 카드·목록 예정 0 · 1분 다시 셈 0 · 서버로 새 eta 0 이었다.
+   · 칸 `tkd_eta_plan_<업체>` = { "차량|코스|요일|구간": { day, sec:{아이디: 초}, ids:[계획 차례 아이디] } } — **오늘 것만**(저장할 때 다른 날 칸은 버림) · 위치·주소·이름 0.
+   · 저장 = 계획을 만들 때(`etaPlanFromOptimize` 성공) · 지움 = 계획을 일부러 버릴 때(순서·고정 저장 · ↺ · 셈 실패 · 직선 순서) `etaPlanForget`.
+   · 되살림 = `renderDrive` 머리 `etaPlanRestore` — 계획이 없고(etaPlanOk 아님) 같은 날·같은 칸이 있으면 `_etaPlan` 을 세우고,
+     그 칸을 **이 페이지에서 처음 그릴 때만**(`_etaRestored`) 카드 차례(`optimizedOrder`)도 되살린다 — 완료로 차례를 푸는 90-V 설계는 그대로.
+   ★ 로그아웃 짝: 기기 칸 `tkd_eta_plan_<업체>`(업체 자료 · 꼬리 = 로그인한 업체 · **logout 에서 지움**) · 메모리 `_etaRestored`(새로 받기가 비움) · 리스너·타이머 0 */
+var _etaRestored = {};
+function etaPlanKey(){ try{ return 'tkd_eta_plan_'+getFbOrgId(); }catch(e){ return 'tkd_eta_plan_org'; } }
+function etaPlanLoadAll(){ try{ var o=JSON.parse(localStorage.getItem(etaPlanKey())||'{}'); return (o && typeof o==='object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; } }
+function etaPlanSaveAll(o){ try{ var t=todayStr(), k=Object.keys(o||{}).filter(function(x){ return o[x] && o[x].day===t; }); if(!k.length){ localStorage.removeItem(etaPlanKey()); return; } var a={}; k.forEach(function(x){ a[x]=o[x]; }); localStorage.setItem(etaPlanKey(), JSON.stringify(a)); }catch(e){} }
+function etaPlanStore(){
+  try{
+    if(!_etaPlan || !_etaPlan.slot || _etaPlan.day!==todayStr()) return;
+    var all=etaPlanLoadAll(), ids=(optimizedOrder||[]).map(function(x){ return String(x.id); });
+    var dep=(_departAt && localDateStr(new Date(_departAt))===todayStr()) ? _departAt : 0;   /* 출발 알림 누른 때(물류·택배는 코스 출발이 없어 이것이 기준) */
+    all[_etaPlan.slot]={ day:_etaPlan.day, sec:_etaPlan.sec, ids:ids.slice(0,200), dep:dep }; etaPlanSaveAll(all);
+  }catch(e){}
+}
+function etaPlanForget(slot){ try{ var all=etaPlanLoadAll(), k=slot||etaSlotNow(); if(all[k]){ delete all[k]; etaPlanSaveAll(all); } }catch(e){} }
+function etaPlanRestore(){
+  try{
+    if(etaPlanOk() || !viewingToday()) return false;
+    var slot=etaSlotNow(), r=etaPlanLoadAll()[slot];
+    if(!r || r.day!==todayStr() || !r.sec || typeof r.sec!=='object') return false;
+    if(!_etaRestored[slot] && !optimizedOrder && Array.isArray(r.ids) && r.ids.length){
+      var oo=r.ids.map(function(id){ var m=(members||[]).find(function(x){ return String(x.id)===String(id); }); return m ? legView(m) : null; }).filter(Boolean);
+      if(oo.length) optimizedOrder=oo;
+    }
+    _etaRestored[slot]=1;
+    if(!(_departAt && localDateStr(new Date(_departAt))===todayStr()) && Number(r.dep)>0 && localDateStr(new Date(Number(r.dep)))===todayStr()) _departAt=Number(r.dep);
+    _etaPlan={ order: optimizedOrder, sec: r.sec, slot: slot, day: r.day };
+    etaRecalc();
+    return true;
+  }catch(e){ return false; }
+}
 function etaPlanFromOptimize(data, mids, far){
-  _etaPlan = null; etaMap = {};
+  _etaPlan = null; etaMap = {}; etaPlanForget();
   var st = (data && Array.isArray(data.stops)) ? data.stops : null;
   if(!st || !st.length || !(Number(data.endSec) >= 0) || data.endSec===null) return;
   var sec = {}, k = 0;
@@ -11210,6 +11251,7 @@ function etaPlanFromOptimize(data, mids, far){
   if(Object.keys(sec).length !== mids.length) return;            /* 빠진 지점이 있으면 믿지 않는다 */
   sec[far.id] = Number(data.endSec) + k*ETA_STOP_SEC;
   _etaPlan = { order: optimizedOrder, sec: sec, slot: etaSlotNow(), day: todayStr() };   /* ★ 90-V: 칸·날 — 완료로 순서가 풀려도 같은 칸·오늘이면 계속 쓴다 */
+  _etaRestored[_etaPlan.slot]=1; etaPlanStore();   /* ★ 91-C: 오늘 것만 기기에 */
 }
 function etaBaseMs(){
   var now = new Date();
@@ -11708,7 +11750,7 @@ function sendDepartNotify(_okd){
   }
   rec.sent = (rec.sent||[]).concat(ids); all[slot] = rec; saveDepartChainLocal(all);
   try{ saveCarState(); }catch(e){}
-  _departAt = Date.now(); etaRecalc();
+  _departAt = Date.now(); etaRecalc(); etaPlanStore();   /* ★ 91-C: 출발 알림 누른 때도 오늘 계획 칸에 */
   /* ★★ 90-R(v383): **동의(liveStart)를 먼저 끝내고** 첫 곳을 보낸다 — 전에는 기다리지 않아 처음 동의하는 기사의 첫 곳이 늘 위치 없는 판(문자)이었다(결과_90R0 재현).
      기다림은 위치를 올릴 수 있을 때만(`liveCan()` — 위치 꺼진 업체·관리자 화면은 그 자리에서 보낸다) · 상한 `DEPART_WAIT_MS`(넘으면 보내고 위치는 늦게 붙어도 이어 감) ·
      거짓(취소·철회·불가)이어도 **보내기는 막지 않는다**(위치 없는 판 — 종전 그대로).
