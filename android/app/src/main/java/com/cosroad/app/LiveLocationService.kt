@@ -29,7 +29,8 @@ import java.util.concurrent.Executors
  *  · ★ 77-G2: 알림줄 작업 단추 「잠시 멈춤 / 다시 켜기」(위치정보법 제24조② 일시 중지) — 멈추면 위치를 **모으지도 보내지도 않는다**
  *    (Fused 요청을 떼고 서버에 pause → 보호자 화면 「잠시 위치를 볼 수 없어요」) · 웹 ⚙ 설정도 같은 길(pauseLive 다리)
  *  · 망이 끊기면 **마지막 점만** 다음에 보낸다(쌓아 두지 않는다 · 이력 0)
- *  · 끝: 웹 stopLive(여섯 갈래) → stopLive 다리 · 서버가 403/404/410 · 만료(최대 2시간) · 권한 회수
+ *  · 끝: 웹 stopLive(여섯 갈래) → stopLive 다리 · 서버가 403/404/410 · 만료(서버 끝 시각 · 최대 10시간 — 90-W) · 권한 회수
+ *  · ★ 90-W: 최근 앱에서 밀어 닫으면 「잠시 멈춤」만 알린다(운행은 열어 둠 → 다시 열면 「이어 갈까요?」 · 안 열면 서버가 30분 뒤 닫음)
  */
 class LiveLocationService : Service() {
 
@@ -73,12 +74,23 @@ class LiveLocationService : Service() {
         if (!started) {
             started = true
             if (!requestUpdates()) { endBy("denied"); return START_NOT_STICKY }
-            /* 끝 시각 — 서버가 준 만료와 2시간 가운데 이른 것 */
+            /* 끝 시각 — 서버가 준 만료와 최대 10시간 가운데 이른 것 · ★ 90-W: 위치를 올릴 때마다 서버 응답으로 늘린다 */
             val now = System.currentTimeMillis()
-            val until = minOf(if (s.expiresAt > now) s.expiresAt else now + MAX_MS, now + MAX_MS)
-            main.postDelayed({ endBy("stopped") }, until - now)
+            LiveState.startAt = now
+            LiveState.until = minOf(if (s.expiresAt > now) s.expiresAt else now + MAX_MS, now + MAX_MS)
+            scheduleEnd()
         }
         return START_NOT_STICKY        // 프로세스가 죽으면 되살리지 않는다(열쇠가 메모리에만 있다)
+    }
+
+    /** ★ 90-W: 끝 시각 확인 — 늘었으면 다시 걸고, 지났으면 끝낸다(한 개만 걸린다) */
+    private val endCheck = Runnable {
+        if (LiveState.session == null) return@Runnable
+        if (System.currentTimeMillis() >= LiveState.until) endBy("stopped") else scheduleEnd()
+    }
+    private fun scheduleEnd() {
+        main.removeCallbacks(endCheck)
+        main.postDelayed(endCheck, maxOf(1000L, LiveState.until - System.currentTimeMillis()))
     }
 
     private fun requestUpdates(): Boolean {
@@ -152,6 +164,7 @@ class LiveLocationService : Service() {
                 .put("lat", loc.latitude).put("lon", loc.longitude).put("acc", loc.accuracy.toDouble())
                 .toString()
             var code = 0
+            var exp = 0L
             try {
                 val c = URL(s.apiUrl).openConnection() as HttpURLConnection
                 c.requestMethod = "POST"
@@ -160,7 +173,8 @@ class LiveLocationService : Service() {
                 c.setRequestProperty("Content-Type", "application/json")
                 c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
                 code = c.responseCode
-                try { c.inputStream.close() } catch (_: Exception) {}
+                /* ★ 90-W: 응답의 끝 시각(위치가 오는 동안 서버가 30분씩 민다) */
+                try { exp = JSONObject(c.inputStream.bufferedReader().use { it.readText() }).optLong("expiresAt", 0L) } catch (_: Exception) {}
                 c.disconnect()
             } catch (_: Exception) { code = 0 }
             main.post {
@@ -169,6 +183,8 @@ class LiveLocationService : Service() {
                     in 200..299 -> {
                         if (pending === loc) pending = null
                         lastSent = loc; lastSentAt = System.currentTimeMillis()
+                        val cap = LiveState.startAt + MAX_MS
+                        if (exp > LiveState.until) { LiveState.until = minOf(exp, cap); scheduleEnd() }
                     }
                     403, 404, 410 -> endBy("server")
                     else -> { /* 망 끊김 등 — 마지막 점만 남겨 다음 차례에 다시 보낸다(쌓지 않음) */ }
@@ -181,6 +197,7 @@ class LiveLocationService : Service() {
     private fun endBy(why: String) {
         val s = LiveState.session
         LiveState.clear()
+        /* ★ 90-W: 「closed」(최근 앱에서 밀어 닫음)는 서버에 잠시 멈춤만 — 다시 열면 이어 갈 수 있게 · 그 밖(시간·권한)은 끝 */
         if (s != null && why != "server") {
             net.execute {
                 try {
@@ -188,7 +205,8 @@ class LiveLocationService : Service() {
                     c.requestMethod = "POST"; c.doOutput = true
                     c.connectTimeout = 8000; c.readTimeout = 8000
                     c.setRequestProperty("Content-Type", "application/json")
-                    val b = JSONObject().put("action", "stop").put("org", s.org).put("carId", s.carId).put("key", s.key).toString()
+                    val b = (if (why == "closed") JSONObject().put("action", "pause").put("paused", true) else JSONObject().put("action", "stop"))
+                        .put("org", s.org).put("carId", s.carId).put("key", s.key).toString()
                     c.outputStream.use { it.write(b.toByteArray(Charsets.UTF_8)) }
                     c.responseCode; c.disconnect()
                 } catch (_: Exception) {}
@@ -200,7 +218,7 @@ class LiveLocationService : Service() {
 
     /** 최근 앱 목록에서 밀어 닫으면 끈다 — 공개 창 「앱이 꺼져 있을 때는 모으지 않아요」 */
     override fun onTaskRemoved(rootIntent: Intent?) {
-        if (LiveState.session != null) endBy("stopped")
+        if (LiveState.session != null) endBy("closed")      // ★ 90-W: 끝이 아니라 잠시 멈춤(다시 열면 이어 가기)
         super.onTaskRemoved(rootIntent)
     }
 
@@ -220,6 +238,6 @@ class LiveLocationService : Service() {
         const val ACT_PAUSE = "com.cosroad.app.LIVE_PAUSE"
         const val ACT_RESUME = "com.cosroad.app.LIVE_RESUME"
         const val STILL_M = 20f
-        const val MAX_MS = 2 * 3600 * 1000L
+        const val MAX_MS = 10 * 3600 * 1000L   // ★ 90-W: 최대 10시간(서버 RUN_MAX_MS 와 같은 값 · 시행일 전에는 서버가 2시간으로 준다)
     }
 }

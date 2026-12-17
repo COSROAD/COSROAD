@@ -441,6 +441,21 @@
       보기 `minLeft` = `minLeftReta`(1분 넘게 지난 값은 버림) → 없으면 앱 예정 · `kmLeft`(소수 한 자리)·`kmRoad` = live 일 때만(도로 선 길이 → 없으면 직선) → 위치 화면 「약 ○km 남음」 ·
       90-P `autoDue(…, reta)` 도 reta 우선 · reroute·push 응답 `rv{reta,rdist,at}` → 앱 `liveRvTake`(`_live.rv` 에만) → 첫 남은 카드 「🧭 다음 곳까지 ○.○km · HH:MM 도착 예정」
       (받은 지 3분 안 = 도로 · 그 뒤 이 폰 위치에서 직선 「약」) · 묶음 `live90v2.mjs`·`pw262/run90v2.js`.
+  - ★★ **90-W(v398 · 사장님 12-15 20:49 설계 승인 · 12-17 10:03 덧붙임 「권고대로」)**
+    · **위치 동의는 사람마다** — 기사 계정은 차량마다 하나(uid 같음)라 기사가 바뀌어도 동의가 남았다 → `admin-account` 의 기기를 푸는 다섯 곳
+      (`setDriverPin`·`removeDriverPin`·`unbindDevice`(기사·도우미 · 출석 기기 제외)·`setStaffPin`·`removeStaffPin`)이 `LV.consentReset` 한 벌 —
+      `drivers/{uid}` 가 **있을 때만** `liveConsentAt:0 · liveConsentOffAt:0`(철회 표시도 비워 새 사람은 「처음」) · 동의·철회가 있었을 때만 `liveConsentLog kind:'reset' why:pin|pinoff|unbind`(6개월 그대로) ·
+      ⚙ `consent get` 에 `none`(처음) → 「아직 동의 전 — 다음 출발 알림 때 여쭤요」(「철회함」 아님 · 단추 0).
+    · **운행 끝 시각** `LV.runExpireAt(start, now)` 한 벌 — 시행일 `RUN_EXT_FROM`(위치 약관 시행일 · KST) 전 = 시작 + 2시간(종전) · 뒤 = min(지금 + 30분, 시작 + 10시간) ·
+      start 가 정하고 **push 가 받을 때마다 민다**(잠시 멈춤 push 는 안 민다) · push 응답 `expiresAt` → 웹 `liveExpTake`·안드로이드 `LiveState.until` 이 끝 타이머를 다시 건다(웹은 안드로이드면 타이머 0) · 보기 토큰 VIEW_MS 그대로.
+      ★ 올리는 날이 바뀌면 **세 곳**을 같이: `RUN_EXT_FROM` · `location-terms.html` 부칙·맨 아래(공고·시행) · `tests/fixtures/location77g3.md`(+ privacy 맨 아래).
+    · **다시 열면 이어 가기** — `api/live action:'resume'`(기사·도우미 로그인 · check|go) · 열림 = 끝 안 남·열쇠 있음·오늘·끝 시각 전·연 사람(by) = 나 ·
+      go = **같은 runId** · 새 열쇠 · 잠시 멈춤 풂 · 동의가 지금 없으면 `why:'consent'`(앱은 처음 출발처럼 묻는다) · 그만 = 종전 stop(로그인 갈래) ·
+      앱 `liveResumeCheck`(들어온 뒤 한 번 · 첫 동기화 전이면 2초씩 열 번) → 창 `live-resume-modal`(뒤로 = 그만) · `liveAdopt` 한 벌(처음 시작과 같은 길) ·
+      안드로이드: 새로 받기·앱 닫기·최근 앱 밀기 = 서버 **잠시 멈춤**(끝 아님 · 다시 열면 묻는다 · 안 열면 30분 뒤 서버가 닫음) · 시간·권한 끝은 종전 stop.
+    · 글: 위치 약관 3조·4조 3항·부칙(공고 12-17 · 시행 12-24 · 종전 `location-terms_20261215.html`) · 처리방침 9-1·2번·3번 · 동의 글 「2시간」 줄(동의 판 번호 0 · 다시 동의 0) · 안드로이드 공개 창 ·
+      이용약관 체험·구독 → 이용권·자동 결제 없음(불리한 변경 → 제3조 30일 → 시행 2027-01-16 · 그전 승인 업체는 종전 `terms_20261104.html`) · 홈 챗봇 환불 문답 → `node lib/build-helper-kb.js`.
+    · 묶음 `live90w.mjs`·`pw262/run90w.js` · 규칙 0줄 · 새 env 0.
     앱 도착 예정은 `etaPlanFromOptimize`·`etaRecalc` 한 벌 · 기준 = 「출발 알림」 누른 때(`_departAt`) → 없으면 코스 출발 ·
     칸이 없으면 **고르게 나누지 않고** 「도착 예정 정보 없음」.
   - `helper-chat.js` 코스 AI(Anthropic Messages · `claude-haiku-4-5`) — ★★ **88-A(v356): 실패를 조용히 삼키지 않는다**
@@ -1418,7 +1433,7 @@ C. **오류 수정**: 오류 원문(로그·스크린샷) 확보가 먼저다. �
   **새 회차 묶음도 거기에** 넣고 돌림판(`tests/runall275.sh`
   ·`tests/rulestest/runall41.sh`·`tests/pw262/runall41.sh`)에 **적는다.**
   · **돌지 않는 묶음은 통과도 실패도 아니다** — 회귀를 돌릴 때 **돌림판 끝줄의 「돈 묶음 수」를
-    먼저 본다**(기대: 스텁 **149** · 에뮬레이터 **36** · 크롬 **113**). 통과율부터 보지 말 것.
+    먼저 본다**(기대: 스텁 **150** · 에뮬레이터 **36** · 크롬 **114**). 통과율부터 보지 말 것.
   · **묶음이 아닌 것은 돌림판에 적지 않는다** — 공용 헬퍼(`env246`·`detect`·`qa252`·`drvenv`·`thisref`
     ·`sendenv`·`otpenv`·`env261`) · 측정 도구(`pw262/run262.js`) · 씨앗 자료.
     통과 문구를 내지 않는 것은 묶음이 아니다(41에서 「문제 1건」으로 잡혔다).

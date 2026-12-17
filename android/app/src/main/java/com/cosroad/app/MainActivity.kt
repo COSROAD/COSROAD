@@ -167,7 +167,7 @@ class MainActivity : Activity() {
         LiveState.onEnded = null
         LiveState.onPause = null
         /* 앱을 닫으면(뒤로 두 번) 위치도 끈다 — 공개 창에 「앱이 꺼져 있을 때는 모으지 않아요」 */
-        if (isFinishing) stopLiveNow(sendStop = true)
+        if (isFinishing) stopLiveNow(send = "pause")      // ★ 90-W: 끝이 아니라 잠시 멈춤 — 다시 열면 「이어 갈까요?」
         web.destroy()
         super.onDestroy()
     }
@@ -235,7 +235,7 @@ class MainActivity : Activity() {
         override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
             pageHost = hostOf(url)
             /* 새로 받기·로그아웃 새로 받기 — 웹의 위치 상태가 사라지므로 앱 쪽도 끈다(웹과 같은 셈) */
-            if (LiveState.session != null) stopLiveNow(sendStop = true)
+            if (LiveState.session != null) stopLiveNow(send = "pause")   // ★ 90-W: 새로 받은 웹이 「이어 갈까요?」를 묻는다(그만이면 웹이 끝낸다)
         }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
@@ -350,20 +350,21 @@ class MainActivity : Activity() {
         }
     }
 
-    /** 앱 쪽에서 끈다 — sendStop=true 면 서버에도 끝을 알린다(웹이 못 알릴 때: 새로 받기·앱 닫기) */
-    private fun stopLiveNow(sendStop: Boolean) {
+    /** 앱 쪽에서 끈다 — send="stop" 이면 서버에도 끝을, "pause" 면 잠시 멈춤을 알린다(★ 90-W: 새로 받기·앱 닫기는 pause — 다시 열면 이어 가기) · null 이면 알리지 않는다(웹이 알린다) */
+    private fun stopLiveNow(send: String?) {
         val s = LiveState.session
         LiveState.clear()                                       // ★ 열쇠 지움(메모리)
         stopService(Intent(this, LiveLocationService::class.java))
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        if (sendStop && s != null) {
+        if (send != null && s != null) {
             Thread {
                 try {
                     val c = URL(s.apiUrl).openConnection() as HttpURLConnection
                     c.requestMethod = "POST"; c.doOutput = true
                     c.connectTimeout = 8000; c.readTimeout = 8000
                     c.setRequestProperty("Content-Type", "application/json")
-                    val b = JSONObject().put("action", "stop").put("org", s.org).put("carId", s.carId).put("key", s.key).toString()
+                    val b = (if (send == "pause") JSONObject().put("action", "pause").put("paused", true) else JSONObject().put("action", "stop"))
+                        .put("org", s.org).put("carId", s.carId).put("key", s.key).toString()
                     c.outputStream.use { it.write(b.toByteArray(Charsets.UTF_8)) }
                     c.responseCode; c.disconnect()
                 } catch (_: Exception) {}
@@ -441,7 +442,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun stopLive(): String {
             if (!ok()) return "no"
-            main.post { stopLiveNow(sendStop = false) }         // 웹이 서버에 stop 을 보낸다
+            main.post { stopLiveNow(send = null) }              // 웹이 서버에 stop 을 보낸다
             return "ok"
         }
 

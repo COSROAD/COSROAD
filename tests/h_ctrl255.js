@@ -15,7 +15,7 @@ const D = require('./detect.js');
 
 let caught = 0, missed = 0, okNow = 0, badNow = 0;
 const APP = fs.readFileSync('' + COS_ROOT + '/index.html', 'utf8').replace(/\r\n/g, '\n');
-const SUP = fs.readFileSync('' + COS_ROOT + '/api/support-info.js', 'utf8');
+const SUP = fs.readFileSync('' + COS_ROOT + '/api/support-info.js', 'utf8').replace(/\r\n/g, '\n');   /* ★ 90-W: LF 로 맞춰 읽는다(새로 받은 작업트리는 CRLF — 망가뜨리기 글자가 안 맞아 거짓 실패) */
 const RULES = fs.readFileSync('' + COS_ROOT + '/firestore.rules', 'utf8').replace(/\r\n/g, '\n');
 
 /* 한 가지 망가뜨리기 = { 이름, 망가뜨린 글자 만들기, 검사(소스)→참이면 「잡았다」 } */

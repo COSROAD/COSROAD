@@ -443,6 +443,8 @@ export default async function handler(req, res) {
       /* PIN 을 바꾸면 **기기 묶기를 풀고 토큰을 무효로** — 기사가 바뀐 경우를 위해서다.
          (차량 기준 uid 라 사람이 바뀌어도 uid 가 같다 — 그래서 토큰을 끊어 줘야 한다) */
       try { await A.db.collection('driverDevices').doc(org + '_' + carId).delete(); } catch (e) {}
+      /* ★★ 90-W: 위치 동의는 사람마다 — 기기·PIN 이 바뀌면 그 계정 동의를 비운다(다음 운행 때 새 기기에서 다시 묻는다) */
+      try { const LVC = await import('../lib/live-core.js'); await LVC.consentReset(A, org, driverUidOf(org, carId), 'pin'); } catch (e) {}
       try { await A.auth.revokeRefreshTokens(driverUidOf(org, carId)); } catch (e) {}
       return res.status(200).json({ ok: true });
     }
@@ -506,6 +508,8 @@ export default async function handler(req, res) {
       /* ① PIN 삭제 ② 기기 풀기 ③ 명부 삭제(규칙 isActiveDriver 가 막는다) ④ 토큰 무효 */
       try { await A.db.collection('driverPins').doc(org + '_' + carId).delete(); } catch (e) {}
       try { await A.db.collection('driverDevices').doc(org + '_' + carId).delete(); } catch (e) {}
+      /* ★★ 90-W: 위치 동의는 사람마다 — 기기·PIN 이 바뀌면 그 계정 동의를 비운다(다음 운행 때 새 기기에서 다시 묻는다) */
+      try { const LVC = await import('../lib/live-core.js'); await LVC.consentReset(A, org, uid, 'pinoff'); } catch (e) {}
       try { await A.db.collection('orgs').doc(org).collection('drivers').doc(uid).delete(); } catch (e) {}
       try { await A.auth.revokeRefreshTokens(uid); } catch (e) {}
       /* users 문서와 로그인 기록은 **남긴다** — 출퇴근·차계부 기록이 그 uid 로 남아 있고,
@@ -531,6 +535,10 @@ export default async function handler(req, res) {
                   : staffId ? (org + '_hlp_' + staffId) : (org + '_' + carId);
       try { await A.db.collection('driverDevices').doc(devId).delete(); } catch (e) {
         return fail(res, 500, '기기를 풀지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      }
+      if (!kiosk) {
+        /* ★★ 90-W: 위치 동의는 사람마다 — 기기·PIN 이 바뀌면 그 계정 동의를 비운다(다음 운행 때 새 기기에서 다시 묻는다) */
+        try { const LVC = await import('../lib/live-core.js'); await LVC.consentReset(A, org, staffId ? helperUidOf(org, staffId) : driverUidOf(org, carId), 'unbind'); } catch (e) {}
       }
       /* ★ 90-H2(사장님 12-09 12:04): 기기 풀기는 **보기용 암호문을 건드리지 않는다** — PIN 이 그대로이니 「👁 PIN 보기」도 그대로다.
          암호문이 바뀌는 때는 PIN 지우기(문서째)·PIN 바꾸기(새 암호문)뿐이다(90-H 의 「기기 풀기 때 지움」을 되돌림). */
@@ -754,6 +762,8 @@ export default async function handler(req, res) {
           .set({ org: org, staffId: staffId, pinHash: want, pinSeal: pinSealOf(pin, org, 'staff', staffId, secret), updatedAt: Date.now() });
       } catch (e) { return fail(res, 500, 'PIN 을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
       /* 도우미 로그인(43-B)이 열렸으므로 **토큰을 끊는다** — 옛 PIN 으로 받은 토큰은 못 쓴다 */
+      /* ★★ 90-W: 위치 동의는 사람마다 — 기기·PIN 이 바뀌면 그 계정 동의를 비운다(다음 운행 때 새 기기에서 다시 묻는다) */
+      try { const LVC = await import('../lib/live-core.js'); await LVC.consentReset(A, org, helperUidOf(org, staffId), 'pin'); } catch (e) {}
       try { await A.auth.revokeRefreshTokens(helperUidOf(org, staffId)); } catch (e) {}
       /* ★ 43-C: **묶인 기기도 푼다** — 기사 `setDriverPin` 과 **같은 태도**다.
          PIN 을 새로 정해 주는 때가 보통 「폰을 바꿨다」는 뜻이라, 안 풀면 새 폰으로 못 들어온다
@@ -777,6 +787,8 @@ export default async function handler(req, res) {
          ★ 잃는 것은 없다 — 배정(`carId`)은 어차피 비우던 값이고, 다시 PIN 을 주면
            로그인 때 문서가 **새로 만들어진다**(배정은 관리자가 `setCarHelper` 로 다시 정한다).
          ★ 「직원 삭제」(앱 `deleteStaff`)도 PIN 이 있으면 이 창구를 부르므로 같이 정리된다. */
+      /* ★★ 90-W: 위치 동의는 사람마다 — 기기·PIN 이 바뀌면 그 계정 동의를 비운다(다음 운행 때 새 기기에서 다시 묻는다) */
+      try { const LVC = await import('../lib/live-core.js'); await LVC.consentReset(A, org, helperUidOf(org, staffId), 'pinoff'); } catch (e) {}
       try {
         await A.db.collection('orgs').doc(org).collection('drivers').doc(helperUidOf(org, staffId)).delete();
       } catch (e) {}

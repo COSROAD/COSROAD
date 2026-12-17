@@ -11,6 +11,7 @@
 //   reroute — ★ 90-O: 열쇠로 「출발 알림 때 도로 선을 차 위치에서 다시 받기」(위치가 아직 없으면 첫 위치 때 · lib/live-reroute.js)
 //   autodep — ★ 90-P: 열쇠로 「출발 알림 단추를 눌렀다 · 이 차례 나머지는 도착 5분 전 자동」(학원·공공만)
 //   consent — ★ 77-G2: 기사·도우미 로그인으로 동의 상태 보기(get) · 철회(revoke) · 다시 동의(grant) — 기록은 서버(`liveConsentLog`)
+//   resume  — ★ 90-W: 기사·도우미 로그인으로 「오늘 하던 운행」 확인(check) · 이어 가기(go — 같은 runId · 새 열쇠 · 동의 있어야) — 그만은 stop(로그인)
 //
 // ★★ 깃발 `LIVE_ORGS`(lib/live-core.js · 기관 목록)에 없는 기관이면 **다섯 동작 모두** `why:'off'` 로 끝난다 —
 //   Firestore·빈도 기록도 안 건드린다(그래서 올려도 바깥 동작 변화 0).
@@ -51,7 +52,7 @@ export default async function handler(req, res) {
   const b = (req.body && typeof req.body === 'object') ? req.body : {};
   const action = String(b.action || '');
   if (gate(req, res, action)) return;
-  if (['start', 'push', 'eta', 'stop', 'view', 'provided', 'pause', 'consent', 'reroute', 'autodep'].indexOf(action) < 0) return no(res, 400, 'action', '알 수 없는 요청이에요.');
+  if (['start', 'push', 'eta', 'stop', 'view', 'provided', 'pause', 'consent', 'reroute', 'autodep', 'resume'].indexOf(action) < 0) return no(res, 400, 'action', '알 수 없는 요청이에요.');
 
   /* ★★ 깃발 — 켜진 기관이 하나도 없으면 다섯 동작 모두 여기서 끝난다(읽기·쓰기·빈도 기록 0).
      ★ 77-G: 기관 목록이 되었다 — 본문에 기관이 있는 셋(push·eta·stop)은 **여기서** 그 기관으로 본다(읽기 0) ·
@@ -80,6 +81,7 @@ export default async function handler(req, res) {
     if (action === 'reroute') return await doReroute(A, res, b, now);
     if (action === 'autodep') return await doAutoDep(A, res, b, now);
     if (action === 'consent') return await doConsent(A, req, res, b, now);
+    if (action === 'resume') return await doResume(A, req, res, b, now);
     return await doStop(A, req, res, b, now);
   } catch (e) {
     console.log('[live] 처리 실패 ' + action);
@@ -152,7 +154,7 @@ async function doStart(A, req, res, b, now) {
   const key = LV.newKey();
   const run = {
     org: org, carId: String(carId), runId: LV.newToken(), leg: leg, day: LV.kstDateStr(now),
-    keyHash: LV.sha256(key), by: String(caller.uid), startedAt: now, expiresAt: now + LV.RUN_MS,
+    keyHash: LV.sha256(key), by: String(caller.uid), startedAt: now, expiresAt: LV.runExpireAt(now, now),   /* ★ 90-W: 시행일 전 2시간 · 뒤 30분(위치가 오면 push 가 민다 · 최대 10시간) */
     source: LV.sourceOf(req.headers && req.headers['user-agent'], b.native === true),   /* ★ 77-H: 취득경로(확인자료) */
     lat: null, lon: null, acc: null, at: 0, eta: LV.cleanEta(b.eta), ended: false
   };
@@ -179,7 +181,7 @@ const idOk = (s) => /^[A-Za-z0-9_-]{1,80}$/.test(String(s || ''));
 /* ── push ────────────────────────────────────────────────────────────────
    ★ IP 빈도를 **세지 않는다** — 정상 한 번에 Firestore 쓰기가 하나 더 붙어(10초마다)
      하루 무료 쓰기량을 두 배로 쓴다. 대신 ① 열쇠(192비트 무작위 · 해시만 저장) ② 같은 운행
-     5초 미만 간격 거절(쓰기 0) ③ 2시간 상한 ④ 좌표 범위 — 가 문지기다. */
+     5초 미만 간격 거절(쓰기 0) ③ 운행 상한(시행일 전 2시간 · 뒤 위치가 30분 안 오면 끝 · 최대 10시간 — 90-W) ④ 좌표 범위 — 가 문지기다. */
 async function doPush(A, res, b, now) {
   if (!idOk(b.org) || !idOk(b.carId) || !LV.isKey(b.key)) return no(res, 400, 'bad', '요청이 올바르지 않아요.');
   if (!LV.geoOk(b.lat, b.lon)) return no(res, 400, 'geo', '위치 값이 올바르지 않아요.');
@@ -194,6 +196,7 @@ async function doPush(A, res, b, now) {
     /* ★★ 90-O: 도로 선 다시 받기 — ① 출발 알림 때 표시(rpend · 3분 안 첫 위치) ② 선에서 300m 넘게 벗어난 위치가 연속 2번 · 마지막에서 3분 ·
        하루 10번은 본체(takeQuota)가 센다 · 판단에 읽기 0(운행 문서에 든 비교용 선 rline) · 선이 없으면 셈 0 */
     const nx = Object.assign({}, r.c, { lat: Number(b.lat), lon: Number(b.lon), acc: accV, at: now });
+    nx.expiresAt = Math.max(Number(r.c.expiresAt) || 0, LV.runExpireAt(r.c.startedAt, now));   /* ★★ 90-W: 위치가 오는 동안 30분씩 밀기(최대 시작 + 10시간 · 시행일 전 그대로) */
     let trig = '';
     if (r.c.rline) nx.roff = (RR.lineOffM(r.c.rline, b.lat, b.lon) > LV.ROUTE_OFF_M) ? (Number(r.c.roff) || 0) + 1 : 0;
     if (Number(r.c.rpend) > 0) { if (now - Number(r.c.rpend) < RR.REROUTE_PEND) trig = 'depart'; nx.rpend = 0; }
@@ -218,6 +221,7 @@ async function doPush(A, res, b, now) {
     if (!okLog) console.log('[LIVE_LOG_FAIL] recv');
   } catch (e) { console.log('[LIVE_LOG_FAIL] recv'); }
   const pb = auto.length ? { ok: true, at: now, auto: auto } : { ok: true, at: now };
+  pb.expiresAt = Number(out.run.expiresAt) || 0;   /* ★ 90-W: 앱·안드로이드가 끝 타이머를 다시 건다 */
   if (rvOut) pb.rv = rvOut;   /* ★ 90-V2: 이 push 에서 길을 다시 받았으면 다음 곳 도로 거리·예정(웹 기사 화면) */
   return send(res, 200, pb);
 }
@@ -297,6 +301,46 @@ async function doPause(A, res, b, now) {
   return send(res, 200, { ok: true, paused: on });
 }
 
+/* ── resume (90-W 덧붙임) ───────────────────────────────────────────────────
+   앱을 다시 열거나 새로 받으면 열쇠(메모리)가 사라진다 — 그날 그 사람이 연 운행이 아직 열려 있으면 한 번 묻고(check) 이어 간다(go).
+   이어 가기 = **같은 runId**(보호자 링크·도착 예정·차례·다시 받은 길 그대로) · 열쇠만 새로 · 잠시 멈춤 풂 · 끝 시각은 상한 규칙대로.
+   열려 있음 = 끝 안 남 · 오늘(KST) · 끝 시각 전 · 연 사람(by) = 지금 로그인한 사람 · ★ 동의가 지금도 있어야 go(기기가 바뀌어 비워졌으면 why:'consent' → 앱은 처음 출발처럼 묻는다).
+   그만은 기존 stop(로그인 갈래) 그대로. 문지기는 start 와 같다(로그인·기관 켜짐·기간·차량). */
+async function doResume(A, req, res, b, now) {
+  const caller = await whoIsCalling(A, req);
+  if (!caller || !(caller.driver || caller.helper)) return no(res, 401, 'login', '다시 로그인해 주세요.');
+  const org = String(caller.org || '');
+  if (!LV.liveOnFor(org)) return send(res, 200, { ok: false, why: 'off', message: OFF_MSG });
+  const can = await canSendFor(A, caller, org);
+  if (!can.ok) return no(res, can.code || 403, 'denied', '이용 기간이 끝났거나 권한이 없어 위치를 공유할 수 없어요.');
+  const scope = await callerCarScope(A, caller);
+  if (!scope.ok || !scope.carId) return send(res, 200, { ok: true, open: false });
+  const go = b.op === 'go';
+  if (go) {
+    let had = false;
+    try { const d = await A.db.collection('orgs').doc(org).collection('drivers').doc(caller.uid).get(); had = Number(((d.exists && d.data()) || {}).liveConsentAt) > 0; } catch (e) {}
+    if (!had) return send(res, 200, { ok: false, why: 'consent', message: '위치 공유 동의가 필요해요.' });
+  }
+  const ref = A.db.collection(LV.COL_CAR).doc(LV.carDocId(org, scope.carId));
+  const key = go ? LV.newKey() : '';
+  const out = await A.db.runTransaction(async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists) return { open: false };
+    const c = s.data() || {};
+    const open = !c.ended && !!c.keyHash && String(c.day || '') === LV.kstDateStr(now) && Number(c.expiresAt) > now && String(c.by || '') === String(caller.uid);
+    if (!open) return { open: false };
+    if (!go) return { open: true, c: c };
+    const nx = Object.assign({}, c, { keyHash: LV.sha256(key), paused: false, pausedAt: 0, resumedAt: now });
+    nx.expiresAt = Math.max(Number(c.expiresAt) || 0, LV.runExpireAt(c.startedAt, now));
+    tx.set(ref, nx);
+    return { open: true, c: nx };
+  });
+  if (!out.open) return send(res, 200, { ok: true, open: false });
+  const base = { ok: true, open: true, carId: scope.carId, leg: String(out.c.leg || ''), startedAt: Number(out.c.startedAt) || 0 };
+  if (!go) return send(res, 200, Object.assign(base, { paused: !!out.c.paused }));
+  return send(res, 200, Object.assign(base, { runId: out.c.runId, key: key, expiresAt: out.c.expiresAt, every: LV.PUSH_EVERY }));
+}
+
 /* ── consent (77-G2) ─────────────────────────────────────────────────────
    위치정보법 제24조① — 동의를 **언제든 거둘 수** 있다. 기사·도우미 **본인 로그인**만(업체·차량은 토큰·배정 문서에서).
    op: get(지금 상태) · revoke(철회 — 동의 칸을 비우고 그 차량 운행을 닫는다 · 기록) · grant(다시 동의 · 기록).
@@ -308,9 +352,10 @@ async function doConsent(A, req, res, b, now) {
   if (!LV.liveOnFor(org)) return send(res, 200, { ok: false, why: 'off', message: OFF_MSG });
   const op = String(b.op || 'get');
   const dref = A.db.collection('orgs').doc(org).collection('drivers').doc(caller.uid);
-  let cur = 0;
-  try { const d = await dref.get(); cur = Number(((d.exists && d.data()) || {}).liveConsentAt) || 0; } catch (e) {}
-  if (op === 'get') return send(res, 200, { ok: true, consent: cur > 0 });
+  let cur = 0, offAt = 0;
+  try { const d = await dref.get(); const dv = (d.exists && d.data()) || {}; cur = Number(dv.liveConsentAt) || 0; offAt = Number(dv.liveConsentOffAt) || 0; } catch (e) {}
+  /* ★ 90-W: none = 동의도 철회도 없음(처음 · 기기가 바뀌어 비워짐) — 앱은 「철회함」 대신 「아직 동의 전」 */
+  if (op === 'get') return send(res, 200, { ok: true, consent: cur > 0, none: !(cur > 0) && !(offAt > 0) });
   if (op === 'grant') {
     await dref.set({ liveConsentAt: now }, { merge: true });
     await LV.logConsent(A, org, caller.uid, 'grant', now);
