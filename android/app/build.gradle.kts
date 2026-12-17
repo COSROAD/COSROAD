@@ -22,8 +22,8 @@ android {
         applicationId = "com.cosroad.app"
         minSdk = 26
         targetSdk = 36          // Play: 2026-08-31 부터 새 앱·업데이트는 Android 16(API 36) 이상(공식 문서)
-        versionCode = 4
-        versionName = "0.35 (웹 v391)"
+        versionCode = 5
+        versionName = "0.4 (웹 v403)"
     }
 
     signingConfigs {
