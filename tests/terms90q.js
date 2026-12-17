@@ -10,7 +10,9 @@ const NL = String.fromCharCode(10);
 let pass = 0, fail = 0;
 const ck = (label, got, want) => { const ok = String(got) === String(want); if (ok) pass++; else fail++; console.log('  ' + (ok ? '✔' : '✘') + ' ' + String(label).padEnd(60) + String(got).slice(0, 90) + (ok ? '' : '   (기대 ' + want + ')')); };
 const LF = (x) => String(x).split(String.fromCharCode(13) + NL).join(NL);
-const READ = (f) => LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8'));
+/* ★ 90-V2·90-W 부터 api/live.js·동의 글·약관이 바뀐다 — 이 묶음은 90-Q 회차 약속이라 그 커밋(v382)의 글로 잰다 */
+const THIS_REF = require('./thisref.js').thisRef(382);
+const READ = (f) => (THIS_REF ? LF(cp.execSync('git -C ' + COS_ROOT + ' show ' + THIS_REF + ':' + f, { maxBuffer: 1 << 28 }).toString()) : LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8')));
 const OLD = (f) => LF(cp.execSync('git -C ' + COS_ROOT + ' show 840aef2:' + f, { maxBuffer: 1 << 28 }).toString());
 const strip = (h) => h.replace(/<br>\n?/g, NL).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const MD = READ('tests/fixtures/location77g3.md');

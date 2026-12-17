@@ -435,6 +435,12 @@
       (길 첫 점 = 그때 차 위치 → 운행 뒤 남으면 「운행이 끝나면 지움 · 이력 0」과 어긋남) · 운행이 닫히면 같이 사라짐 · 보기는 rgeo(차례 맞을 때) 먼저 → 없으면 routeLast · eta 로 차례가 바뀌면 rgeo 버림 ·
       하루 셈 서버 전용 **`liveReroute/{org}_{차량}`** = {day, n, at, dep:{칸:시각}}(규칙 글자 0 · `rulestest/t90o.mjs`) · 차량당 하루 **10** · 같은 칸 출발 알림 10분 · 멈춤 0 · 실패 = 종전 선 ·
       보기 화면·live-core·규칙 0줄 · 도착 예정은 그대로(앱 eta) · 묶음 `live90o.mjs`.
+    ★★ **90-V2(v397): 다시 받은 길의 실제 도로 시간·거리** — 같은 티맵 응답 한 번에서(추가 호출 0) `tmapParse` 가 `dist:[{i,m}]`(LineString `properties.distance` 구간 합 · rc-quick 응답엔 안 담음) ·
+      `RR.runEtaOf` → 운행 문서 **`reta{id:ms}`**(주행 초 + 앞 곳마다 `STOP_SEC` 60 = 앱 `ETA_STOP_SEC`)·**`rdist{id:m}`**(차에서 누적)·`rtot{t,d,at}` ·
+      eta 로 차례가 바뀌면 셋 다 버림 · 운행이 닫히면 같이 사라짐 · 차량 기록 0 · 규칙 0줄 ·
+      보기 `minLeft` = `minLeftReta`(1분 넘게 지난 값은 버림) → 없으면 앱 예정 · `kmLeft`(소수 한 자리)·`kmRoad` = live 일 때만(도로 선 길이 → 없으면 직선) → 위치 화면 「약 ○km 남음」 ·
+      90-P `autoDue(…, reta)` 도 reta 우선 · reroute·push 응답 `rv{reta,rdist,at}` → 앱 `liveRvTake`(`_live.rv` 에만) → 첫 남은 카드 「🧭 다음 곳까지 ○.○km · HH:MM 도착 예정」
+      (받은 지 3분 안 = 도로 · 그 뒤 이 폰 위치에서 직선 「약」) · 묶음 `live90v2.mjs`·`pw262/run90v2.js`.
     앱 도착 예정은 `etaPlanFromOptimize`·`etaRecalc` 한 벌 · 기준 = 「출발 알림」 누른 때(`_departAt`) → 없으면 코스 출발 ·
     칸이 없으면 **고르게 나누지 않고** 「도착 예정 정보 없음」.
   - `helper-chat.js` 코스 AI(Anthropic Messages · `claude-haiku-4-5`) — ★★ **88-A(v356): 실패를 조용히 삼키지 않는다**
@@ -1412,7 +1418,7 @@ C. **오류 수정**: 오류 원문(로그·스크린샷) 확보가 먼저다. �
   **새 회차 묶음도 거기에** 넣고 돌림판(`tests/runall275.sh`
   ·`tests/rulestest/runall41.sh`·`tests/pw262/runall41.sh`)에 **적는다.**
   · **돌지 않는 묶음은 통과도 실패도 아니다** — 회귀를 돌릴 때 **돌림판 끝줄의 「돈 묶음 수」를
-    먼저 본다**(기대: 스텁 **148** · 에뮬레이터 **36** · 크롬 **112**). 통과율부터 보지 말 것.
+    먼저 본다**(기대: 스텁 **149** · 에뮬레이터 **36** · 크롬 **113**). 통과율부터 보지 말 것.
   · **묶음이 아닌 것은 돌림판에 적지 않는다** — 공용 헬퍼(`env246`·`detect`·`qa252`·`drvenv`·`thisref`
     ·`sendenv`·`otpenv`·`env261`) · 측정 도구(`pw262/run262.js`) · 씨앗 자료.
     통과 문구를 내지 않는 것은 묶음이 아니다(41에서 「문제 1건」으로 잡혔다).

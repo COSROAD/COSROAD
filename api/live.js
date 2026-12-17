@@ -200,7 +200,7 @@ async function doPush(A, res, b, now) {
     if (!trig && Number(nx.roff) >= RR.REROUTE_OFF_N && now - Number(r.c.rat || 0) >= RR.REROUTE_GAP) trig = 'off';
     if (trig) { nx.rat = now; nx.roff = 0; }
     /* ★★ 90-P: 학원·공공 — 차례 나머지 곳 도착 예정 5분 전이면 자동 출발 알림(보낸 곳은 asent 에 먼저 적어 두 번 안 보냄) */
-    const due = autoDue(r.c.adep, r.c.asent, r.c.eta, now);
+    const due = autoDue(r.c.adep, r.c.asent, r.c.eta, now, r.c.reta);   /* ★ 90-V2 */
     if (due.length) nx.asent = (Array.isArray(r.c.asent) ? r.c.asent : []).concat(due);
     tx.set(ref, nx);
     return { ok: true, by: String(r.c.by || ''), source: String(r.c.source || ''), trig: trig, run: nx, due: due };
@@ -208,7 +208,8 @@ async function doPush(A, res, b, now) {
   if (!out.ok) return no(res, out.code, out.why, out.message);
   if (out.paused) return send(res, 200, { ok: true, paused: true });
   /* ★ 90-O: 다시 받기 — 실패해도 올리기는 성공(종전 선 그대로) */
-  if (out.trig) { try { await RR.rerouteCar(A, out.run, Number(b.lat), Number(b.lon), out.trig, now); } catch (e) { console.log('[REROUTE_FAIL] run'); } }
+  let rvOut = null;
+  if (out.trig) { try { const rr0 = await RR.rerouteCar(A, out.run, Number(b.lat), Number(b.lon), out.trig, now); if (rr0 && rr0.ok) rvOut = { reta: rr0.reta, rdist: rr0.rdist, at: now }; } catch (e) { console.log('[REROUTE_FAIL] run'); } }
   let auto = [];
   if (out.due && out.due.length) { try { auto = await autoSend(A, out.run, out.due, now); } catch (e) { console.log('[AUTODEP_FAIL] run'); } }
   /* ★ 77-H: 받음 확인자료(초 단위) — 실제로 적은 점만 · 실패해도 올리기는 성공(기록 실패만 한 줄) */
@@ -216,7 +217,9 @@ async function doPush(A, res, b, now) {
     const okLog = await LV.logRecv(A, { org: b.org, carId: b.carId, subject: out.by, source: out.source }, now);
     if (!okLog) console.log('[LIVE_LOG_FAIL] recv');
   } catch (e) { console.log('[LIVE_LOG_FAIL] recv'); }
-  return send(res, 200, auto.length ? { ok: true, at: now, auto: auto } : { ok: true, at: now });
+  const pb = auto.length ? { ok: true, at: now, auto: auto } : { ok: true, at: now };
+  if (rvOut) pb.rv = rvOut;   /* ★ 90-V2: 이 push 에서 길을 다시 받았으면 다음 곳 도로 거리·예정(웹 기사 화면) */
+  return send(res, 200, pb);
 }
 
 /* ★ 90-P: 자동 출발 알림 — 끝난 곳은 빼고(차량 기록 한 번 읽기) `departSendCore` 한 벌로 · 실제로 나간 아이디만 돌려준다(앱 토스트) */
@@ -271,7 +274,7 @@ async function doReroute(A, res, b, now) {
   if (!out.fresh) return send(res, 200, { ok: true, pending: true });
   let rr = { ok: false, why: 'error' };
   try { rr = await RR.rerouteCar(A, out.run, Number(out.run.lat), Number(out.run.lon), 'depart', now); } catch (e) { console.log('[REROUTE_FAIL] run'); }
-  return send(res, 200, { ok: true, done: !!rr.ok, why: rr.ok ? '' : String(rr.why || '') });
+  return send(res, 200, Object.assign({ ok: true, done: !!rr.ok, why: rr.ok ? '' : String(rr.why || '') }, rr.ok ? { rv: { reta: rr.reta, rdist: rr.rdist, at: now } } : {}));   /* ★ 90-V2: 다음 곳 도로 거리·예정(기사 화면 한 줄) */
 }
 
 /* ── pause (77-G2) ───────────────────────────────────────────────────────
@@ -349,7 +352,7 @@ async function doEta(A, res, b, now) {
     if (!r.c) return r;
     const upd = { eta: eta };
     if (Array.isArray(b.order)) upd.order = ord;
-    if (sd) { upd.rline = sd.rline; upd.rkey = sd.rkey; upd.roff = 0; upd.rgeo = null; upd.rgeoIds = null; }
+    if (sd) { upd.rline = sd.rline; upd.rkey = sd.rkey; upd.roff = 0; upd.rgeo = null; upd.rgeoIds = null; upd.reta = null; upd.rdist = null; upd.rtot = null; }   /* ★ 90-V2: 옛 차례로 잰 예정·거리도 버린다 */
     tx.set(ref, Object.assign({}, r.c, upd));
     return { ok: true };
   });

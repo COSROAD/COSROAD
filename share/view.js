@@ -454,7 +454,9 @@ function renderTrack(j, offline){
     if(j.eta) sub.push(esc(j.eta)+' 도착 예정');
     if(j.state === 'live' && j.car) sub.push(carGlyph(j.biz)+' 마지막 위치 '+esc(agoText(j.car.at)));
     else sub.push(carGlyph(j.biz)+' 차량이 아직 위치를 보내지 않았어요');
-    mid = '<div class="tk-big tk-min">'+esc(minText(j))+'</div>'
+    /* ★ 90-V2: 「약 ○.○km 남음」 — 서버가 운행 중(live)에만 준다(도로 선 길이 · 없으면 직선) · 멈춤이면 칸 0 */
+    const km = (j.state === 'live' && Number(j.kmLeft) > 0) ? '<div class="tk-small tk-km">약 '+esc(String(Number(j.kmLeft).toFixed(1)))+'km 남음</div>' : '';
+    mid = '<div class="tk-big tk-min">'+esc(minText(j))+'</div>' + km
         + '<div class="tk-small tk-sub">'+sub.join(' · ')+'</div>' + orderHtml(j, w);
   }
   const live = (j.state === 'wait' || j.state === 'live' || j.state === 'paused');

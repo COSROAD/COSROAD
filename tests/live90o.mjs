@@ -282,8 +282,8 @@ console.log(NL + '════ ⑧ 소스 약속');
   ck('  새 env 0(위치 서버도 RC_TMAP_KEY·TMAP_KEY)', envs(RRS + TR) === 'process.env.RC_TMAP_KEY,process.env.TMAP_KEY' && envs(gshow(BASE, 'api/rc-quick.js')).indexOf('RC_TMAP_KEY') >= 0, true);
   ck('★ 규칙 0줄 · 새 칸 liveReroute 는 규칙 글자 0(= 앱 거부)', READ('firestore.rules') === gshow(BASE, 'firestore.rules') && READ('firestore.rules').indexOf('liveReroute') < 0, true);
   ck('  보기 화면 share/view.js·view.css 0줄', READ('share/view.js') === gshow(BASE, 'share/view.js') && READ('share/view.css') === gshow(BASE, 'share/view.css'), true);
-  /* ★ 90-O2: live-core 는 보기(view)에서 다시 받은 길을 고르는 세 줄만 — 작업트리로 잰다(그 회차 약속) */
-  const LCN = LF(fs.readFileSync(COS_ROOT + '/lib/live-core.js', 'utf8')), LCO = gshow(BASE, 'lib/live-core.js');
+  /* ★ 90-O2: live-core 는 보기(view)에서 다시 받은 길을 고르는 세 줄만 — 그 회차 커밋으로 잰다(★ 90-V2 부터 live-core 에 줄이 더해져 작업트리로 재면 거짓 실패) */
+  const LCN = READ('lib/live-core.js'), LCO = gshow(BASE, 'lib/live-core.js');
   const addL = LCN.split(NL).filter((x) => LCO.split(NL).indexOf(x) < 0);
   ck('  lib/live-core.js — 바뀐 줄은 보기 다시 받은 길 고르기뿐(runGeo)', addL.length + ' ' + addL.every((x) => /runGeo|90-O2|routeCut\(rg, /.test(x)), '5 true');
   const RRN = LF(fs.readFileSync(COS_ROOT + '/lib/live-reroute.js', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

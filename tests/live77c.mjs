@@ -210,7 +210,7 @@ console.log(NL + '════ ① view — B-2 + driverTel · 상태 다섯별 
   NOW += 10000;
   await call({ action: 'push', org: ORG, carId: 'car1', key: st.key, lat: 37.455, lon: 126.705 });
   v = await call({ action: 'view', t: iv.token });
-  ck('live — 칸 = B-2 + driverTel', keysOf(v.body), withTel);
+  ck('live — 칸 = B-2 + driverTel', keysOf(Object.fromEntries(Object.entries(v.body).filter(([k]) => k !== 'kmLeft' && k !== 'kmRoad'))), withTel);   /* ★ 90-V2: live 에 「약 ○km」 두 칸(kmLeft·kmRoad)이 더해졌다 — 그 둘 빼고 같은 칸 */
   ck('  live — 번호', v.body.state + '/' + v.body.driverTel, 'live/010-1234-5678');
   ck('★★ 다른 차량(car2) 번호 0', /9999/.test(JSON.stringify(v.body)), false);
   /* done */
