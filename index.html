@@ -746,7 +746,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 402;
+const APP_VERSION = 403;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -6665,7 +6665,7 @@ function pwrMailPath(){
     .catch(function(e){ pwrMsg('err', e.code==='auth/user-not-found' ? '가입되지 않은 이메일이에요.' : ('보내지 못했어요: '+e.message)); });
 }
 
-function logout(){currentMode='';try{ localStorage.removeItem(etaPlanKey()); }catch(e){}   /* ★ 91-C: 도착 예정 계획 칸 */
+function logout(){currentMode='';try{ localStorage.removeItem(etaPlanKey()); }catch(e){}   /* ★ 91-C: 도착 예정 계획 칸 */try{ localStorage.removeItem('cos_lcm_later_'+getFbOrgId()); }catch(e){}   /* ★ 91-H: 「나중에」 날짜 */
 
   /* 43-B: 붙여 둔 리스너를 **뗀다** — 안 떼면 다음 사람(관리자) 화면에서 깨어나
      도우미 갈래가 돌고(배정 바뀜으로 보여) 폰의 명단을 비운다. 두 겹 중 한 겹이다. */
@@ -9670,6 +9670,17 @@ function routeCardSort(list){
 function routeFixName(id){ var m = _mById(id); return m ? m.name : ''; }
 /* 위치 화면(보호자) 번호용 순서 id — 직접 정한 순서·고정·최적화가 있을 때만(없으면 빈 목록 = 서버 종전 차례).
    끝난 곳도 **제 자리**에 둔다(그래야 번호가 운행 중에 밀리지 않는다). */
+/* ★★ 91-H: 운행(start·eta)에 보내는 차례는 **늘** 채운다 — 정한 순서·최적화가 없으면 오늘 그 차의 카드 차례(오늘 뺀 곳·하원 안 타는 분 빼고 · 끝난 곳은 넣음) →
+   서버 「남은 곳 0 → 운행 닫기」(90-W 덧붙임 2)가 늘 돈다. liveOrderIds 는 그대로(보호자 화면 번호 · 차례 기록 칸에 쓰는 「정한 차례」) */
+function liveRunOrder(){
+  var ids = liveOrderIds(); if(ids && ids.length) return ids;
+  try{
+    var lg = isLogiBiz();
+    return members.filter(function(m){ return m.days.includes(currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId; })
+      .map(legView).filter(function(s){ var m = _mById(s.id); return cardGroup(s) !== 'off' && (!isDropLeg() || (m && ridesDropToday(m, todayDay()))); })
+      .map(function(s){ return String(s.id); });
+  }catch(e){ return []; }
+}
 function liveOrderIds(){
   try{
     if(optimizedOrder) return optimizedOrder.map(function(s){ return String(s.id); });
@@ -10581,6 +10592,7 @@ function renderDrive(){
             : (_drop ? clsSt.filter(function(s){ return isDropoffDoneToday(s.id); }).length : 0);
   var _sum1 = _logiDrive ? [_doneN, '완료'] : (_drop ? [activeSt.length, '하차 예정'] : [activeSt.length, '탑승 예정']);
   var _sum2 = _logiDrive ? [activeSt.length, '미완료'] : (_drop ? [_doneN, '하차 완료'] : [clsSt.length-activeSt.length, '태움·뺌']);
+  if(currentMode==='driver') html+=legalNoticeLine('driver');   /* ★ 91-H: 약관 변경 공고(시행일까지) */
   if(currentMode==='driver') html+=liveHeadHtml();      /* ★ 77-C · 77-G2: 「📍 위치 공유 중」 한 줄 — 운행 화면 **맨 위**(단추 아님 · 꺼진 채면 빈 글) */
   if(currentMode==='driver') html+=wxDrvCardHtml();   /* ★ 86-C2: 운행 전(출근 전·퇴근 뒤)에만 날씨 카드 · 운행 중엔 빈 글 */
   html+=dropPendBandHtml(car?String(car.id):'');   /* ★ 85-B: 하차완료 잊음 띠(하원 · 오늘 · 30분 뒤) */
@@ -11439,7 +11451,7 @@ async function liveStart(leg){
   if(_live && _live.leg===leg) return true;
   if(_live) stopLive('leg');
   var org = getFbOrgId(), carId = driverLockedCarId();
-  var body = { action:'start', leg: leg, eta: etaMap||{}, order: liveOrderIds(), native: (typeof liveNative==='function' && liveNative()) };   /* ★ 77-H: 안드로이드 앱(Fused)인지 — 서버는 안드로이드 UA 일 때만 믿는다(확인자료 취득경로) */
+  var body = { action:'start', leg: leg, eta: etaMap||{}, order: liveRunOrder(),   /* ★ 91-H: 차례 늘 */ native: (typeof liveNative==='function' && liveNative()) };   /* ★ 77-H: 안드로이드 앱(Fused)인지 — 서버는 안드로이드 UA 일 때만 믿는다(확인자료 취득경로) */
   var r = await liveApi(body, true);
   /* ★ 77-G3: ⚙ 에서 동의를 거둔 사람은 **다시 묻지 않는다** — 위치만 안 올린다(출발 알림은 위치 없는 판 · 다시 켜기는 ⚙ 다시 동의) */
   if(r.body && r.body.why==='revoked') return false;
@@ -11566,7 +11578,7 @@ function liveEta(){
   /* ★ 90-V: 지난 시각(지금보다 이른 HH:MM)은 빼고 보낸다 — 서버 90-P `autoDue` 는 지난 예정을 「곧」으로 센다(재현: 남은 곳 다섯이 한꺼번에) */
   var _e = {}, _n = new Date(), _nm = _n.getHours()*60 + _n.getMinutes();
   Object.keys(etaMap||{}).forEach(function(k){ var v = String(etaMap[k]||''), p = v.split(':'); if(p.length===2 && (+p[0])*60 + (+p[1]) >= _nm) _e[k] = v; });
-  var _ord = liveOrderIds(), _k = JSON.stringify([_e, _ord]);
+  var _ord = liveRunOrder(), _k = JSON.stringify([_e, _ord]);   /* ★ 91-H: 차례 늘 */
   if(L.etaSent === _k) return;   /* ★ 91-B: 지난번 보낸 것과 같으면 안 보낸다(1분 다시 셈에도 서버 요청은 바뀐 때만) · 운행(_live)마다 새로 센다 */
   L.etaSent = _k;
   liveApi({ action:'eta', org: L.org, carId: L.carId, key: L.key, eta: _e, order: _ord }, false);   /* ★ 90-J: 위치 화면 번호 차례 */
@@ -11664,7 +11676,9 @@ async function liveConsentLogin(n){
   _lcm.asked = true;
   var r = await liveApi({ action:'consent', op:'get' }, true);
   if(r.body && r.body.ok) _lcm.st = r.body.consent ? 'on' : (r.body.none ? 'none' : 'off');
-  if(_lcm.st==='none') await liveConsentAsk();
+  /* ★ 91-H: 「나중에」를 누른 날은 그날 다시 묻지 않는다(기기 칸 `cos_lcm_later_<업체>` = 날짜 · 업체 자료 · 로그아웃에서 지움) · 출발 알림 때 받침 모달은 그대로 */
+  var _lk = 'cos_lcm_later_'+getFbOrgId(), _ld = ''; try{ _ld = localStorage.getItem(_lk)||''; }catch(e){}
+  if(_lcm.st==='none' && _ld !== todayStr()){ var _ok = await liveConsentAsk(); if(!_ok && _lcm.st==='none'){ try{ localStorage.setItem(_lk, todayStr()); }catch(e){} } }
   try{ liveHeadRefresh(); }catch(e){}
   liveResumeCheck();
 }
@@ -11755,6 +11769,30 @@ async function liveConsentOp(op){
   showToast(op==='revoke' ? '위치 공유 동의를 거뒀어요' : '위치 공유에 동의했어요');
   drvSetSync();
 }
+/* ══ ★★ 91-H: 약관 변경 공고 — 관리자 현황 맨 위 · 기사 운행 화면 맨 위 한 줄(누르면 전문 창) · 시행일이 되면 저절로 내림(위치 12-24 · 이용약관 01-16) ══
+   글은 홈 띠와 **같은 한 벌**(묶음이 맞댄다) · 기사에게는 위치 공고만 · 둘러보기 0.
+   ★ 로그아웃 짝: 창 `legal-notice-modal`(닫으면 지움) · 기기 칸·전역(상수만)·리스너·타이머 0 */
+var LEGAL_NOTICES = [
+  { id:'loc1224', until:'2026-12-24', roles:['admin','driver'], title:'[위치기반서비스 이용약관 변경 안내] 2026년 12월 24일 시행 (공고 2026년 12월 17일)', lines:['위치 공유는 <b>그날 첫 거래처 출발부터 마지막 거래처 완료(또는 퇴근·공유 끄기)까지</b> 이어지고, 자정을 넘기지 않습니다. 받는 분 화면은 그 거래처가 완료되면 닫힙니다.','운행 중 앱을 닫았다 다시 열어도 <b>위치 공유가 저절로 이어집니다</b>(언제든 [끄기]).','기사는 <b>처음 로그인할 때 한 번</b> 위치 동의를 합니다. 운행하는 기사(기기)가 바뀌면 다시 동의를 받습니다.'], link:'location-terms.html' },
+  { id:'trm0116', until:'2027-01-16', roles:['admin'], title:'[이용약관 변경 안내] 2027년 1월 16일 시행 (공고 2026년 12월 17일)', lines:['무료 체험(30일)을 없애고, 입금이 확인되면 <b>바로 이용 기간이 시작되는 이용권(1개월·12개월)</b>으로 바꿉니다. 가입 전에는 「데모 둘러보기」로 실제 화면을 보실 수 있습니다.','<b>자동 결제(정기 결제)는 없습니다.</b> 기간이 끝나면 다시 결제하시면 됩니다.','환불 계산의 「월간 정상 요금」을 「1개월 이용권 정상 요금」으로 바꿉니다(결제 후 7일 안 전액 환불은 그대로).','<b>2026년 12월 17일 이후 새로 이용 신청하는 업체</b>는 신청할 때부터 바뀐 약관이 적용됩니다.','이미 승인된 업체는 시행일 전까지 종전 약관을 따릅니다. 변경에 동의하지 않으시면 시행일 전까지 해지하실 수 있습니다. 문의 ☎ 010-3660-3911'], link:'terms.html' }
+];
+function legalNoticesFor(role){ var t = todayStr(); if(typeof isDemoMode==='function' && isDemoMode()) return []; return LEGAL_NOTICES.filter(function(n){ return t < n.until && n.roles.indexOf(role) >= 0; }); }
+function legalNoticeLine(role){
+  var L = legalNoticesFor(role); if(!L.length) return '';
+  return '<div id="legal-line" role="button" tabindex="0" onclick="openLegalNotice(\''+role+'\')" style="margin:8px 16px 0;padding:8px 12px;background:#FFFAEB;border:1px solid #FEC84B;border-radius:12px;font-size:12.5px;font-weight:700;color:#B54708;cursor:pointer;">📢 약관 변경 안내 — '+L.map(function(n){ return escapeMasterHtml(n.title.replace(/ \(공고.*$/,'').replace(/^\[(.*?) 변경 안내\] /,'$1 ')); }).join(' · ')+' <span style="text-decoration:underline;">보기</span></div>';
+}
+function openLegalNotice(role){
+  var L = legalNoticesFor(role); if(!L.length) return;
+  var old=document.getElementById('legal-notice-modal'); if(old) old.remove();
+  var w=document.createElement('div'); w.id='legal-notice-modal';
+  w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;';
+  w.innerHTML='<div style="margin:auto;background:#fff;border-radius:16px;padding:18px 16px;width:100%;max-width:420px;box-shadow:0 8px 32px rgba(0,0,0,0.2);">'
+    + L.map(function(n){ return '<div style="font-size:14.5px;font-weight:800;color:#101828;margin:6px 0 6px;">'+escapeMasterHtml(n.title)+'</div><ul style="margin:0 0 6px;padding-left:18px;font-size:13px;color:#344054;line-height:1.6;">'+n.lines.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul><a href="'+n.link+'" target="_blank" rel="noopener" style="font-size:12.5px;color:#1A6BFF;font-weight:700;">약관 전문 보기</a>'; }).join('<hr style="border:none;border-top:1px solid #EAECF0;margin:12px 0;">')
+    +'<button type="button" onclick="closeLegalNotice()" style="margin-top:14px;width:100%;padding:12px;background:#F2F4F7;color:#475467;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;">닫기</button></div>';
+  w.addEventListener('click', function(e){ if(e.target===w) closeLegalNotice(); });
+  document.body.appendChild(w);
+}
+function closeLegalNotice(){ var w=document.getElementById('legal-notice-modal'); if(w) w.remove(); }
 function liveHeadSync(){ var e=document.getElementById('live-head'); if(!e) return; var t=document.createElement('div'); t.innerHTML=liveHeadHtml(); var n=t.firstChild; if(n) e.replaceWith(n); else e.remove(); }
 function liveHeadHtml(){
   if(!_live){
@@ -12866,7 +12904,7 @@ function renderDashboard(){
     }
   }catch(e){}
   return `
-  ${_acctBox}${_carPhoneTodo}${dropPendDashHtml()}${otPendDashHtml()}${wxDashHtml()}
+  ${legalNoticeLine('admin')}${_acctBox}${_carPhoneTodo}${dropPendDashHtml()}${otPendDashHtml()}${wxDashHtml()}
   <div class="stat-grid">
     <div class="stat-card" onclick="showDashDetail('all')" style="cursor:pointer;"><div class="stat-num">${total}</div><div class="stat-label">전체 ${T('회원')}</div><div class="stat-sub">${_subInfo}</div><div style="font-size:10px;color:var(--admin);margin-top:4px;">▶ 클릭해서 보기</div></div>
     <div class="stat-card" onclick="showDashDetail('today')" style="cursor:pointer;"><div class="stat-num">${todayOn.length}</div><div class="stat-label">오늘(${currentDay}) ${_onWord}</div><div class="stat-sub">${_offWord} ${todayAll.length-todayOn.length}${_unit}</div><div style="font-size:10px;color:var(--admin);margin-top:4px;">▶ 클릭해서 보기</div></div>
@@ -26705,7 +26743,8 @@ function showAddrResults(results, targetInput, targetResult, addrOnly){
     'signup-modal', 'pwr-modal', 'pwchg-modal', 'wd-modal', 'mcp-modal',
     'install-guide-modal', 'helper-modal', 'drop-pend-modal', 'att-time-modal',
     'drv-set-modal',   /* ★ 77-G2: 기사 ⚙ 설정(위치 잠시 멈춤·동의 철회) */
-    'live-consent-modal'   /* ★ 90-Z: 위치 동의 한 페이지(뒤로 = 나중에) */
+    'live-consent-modal',   /* ★ 90-Z: 위치 동의 한 페이지(뒤로 = 나중에) */
+    'legal-notice-modal'   /* ★ 91-H: 약관 변경 공고 전문 */
   ];
   /* ★★ 89-B: 이 목록은 이 묶음(IIFE) 안의 var 라 **밖에서 안 보였다** — 코스 단추의 「창이 열리면 빼꼼」(80-D `_fabPanelOpen`)이
      `typeof BACK_PANEL_IDS` 로 찾다가 늘 빈 목록이 되어 **창 열림 판정이 한 번도 안 됐다**(입력 중 판정만 돌았다 · 89-B 크롬 묶음이 잡음).

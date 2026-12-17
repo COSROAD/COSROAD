@@ -257,6 +257,26 @@
 </style>
 </head>
 <body>
+<!-- ★ 91-H: 약관 변경 공고 띠 — 시행일이 되면 저절로 내림 · ✕ 는 그날만(기기 설정 cos_home_notice_off = 날짜) · 글은 앱 LEGAL_NOTICES 와 같은 한 벌 -->
+<div id="legal-band" hidden style="background:#FFFAEB;border-bottom:1px solid #FEC84B;color:#7A2E0E;font-size:13px;line-height:1.55;"><div class="wrap" style="display:flex;gap:8px;align-items:flex-start;padding:8px 16px;">
+  <div style="flex:1;min-width:0;"><button type="button" id="legal-band-more" style="background:none;border:none;padding:0;font:inherit;font-weight:800;color:#B54708;cursor:pointer;text-align:left;"></button><div id="legal-band-body" hidden></div></div>
+  <button type="button" id="legal-band-x" aria-label="오늘 닫기" style="background:none;border:none;font-size:18px;line-height:1;color:#B54708;cursor:pointer;padding:0 4px;">✕</button></div></div>
+<script>(function(){
+  var LEGAL_NOTICES = [
+    { id:'loc1224', until:'2026-12-24', roles:['admin','driver'], title:'[위치기반서비스 이용약관 변경 안내] 2026년 12월 24일 시행 (공고 2026년 12월 17일)', lines:['위치 공유는 <b>그날 첫 거래처 출발부터 마지막 거래처 완료(또는 퇴근·공유 끄기)까지</b> 이어지고, 자정을 넘기지 않습니다. 받는 분 화면은 그 거래처가 완료되면 닫힙니다.','운행 중 앱을 닫았다 다시 열어도 <b>위치 공유가 저절로 이어집니다</b>(언제든 [끄기]).','기사는 <b>처음 로그인할 때 한 번</b> 위치 동의를 합니다. 운행하는 기사(기기)가 바뀌면 다시 동의를 받습니다.'], link:'location-terms.html' },
+    { id:'trm0116', until:'2027-01-16', roles:['admin'], title:'[이용약관 변경 안내] 2027년 1월 16일 시행 (공고 2026년 12월 17일)', lines:['무료 체험(30일)을 없애고, 입금이 확인되면 <b>바로 이용 기간이 시작되는 이용권(1개월·12개월)</b>으로 바꿉니다. 가입 전에는 「데모 둘러보기」로 실제 화면을 보실 수 있습니다.','<b>자동 결제(정기 결제)는 없습니다.</b> 기간이 끝나면 다시 결제하시면 됩니다.','환불 계산의 「월간 정상 요금」을 「1개월 이용권 정상 요금」으로 바꿉니다(결제 후 7일 안 전액 환불은 그대로).','<b>2026년 12월 17일 이후 새로 이용 신청하는 업체</b>는 신청할 때부터 바뀐 약관이 적용됩니다.','이미 승인된 업체는 시행일 전까지 종전 약관을 따릅니다. 변경에 동의하지 않으시면 시행일 전까지 해지하실 수 있습니다. 문의 ☎ 010-3660-3911'], link:'terms.html' }
+  ];
+  
+  function ds(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  var t = ds(new Date()), L = LEGAL_NOTICES.filter(function(n){ return t < n.until; });
+  var off = ''; try{ off = localStorage.getItem('cos_home_notice_off')||''; }catch(e){}
+  var band = document.getElementById('legal-band'); if(!band || !L.length || off === t) return;
+  document.getElementById('legal-band-more').textContent = '📢 약관 변경 안내 — ' + L.map(function(n){ return n.title.replace(/ \(공고.*$/,'').replace(/^\[(.*?) 변경 안내\] /,'$1 '); }).join(' · ') + ' ▾';
+  document.getElementById('legal-band-body').innerHTML = L.map(function(n){ return '<div style="font-weight:800;margin:8px 0 4px;">'+n.title+'</div><ul style="margin:0;padding-left:18px;">'+n.lines.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul><a href="'+n.link+'" style="color:#1A6BFF;font-weight:700;">약관 전문 보기</a>'; }).join('');
+  document.getElementById('legal-band-more').onclick = function(){ var b = document.getElementById('legal-band-body'); b.hidden = !b.hidden; };
+  document.getElementById('legal-band-x').onclick = function(){ band.hidden = true; try{ localStorage.setItem('cos_home_notice_off', t); }catch(e){} };
+  band.hidden = false;
+})();</script>
 <header>
   <div class="wrap nav">
     <a href="#" class="logo"><img src="/logo.png" alt="COSROAD 로고" class="logo-img">COSROAD</a>
@@ -789,7 +809,7 @@ var HELP_QA=[
   {keys:['결제','입금','계좌','카드','자동결제'], t:'결제·입금',
    a:'결제는 계좌 입금으로 받아요(자동 결제 없음).\n농협은행 301-0354-8212-31 (예금주: 주식회사 프리존)\n첫 결제 할인 6개월 180,000원 / 1년 310,000원 (VAT 별도, 사업자등록번호당 1회)\n이후 정가 이용권 1개월 50,000원 / 12개월 480,000원 (VAT 별도)\n입금이 확인되면 승인해 드리고(보통 당일), 그때부터 바로 이용 기간이 시작돼요.'},
   {keys:['환불','취소','해지','청약철회','7일','위약금'], t:'환불·해지',
-   a:'· 결제 후 7일 안에 요청하시면 — 쓰셨든 안 쓰셨든 <b>전액 환불</b>해 드려요\n· 7일이 지난 뒤 해지하시면 — 이용 시작일(승인일)부터 해지일까지를 1개월 이용권 정상 요금으로 계산해(1개월 미만은 1개월) 빼고 나머지를 환불해 드려요. 부가세도 같은 비율로 계산해요\n· <b>첫 결제 할인은 결제한 기간을 끝까지 쓰실 때 드리는 혜택</b>이에요 — 7일이 지난 뒤 중도 해지하시면 이 혜택은 적용되지 않고 위와 같이 계산해요 (따로 위약금은 없어요)\n· 1개월 이용권은 그 달 요금은 환불되지 않아요 · 자동 결제가 없어 기간이 끝나도 따로 청구되지 않아요\n· 첫 결제 할인(6개월·1년)은 사업자등록번호당 1회예요 — 환불을 받으셔도 할인은 쓴 것으로 봐요\n· 환불은 요청일로부터 5영업일 이내에 처리해요 (계좌 입금은 입금 계좌로)\n자세한 기준은 이용약관 제11조(terms.html#refund · 2027년 1월 16일 전에 승인된 업체는 종전 약관)\n☎ 010-3660-3911 · cosroad@cosroad.com'},
+   a:'· 결제 후 7일 안에 요청하시면 — 쓰셨든 안 쓰셨든 <b>전액 환불</b>해 드려요\n· 7일이 지난 뒤 해지하시면 — 이용 시작일(승인일)부터 해지일까지를 1개월 이용권 정상 요금으로 계산해(1개월 미만은 1개월) 빼고 나머지를 환불해 드려요. 부가세도 같은 비율로 계산해요\n· <b>첫 결제 할인은 결제한 기간을 끝까지 쓰실 때 드리는 혜택</b>이에요 — 7일이 지난 뒤 중도 해지하시면 이 혜택은 적용되지 않고 위와 같이 계산해요 (따로 위약금은 없어요)\n· 1개월 이용권은 그 달 요금은 환불되지 않아요 · 자동 결제가 없어 기간이 끝나도 따로 청구되지 않아요\n· 첫 결제 할인(6개월·1년)은 사업자등록번호당 1회예요 — 환불을 받으셔도 할인은 쓴 것으로 봐요\n· 환불은 요청일로부터 5영업일 이내에 처리해요 (계좌 입금은 입금 계좌로)\n자세한 기준은 이용약관 제11조(terms.html#refund · 2026년 12월 17일 이후 새로 신청한 업체는 신청 때부터 · 그전에 승인된 업체는 2027년 1월 15일까지 종전 약관)\n☎ 010-3660-3911 · cosroad@cosroad.com'},
   {keys:['약관','개인정보','처리방침','정보보호','위치약관','위치기반'], t:'약관·개인정보',
    a:'· 이용약관: terms.html\n· 개인정보처리방침: privacy.html\n· 위치기반서비스 이용약관: location-terms.html\n페이지 맨 아래에도 링크가 있어요. 개인정보 문의는 cosroad@cosroad.com'},
   {keys:['문의','연락','전화','이메일','상담','고객센터'], t:'문의처',
