@@ -67,7 +67,9 @@ console.log('\n① 가격 (priceOf · priceTrialDays)');
 console.log('\n② 안내 문구 (앱 priceNoticeLines ↔ 서버 lib/price.js)');
 {
   const B = build({ src: SRC_NEW });
-  const price = await import('file:///' + COS_ROOT + '/lib/price.js');
+  /* ★ 91-F2: 앱(SRC_NEW)을 v264 커밋에 고정했으므로 서버 글도 같은 커밋으로 맞댄다(그 회차 약속) */
+  const _pp = require('path').join(require('os').tmpdir(), 'x_app264_price.mjs'); fs.writeFileSync(_pp, cp.execSync('git -C ' + COS_ROOT + ' show ' + _R264 + ':lib/price.js', { maxBuffer: 1 << 24 }));
+  const price = await import('file:///' + _pp.split(String.fromCharCode(92)).join('/'));
   for (const billing of [null, { promo6m: 200000, priceYearly: 500000, trialDays: 14 }, { trialDays: 0 }]) {
     B.sandbox._billingInfo = billing;
     const app = B.sandbox.priceNoticeLines().join(' · ');

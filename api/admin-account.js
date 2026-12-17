@@ -985,7 +985,7 @@ export default async function handler(req, res) {
 
       if (action === 'approveOrg') {
         const trialDays = (b.trialDays === undefined || b.trialDays === null || b.trialDays === '')
-          ? 30 : Number(b.trialDays);
+          ? 0 : Number(b.trialDays);   /* ★ 91-F2: 비어 오면 체험 0(바로 이용 기간) · 마스터가 넣으면 그 값 */
         const months = planDef ? planDef.months : Number(b.months);
         if (!Number.isInteger(trialDays) || trialDays < 0 || trialDays > 365) {
           return fail(res, 400, '체험 일수는 0~365 사이 숫자로 넣어 주세요.');

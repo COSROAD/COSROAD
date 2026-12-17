@@ -272,14 +272,14 @@ console.log('\n⑪ 가입 안내 문자 (api/signup.js · 실제 발송 0건)');
   ck('기본값 문구 — 1년 310,000', /1년 310,000원/.test(t1), true);
   ck('기본값 문구 — 사업자당 1회', /사업자당 1회/.test(t1), true);
   ck('기본값 문구 — 연장 정가', /월 50,000원 \/ 연 480,000원/.test(t1), true);
-  ck('기본값 문구 — 30일 체험', /30일 체험 뒤 계약 기간 시작/.test(t1), true);
+  ck('기본값 문구 — 체험 0 → 바로 이용 기간(★ 91-F2 · 전에는 30일 체험)', /바로 이용 기간 시작/.test(t1) && !/체험/.test(t1), true);
   const t2 = price.priceNotice({ promo6m: 200000, priceMonthly: '60,000', trialDays: 14 });
   ck('billing 값이 이긴다 — 6개월 200,000', /6개월 200,000원/.test(t2), true);
   ck('  쉼표가 섞여 있어도 읽는다 — 월 60,000', /월 60,000원/.test(t2), true);
   ck('  체험 일수도 billing 값 — 14일', /14일 체험/.test(t2), true);
   ck('  안 넣은 칸은 기본값 — 1년 310,000', /1년 310,000원/.test(t2), true);
-  ck('trialDays 0 도 그대로 쓴다', /0일 체험/.test(price.priceNotice({ trialDays: 0 })), true);
-  ck('엉뚱한 값은 기본값으로', /30일 체험/.test(price.priceNotice({ trialDays: 'abc' })), true);
+  ck('trialDays 0 도 그대로 쓴다 — 체험 말 0(★ 91-F2)', /바로 이용 기간 시작/.test(price.priceNotice({ trialDays: 0 })) && !/0일 체험/.test(price.priceNotice({ trialDays: 0 })), true);
+  ck('엉뚱한 값은 기본값으로(★ 91-F2 기본 0)', /바로 이용 기간 시작/.test(price.priceNotice({ trialDays: 'abc' })), true);
   ck('0원·음수는 기본값으로', /월 50,000원/.test(price.priceNotice({ priceMonthly: 0 })), true);
   /* 대조 시험 — 이 검사가 1건을 잡는가 */
   ck('  대조 — 금액이 틀리면 잡힌다', /6개월 999,999원/.test(t1), false);

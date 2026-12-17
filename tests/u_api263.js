@@ -204,7 +204,7 @@ console.log('\n⑥ 형식 검사');
     (await call(SRC.admin, S, { action: 'approveOrg', uid: OWNER, months: 6, amount: 'ㅋ' }, 'masterTok')).code, 400);
   const S2 = base({ now: Date.UTC(2026, 10, 3, 5) });
   await call(SRC.admin, S2, { action: 'approveOrg', uid: OWNER, months: 6 }, 'masterTok');
-  ck('체험 일수 안 주면 30일', kst(U(S2).trialEnd), '2026-12-03');
+  ck('체험 일수 안 주면 0일(★ 91-F2 · 전에는 30일)', kst(U(S2).trialEnd), '2026-11-03');
   const S3 = base({ now: Date.UTC(2026, 10, 3, 5) });
   await call(SRC.admin, S3, { action: 'approveOrg', uid: OWNER, trialDays: 0, months: 6 }, 'masterTok');
   ck('체험 0일이면 plan 이 paid', U(S3).plan, 'paid');
