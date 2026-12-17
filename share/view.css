@@ -72,7 +72,13 @@
   /* ★ 90-L: 카카오T 「안심공유」 꼴 — 위 큰 지도(화면 높이 약 58%) + 아래 카드 */
   .tk-mapwrap{position:relative;margin:0 0 10px;}
   .tk-mapwrap .tk-map{height:58vh;max-height:none;min-height:260px;margin:0;}
-  .tk-fit{position:absolute;right:10px;bottom:10px;z-index:3;border:1px solid #D0D5DD;background:#fff;color:#344054;border-radius:18px;padding:6px 12px;font-size:.8rem;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;}
+  /* ★ 91-E: 단추 둘 묶음 — 지도 칸 밖(같은 틀) · 위로 z 10 · 누름 바로(touch-action) */
+  .tk-btns{position:absolute;right:10px;bottom:10px;z-index:10;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px);}
+  .tk-fit,.tk-follow{border:1px solid #D0D5DD;background:#fff;color:#344054;border-radius:18px;padding:7px 12px;font-size:.8rem;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  .tk-follow.on{background:#1D4ED8;color:#fff;border-color:#1D4ED8;}
+  .tk-mapwrap.tk-flash .tk-map{animation:tkFlash .45s ease-out;}
+  @keyframes tkFlash{0%{opacity:1;}35%{opacity:.55;}100%{opacity:1;}}
+  @media (prefers-reduced-motion: reduce){ .tk-mapwrap.tk-flash .tk-map{animation:none;outline:3px solid #1D4ED8;outline-offset:-3px;} }
   .tk-card{background:#fff;border:1px solid #EAECF0;border-radius:16px;padding:14px 16px;box-shadow:0 1px 6px rgba(16,24,40,.06);}
   .tk-tag{display:inline-block;font-size:.75rem;font-weight:800;color:#1D4ED8;background:#EFF4FF;border-radius:10px;padding:2px 9px;margin-bottom:4px;}
   .tk-min{font-size:1.45rem;line-height:1.35;margin:6px 0 2px;}
@@ -112,7 +118,8 @@
     body[data-kind="track"] .tk-card{background:#1D2939;border-color:#344054;}
     body[data-kind="track"] .tk-row, body[data-kind="track"] .tk-who{color:#D0D5DD;}
     body[data-kind="track"] .tk-rows{border-top-color:#344054;}
-    body[data-kind="track"] .tk-fit{background:#1D2939;color:#F2F4F7;border-color:#475467;}
+    body[data-kind="track"] .tk-fit, body[data-kind="track"] .tk-follow{background:#1D2939;color:#F2F4F7;border-color:#475467;}
+    body[data-kind="track"] .tk-follow.on{background:#2563EB;color:#fff;border-color:#2563EB;}
   }
   @media print{
     body{background:white;padding:0;}

@@ -234,8 +234,13 @@ const live = (biz, leg, car) => ({ ok: true, state: 'live', biz: biz, orgName: '
       say(rv.api.join(',') === 'get,revoke' && rv.stopped.join(',') === 'server' && /철회함/.test(rv.modal) && /위치 공유에 다시 동의/.test(rv.modal), w + ' ' + biz + ' ★ 철회 → 서버 revoke · 운행 끝 · 「철회함」·다시 동의', rv.api.join(','));
       await p.click('#drv-set-modal button:has-text("위치 공유에 다시 동의")');
       await p.waitForTimeout(120);
-      const gr = await p.evaluate(() => ({ api: window.__api.filter((a) => a.action === 'consent').map((a) => a.op), modal: document.getElementById('drv-set-modal').innerText }));
-      say(gr.api.join(',') === 'get,revoke,grant' && /동의함/.test(gr.modal), w + ' ' + biz + '   다시 동의 → 서버 grant · 「동의함」', '');
+      /* ★ 90-Z: 다시 동의는 ⚙ 창을 닫고 한 페이지 동의 모달(live-consent-modal) → 「동의하고 시작」 → grant → 다시 ⚙ 를 열어 「동의함」을 본다 */
+      const cm = await p.evaluate(() => !!document.getElementById('live-consent-modal') && !document.getElementById('drv-set-modal'));
+      await p.evaluate(() => liveConsentAgree()); await p.waitForTimeout(250);
+      await p.evaluate(() => openDrvSet()); await p.waitForTimeout(150);
+      const gr = await p.evaluate(() => ({ api: window.__api.filter((a) => a.action === 'consent').map((a) => a.op).filter((x, i, arr) => !(x === 'get' && i > 0)), modal: document.getElementById('drv-set-modal').innerText }));
+      gr.cm = cm;
+      say(gr.cm && gr.api.join(',') === 'get,revoke,grant' && /동의함/.test(gr.modal), w + ' ' + biz + '   다시 동의 → 서버 grant · 「동의함」', '');
       say((await overflow(p)) <= 0, w + ' ' + biz + '   ⚙ 창 넘침 0', '');
       await p.evaluate(() => history.back());
       await p.waitForTimeout(250);

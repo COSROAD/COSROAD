@@ -217,11 +217,15 @@ const miniProbe = (p) => p.evaluate(async () => {
       const p = await boot(b, '_test', biz, w);
       const r = await p.evaluate(async (leg) => {
         let conf = 0; window.confirm = function () { conf++; return true; };
+        /* ★ 90-Z: 동의는 confirm 이 아니라 한 페이지 모달 — 뜨면 세고 「동의하고 시작」 · 폰 권한 묻기는 가짜(웹 허락 창 0) */
+        window.livePermsAsk = async function () { return true; };
+        const _mt = setInterval(function () { if (document.getElementById('live-consent-modal')) { conf++; liveConsentAgree(); } }, 20);
         const calls = []; window.liveApi = async function (body) { calls.push(JSON.parse(JSON.stringify(body))); return { code: 200, body: { ok: false, why: window.__why, message: 'x' } }; };
         window.__why = 'revoked'; _live = null;
         const a = await liveStart(leg); const out = { a: a, conf: conf, calls: calls.length, live: !!_live, consent: calls.some((x) => x.consent === true) };
         conf = 0; calls.length = 0; window.__why = 'consent';
         const b2 = await liveStart(leg); out.b = b2; out.conf2 = conf; out.calls2 = calls.length; out.consent2 = calls.length === 2 && calls[1].consent === true;
+        clearInterval(_mt);
         return out;
       }, BW[biz][0] === 'depart' ? 'depart' : BW[biz][0]);
       say(r.a === false && r.conf === 0 && r.calls === 1 && !r.live && !r.consent, w + ' ' + biz + ' ★ revoked — 동의 창 0 · 요청 1 · 위치 안 올림', JSON.stringify({ conf: r.conf, calls: r.calls }));

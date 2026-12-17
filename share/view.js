@@ -421,14 +421,38 @@ function telHtml(j){
 /* 화면 틀은 **한 번만** 만든다 — 지도 칸(#tk-map)이 다시 그리기에 지워지지 않게(지도는 하나 · 점만 옮긴다) */
 function trackShell(){
   if(document.getElementById('tk-map')) return;
-  _tk.map = null; _tk.carMk = null; _tk.placeMk = null; _tk.line = null; _tk.stopOv = []; _tk.route = null; _tk.carAt = null; _tk.road = null; _tk.tagOv = [];
-  /* ★ 90-L: 위 큰 지도 + 아래 카드(카카오T 꼴) · 「⌖ 전체 보기」 = 처음 맞춤으로 다시 */
+  _tk.map = null; _tk.carMk = null; _tk.placeMk = null; _tk.line = null; _tk.stopOv = []; _tk.route = null; _tk.carAt = null; _tk.road = null; _tk.tagOv = []; _tk.follow = false; _tk.prog = 0;
+  /* ★ 90-L: 위 큰 지도 + 아래 카드(카카오T 꼴) · 「⌖ 전체 보기」 = 처음 맞춤으로 다시
+     ★ 91-E: 단추 둘 — 「🚐 차량 따라가기」(차 둘레 크게 · 위치가 올 때마다 지도도 따라감 · 켜진 동안 파란 단추) · 「⌖ 전체 보기」(차 + 우리 지점 + 남은 선 · 따라가기 끔)
+     손으로 끌거나 확대하면 따라가기 끔 · 지점 좌표가 없으면 전체 보기 숨김(따라가기만) · 단추는 지도 칸 **밖** 묶음(z 10 · 누름 바로 · touch-action) */
   root.innerHTML = '<div class="doc tk" role="status" aria-live="polite">'
     + '<div class="tk-mapwrap" id="tk-mapwrap"><div class="tk-map" id="tk-map" role="img" aria-label="차량과 도착 지점 지도"></div>'
-    + '<button type="button" class="tk-fit" id="tk-fit" aria-label="전체 보기">⌖ 전체 보기</button></div>'
+    + '<div class="tk-btns"><button type="button" class="tk-follow" id="tk-follow" aria-pressed="false" aria-label="차량 따라가기">🚐 차량 따라가기</button>'
+    + '<button type="button" class="tk-fit" id="tk-fit" aria-label="전체 보기">⌖ 전체 보기</button></div></div>'
     + '<div class="tk-card"><div id="tk-top"></div><div id="tk-mid"></div><div id="tk-bot"></div></div></div>';
   const fb = document.getElementById('tk-fit'); if(fb) fb.onclick = function(){ trackFit(true); };
+  const fw = document.getElementById('tk-follow'); if(fw) fw.onclick = function(){ trackFollow(!_tk.follow); };
 }
+/* ★ 91-E: 단추 보이기 — 따라가기 = 운행 중 차 위치가 있을 때 · 전체 보기 = 우리 지점 좌표가 있을 때 */
+function trackBtnSync(j){
+  const fb = document.getElementById('tk-fit'), fw = document.getElementById('tk-follow');
+  const hasCar = !!(j && j.state === 'live' && j.car), hasPl = !!(j && j.place && isFinite(j.place.lat) && isFinite(j.place.lon));
+  if(fb) fb.style.display = hasPl ? '' : 'none';
+  if(fw) fw.style.display = hasCar ? '' : 'none';
+  if(!hasCar && _tk.follow) trackFollow(false);
+}
+/* 우리가 지도를 옮기는 동안(_tk.prog)은 「손으로 움직임」으로 세지 않는다 */
+function trackProg(fn){ _tk.prog = Date.now(); try{ fn(); }finally{ _tk.prog = Date.now(); } }
+function trackFollow(on){
+  const K = window.kakao && window.kakao.maps, j = _tk.last;
+  _tk.follow = !!on;
+  const fw = document.getElementById('tk-follow');
+  if(fw){ fw.classList.toggle('on', _tk.follow); fw.setAttribute('aria-pressed', _tk.follow ? 'true' : 'false'); }
+  if(!_tk.follow || !(K && _tk.map && j && j.car)) return;
+  trackProg(function(){ try{ _tk.map.relayout(); }catch(e){} _tk.map.setLevel(3); _tk.map.setCenter(new K.LatLng(j.car.lat, j.car.lon)); });
+}
+/* 손으로 끌기·확대 → 따라가기 끔(사용자 조작 우선) — 우리 움직임 뒤 0.6초 안은 빼고 */
+function trackUserMove(){ if(_tk.follow && Date.now() - (_tk.prog || 0) > 600) trackFollow(false); }
 function renderTrack(j, offline){
   const w = wordOf(j);
   if(j.state === 'expired'){
@@ -476,14 +500,22 @@ function renderTrack(j, offline){
 function trackFit(force){
   const K = window.kakao && window.kakao.maps; const j = _tk.last;
   if(!(K && _tk.map && j) || (_tk.fitted && !force)) return;
+  if(force && _tk.follow) trackFollow(false);   /* ★ 91-E: 전체 보기는 따라가기를 끈다 */
+  const was = force ? trackView() : '';
   const bd = new K.LatLngBounds(); let n = 0;
   const add = function(la, lo){ if(isFinite(la) && isFinite(lo)){ bd.extend(new K.LatLng(la, lo)); n++; } };
   if(j.place) add(j.place.lat, j.place.lon);
   if(j.state === 'live' && j.car) add(j.car.lat, j.car.lon);
   (_tk.roadPts || []).forEach(function(p){ add(p[0], p[1]); });
-  if(n >= 2){ _tk.map.setBounds(bd); _tk.fitted = true; }
-  else if(n === 1 && force){ _tk.map.setCenter(j.place ? new K.LatLng(j.place.lat, j.place.lon) : new K.LatLng(j.car.lat, j.car.lon)); }
+  /* ★ 91-E: 지도 칸 크기가 바뀌었을 수 있다(앱 안 브라우저 위 막대가 접히면 58vh 가 달라진다) → relayout 뒤 맞춤 · 한 점이면 레벨도 되돌림 */
+  trackProg(function(){
+    try{ _tk.map.relayout(); }catch(e){}
+    if(n >= 2){ _tk.map.setBounds(bd); _tk.fitted = true; }
+    else if(n === 1 && force){ _tk.map.setLevel(5); _tk.map.setCenter(j.place ? new K.LatLng(j.place.lat, j.place.lon) : new K.LatLng(j.car.lat, j.car.lon)); }
+  });
+  if(force && was && was === trackView()){ const w = document.getElementById('tk-mapwrap'); if(w){ w.classList.remove('tk-flash'); void w.offsetWidth; w.classList.add('tk-flash'); setTimeout(function(){ w.classList.remove('tk-flash'); }, 500); } }   /* 눌렀는데 화면이 같으면 살짝 깜빡 */
 }
+function trackView(){ try{ const c = _tk.map.getCenter(); return _tk.map.getLevel() + ':' + c.getLat().toFixed(5) + ',' + c.getLng().toFixed(5); }catch(e){ return ''; } }
 /* 카카오 지도 — **이 화면에서만** SDK 를 부른다 · 지도는 하나 · 15초마다 차량 점만 옮긴다 ·
    못 띄우면 지도 칸을 숨기고 글로만(지점·도착 예정·전화). */
 function trackMap(j){
@@ -510,6 +542,7 @@ function trackMap(j){
     if(!_tk.map){
       _tk.map = new K.Map(box, { center: cl || pl || (first ? new K.LatLng(first.lat, first.lon) : null), level: 5 });
       _tk.fitted = false;
+      try{ if(K.event && K.event.addListener){ K.event.addListener(_tk.map, 'dragstart', trackUserMove); K.event.addListener(_tk.map, 'zoom_start', trackUserMove); } }catch(e){}   /* ★ 91-E */
       /* 경유 번호가 있으면 우리 지점은 번호 원으로 보인다(📍 대신) · 없으면 종전 📍 */
       if(pl && !hasStops) _tk.placeMk = new K.Marker({ map: _tk.map, position: pl, title: '📍' });
     }
@@ -581,10 +614,12 @@ function trackMap(j){
         _tk.carMk.setMap(_tk.map);
         carGlide(K, _tk.carAt, to);
       }
+      if(_tk.follow){ trackProg(function(){ _tk.map.panTo(cl); }); }   /* ★ 91-E: 따라가기 — 차가 늘 가운데 */
     } else if(_tk.carMk){ _tk.carMk.setMap(null); }
     if(hasRoad && _tk.line){ _tk.line.setMap(null); }
     /* 확대 — ★ 90-L: 처음 한 번 차 + 우리 지점 + 남은 선 전부(trackFit) · 15초마다 다시 맞추지 않는다 */
     trackFit(false);
+    trackBtnSync(j);   /* ★ 91-E */
   }catch(e){ _tk.mapFailed = true; box.style.display = 'none'; }
 }
 /* ★ 77-G2: 두 점 사이 거리(m) · 방향(도 · 북 0 · 동 90) */
