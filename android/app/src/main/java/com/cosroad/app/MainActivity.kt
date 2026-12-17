@@ -325,6 +325,19 @@ class MainActivity : Activity() {
             .show()
     }
 
+    /** ★ 90-Z: 로그인 때 위치 동의 모달(웹 · 눈에 띄는 공개)을 지난 뒤 — 시스템 권한 창만 차례로(위치 사용 중 · 13+ 알림) · 이미 있으면 바로 ok */
+    private fun askLivePermsNow() {
+        val ps = mutableListOf<String>()
+        if (!hasLocation()) { ps.add(Manifest.permission.ACCESS_FINE_LOCATION); ps.add(Manifest.permission.ACCESS_COARSE_LOCATION) }
+        if (Build.VERSION.SDK_INT >= 33 && !has(Manifest.permission.POST_NOTIFICATIONS)) ps.add(Manifest.permission.POST_NOTIFICATIONS)
+        if (ps.isEmpty()) { notifyPerm(true); return }
+        permAfter = { ok -> notifyPerm(ok) }
+        requestPermissions(ps.toTypedArray(), REQ_LOC)
+    }
+    private fun notifyPerm(ok: Boolean) {
+        web.evaluateJavascript("window.__cosNativePerm && window.__cosNativePerm(" + (if (ok) "true" else "false") + ")", null)
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         when (requestCode) {
@@ -456,6 +469,16 @@ class MainActivity : Activity() {
                     .setAction(if (on) LiveLocationService.ACT_PAUSE else LiveLocationService.ACT_RESUME).putExtra("web", true))
             }
             return "ok"
+        }
+
+        /** ★ 90-Z: 웹 동의 모달 뒤 폰 권한 — "ok"(이미 있음) · "pending"(시스템 창 · 답은 __cosNativePerm) */
+        @JavascriptInterface
+        fun askLivePerms(): String {
+            if (!ok()) return "no"
+            val need = !hasLocation() || (Build.VERSION.SDK_INT >= 33 && !has(Manifest.permission.POST_NOTIFICATIONS))
+            if (!need) return "ok"
+            main.post { askLivePermsNow() }
+            return "pending"
         }
 
         @JavascriptInterface

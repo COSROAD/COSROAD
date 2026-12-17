@@ -577,6 +577,18 @@ export default async function handler(req, res) {
              · 자료를 새로 모으지 않는다 — **이미 있는 값을 줄여 보내는 것**뿐이다. */
           out[c].deviceHash = v.deviceId ? sha256(String(v.deviceId)).slice(0, 4) : '';
         });
+        /* ★ 90-Z: 기사 위치 동의 여부·시각(차량 카드 한 줄) — 배정 문서의 두 칸만(값 외 0) · 기사 문서(drv_)만 */
+        try {
+          const dv = await A.db.collection('orgs').doc(org).collection('drivers').get();
+          dv.forEach(d => {
+            if (String(d.id || '').indexOf('drv_') !== 0) return;
+            const v = d.data() || {};
+            const c = String(v.carId || ''); if (!c) return;
+            out[c] = out[c] || {};
+            out[c].consentAt = Number(v.liveConsentAt) > 0 ? Number(v.liveConsentAt) : null;
+            out[c].consentOff = !(Number(v.liveConsentAt) > 0) && Number(v.liveConsentOffAt) > 0;
+          });
+        } catch (e) {}
         /* 최근 로그인 기록 — 차량당 5건. 색인 없이 쓰려고 org 로만 걸러 받아서 자른다. */
         const ls = await A.db.collection('driverLogins').where('org', '==', org)
                      .orderBy('at', 'desc').limit(200).get();

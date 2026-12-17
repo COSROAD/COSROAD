@@ -166,5 +166,6 @@ run live90p.mjs    node live90p.mjs
 run terms90q.js    node terms90q.js
 run live90v2.mjs   node live90v2.mjs
 run live90w.mjs    node live90w.mjs
+run live90z.mjs    node live90z.mjs
 echo "────────────────────────────────────────"
-echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 150 · 150 · 0)"
+echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 151 · 151 · 0)"

@@ -261,7 +261,7 @@ console.log(NL + '════ ⑤ 동의는 사람마다 — 기기를 푸는 �
 
 console.log(NL + '════ ⑥ 글 — 위치 약관·처리방침·동의 글·안드로이드 · 이용약관(이용권) · 홈 챗봇');
 {
-  const W = (f) => LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8'));
+  const W = (f) => (THIS_REF ? gshow(THIS_REF, f) : LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8')));   /* 90-W 회차 약속 — 그 커밋의 글(90-Z 부터 글이 더 바뀐다) */
   const LT = W('location-terms.html'), PV = W('privacy.html'), TM = W('terms.html'), HM = W('home.html'), AP = W('index.html');
   const SX = W('android/app/src/main/res/values/strings.xml'), MD = W('tests/fixtures/location77g3.md');
   const END = '퇴근 · 모든 지점 완료 · 위치가 30분 넘게 오지 않을 때 · 시작 후 10시간';
@@ -284,7 +284,7 @@ console.log(NL + '════ ⑥ 글 — 위치 약관·처리방침·동의 �
 
 console.log(NL + '════ ⑦ 앱·안드로이드 — 이어 가기 창 · 끝 타이머 · 닫으면 잠시 멈춤');
 {
-  const W = (f) => LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8'));
+  const W = (f) => (THIS_REF ? gshow(THIS_REF, f) : LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8')));   /* 90-W 회차 약속 — 그 커밋의 글 */
   const AP = W('index.html'), MA = W('android/app/src/main/java/com/cosroad/app/MainActivity.kt'), LS = W('android/app/src/main/java/com/cosroad/app/LiveLocationService.kt');
   ck('★ 들어온 뒤 한 번 resume check · 창 BACK_PANEL_IDS 등록', /setTimeout\(liveResumeCheck, 1500\)/.test(AP) && /'live-resume-modal'/.test(AP.split('var BACK_PANEL_IDS = [')[1].split('];')[0]), true);
   ck('  이어 가기 = liveAdopt 한 벌(처음 시작과 같은 길) · 그만 = 로그인 stop', /function liveAdopt\(org, carId, leg, rb\)/.test(AP) && (AP.match(/liveAdopt\(/g) || []).length === 3 && /action:'stop', org: getFbOrgId\(\), carId: driverLockedCarId\(\) \}, true\)/.test(AP), true);

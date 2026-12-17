@@ -226,7 +226,9 @@ console.log(NL + '════ ④ 로그인·출퇴근 좌표 없앰');
   ck('writeLogin 이 좌표를 받지 않는다(인자 다섯)', /async function writeLogin\(org, carId, ok, why, deviceId\) \{/.test(DA), true);
   ck('서버 — rec.lat·b.loc·loc 인자 0', [/rec\.lat|rec\.lng|rec\.acc/.test(code(DA)), /b\.loc/.test(code(DA)), /deviceId, loc\)/.test(code(DA))].join(','), 'false,false,false');
   ck('관리자 「최근 로그인」 응답에 좌표 0', /lat: \(v\.lat|lng: \(v\.lng|acc: \(v\.acc/.test(code(AA)), false);
-  ck('앱 — driverGetLoc·getCurrentPosition·loc:loc 0', [/driverGetLoc\(/.test(code(APP)), /getCurrentPosition/.test(code(APP)), /loc:loc/.test(code(APP))].join(','), 'false,false,false');
+  /* ★ 90-Z: 로그인 때 위치 허락 창 한 번(`livePermsAsk` · 값 버림 · 올리기 0)만 getCurrentPosition 을 쓴다 — 그 함수 밖에서는 0 */
+  const APPX = code(APP).replace(/function livePermsAsk\(\)\{[\s\S]*?\n\}\n/, '');
+  ck('앱 — driverGetLoc·getCurrentPosition(90-Z 허락 창 밖)·loc:loc 0', [/driverGetLoc\(/.test(code(APP)), /getCurrentPosition/.test(APPX), /loc:loc/.test(code(APP))].join(','), 'false,false,false');
   ck('앱 — 「📍 위치 보기」 칸 0', /📍 위치 보기/.test(code(APP)), false);
   const AND = fs.readFileSync(COS_ROOT + '/android/app/src/main/res/values/strings.xml', 'utf8');
   ck('안드로이드 공개 창 — 「출근·퇴근 때 위치」 줄 0 · 제공받는 분·보유·확인자료 있음',
