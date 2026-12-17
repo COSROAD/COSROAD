@@ -746,7 +746,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 400;
+const APP_VERSION = 401;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -10785,6 +10785,27 @@ var TMAP_ASK_MSG = '🧭 T맵 열기 — 여는 동안 위치 공유가 멈춰�
 function tmapAskToast(){
   try{ showToast(TMAP_ASK_MSG, { id:'tmap-ask', ms:8000, action:function(){ openTmap({ auto:true }); } }); }catch(e){}
 }
+/* ══ ★★ 91-G(사장님 12-17 13:35 · APK 0.35): 출발 알림을 보낸 뒤 첫 미완료 곳으로 T맵 ══
+   부르는 곳: 출발 알림 결과 창을 닫은 뒤 · 「이미 갔어요」 창을 닫은 뒤(운전은 해야 하므로) · 보낼 곳이 0 이어도 남은 곳(좌표 있음)이 있으면 · 4업종 · 두 번 열림 막기 2초.
+   앱(코스로드 안드로이드 · `liveNative`) = 바로(90-U2 그대로 — 위치는 앱이 올린다).
+   ★ 웹은 누르는 띠 — 보내기는 서버를 기다리는 동안 누름 기운이 사라져 브라우저가 다른 앱(T맵) 열기를 막는다(크롬: 사람이 누른 순간이 아니면 바깥 앱 주소를 막음) ·
+     위치 공유 중이면 90-U2 글 그대로 · 아니면 「눌러서 첫 곳 안내」.
+   ★ 로그아웃 짝: 메모리 `_tmapDepAt`(두 번 막기 시각) 하나 — 로그아웃은 화면을 새로 받는다 · 기기 칸·리스너·타이머 0 */
+var _tmapDepAt = 0;
+var TMAP_DEPART_MSG = '🧭 T맵 열기 — 눌러서 첫 곳 안내를 시작해요';
+function tmapAfterDepart(){
+  try{
+    if(currentMode!=='driver') return;
+    if(typeof isDemoMode==='function' && isDemoMode()) return;
+    if(isReadOnlyMode() || !viewingToday()) return;
+    if(Date.now() - _tmapDepAt < 2000) return;
+    var rem = (optimizedOrder || getActiveStudents()).filter(function(s){ return !isStopCompleted(s.id) && hasGeo(s); });
+    if(!rem.length) return;
+    _tmapDepAt = Date.now();
+    if(liveNative()){ openTmap({ auto:true }); return; }
+    showToast((typeof _live!=='undefined' && _live) ? TMAP_ASK_MSG : TMAP_DEPART_MSG, { id:'tmap-ask', ms:8000, action:function(){ openTmap({ auto:true }); } });
+  }catch(e){}
+}
 
 // 운행 중 '곧 도착' 문자 발송 (기사 수동)
 // ── 하차(하원) 5분 전 안내 문자 — 학원·공공 전용 ──
@@ -11903,11 +11924,12 @@ function sendDepartNotify(_okd){
   var all = loadDepartChain(), rec = all[slot];
   if(!rec || rec.day !== todayStr()) rec = { day: todayStr(), ord: ord, sent: [] }; else rec.ord = ord;
   var _fo = departFirstOpen(rec, liveLeg());   /* ★ 91-A: 지금 차례의 첫 미완료 곳 */
-  if(!_fo){ alert('오늘 보낼 '+조사(T('회원'),'이','가')+' 없어요.'); return; }
+  if(!_fo){ alert('오늘 보낼 '+조사(T('회원'),'이','가')+' 없어요.'); tmapAfterDepart(); return; }   /* ★ 91-G: 보낼 곳 0 이어도 남은 곳이 있으면 T맵 */
   if(!_fo.ids.length){
     /* 그 곳은 이미 받았다 — 새로 보내지 않는다 · 차례 기록(새 순서)만 남기고 위치·자동(90-P)은 종전대로 이어 간다 */
     all[slot] = rec; saveDepartChainLocal(all); try{ saveCarState(); }catch(e){}
     try{ Promise.resolve(liveStart(liveLeg())).then(function(ok){ if(ok){ liveAutoDep(rec.ord, rec.sent); } }).catch(function(){}); }catch(e){}
+    setTimeout(tmapAfterDepart, 0);   /* ★ 91-G: 「이미 갔어요」여도 T맵(창을 닫은 뒤) */
     alert('📩 '+_fo.names+'에 이미 출발 알림이 갔어요\n'+(departAutoBiz() ? '다음 곳은 도착 '+DEPART_AUTO_MIN+'분 전에 자동으로 가요(도착 예정이 없으면 완료 때)' : '다음 곳은 지금 곳 완료를 누르면 차례로 가요')+departSentLine(rec));   /* ★ 91-B */
     return;
   }
@@ -11939,6 +11961,7 @@ function sendDepartNotify(_okd){
     if(sum.live > 0) note += '\n📍 '+T('학부모')+' '+fmtNum(sum.live)+'명에게 이 차 위치를 보여 드려요 (목적: 출발·도착 안내 · 운행이 끝나면 꺼져요)';
     alert('📩 출발 알림\n'+line+note+departSentLine(rec)+(err ? '\n⚠ '+err : ''));   /* ★ 91-B: 오늘 받은 곳 */
     try{ closeModal('share-modal'); }catch(e){}
+    tmapAfterDepart();   /* ★ 91-G: 결과 창을 닫은 뒤 첫 미완료 곳으로 T맵 */
   })();
 }
 
