@@ -43,7 +43,7 @@ const hero = (p) => p.evaluate(() => { const i = document.getElementById('hero-i
       const p = await home(b, '?hero=' + k, w, 'sun');
       const h = await hero(p);
       const want = NAMES[k] + '-' + (w > 800 ? 1600 : 800) + '.webp';
-      say(h.ok && h.src === want && Math.abs(h.nw / h.nh - 4) < 0.05 && h.cls && h.data === NAMES[k] && (w > 800 ? Math.abs(h.w / h.h - 4) < 0.05 : (h.h >= 215 && h.w / h.h <= 2.05)) /* ★ 91-D: 폰 그림 칸 2:1 · 최소 220px */ && h.over <= 0 && !p.__bad.length && !p.__errs.length,
+      say(h.ok && h.src === want && Math.abs(h.nw / h.nh - 4) < 0.05 && h.cls && h.data === NAMES[k] && (w > 800 ? Math.abs(h.h - Math.max(380, Math.min(560, w * 0.32))) <= 1 /* ★ 91-F: 컴 그림 칸 clamp(380px,32vw,560px) */ : (h.h >= 215 && h.w / h.h <= 2.05)) /* ★ 91-D: 폰 그림 칸 2:1 · 최소 220px */ && h.over <= 0 && !p.__bad.length && !p.__errs.length,
         (w > 800 ? 'PC ' : '폰 ') + k.padEnd(6) + ' ★ 그림 뜸 · 받은 너비 ' + (w > 800 ? 1600 : 800) + ' · 실패·오류·넘침 0', h.src + ' ' + h.nw + '×' + h.nh + ' ' + (p.__bad.join(',') + p.__errs.join('|')));
       const got = Object.keys(p.__img);
       say(got.length === 1 && got[0] === want, (w > 800 ? 'PC ' : '폰 ') + k.padEnd(6) + '   받은 배경 그림 = 그 한 장', got.join(',') + ' ' + (p.__img[want] || ''));

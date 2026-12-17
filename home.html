@@ -82,8 +82,8 @@
   .hero-art{width:100%;line-height:0;overflow:hidden;background:var(--cream);}
   .hero-art img{width:100%;height:auto;display:block;}
   /* ★ 91-D(사장님 12-16 「배경이 너무 얇다」): 그림 칸 높이 — 폰(768 이하)은 2:1(전 4:1 의 약 2배) · 최소 220px · 넓은 화면은 최대 460px · 가운데 기준으로 잘라 보임 */
-  .hero-art img#hero-img{aspect-ratio:4/1;height:auto;max-height:460px;object-fit:cover;object-position:center;}
-  @media (max-width:768px){ .hero-art img#hero-img{aspect-ratio:2/1;min-height:220px;} }
+  .hero-art img#hero-img{height:clamp(380px,32vw,560px);object-fit:cover;object-position:center;}   /* ★ 91-F: 컴(769px 이상)은 높이 clamp(380px, 32vw, 560px) — 1280 → 410 · 1440 → 461 · 1920 → 560 */
+  @media (max-width:768px){ .hero-art img#hero-img{height:auto;aspect-ratio:2/1;min-height:220px;} }   /* 폰은 91-D 그대로(2:1 · 최소 220) */
   .hero .wrap{position:relative;z-index:1;}
   @media(max-width:760px){.hero{padding:36px 0 56px;}}
   .eyebrow{display:inline-block;background:#FFEAD9;color:var(--orange);font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;margin-bottom:22px;letter-spacing:.01em;}
@@ -595,7 +595,7 @@ window.__cosHero=(function(){
     <div class="foot-info" style="font-size:13px;color:#C7CDDB;">
       <div style="margin-bottom:8px;"><a href="terms.html" style="color:#C7CDDB;text-decoration:underline;">이용약관</a> · <a href="privacy.html" style="color:#C7CDDB;text-decoration:underline;">개인정보처리방침</a> · <a href="location-terms.html" style="color:#C7CDDB;text-decoration:underline;">위치기반서비스 이용약관</a></div>
       <div><b style="color:#fff">주식회사 프리존</b> · 대표 문준식 · 사업자등록번호 635-88-02710</div>
-      <div id="mail-order-no" data-no="" hidden>통신판매업 신고번호 <span></span></div>   <!-- ★ 91-D: 번호를 받으면 data-no 에 넣는다(빈 값이면 줄 숨김) -->
+      <div id="mail-order-no" data-no="제2024-인천연수구-2753호" hidden>통신판매업 신고번호 <span></span></div>   <!-- ★ 91-D: 번호를 받으면 data-no 에 넣는다(빈 값이면 줄 숨김) -->
       <script>(function(){ var e=document.getElementById("mail-order-no"); if(!e) return; var v=(e.getAttribute("data-no")||"").trim(); if(v){ e.querySelector("span").textContent=v; e.hidden=false; } })();</script>
       <div>문의 010-3660-3911 · <a href="mailto:freezon@freezon.net">freezon@freezon.net</a> · <a href="mailto:cosroad@cosroad.com">cosroad@cosroad.com</a></div>
       <div>인천광역시 연수구 용담로 111, 6537호</div>
@@ -793,7 +793,7 @@ var HELP_QA=[
   {keys:['약관','개인정보','처리방침','정보보호','위치약관','위치기반'], t:'약관·개인정보',
    a:'· 이용약관: terms.html\n· 개인정보처리방침: privacy.html\n· 위치기반서비스 이용약관: location-terms.html\n페이지 맨 아래에도 링크가 있어요. 개인정보 문의는 cosroad@cosroad.com'},
   {keys:['문의','연락','전화','이메일','상담','고객센터'], t:'문의처',
-   a:'☎ 010-3660-3911\n📧 cosroad@cosroad.com\n주식회사 프리존 · 인천광역시 연수구 용담로 111, 6537호\n아래 「✉ 문의 보내기」로 남기시면 확인 후 연락드려요.'},
+   a:'☎ 010-3660-3911\n📧 cosroad@cosroad.com\n주식회사 프리존 · 인천광역시 연수구 용담로 111, 6537호\n사업자등록번호 635-88-02710 · 통신판매업 신고 제2024-인천연수구-2753호\n아래 「✉ 문의 보내기」로 남기시면 확인 후 연락드려요.'},
   {keys:['출결','근태','pin','출퇴근','핀번호'], t:'출결·근태',
    a:'PIN 4자리만 누르면 출결이 자동으로 기록되고 알림이 바로 나가요.\n기사·직원 출퇴근도 날짜별로 기록해 월 단위로 집계합니다.'},
   {keys:['수납','세무','명세서','거래명세','매출'], t:'수납·세무·명세서',

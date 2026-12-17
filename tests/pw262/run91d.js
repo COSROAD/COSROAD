@@ -24,7 +24,7 @@ const say = (ok, label, got) => { n++; if (!ok) bad++; console.log('  ' + (ok ? 
     await p.close();
   }
   console.log('════ ② 그림 높이');
-  for (const [vw, lo, hi] of [[360, 220, 230], [390, 220, 230], [768, 380, 390], [1280, 315, 325]]) {
+  for (const [vw, lo, hi] of [[360, 220, 230], [390, 220, 230], [768, 380, 390], [1280, 405, 415]]   /* ★ 91-F: 컴 1280 = clamp(380px,32vw,560px) → 410 */) {
     const p = await b.newPage({ viewport: { width: vw, height: 800 } });
     await p.route('**', (r) => (r.request().url().startsWith('file://') ? r.continue() : r.abort()));
     await p.goto('file:///' + COS_ROOT + '/home.html', { waitUntil: 'load' });
@@ -47,7 +47,7 @@ const say = (ok, label, got) => { n++; if (!ok) bad++; console.log('  ' + (ok ? 
     await p.route('**', (r) => (r.request().url().startsWith('file://') ? r.continue() : r.abort()));
     await p.goto('file:///' + COS_ROOT + '/home.html', { waitUntil: 'load' });
     const m = await p.evaluate(() => { const e = document.getElementById('mail-order-no'); return { hidden: e.hidden, no: e.getAttribute('data-no') }; });
-    say(m.hidden === true && m.no === '', '★ 통신판매업 신고번호 — 빈 값이면 줄 숨김', JSON.stringify(m));
+    say(m.hidden === false && m.no === '제2024-인천연수구-2753호', '★ 통신판매업 신고번호 — 91-F 에 번호를 넣어 줄 보임(빈 값이면 숨김 장치 그대로)', JSON.stringify(m));
     await p.close();
   }
   console.log('════ ④ 앱 — 체험 일수 기본 0 · 0 이면 체험 말 0');
