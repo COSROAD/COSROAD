@@ -165,6 +165,7 @@ class LiveLocationService : Service() {
                 .toString()
             var code = 0
             var exp = 0L
+            var ended = false
             try {
                 val c = URL(s.apiUrl).openConnection() as HttpURLConnection
                 c.requestMethod = "POST"
@@ -174,7 +175,7 @@ class LiveLocationService : Service() {
                 c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
                 code = c.responseCode
                 /* ★ 90-W: 응답의 끝 시각(위치가 오는 동안 서버가 30분씩 민다) */
-                try { exp = JSONObject(c.inputStream.bufferedReader().use { it.readText() }).optLong("expiresAt", 0L) } catch (_: Exception) {}
+                try { val jo = JSONObject(c.inputStream.bufferedReader().use { it.readText() }); exp = jo.optLong("expiresAt", 0L); ended = jo.optString("ended", "").isNotEmpty() } catch (_: Exception) {}   // ★ 90-W 덧붙임 2: 남은 곳 0 → 서버가 닫음
                 c.disconnect()
             } catch (_: Exception) { code = 0 }
             main.post {
@@ -183,6 +184,7 @@ class LiveLocationService : Service() {
                     in 200..299 -> {
                         if (pending === loc) pending = null
                         lastSent = loc; lastSentAt = System.currentTimeMillis()
+                        if (ended) { endBy("server"); return@post }   // ★ 90-W 덧붙임 2: 마지막 곳 완료 — 서버가 이미 닫았다(stop 안 보냄)
                         val cap = LiveState.startAt + MAX_MS
                         if (exp > LiveState.until) { LiveState.until = minOf(exp, cap); scheduleEnd() }
                     }
@@ -238,6 +240,6 @@ class LiveLocationService : Service() {
         const val ACT_PAUSE = "com.cosroad.app.LIVE_PAUSE"
         const val ACT_RESUME = "com.cosroad.app.LIVE_RESUME"
         const val STILL_M = 20f
-        const val MAX_MS = 10 * 3600 * 1000L   // ★ 90-W: 최대 10시간(서버 RUN_MAX_MS 와 같은 값 · 시행일 전에는 서버가 2시간으로 준다)
+        const val MAX_MS = 24 * 3600 * 1000L   // ★ 90-W 덧붙임 2: 시간 상한 없음 — 끝은 서버가 정한다(시행일부터 그날 자정 · 전에는 2시간) · 이 값은 안전망
     }
 }

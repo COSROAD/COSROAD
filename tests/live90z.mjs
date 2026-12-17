@@ -121,7 +121,7 @@ const ADM = (await import(U('api/admin-account.js'))).default;
 FB.auth.revokeRefreshTokens = async () => {};
 process.env.OTP_SECRET = 'SEKRIT-TEST';
 const DRV = 'drv_' + ORG + '_car1', HLP = 'hlp_' + ORG + '_st1';
-const W = (f) => LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8'));
+const W = (f) => (THIS_REF ? gshow(THIS_REF, f) : LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8')));   /* 90-Z 회차 약속 — 그 커밋의 글(90-W 덧붙임 2 부터 동의 글·api/live 가 바뀐다) */
 const info = async () => (await call(ADM, { action: 'driverInfo', org: ORG }, 'MST')).body;
 function seedZ() {
   seed(null); T = NOW;

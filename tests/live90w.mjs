@@ -139,14 +139,14 @@ const startW = async (tok) => (await call(LIVE_API, { action: 'start', leg: 'pic
 const pushW = async (key, dt) => { T += dt; return await call(LIVE_API, { action: 'push', org: ORG, carId: 'car1', key: key, lat: 37.4505, lon: 126.7005, acc: 10 }); };
 const resume = async (op, tok) => (await call(LIVE_API, { action: 'resume', op: op }, tok || 'DRV')).body;
 
-console.log('════ ① 한 벌 — 운행 끝 시각(시행일 전 2시간 · 뒤 30분씩 · 최대 10시간)');
+console.log('════ ① 한 벌 — 운행 끝 시각(★ 90-W 덧붙임 2: 시행일 전 2시간 · 뒤 그날 자정 · 시간 상한 0)');
 {
-  ck('  시행일 상수 = 약관 시행일 2026-12-24', LV.RUN_EXT_FROM + ' ' + LV.RUN_IDLE_MS / 60000 + '분 ' + LV.RUN_MAX_MS / 3600000 + '시간', '2026-12-24 30분 10시간');
+  ck('  시행일 상수 = 약관 시행일 2026-12-24 · 남은 곳 확인 1분', LV.RUN_EXT_FROM + ' ' + LV.REMAIN_CHECK_MS / 60000 + '분', '2026-12-24 1분');
   ck('★ 시행일 판정 — 12-23 23:59 KST 아님 · 12-24 00:00 KST 부터', LV.runExtOn(KST(2026, 12, 23, 23, 59)) + ',' + LV.runExtOn(KST(2026, 12, 24, 0, 0)), 'false,true');
   const s0 = KST(2026, 12, 23, 9), s1 = KST(2026, 12, 24, 9);
   ck('★ 시행일 전 — 시작 + 2시간(지금과 무관)', (LV.runExpireAt(s0, s0 + 90 * 60e3) - s0) / 60e3, 120);
-  ck('★ 시행일 뒤 — 지금 + 30분', (LV.runExpireAt(s1, s1 + 5 * 3600e3) - s1) / 60e3, 330);
-  ck('  시행일 뒤 — 시작 + 10시간을 넘지 않음', (LV.runExpireAt(s1, s1 + 9.9 * 3600e3) - s1) / 60e3, 600);
+  ck('★ 시행일 뒤 — 그날 자정(시작한 날 · 지금과 무관)', [LV.runExpireAt(s1, s1 + 5 * 3600e3) === LV.kstDayEnd(s1), LV.runExpireAt(s1, s1 + 14 * 3600e3) === LV.kstDayEnd(s1)].join(','), 'true,true');
+  ck('  남은 곳 판정 — 차례 모두 끝 = 참 · 하나 남음 = 거짓 · 차례 없음 = 거짓(모름 = 안 닫음)', [LV.allStopsDone({ delivDone: { 1: '2026-12-24', 2: '2026-12-24' } }, 'depart', ['1', '2'], '2026-12-24'), LV.allStopsDone({ delivDone: { 1: '2026-12-24' } }, 'depart', ['1', '2'], '2026-12-24'), LV.allStopsDone({}, 'depart', [], '2026-12-24')].join(','), 'true,false,false');
 }
 
 console.log(NL + '════ ② 시행일 전 — 종전 2시간 그대로');
@@ -160,31 +160,50 @@ console.log(NL + '════ ② 시행일 전 — 종전 2시간 그대로');
   ck('★ 2시간 지나면 push 410 expired(위치가 와도)', r.code + ' ' + r.body.why, '410 expired');
 }
 
-console.log(NL + '════ ③ 시행일 뒤 — 위치가 오는 동안 이어 감 · 30분 끊김 · 10시간');
+console.log(NL + '════ ③ 시행일 뒤 — ★ 90-W 덧붙임 2: 첫 출발부터 마지막 완료까지 · 시간 상한 0 · 자정 · 남은 곳 0 이면 닫힘');
 {
   seedW(KST(2026, 12, 24, 7)); const t0 = T;
   const st = await startW();
-  ck('★ start expiresAt = 지금 + 30분', (st.expiresAt - T) / 60e3, 30);
+  ck('★ start expiresAt = 그날 자정', st.expiresAt === LV.kstDayEnd(t0), true);
   let r, ok = 0;
   for (let i = 0; i < 18; i++) { r = await pushW(st.key, 10 * 60e3); if (r.code === 200 && r.body.ok) ok++; }
-  ck('★ 10분마다 위치 3시간 → 18번 모두 받음(2시간 넘어도)', ok + ' ' + ((T - t0) / 3600e3), '18 3');
-  ck('  push 응답 expiresAt = 마지막 위치 + 30분 · 운행 문서도', ((r.body.expiresAt - T) / 60e3) + ' ' + (runDoc().expiresAt === r.body.expiresAt), '30 true');
+  ck('★ 10분마다 위치 3시간 → 18번 모두 받음 · 응답 expiresAt = 자정', ok + ' ' + (r.body.expiresAt === LV.kstDayEnd(t0)), '18 true');
+  r = await pushW(st.key, 45 * 60e3);
+  ck('★ 위치가 45분 안 와도 끝 아님(30분 규칙 없앰) — push 200', r.code, 200);
   const rr = await call(LIVE_API, { action: 'reroute', org: ORG, carId: 'car1', key: st.key });
-  ck('  3시간째에도 다시 받기(reroute)·열쇠 동작 그대로', rr.code + ' ' + rr.body.ok, '200 true');
-  r = await pushW(st.key, 31 * 60e3);
-  ck('★ 위치가 30분 넘게 안 오면 끝 — push 410', r.code + ' ' + r.body.why, '410 expired');
-  /* 10시간 상한 */
-  seedW(KST(2026, 12, 24, 6)); const t1 = T;
-  const s2 = await startW(); let last = null;
-  for (let i = 0; i < 61; i++) { last = await pushW(s2.key, 10 * 60e3); if (last.code !== 200) break; }
-  ck('★ 10시간 상한 — 10시간째 넘어가는 push 410', last.code + ' ' + Math.round((T - t1) / 3600e3 * 10) / 10, '410 10');   /* 정확히 10시간 = 끝 시각 → 그 push 부터 410 */
-  ck('  상한 직전 expiresAt = 시작 + 10시간', (runDoc().expiresAt - t1) / 3600e3, 10);
-  /* 잠시 멈춤 — 받되 적지 않으므로 늘지 않음 */
+  ck('  다시 받기(reroute)·열쇠 동작 그대로', rr.code + ' ' + rr.body.ok, '200 true');
+  T = KST(2026, 12, 24, 23, 59); r = await pushW(st.key, 0);
+  ck('  밤 23:59 에도 이어 감(10시간 상한 없음)', r.code, 200);
+  T = KST(2026, 12, 25, 0, 1); r = await pushW(st.key, 0);
+  ck('★ 자정 넘으면 끝 — push 410', r.code + ' ' + r.body.why, '410 expired');
+  /* 남은 곳 0 → 서버가 닫음(1분에 한 번 차량 기록 읽기) */
   seedW(KST(2026, 12, 24, 9));
-  const s3 = await startW(); await pushW(s3.key, 60e3);
-  await call(LIVE_API, { action: 'pause', org: ORG, carId: 'car1', key: s3.key, paused: true });
-  const e0 = runDoc().expiresAt; r = await pushW(s3.key, 20 * 60e3);
-  ck('  잠시 멈춤 동안 push 는 끝 시각을 안 늘림(받되 적지 않음)', r.body.paused + ' ' + (runDoc().expiresAt === e0), 'true true');
+  const s2 = (await call(LIVE_API, { action: 'start', leg: 'pick', order: ['1', '2'] }, 'DRV')).body;
+  r = await pushW(s2.key, 61e3);
+  ck('  남은 곳 있음 → 이어 감(ended 0)', r.code + ' ' + ('ended' in r.body), '200 false');
+  S.docs['orgs/' + ORG + '/carState/car1'] = { value: JSON.stringify({ ride: { 1: { on: false, offDay: '2026-12-24' }, 2: { on: false, offDay: '2026-12-24' } } }) };
+  r = await pushW(s2.key, 61e3);
+  ck('★ 마지막 곳 완료(남은 곳 0) → 다음 push 에서 서버가 닫음 · 응답 ended', r.code + ' ' + r.body.ended + ' ' + runDoc().ended + ' ' + runDoc().endWhy, '200 done true done');
+  r = await pushW(s2.key, 10e3);
+  ck('  닫힌 뒤 push → 404(앱·안드로이드 끝)', r.code, 404);
+  /* 1분 안에는 다시 안 읽음 */
+  seedW(KST(2026, 12, 24, 10)); const s3 = (await call(LIVE_API, { action: 'start', leg: 'pick', order: ['1'] }, 'DRV')).body;
+  let reads = 0; const g0 = S.docs; const cref = 'orgs/' + ORG + '/carState/car1';
+  await pushW(s3.key, 61e3);
+  S.docs[cref] = { value: JSON.stringify({ ride: { 1: { on: false, offDay: '2026-12-24' } } }) };
+  r = await pushW(s3.key, 10e3);
+  ck('  1분 안 두 번째 push 는 확인 안 함(읽기 1분 1번) → 아직 열림', ('ended' in r.body) + ' ' + !runDoc().ended, 'false true');
+  /* 잠시 멈춤 — 받되 적지 않음 · 끝 시각 그대로 */
+  seedW(KST(2026, 12, 24, 9));
+  const s4 = await startW(); await pushW(s4.key, 60e3);
+  await call(LIVE_API, { action: 'pause', org: ORG, carId: 'car1', key: s4.key, paused: true });
+  const e0 = runDoc().expiresAt; r = await pushW(s4.key, 20 * 60e3);
+  ck('  잠시 멈춤 동안 push 는 적지 않음 · 끝 시각 그대로', r.body.paused + ' ' + (runDoc().expiresAt === e0), 'true true');
+  /* 보기 링크 — 시행일부터 자정 상한만 */
+  seedW(KST(2026, 12, 24, 9)); const iv = await LV.issueView(FB, ORG, M[0], 'pick', { now: T });
+  ck('★ 받는 분 링크 = 그날 자정까지(2시간 상한 없앰 · 완료되면 done 은 77-C 그대로)', S.docs['liveView/' + iv.token].expiresAt === LV.kstDayEnd(T), true);
+  seedW(KST(2026, 12, 23, 9)); const iv0 = await LV.issueView(FB, ORG, M[0], 'pick', { now: T });
+  ck('  시행일 전 링크는 종전 2시간', (S.docs['liveView/' + iv0.token].expiresAt - T) / 60e3, 120);
 }
 
 console.log(NL + '════ ④ 다시 열면 이어 가기(resume)');

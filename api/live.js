@@ -196,7 +196,7 @@ async function doPush(A, res, b, now) {
     /* ★★ 90-O: 도로 선 다시 받기 — ① 출발 알림 때 표시(rpend · 3분 안 첫 위치) ② 선에서 300m 넘게 벗어난 위치가 연속 2번 · 마지막에서 3분 ·
        하루 10번은 본체(takeQuota)가 센다 · 판단에 읽기 0(운행 문서에 든 비교용 선 rline) · 선이 없으면 셈 0 */
     const nx = Object.assign({}, r.c, { lat: Number(b.lat), lon: Number(b.lon), acc: accV, at: now });
-    nx.expiresAt = Math.max(Number(r.c.expiresAt) || 0, LV.runExpireAt(r.c.startedAt, now));   /* ★★ 90-W: 위치가 오는 동안 30분씩 밀기(최대 시작 + 10시간 · 시행일 전 그대로) */
+    nx.expiresAt = Math.max(Number(r.c.expiresAt) || 0, LV.runExpireAt(r.c.startedAt, now));   /* ★★ 90-W 덧붙임 2: 시행일부터 그날 자정(시행일 전 시작 + 2시간 그대로) */
     let trig = '';
     if (r.c.rline) nx.roff = (RR.lineOffM(r.c.rline, b.lat, b.lon) > LV.ROUTE_OFF_M) ? (Number(r.c.roff) || 0) + 1 : 0;
     if (Number(r.c.rpend) > 0) { if (now - Number(r.c.rpend) < RR.REROUTE_PEND) trig = 'depart'; nx.rpend = 0; }
@@ -220,10 +220,34 @@ async function doPush(A, res, b, now) {
     const okLog = await LV.logRecv(A, { org: b.org, carId: b.carId, subject: out.by, source: out.source }, now);
     if (!okLog) console.log('[LIVE_LOG_FAIL] recv');
   } catch (e) { console.log('[LIVE_LOG_FAIL] recv'); }
+  /* ★★ 90-W 덧붙임 2: 남은 곳 0(마지막 완료)이면 운행을 닫는다 — 1분에 한 번 차량 기록 읽기 1(인스턴스 기억 · 놓쳐도 앱의 「모든 지점 완료」가 닫는다) */
+  let ended = false;
+  try {
+    const ck = LV.carDocId(String(b.org), String(b.carId)), last = _remChk.get(ck) || 0;
+    if ((now - last >= LV.REMAIN_CHECK_MS || now < last) && Array.isArray(out.run.order) && out.run.order.length) {
+      _remChk.set(ck, now); if (_remChk.size > 500) _remChk.clear();
+      const cs = await A.db.collection('orgs').doc(String(b.org)).collection('carState').doc(String(b.carId)).get();
+      const st = JSON.parse(String(((cs.exists && cs.data()) || {}).value || '{}')) || {};
+      if (LV.allStopsDone(st, String(out.run.leg || ''), out.run.order, LV.kstDateStr(now))) ended = await closeRun(A, runRef(A, b), now, out.run.runId);
+    }
+  } catch (e) {}
   const pb = auto.length ? { ok: true, at: now, auto: auto } : { ok: true, at: now };
+  if (ended) pb.ended = 'done';   /* 앱·안드로이드: 공유 끝 */
   pb.expiresAt = Number(out.run.expiresAt) || 0;   /* ★ 90-W: 앱·안드로이드가 끝 타이머를 다시 건다 */
   if (rvOut) pb.rv = rvOut;   /* ★ 90-V2: 이 push 에서 길을 다시 받았으면 다음 곳 도로 거리·예정(웹 기사 화면) */
   return send(res, 200, pb);
+}
+
+/* ★ 90-W 덧붙임 2: 남은 곳 0 확인 시각(인스턴스 기억 · 차량별 1분) · 운행 닫기 한 벌(stop 과 같은 꼴 · 그 runId 일 때만) */
+const _remChk = new Map();
+async function closeRun(A, ref, now, runId) {
+  return A.db.runTransaction(async (tx) => {
+    const s = await tx.get(ref); if (!s.exists) return false;
+    const c = s.data() || {}; if (c.ended || String(c.runId || '') !== String(runId || '')) return false;
+    tx.set(ref, { org: c.org, carId: c.carId, runId: c.runId, leg: c.leg, day: c.day, keyHash: '', lat: null, lon: null, acc: null, at: 0, eta: {},
+                  ended: true, endedAt: now, endWhy: 'done', startedAt: c.startedAt, expiresAt: c.expiresAt });
+    return true;
+  });
 }
 
 /* ★ 90-P: 자동 출발 알림 — 끝난 곳은 빼고(차량 기록 한 번 읽기) `departSendCore` 한 벌로 · 실제로 나간 아이디만 돌려준다(앱 토스트) */

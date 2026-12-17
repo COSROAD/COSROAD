@@ -45,54 +45,56 @@ async function boot(b, w, opt) {
 }
 const modal = (p) => p.evaluate(() => { const m = document.getElementById('live-resume-modal'); return m ? { txt: m.textContent, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, btns: [...m.querySelectorAll('button')].map((x) => x.textContent.trim()).join('|') } : null; });
 const OPEN = { ok: true, open: true, carId: 'car1', leg: 'pick', startedAt: Date.parse('2026-12-24T08:12:00+09:00') };
-const GO = { ok: true, open: true, carId: 'car1', leg: 'pick', runId: 'RUN0', key: 'K'.repeat(32), expiresAt: Date.parse('2026-12-24T09:30:00+09:00'), every: 5000 };
+const GO = { ok: true, open: true, carId: 'car1', leg: 'pick', startedAt: Date.parse('2026-12-24T08:12:00+09:00'), runId: 'RUN0', key: 'K'.repeat(32), expiresAt: Date.parse('2026-12-24T09:30:00+09:00'), every: 5000 };
 
 (async () => {
   const b = await chromium.launch();
-  console.log('════ ① 다시 열면 이어 가기');
+  console.log('════ ① 다시 열면 이어 가기 — ★ 90-W 덧붙임 2: 묻지 않고 이어 감 · 「이어 가는 중 · 끄기」');
   for (const w of [390, 360]) {
     const { ctx, p } = await boot(b, w, { reply: { 'resume:check': OPEN, 'resume:go': GO } });
-    await p.evaluate(() => liveResumeCheck());
-    const m = await modal(p);
-    say(!!m && /오늘 위치 공유를 이어 갈까요\?/.test(m.txt) && /08:12에 시작한/.test(m.txt) && m.btns === '▶ 이어 가기|그만' && m.over <= 0, '★ ' + w + ' 열려 있으면 창 — 제목·시작 시각·단추 둘 · 넘침 0', m && m.btns);
-    await p.evaluate(() => liveResumeGo()); await p.waitForTimeout(50);
-    const r = await p.evaluate(() => ({ live: !!_live && _live.key === 'K'.repeat(32) && _live.runId === 'RUN0' && _live.leg === 'pick', calls: window.__calls.join(','), watch: window.__watch, toast: window.__toasts.join('|'), modal: !!document.getElementById('live-resume-modal') }));
-    say(r.live && r.calls === 'resume:check+tok,resume:go+tok' && r.watch === 1 && /이어 가요/.test(r.toast) && !r.modal, '★ 이어 가기 → 같은 runId·새 열쇠로 위치 다시(동의 창 0)', JSON.stringify(r));
+    await p.evaluate(() => { liveResumeCheck(); }); await p.waitForTimeout(150);
+    const r = await p.evaluate(() => ({ modal: !!document.getElementById('live-resume-modal'), live: !!_live && _live.key === 'K'.repeat(32) && _live.runId === 'RUN0' && _live.resumed === true,
+      calls: window.__calls.join(','), watch: window.__watch, head: (document.getElementById('live-head') || {}).textContent || '', over: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+    say(!r.modal && r.live && r.calls === 'resume:check+tok,resume:go+tok' && r.watch === 1 && /📍 위치 공유 이어 가는 중 · 08:12/.test(r.head) && /끄기/.test(r.head) && r.over <= 0,
+      '★ ' + w + ' 묻지 않고 같은 runId·새 열쇠로 이어 감 · 머리 「이어 가는 중 · 08:12 · 끄기」', JSON.stringify(r));
     await ctx.close();
   }
   {
-    const { ctx, p } = await boot(b, 390, { reply: { 'resume:check': OPEN } });
-    await p.evaluate(() => liveResumeCheck());
-    await p.evaluate(() => closeLiveResume());
-    const r = await p.evaluate(() => ({ calls: window.__calls.join(','), live: !!_live, modal: !!document.getElementById('live-resume-modal') }));
-    say(r.calls === 'resume:check+tok,stop+tok' && !r.live && !r.modal, '★ 그만 → 로그인 stop(열쇠 없음) · 위치 0', r.calls);
-    await p.evaluate(() => { _liveResume.asked = false; liveResumeCheck(); });
-    await p.waitForTimeout(50);
-    await p.evaluate(() => history.back()); await p.waitForTimeout(300);
-    const bk = await p.evaluate(() => ({ modal: !!document.getElementById('live-resume-modal'), last: window.__calls[window.__calls.length - 1] }));
-    say(!bk.modal && bk.last === 'stop+tok', '  뒤로가기 = 그만(창 닫힘 · stop)', JSON.stringify(bk));
+    const { ctx, p } = await boot(b, 390, { reply: { 'resume:check': OPEN, 'resume:go': GO } });
+    await p.evaluate(() => { liveResumeCheck(); }); await p.waitForTimeout(150);
+    await p.evaluate(() => { window.showConfirmModal = function (fn) { fn(); }; liveStopAsk(); }); await p.waitForTimeout(80);
+    const r = await p.evaluate(() => ({ live: !!_live, last: window.__calls[window.__calls.length - 1], head: (document.getElementById('live-head') || {}).textContent || '' }));
+    say(!r.live && r.last === 'stop+key' && !/이어 가는 중/.test(r.head), '★ 「끄기」 → 확인 → 공유 끝(stop · 열쇠)', JSON.stringify(r));
     await ctx.close();
   }
   {
     const { ctx, p } = await boot(b, 390, { reply: { 'resume:check': { ok: true, open: false } } });
     await p.evaluate(() => liveResumeCheck()); await p.evaluate(() => liveResumeCheck());
-    const r = await p.evaluate(() => ({ calls: window.__calls.join(','), modal: !!document.getElementById('live-resume-modal') }));
-    say(r.calls === 'resume:check+tok' && !r.modal, '  닫혀 있으면 창 0 · 한 페이지 한 번만 묻기', r.calls);
+    const r = await p.evaluate(() => ({ calls: window.__calls.join(','), live: !!_live }));
+    say(r.calls === 'resume:check+tok' && !r.live, '  닫혀 있으면 이어 가지 않음 · 한 페이지 한 번만 묻기', r.calls);
     await ctx.close();
   }
   {
     const { ctx, p } = await boot(b, 390, { on: false, reply: { 'resume:check': OPEN } });
     await p.evaluate(() => liveResumeCheck());
-    const r = await p.evaluate(() => window.__calls.length);
-    say(r === 0, '  위치 꺼진 업체 → 요청 0', r);
+    say((await p.evaluate(() => window.__calls.length)) === 0, '  위치 꺼진 업체 → 요청 0', '');
     await ctx.close();
   }
   {
     const { ctx, p } = await boot(b, 390, { reply: { 'resume:check': OPEN, 'resume:go': { ok: false, why: 'consent' }, start: { ok: false, why: 'consent' } } });
-    await p.evaluate(() => liveResumeCheck());
-    await p.evaluate(() => liveResumeGo()); await p.waitForTimeout(80);
-    const r = await p.evaluate(() => ({ calls: window.__calls.join(','), confirm: window.__confirm.join('|') }));
-    say(/resume:go\+tok,start\+tok/.test(r.calls) && /위치 공유 동의/.test(r.confirm), '★ 기기가 바뀌어 동의가 비면 → 처음 출발처럼 동의 창', JSON.stringify(r));
+    await p.evaluate(() => { window.livePermsAsk = async function () { return true; }; liveResumeCheck(); }); await p.waitForTimeout(200);
+    const r = await p.evaluate(() => ({ calls: window.__calls.join(','), modal: !!document.getElementById('live-consent-modal') }));
+    say(/resume:go\+tok,start\+tok/.test(r.calls) && r.modal, '★ 기기가 바뀌어 동의가 비면 → 처음 출발처럼 동의(90-Z 한 페이지 모달)', JSON.stringify(r));
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await boot(b, 390, {});
+    await p.evaluate(() => { window.__stopped = []; const s0 = stopLive; window.stopLive = function (w) { window.__stopped.push(w); s0(w); };
+      _live = { org: 'x', carId: 'car1', key: 'k', leg: 'pick', startedAt: Date.now(), native: false }; window.liveApi = async function () { return { code: 200, body: { ok: true, ended: 'done' } }; };
+      livePos({ coords: { latitude: 37.5, longitude: 127, accuracy: 10 } }); });
+    await p.waitForTimeout(150);
+    const r = await p.evaluate(() => ({ live: !!_live, st: window.__stopped.join(',') }));
+    say(!r.live && r.st === 'server', '★ 마지막 곳 완료 — push 응답 ended → 공유 끝(서버가 이미 닫음)', JSON.stringify(r));
     await ctx.close();
   }
   console.log('════ ② 끝 타이머 다시 걸기');
@@ -124,8 +126,8 @@ const GO = { ok: true, open: true, carId: 'car1', leg: 'pick', runId: 'RUN0', ke
   }
   console.log('════ ④ 약관 화면');
   for (const [f, re] of [['terms.html', /제6조 \(이용권 및 요금\)[\s\S]*자동 결제\(정기 결제\)는 없습니다[\s\S]*2027년 1월 16일부터 시행/], ['terms_20261104.html', /종전 이용약관[\s\S]*30일간 체험 기간/],
-    ['location-terms.html', /위치가 30분 넘게 오지 않을 때 · 시작 후 10시간[\s\S]*운행하는 기사\(기기\)가 바뀌면 다시 동의를 받습니다[\s\S]*시행일: 2026년 12월 24일/], ['location-terms_20261215.html', /종전 위치기반서비스 이용약관[\s\S]*시작 후 2시간/],
-    ['privacy.html', /위치가 30분 넘게 오지 않을 때[\s\S]*시행일: 2026년 12월 24일/]]) {
+    ['location-terms.html', /그날 첫 거래처 출발부터 마지막 거래처 완료\(또는 퇴근·공유 끄기\)까지[\s\S]*운행하는 기사\(기기\)가 바뀌면 다시 동의를 받습니다[\s\S]*시행일: 2026년 12월 24일/], ['location-terms_20261215.html', /종전 위치기반서비스 이용약관[\s\S]*시작 후 2시간/],
+    ['privacy.html', /그날 첫 거래처 출발부터 마지막 거래처 완료[\s\S]*시행일: 2026년 12월 24일/]]) {
     const ctx = await b.newContext({ viewport: { width: 360, height: 800 } }); const p = await ctx.newPage(); const errs = [];
     p.on('pageerror', (e) => errs.push(String(e.message)));
     await p.route('**', (r) => (r.request().url().startsWith('file://') ? r.continue() : r.abort()));

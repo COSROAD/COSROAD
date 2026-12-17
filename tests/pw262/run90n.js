@@ -66,7 +66,9 @@ const WORD = { academy: '학부모', public: '보호자', logistics: '담당자'
   }
   /* 그대로 둔 것 — 위치 동의 문구 · 알림톡 하차 본문 · 학원·공공 전용 글은 v378 과 같은 글 */
   const OLD = cp.execSync('git -C ' + COS_ROOT + ' show a7ecf2b:index.html', { maxBuffer: 1 << 28 }).toString().split(String.fromCharCode(13)).join('');
-  const NEW = fs.readFileSync(COS_ROOT + '/index.html', 'utf8').split(String.fromCharCode(13)).join('');
+  /* ★ 90-N 회차 약속 — 「그 회차에 13자리 줄었다」는 90-N 커밋(v379)의 글로 잰다(90-W 가 문답에 「보호자」 한 번을 더해 작업트리로 재면 거짓 실패) */
+  const _r379 = require('../thisref.js').thisRef(379);
+  const NEW = (_r379 ? cp.execSync('git -C ' + COS_ROOT + ' show ' + _r379 + ':index.html', { maxBuffer: 1 << 28 }).toString() : fs.readFileSync(COS_ROOT + '/index.html', 'utf8')).split(String.fromCharCode(13)).join('');
   const keep = ['· 목적: 운행 중 이 차의 위치와 도착 예정을 보호자(거래처·받는 분)에게 보여 드려요', '· 제공받는 분: 그날 이 차를 타는(받는) 분의 보호자·거래처·받는 분 — 알림톡 링크를 받은 분만',
     "       + '✅ 보호자님! '+who+'\\n'", '🚶 혼자 하차 (보호자 마중 없음)', "if(lblPhone)lblPhone.textContent='보호자 연락처1';", "title:'보호자 알림 발송'", "body:'공지와 알림을 카카오 알림톡·문자로 보호자에게 자동 발송해요.'"];
   say(keep.every((k) => OLD.indexOf(k) >= 0 && NEW.indexOf(k) >= 0), '★ 그대로 둔 글 일곱(동의 문구 둘 · 하차 알림톡 본문 · 혼자 하차 · 학원·공공 연락처 칸 · 공공 소개 둘) = v378 그대로', keep.filter((k) => NEW.indexOf(k) < 0).join(' | '));
