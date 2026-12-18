@@ -324,21 +324,10 @@ function carSrc(biz){ const s = CAR_SVG[String(biz || '')]; return s ? 'data:ima
 function carGlyph(biz){ const u = carSrc(biz); return u ? '<img class="tk-car-mini" src="' + u + '" alt="">' : '🚐'; }
 function wordOf(j){ return BIZ_WORD[String(j.biz||'') + ':' + String(j.leg||'')] || LEG_WORD[j.leg] || LEG_WORD.pick; }
 let _tk = { token: '', timer: null, stopped: false, last: null, fails: 0, map: null, mapTried: false, carMk: null, placeMk: null,
-            path: [], line: null, stopOv: [], route: null, carAt: null, anim: 0, road: null, tagOv: [] };   /* ★ 77-G2: 노선 선 · 미끄러짐 */   /* ★ 77-G: 선(열려 있는 동안 받은 점만 · 서버·기기 저장 0) · 경유 번호 */
+            stopOv: [], carAt: null, anim: 0, road: null, roadKeep: null, tagOv: [] };   /* ★ 77-G2: 미끄러짐 · ★ 77-G: 경유 번호 · ★ 91-I: 받은 실선 기억(roadKeep) */
 /* ★★ 77-G: 경유 순서 — 「N곳 중 K번째 · 앞에 M곳 남음」 · 번호는 원 숫자 · 이름·주소 0 */
 const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 function circ(n){ return (n >= 1 && n <= 20) ? CIRC.charAt(n - 1) : String(n); }
-/* 선에 넣어도 되는 점인가 — 정확도 100m 넘음 · 앞 점과 속도 50m/s(시속 180km) 넘음이면 뺀다 */
-function pathOk(prev, c){
-  if(!c || !(c.at > 0)) return false;
-  if(c.acc != null && Number(c.acc) > 100) return false;
-  if(!prev) return true;
-  if(c.at <= prev.at) return false;
-  const R = 6371000, r = Math.PI / 180, dLa = (c.lat - prev.lat) * r, dLo = (c.lon - prev.lon) * r;
-  const x = Math.sin(dLa/2)*Math.sin(dLa/2) + Math.cos(prev.lat*r)*Math.cos(c.lat*r)*Math.sin(dLo/2)*Math.sin(dLo/2);
-  const m = 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
-  return m / ((c.at - prev.at) / 1000) <= 50;
-}
 function orderHtml(j, w){
   if(!(j.myN > 0 && j.total > 0)) return '';
   const word = w.what + ' 순서';   /* 업종 낱말(77-C2 표) — 픽업·귀가·납품·배송 순서 */
@@ -421,7 +410,7 @@ function telHtml(j){
 /* 화면 틀은 **한 번만** 만든다 — 지도 칸(#tk-map)이 다시 그리기에 지워지지 않게(지도는 하나 · 점만 옮긴다) */
 function trackShell(){
   if(document.getElementById('tk-map')) return;
-  _tk.map = null; _tk.carMk = null; _tk.placeMk = null; _tk.line = null; _tk.stopOv = []; _tk.route = null; _tk.carAt = null; _tk.road = null; _tk.tagOv = []; _tk.follow = false; _tk.prog = 0;
+  _tk.map = null; _tk.carMk = null; _tk.placeMk = null; _tk.stopOv = []; _tk.carAt = null; _tk.road = null; _tk.roadKeep = null; _tk.tagOv = []; _tk.follow = false; _tk.prog = 0;
   /* ★ 90-L: 위 큰 지도 + 아래 카드(카카오T 꼴) · 「⌖ 전체 보기」 = 처음 맞춤으로 다시
      ★ 91-E: 단추 둘 — 「🚐 차량 따라가기」(차 둘레 크게 · 위치가 올 때마다 지도도 따라감 · 켜진 동안 파란 단추) · 「⌖ 전체 보기」(차 + 우리 지점 + 남은 선 · 따라가기 끔)
      손으로 끌거나 확대하면 따라가기 끔 · 지점 좌표가 없으면 전체 보기 숨김(따라가기만) · 단추는 지도 칸 **밖** 묶음(z 10 · 누름 바로 · touch-action) */
@@ -429,6 +418,7 @@ function trackShell(){
     + '<div class="tk-mapwrap" id="tk-mapwrap"><div class="tk-map" id="tk-map" role="img" aria-label="차량과 도착 지점 지도"></div>'
     + '<div class="tk-btns"><button type="button" class="tk-follow" id="tk-follow" aria-pressed="false" aria-label="차량 따라가기">🚐 차량 따라가기</button>'
     + '<button type="button" class="tk-fit" id="tk-fit" aria-label="전체 보기">⌖ 전체 보기</button></div></div>'
+    + '<div class="tk-small tk-roadnote" id="tk-roadnote" style="display:none">🛣 길을 불러오는 중이에요</div>'
     + '<div class="tk-card"><div id="tk-top"></div><div id="tk-mid"></div><div id="tk-bot"></div></div></div>';
   const fb = document.getElementById('tk-fit'); if(fb) fb.onclick = function(){ trackFit(true); };
   const fw = document.getElementById('tk-follow'); if(fw) fw.onclick = function(){ trackFollow(!_tk.follow); };
@@ -558,7 +548,12 @@ function trackMap(j){
       });
     }
     /* ★★ 90-L: 도로 따라 그린 「차 → 우리 지점」 **진한 실선**(서버 route) — 있으면 직선 점선·지나간 선은 안 그린다 */
-    const roadPts = j.route ? lineDecode(j.route) : [];
+    let roadPts = j.route ? lineDecode(j.route) : [];
+    /* ★★ 91-I(사장님 12-18 11:54): 한 번 실선이 나온 운행은 끝날 때까지 점선으로 안 돌아간다 — 다음 응답에 선이 비어 오면 그려 둔 실선 그대로 ·
+       새 선이 오면 바꿔 그린다 · 점선은 선을 아직 한 번도 못 받았을 때만 · 끝(ended·done·expired)·멈춤(위치 감춤)이면 지운다 */
+    if(roadPts.length >= 2) _tk.roadKeep = roadPts;
+    else if(_tk.roadKeep && (j.state === 'live' || j.state === 'wait')) roadPts = _tk.roadKeep;
+    else if(j.state !== 'paused') _tk.roadKeep = null;
     _tk.roadPts = roadPts;
     const hasRoad = roadPts.length >= 2 && !!K.Polyline;
     if(hasRoad){
@@ -574,29 +569,9 @@ function trackMap(j){
       if(j.place) tag(j.place.lat, j.place.lon, 'tk-pin-e', '도착');
       if(hasRoad && !(j.state === 'live' && j.car)) tag(roadPts[0][0], roadPts[0][1], 'tk-pin-s', '출발');
     }
-    /* ★★ 77-G2(사장님 12-04 ⑤): 그날 그 차 **전체 노선 선** — 들르는 곳을 번호 차례(①②③…)대로 잇는다 ·
-       점은 서버가 준 번호·좌표뿐(이름·주소 0) · 아래에 깔고(점선) 지나간 선·🚐 가 그 위 · ★ 90-L: 도로 선이 있으면 감춘다 */
-    if(hasRoad){ if(_tk.route) _tk.route.setMap(null); }
-    else if(hasStops && K.Polyline){
-      const rp = j.stops.slice().sort(function(a, b){ return a.n - b.n; }).map(function(st){ return new K.LatLng(st.lat, st.lon); });
-      if(rp.length >= 2){
-        if(!_tk.route) _tk.route = new K.Polyline({ map: _tk.map, path: rp, strokeWeight: 4, strokeColor: '#7C3AED', strokeOpacity: 0.55, strokeStyle: 'shortdash', zIndex: 1 });
-        else _tk.route.setPath(rp);
-      }
-    }
-    /* ★ 77-G: 선 — 이 화면이 열려 있는 동안 받은 점만(서버·기기 저장 0 · 닫으면 사라짐) · 튀는 점은 뺀다 */
-    if(cl && j.car){
-      const prev = _tk.path.length ? _tk.path[_tk.path.length - 1] : null;
-      if(!prev || prev.at !== Number(j.car.at)){
-        const c = { lat: Number(j.car.lat), lon: Number(j.car.lon), at: Number(j.car.at), acc: j.car.acc };
-        if(pathOk(prev, c)) _tk.path.push(c);
-      }
-      if(_tk.path.length >= 2 && K.Polyline && !hasRoad){
-        const pts = _tk.path.map(function(p){ return new K.LatLng(p.lat, p.lon); });
-        if(!_tk.line) _tk.line = new K.Polyline({ map: _tk.map, path: pts, strokeWeight: 5, strokeColor: '#1A6BFF', strokeOpacity: 0.75, strokeStyle: 'solid' });
-        else _tk.line.setPath(pts);
-      }
-    }
+    /* ★★ 91-I 정정 2(사장님 12-18 12:15 「처음부터 점선 기능을 없애면」): 77-G2 그날 노선 **보라 점선**·77-G **지나간 길 얇은 선** 그리기 0 —
+       도로 선(진한 실선)을 받기 전에는 🚐·번호 원·「도착」만 + 지도 아래 「🛣 길을 불러오는 중이에요」(운행 중일 때만 · 받으면 사라짐) */
+    { const rn = document.getElementById('tk-roadnote'); if(rn) rn.style.display = (!hasRoad && j.state === 'live') ? '' : 'none'; }
     /* 🚐 — 선 끝(지금 위치) · ★ 77-G2: 앞 점에서 새 점까지 **미끄러지듯** 옮기고(다음 점이 올 때까지) 진행 방향으로 돌린다 ·
        500m 넘게 뛰면 바로 옮긴다 · 동작 줄이기면 바로 옮긴다 · 지도 다시 만들기 0 */
     if(cl){
@@ -616,7 +591,6 @@ function trackMap(j){
       }
       if(_tk.follow){ trackProg(function(){ _tk.map.panTo(cl); }); }   /* ★ 91-E: 따라가기 — 차가 늘 가운데 */
     } else if(_tk.carMk){ _tk.carMk.setMap(null); }
-    if(hasRoad && _tk.line){ _tk.line.setMap(null); }
     /* 확대 — ★ 90-L: 처음 한 번 차 + 우리 지점 + 남은 선 전부(trackFit) · 15초마다 다시 맞추지 않는다 */
     trackFit(false);
     trackBtnSync(j);   /* ★ 91-E */

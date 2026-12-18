@@ -746,7 +746,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 403;
+const APP_VERSION = 404;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -9674,6 +9674,9 @@ function routeFixName(id){ var m = _mById(id); return m ? m.name : ''; }
    서버 「남은 곳 0 → 운행 닫기」(90-W 덧붙임 2)가 늘 돈다. liveOrderIds 는 그대로(보호자 화면 번호 · 차례 기록 칸에 쓰는 「정한 차례」) */
 function liveRunOrder(){
   var ids = liveOrderIds(); if(ids && ids.length) return ids;
+  /* ★★ 91-I: 곳을 완료하면 optimizedOrder 가 비어(90-V) 카드 차례로 떨어졌다 → 서버는 「차례 바뀜」으로 보고 도로 선을 버렸고
+     그 차례에 맞는 칸이 없어 다시 받지도 못해 받는 분 화면이 점선이 됐다(재현) — **오늘 남긴 결과 차례(routeLast)** 가 있으면 그대로 보낸다 */
+  try{ var _rl = loadRouteLast()[routeOrderSlot()]; if(_rl && Array.isArray(_rl.ids) && _rl.ids.length && localDateStr(new Date(Number(_rl.at)||0)) === todayStr()) return _rl.ids.map(String); }catch(e){}
   try{
     var lg = isLogiBiz();
     return members.filter(function(m){ return m.days.includes(currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId; })

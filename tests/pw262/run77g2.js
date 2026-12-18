@@ -140,7 +140,8 @@ const live = (biz, leg, car) => ({ ok: true, state: 'live', biz: biz, orgName: '
     const cars = [{ lat: 37.45, lon: 126.70, at: 1, acc: 10 }, { lat: 37.45, lon: 126.7011, at: 2, acc: 10 }, { lat: 37.45, lon: 126.7124, at: 3, acc: 10 }];
     const p = await openTrack(b, S0.port, w, (h) => live('academy', 'drop', cars[Math.min(h - 1, cars.length - 1)]));
     const route = await p.evaluate(() => window.__kk.lines.filter((l) => l.style === 'shortdash').map((l) => l.path.map((q) => q.b.toFixed(3)).join('>')));
-    say(route.length === 1 && route[0] === '126.701>126.702>126.703', w + ' ★ 노선 선 하나 — 번호 차례(①②③)로 잇는다(점선)', JSON.stringify(route));
+    const note = await p.evaluate(() => { const e = document.getElementById('tk-roadnote'); return !!e && getComputedStyle(e).display !== 'none' ? e.textContent : ''; });
+    say(route.length === 0 && /길을 불러오는 중이에요/.test(note), w + ' ★ 91-I 정정 2: 점선 0 · 선 받기 전 「🛣 길을 불러오는 중이에요」', JSON.stringify(route) + ' ' + note);   /* 77-G2 노선 점선은 사장님 12-18 12:15 결정으로 없앰 */
     const tx = await p.evaluate(() => document.getElementById('root').innerText);
     say(!/곳1|곳2|가나다/.test(tx) && /3곳 중 2번째/.test(tx), w + '   번호만 · 다른 아이 이름 0 · 순서 한 줄', (tx.match(/우리[^\n]*/) || [''])[0]);
     const h0 = p.__hits;

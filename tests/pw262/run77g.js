@@ -313,7 +313,7 @@ const KAKAO_FAKE2 = "(function(){ window.__kk={maps:0,markers:0,moves:0,hide:0,b
     for (let i = 0; i < 8 && k < 4; i++) { await p.clock.runFor(15100); await p.waitForTimeout(50); }
     /* ★ 77-G2: 노선 선(점선 · 번호 차례)이 하나 더 생겼다 — 지나간 선(실선)만 센다 */
     const ln = await p.evaluate(() => { const L = window.__kk.lines.filter((x) => x.style !== 'shortdash'); return { lines: L.length, pts: L.length ? L[0].path.length : 0 }; });
-    say(ln.lines === 1 && ln.pts === 3, ('선 하나 · 점 넷 가운데 정확도 500m 한 점 뺌 → 3').padEnd(52) + JSON.stringify(ln));
+    say(ln.lines === 0, ('★ 91-I 정정 2: 지나간 길 얇은 선 0(점선 대신 생기는 선 없음)').padEnd(52) + JSON.stringify(ln));   /* 77-G 「지나간 선」은 사장님 12-18 12:15 결정으로 없앰 */
     const maps = await p.evaluate(() => window.__kk.maps);
     say(maps === 1, ('지도 다시 만들기 0(지도 1)').padEnd(52) + maps);
     const store = await p.evaluate(() => { let n = 0; try { n = localStorage.length + sessionStorage.length; } catch (e) {} return n; });

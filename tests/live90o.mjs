@@ -8,6 +8,7 @@ const COS_ROOT = _cosR(_cosD(_cosF(import.meta.url)), '..').replace(/\\/g, '/');
    ⑤ 선 없음·차례 다름·다른 차량·그 사이 칸 바뀜·eta 로 선 심기 ⑥ 티맵 호출 수 표 ⑦ 앱 ⑧ 소스 약속
    ★ 90-O2: 다시 받은 길은 운행 문서(carLive.rgeo)에만 — 차량 기록 routeLast.geo 바이트 그대로 · 보기는 rgeo 먼저 · 운행이 닫히면 0 */
 import fs from 'fs';
+import os from 'os';
 import cp from 'child_process';
 import { registerHooks } from 'module';
 
@@ -19,6 +20,9 @@ const U = (p) => pathToFileURL(COS_ROOT + '/' + p).href;
 const gshow = (ref, f) => LF(cp.execSync('git -C ' + COS_ROOT + ' show ' + ref + ':' + f, { maxBuffer: 1 << 26 }).toString());
 const { thisRef } = await import(U('tests/thisref.js')).then((m) => m.default || m);
 const THIS_REF = thisRef(380);
+/* ★ 91-I: 다시 받기·선 지우기 규칙이 바뀌었다(받은 선 유지 · 칸 없어도 받음 · 비면 채움) — 이 묶음은 **그 회차 커밋의 api·lib** 로 돈다(약속 고정) · 지금 규칙은 live91i.mjs */
+const API_ROOT = (() => { if (!THIS_REF) return COS_ROOT; const d = fs.mkdtempSync(os.tmpdir().replace(/\\/g, '/') + '/c380-').replace(/\\/g, '/'); cp.execSync('git -C ' + COS_ROOT + ' archive ' + THIS_REF + ' api lib | tar -x -C "' + d + '"'); return d; })();
+const UA = (p) => pathToFileURL(API_ROOT + '/' + p).href;
 const READ = (f) => (THIS_REF ? gshow(THIS_REF, f) : LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8')));
 const APP = READ('index.html');
 const BASE = '11e5603';
@@ -51,8 +55,8 @@ function col(prefix) {
 }
 FB.db = { collection: (c) => col(c), runTransaction: async (fn) => { const w = []; const tx = { get: async (r) => snap(r._p), set: (r, d) => { w.push([r._p, d]); }, update: (r, d) => { w.push([r._p, Object.assign({}, S.docs[r._p] || {}, d)]); } }; const out = await fn(tx); w.forEach(([p, d]) => { S.docs[p] = JSON.parse(JSON.stringify(d)); }); return out; } };
 FB.auth = { verifyIdToken: async (t) => { if (!S.tokens[t]) throw new Error('bad'); return S.tokens[t]; } };
-const LV = await import(U('lib/live-core.js'));
-const LIVE_API = (await import(U('api/live.js'))).default;
+const LV = await import(UA('lib/live-core.js'));
+const LIVE_API = (await import(UA('api/live.js'))).default;
 async function call(api, body, tok) {
   const r = { code: 200, body: null, headers: {} }; r.status = (c) => { r.code = c; return r; }; r.json = (b) => { r.body = b; return r; }; r.end = () => r; r.setHeader = (k, v) => { r.headers[k] = v; };
   const req = { method: 'POST', headers: { origin: 'https://cosroad.com', 'x-forwarded-for': '1.2.3.4', 'user-agent': 'Mozilla/5.0 (X11)' }, body };
@@ -79,7 +83,7 @@ function seed(cs1, cs2) {
 
 /* ── 90-O 틀 ── */
 let T = NOW; Date.now = () => T;
-const RR = await import(U('lib/live-reroute.js'));
+const RR = await import(UA('lib/live-reroute.js'));
 const SEG = (lat0, lon0, lat1, lon1, k) => { const o = []; for (let i = 0; i <= (k || 20); i++) o.push([lat0 + (lat1 - lat0) * i / (k || 20), lon0 + (lon1 - lon0) * i / (k || 20)]); return o; };
 const P0 = [37.4500, 126.7000], P1 = [37.451, 126.701], P2 = [37.452, 126.702], P3 = [37.453, 126.703];   /* M 좌표(37.45+i/1000) 와 같다 */
 const G = [SEG(...P0, ...P1), SEG(...P1, ...P2), SEG(...P2, ...P3)].map((g) => LV.lineEncode(g));

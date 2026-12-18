@@ -201,6 +201,8 @@ async function doPush(A, res, b, now) {
     if (r.c.rline) nx.roff = (RR.lineOffM(r.c.rline, b.lat, b.lon) > LV.ROUTE_OFF_M) ? (Number(r.c.roff) || 0) + 1 : 0;
     if (Number(r.c.rpend) > 0) { if (now - Number(r.c.rpend) < RR.REROUTE_PEND) trig = 'depart'; nx.rpend = 0; }
     if (!trig && Number(nx.roff) >= RR.REROUTE_OFF_N && now - Number(r.c.rat || 0) >= RR.REROUTE_GAP) trig = 'off';
+    /* ★★ 91-I: 운행 길(rgeo)이 없거나 지금 차례와 다르면(처음·실패·차례 바뀜) 한 번 받는다 — 마지막 다시 받기에서 3분 · 채우기끼리 10분 · 하루 10번(본체) */
+    if (!trig && RR.needFill(r.c, now)) { trig = 'fill'; nx.rfill = now; }
     if (trig) { nx.rat = now; nx.roff = 0; }
     /* ★★ 90-P: 학원·공공 — 차례 나머지 곳 도착 예정 5분 전이면 자동 출발 알림(보낸 곳은 asent 에 먼저 적어 두 번 안 보냄) */
     const due = autoDue(r.c.adep, r.c.asent, r.c.eta, now, r.c.reta);   /* ★ 90-V2 */
@@ -421,7 +423,9 @@ async function doEta(A, res, b, now) {
     if (!r.c) return r;
     const upd = { eta: eta };
     if (Array.isArray(b.order)) upd.order = ord;
-    if (sd) { upd.rline = sd.rline; upd.rkey = sd.rkey; upd.roff = 0; upd.rgeo = null; upd.rgeoIds = null; upd.reta = null; upd.rdist = null; upd.rtot = null; }   /* ★ 90-V2: 옛 차례로 잰 예정·거리도 버린다 */
+    /* ★ 90-V2: 옛 차례로 잰 예정·거리는 버린다 · ★★ 91-I: 다시 받은 길(rgeo)과 비교용 선은 **새 선을 받을 때까지 둔다**(지우면 화면이 점선으로 돌아간다) —
+       새 칸 선이 있으면 그 선으로 · 없으면 앞 선 그대로 · 새 길은 다음 push 가 받는다(needFill) */
+    if (sd) { if (sd.rline) { upd.rline = sd.rline; upd.rkey = sd.rkey; } upd.roff = 0; upd.reta = null; upd.rdist = null; upd.rtot = null; }
     tx.set(ref, Object.assign({}, r.c, upd));
     return { ok: true };
   });

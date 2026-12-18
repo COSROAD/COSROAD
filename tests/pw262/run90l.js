@@ -111,7 +111,7 @@ const probe = (p) => p.evaluate(() => {
   {
     const p = await openTrack(b, S0.port, 390, () => base('academy', 'live', { route: '', startLabel: '', car: { lat: 37.4508, lon: 126.7008, at: Date.now() - 60000, acc: 10 } }));
     const r = await probe(p);
-    say(r.roadN === 0 && r.dash === 1 && r.pins === '도착', '★ 선 없음 → 종전 점선(경유 번호 차례) · 「도착」 말풍선', JSON.stringify({ roadN: r.roadN, dash: r.dash, pins: r.pins }));
+    say(r.roadN === 0 && r.dash === 0 && r.solidOld === 0 && r.pins === '도착', '★ 선 없음 → 점선 0(91-I 정정 2) · 「도착」 말풍선', JSON.stringify({ roadN: r.roadN, dash: r.dash, pins: r.pins }));
     say(r.rows.length === 1 && /도착 정문/.test(r.rows[0]), '  출발지 이름 없음 → 「● 출발」 줄 0', r.rows.join(' | '));
     await p.__ctx.close();
   }

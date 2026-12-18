@@ -297,7 +297,7 @@ console.log(NL + '════ ⑥ 마지막 지점 완료 = 공유 끝(「🎉 
 /* ═══ ⑦ 노선 선 · 번호만 · 부드러운 이동 ═══ */
 console.log(NL + '════ ⑦ 보호자 화면 — 전체 노선 선 · 번호만 · 미끄러짐 · 방향');
 {
-  ck('★ 노선 선 = 서버 stops 를 번호 차례(n)로 잇는다', /j\.stops\.slice\(\)\.sort\(function\(a, b\)\{ return a\.n - b\.n; \}\)/.test(VIEW) && /strokeStyle: 'shortdash'/.test(VIEW), true);
+  ck('★ 91-I 정정 2: 노선 점선 그리기 0 · 선 받기 전 「길을 불러오는 중」', !/strokeStyle: 'shortdash'/.test(VIEW) && /tk-roadnote/.test(VIEW), true);   /* 77-G2 약속(번호 차례 점선)을 사장님 12-18 12:15 결정으로 바꿈 */
   ck('  stops 칸은 그대로 n·lat·lon·done·me(이름·주소 0 — 77-G 묶음이 잰다)', /out\.push\(\{ n: n, lat: Number\(x\.lat\), lon: Number\(x\.lon\), done: done, me: x\.id === String\(mid\) \}\)/.test(CORE), true);
   ck('★ 미끄러짐 — 500m 넘으면 바로 · 동작 줄이기면 바로 · rAF', /const SNAP_M = 500;/.test(VIEW) && /prefers-reduced-motion: reduce/.test(VIEW) && /requestAnimationFrame\(step\)/.test(VIEW), true);
   ck('★ 방향 — 위아래 안 뒤집힘(동쪽이면 좌우 뒤집기)', /scaleX\(-1\) rotate\(/.test(VIEW), true);
