@@ -747,7 +747,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 405;
+const APP_VERSION = 406;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8242,8 +8242,8 @@ var HELP_QA=[
    a:'1. 관리 → «회원» 탭 → 「📊 엑셀 업로드」\n2. 「📥 샘플 양식 다운로드」로 양식을 받아 작성\n3. 업로드하면 주소가 자동으로 좌표로 바뀌어요\n4. 주소를 못 찾은 이름이 경고로 나오면 → 수정에서 「주소 검색」으로 다시 등록\n4-1. 못 찾은 분은 <b>줄은 올라가고 위치만 비어요</b> (v329) — 운행 카드에 <b>「⚠ 위치 확인 필요」</b>로 보이고 「🔀 최적화」·T맵에서 빠져요. 전에는 <b>학원·센터 좌표를 대신 넣어</b> 지도가 멀쩡해 보였는데, 그러면 기사가 엉뚱한 곳으로 갔어요\n5. 「⬇ 데이터 다운」은 지금 «회원» 목록을 샘플 양식과 같은 칸으로 내려받아요 — 고쳐서 그대로 다시 업로드할 수 있어요\n6. 학원·공공 양식에 <b>「하원 차량」</b> 칸이 생겼어요 — 비우면 「등원과 같음」이에요. <b>옛 엑셀(그 칸이 없는 파일)도 그대로 올라가요</b>\n7. 학원·공공 양식 <b>맨 끝</b>에 <b>「요일별설정」</b> 칸이 있어요 (v325) — 보기: <b>화&gt;코스:5~6시반|등원차:2호차|하차:행복아파트 101동 ; 목&gt;하차:할머니집</b>\n7-1. 요일은 세미콜론(;) 으로, 항목은 세로줄(|) 로 나눠요 · 항목은 <b>코스·등원차·하원차·픽업·하차</b> 다섯이고 <b>안 적은 항목은 기본과 같음</b>이에요\n7-2. 차량·코스는 <b>이름</b>으로 적어요 (「2호차」·「5~6시반」) — <b>없는 이름</b>이거나 <b>장소 위치를 못 찾으면</b> 그 줄은 <b>올리지 않고</b> 까닭을 알려 드려요 (조용히 기본으로 넘기지 않아요)\n7-3. 「⬇ 데이터 다운」에도 같은 칸으로 내려가요 — 내려받아 고쳐 그대로 다시 올릴 수 있어요. <b>「하차장소」 칸도 함께 내려가요</b> (v325 전에는 빠져 있어서 다시 올리면 하차 장소가 사라졌어요)'},
   {role:'admin', keys:['주소','검색','좌표','위치'], t:'주소 검색 요령',
    a:'1. 건물명 또는 도로명+번지까지 입력하세요 (예: 유원아파트 5동)\n2. 기관에서 가까운 곳이 먼저 나와요\n3. 카카오 지도에 없는 곳은 네이버 결과로 보조 검색돼요'},
-  {role:'all', keys:['최적화','코스','경로','순서','순서정하기','경유지'], t:'코스 최적화',
-   a:'1. 운행 화면 → 「🔀 최적화」\n2. T맵 실시간 교통을 반영해 최적 순서로 정렬돼요\n3. <b>위치(좌표)가 없는 지점</b>은 카드에 <b>「⚠ 위치 확인 필요」</b>로 보여요 (v326) — 그분은 최적화·T맵 안내에서 <b>빠지고</b> 「위치가 없는 N명은 빼고 계산해요」라고 알려 드려요\n4. 그 지점은 «회원» 수정 → 주소 「📍 검색」으로 위치를 잡아 주세요. <b>기관 좌표로 대신 넣지 않아요</b> — 엉뚱한 곳으로 안내되면 더 위험하니까요\n5. 요일별 장소를 쓰는 분은 <b>그 요일 장소의 위치</b>를 봐요 (고른 요일 기준)\n6. <b>순서를 직접 정할 수도 있어요</b> (90-I) — 순서 목록 머리의 「✏ 순서 정하기」 → 줄마다 ▲▼ 로 옮기고 「저장」 · 관리자·기사·동승 도우미 모두 같은 단추예요\n7. 저장하면 「📌 직접 정한 순서」가 붙고 카드·T맵 길안내도 그 순서를 따라요 · 차량·코스·요일·픽업/하차마다 따로 저장되고 <b>지울 때까지 그대로</b>예요 (날이 바뀌어도)\n8. 정한 순서가 있으면 아래 단추가 「🔀 도착 예정 셈」으로 바뀌어요 — 순서는 그대로 두고 T맵으로 도착 예정만 셈해요\n9. 그날 빠진 곳은 건너뛰고, 새로 생긴 곳은 끝에 붙어요 · 다시 자동으로 하려면 「↺ 자동 순서로」\n10. <b>맨 앞·맨 끝만 고정할 수도 있어요</b> (90-J) — 「✏ 순서 정하기」 위 고르기에서 「앞·끝만 고정」 → 줄마다 [맨 앞] [맨 끝] 을 눌러 고르고 「저장」 · 「🔀 최적화」가 맨 앞 → (나머지 자동) → 맨 끝 순서로 정해요\n11. 고정과 직접 순서는 함께 쓰지 않아요 — 하나를 저장하면 다른 하나는 지워져요 · 그날 고정한 곳이 빠졌거나 끝났으면 그 고정만 건너뛰어요\n12. 정한 순서·고정이 있으면 «학부모» 위치 화면의 번호도 그 차례를 따라요'},
+  {role:'all', keys:['최적화','코스','경로','순서','순서정하기','경유지','순서빼기','오늘빼기','다시넣기'], t:'코스 최적화',
+   a:'1. 운행 화면 → 「🔀 최적화」\n2. T맵 실시간 교통을 반영해 최적 순서로 정렬돼요\n3. <b>위치(좌표)가 없는 지점</b>은 카드에 <b>「⚠ 위치 확인 필요」</b>로 보여요 (v326) — 그분은 최적화·T맵 안내에서 <b>빠지고</b> 「위치가 없는 N명은 빼고 계산해요」라고 알려 드려요\n4. 그 지점은 «회원» 수정 → 주소 「📍 검색」으로 위치를 잡아 주세요. <b>기관 좌표로 대신 넣지 않아요</b> — 엉뚱한 곳으로 안내되면 더 위험하니까요\n5. 요일별 장소를 쓰는 분은 <b>그 요일 장소의 위치</b>를 봐요 (고른 요일 기준)\n6. <b>순서를 직접 정할 수도 있어요</b> (90-I) — 순서 목록 머리의 「✏ 순서 정하기」 → 줄마다 ▲▼ 로 옮기고 「저장」 · 관리자·기사·동승 도우미 모두 같은 단추예요 · <b>오늘 안 갈 곳은 줄 끝 「⏸ 빼기」</b>, 아래 「⏸ 오늘 뺀 곳」에서 <b>「↩ 넣기」</b>(남은 곳 맨 끝으로 · ▲▼ 로 옮김) — 카드의 오늘 빼기·「↩ 다시 넣기」와 같은 값이고, 「저장」해야 반영 · 「취소」면 그대로 · 오늘만(내일 저절로 돌아옴) · 앞·끝 고정에서도 같아요 (91-K)\n7. 저장하면 「📌 직접 정한 순서」가 붙고 카드·T맵 길안내도 그 순서를 따라요 · 차량·코스·요일·픽업/하차마다 따로 저장되고 <b>지울 때까지 그대로</b>예요 (날이 바뀌어도)\n8. 정한 순서가 있으면 아래 단추가 「🔀 도착 예정 셈」으로 바뀌어요 — 순서는 그대로 두고 T맵으로 도착 예정만 셈해요\n9. 그날 빠진 곳은 건너뛰고, 새로 생긴 곳은 끝에 붙어요 · 다시 자동으로 하려면 「↺ 자동 순서로」\n10. <b>맨 앞·맨 끝만 고정할 수도 있어요</b> (90-J) — 「✏ 순서 정하기」 위 고르기에서 「앞·끝만 고정」 → 줄마다 [맨 앞] [맨 끝] 을 눌러 고르고 「저장」 · 「🔀 최적화」가 맨 앞 → (나머지 자동) → 맨 끝 순서로 정해요\n11. 고정과 직접 순서는 함께 쓰지 않아요 — 하나를 저장하면 다른 하나는 지워져요 · 그날 고정한 곳이 빠졌거나 끝났으면 그 고정만 건너뛰어요\n12. 정한 순서·고정이 있으면 «학부모» 위치 화면의 번호도 그 차례를 따라요'},
   {role:'all', keys:['티맵','tmap','5곳','출발','내비'], t:'T맵 5곳씩 이어가기',
    a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n3-3. 운행 카드는 <b>셋으로</b> 나뉘어요 — 남은 곳(번호 1부터 · 위 순서 목록과 같은 차례) · <b>✅ 완료 n곳</b>(접힘 · 누르면 펼침 · 완료 시각) · <b>⏸ 오늘 뺀 곳 n곳</b>(토글 끔·결석 · 접힘 · 완료 단추 없이 「↩ 다시 넣기」만 · 91-B) — 차량 칸 머리에 「남은 · 완료 · 뺀」 수가 보여요 (91-A)\n3-4. 크롬·카톡 등 <b>브라우저로 쓰는 기사님</b>께는 운행 화면 위에 「📲 코스로드 앱을 쓰면 T맵을 열어도 위치 공유가 계속돼요」 띠가 하루 한 번 떠요(✕ 로 닫으면 그날은 안 떠요 · 앱 설치는 관리자에게 문의 · 91-B) · 도착 예정은 <b>1분마다</b> 다시 셈해요(늦을 때만 바뀜)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
   {role:'all', keys:['공유','위치공유','카톡공유','출발알림','픽업출발','귀가출발','납품출발','배송출발'], t:'출발 알림 보내기 (옛 「📍 공유」)',
@@ -9574,9 +9574,51 @@ function routeOrderFreshN(list){
 }
 /* 편집 상태 — 화면에만(저장 전) · 차량·요일·코스·구간이 바뀌면 버린다 */
 var _roEdit = null, _roEditSlot = '';
-var _roMode = 'order', _roFix = { first:'', last:'' };   /* ★ 90-J: 편집 고르기 — 「직접 순서」 / 「앞·끝만 고정」(화면 상태만) */
+var _roMode = 'order', _roFix = { first:'', last:'' };
+/* ★★ 91-K(사장님 12-18 14:50 「들어오는 게 있음 나가는 게 기본」): 순서 정하기 안 「⏸ 빼기」·「↩ 넣기」 — 저장 전 화면만(`_roOut` 뺄 곳 · `_roIn` 넣을 곳) ·
+   저장하면 카드 토글과 **같은 함수**(`rideOffApply`)로 오늘 뺌/넣음 · 취소면 버림 · 넣은 곳은 남은 곳 **맨 끝** · 오늘만(다음 날 저절로 돌아옴 — 80-E)
+   ★ 로그아웃 짝: 화면 메모리 두 칸(편집이 끝나면 비움) · 기기 칸·리스너·타이머 0 */
+var _roOut = [], _roIn = [];
+/* 이 칸(차량·코스·요일·구간)의 오늘 「뺀 곳」 — 카드 「⏸ 오늘 뺀 곳」과 같은 기준(cardGroup) */
+function routeSlotList(){
+  try{ var lg = isLogiBiz();
+    return members.filter(function(m){ return m.days.includes(currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId; }).map(legView);
+  }catch(e){ return []; }
+}
+function routeEditOffIds(){
+  var off = routeSlotList().filter(function(s){ return cardGroup(s)==='off'; }).map(function(s){ return String(s.id); });
+  return off.filter(function(id){ return _roIn.indexOf(id) < 0; }).concat(_roOut.filter(function(id){ return off.indexOf(id) < 0; }));
+}
+function routeEditOut(id){
+  if(!_roEdit || notTodayBlocked('바꿀')) return; id = String(id);
+  var k = _roEdit.indexOf(id); if(k < 0) return; _roEdit.splice(k, 1);
+  var j = _roIn.indexOf(id); if(j >= 0) _roIn.splice(j, 1); else if(_roOut.indexOf(id) < 0) _roOut.push(id);
+  if(_roFix.first===id) _roFix.first=''; if(_roFix.last===id) _roFix.last='';   /* 뺀 곳은 앞·끝 고정에서도 풀린다 */
+  renderDrive();
+}
+function routeEditIn(id){
+  if(!_roEdit || notTodayBlocked('바꿀')) return; id = String(id);
+  if(_roEdit.indexOf(id) >= 0) return;
+  var j = _roOut.indexOf(id); if(j >= 0) _roOut.splice(j, 1); else if(_roIn.indexOf(id) < 0) _roIn.push(id);
+  _roEdit.push(id);   /* 남은 곳 맨 끝 · ▲▼ 로 옮긴다 */
+  renderDrive();
+}
+/* 저장 때 — 뺄 곳·넣을 곳을 카드 토글과 같은 함수로 · 저장·다시 셈은 한 번 */
+function routeEditApplyOff(){
+  var ch = _roOut.map(function(id){ return [id, true]; }).concat(_roIn.map(function(id){ return [id, false]; }));
+  _roOut = []; _roIn = []; if(!ch.length) return;
+  var boarded = [];
+  ch.forEach(function(p){
+    var m = members.find(function(x){ return String(x.id)===p[0]; }); if(!m) return;
+    var isOff = isDropLeg() ? (m.offOn===false) : (m.on===false);
+    if(isOff === p[1]) return;   /* 이미 그 상태 */
+    if(rideOffApply(m)) boarded.push(m.id);
+  });
+  etaRecalc(); saveRideStateFromMembers();
+  boarded.forEach(function(id){ departChainNext(id, 'pick'); });
+}   /* ★ 90-J: 편집 고르기 — 「직접 순서」 / 「앞·끝만 고정」(화면 상태만) */
 function routeEditStart(){
-  _roEdit = getActiveStudents().map(function(s){ return String(s.id); }); _roEditSlot = routeOrderSlot();
+  _roEdit = getActiveStudents().map(function(s){ return String(s.id); }); _roEditSlot = routeOrderSlot(); _roOut = []; _roIn = [];
   var f = routeFixNow(); _roMode = f ? 'fix' : 'order'; _roFix = f ? { first: f.first, last: f.last } : { first:'', last:'' };
   renderDrive();
 }
@@ -9592,9 +9634,10 @@ function routeEditMove(i, d){
   if(!_roEdit) return; var j = i + d; if(j < 0 || j >= _roEdit.length) return;
   var t = _roEdit[i]; _roEdit[i] = _roEdit[j]; _roEdit[j] = t; renderDrive();
 }
-function routeEditCancel(){ _roEdit = null; renderDrive(); }
+function routeEditCancel(){ _roEdit = null; _roOut = []; _roIn = []; renderDrive(); }   /* ★ 91-K: 빼기·넣기도 되돌림 */
 function routeEditSave(){
   if(!_roEdit) return;
+  routeEditApplyOff();   /* ★ 91-K: 빼기·넣기(카드 토글과 같은 함수) */
   if(_roMode === 'fix') return routeFixSave();
   var slot = routeOrderSlot(), all = loadRouteOrder();
   var _rfAll = loadRouteFix(); if(_rfAll[slot]){ delete _rfAll[slot]; saveRouteFixLocal(_rfAll); }   /* ★ 90-J: 전체 순서를 저장하면 고정은 뜻이 없다 */
@@ -9877,7 +9920,7 @@ function routeHeadExtraHtml(activeSt){
   return h;
 }
 function routeEditRowsHtml(activeSt){
-  var byId = {}; activeSt.forEach(function(s){ byId[String(s.id)] = s; });
+  var byId = {}; routeSlotList().concat(activeSt).forEach(function(s){ byId[String(s.id)] = s; });   /* ★ 91-K: 넣은 곳(아직 뺀 상태)도 줄에 */
   var ids = _roEdit.filter(function(id){ return byId[id]; });
   var n = ids.length, h = '';
   /* ★ 90-J: 고르기 둘 — 「직접 순서」(▲▼) / 「앞·끝만 고정」([맨 앞][맨 끝]) */
@@ -9888,7 +9931,7 @@ function routeEditRowsHtml(activeSt){
     ids.forEach(function(id, i){
       var s = byId[id];
       var fb = function(which, t){ var on = (_roFix[which]===id); return '<button aria-label="' + t + ' 고정" onclick="routeFixPick(\'' + which + '\',' + jsArg(id).split('"').join('&quot;') + ')" style="padding:5px 8px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid ' + (on ? '#B54708' : '#D0D5DD') + ';background:' + (on ? '#FFFAEB' : '#fff') + ';color:' + (on ? '#B54708' : '#344054') + ';margin-left:4px;">' + (on ? '✓ ' : '') + t + '</button>'; };
-      h += '<div class="route-stop"><div class="stop-dot"></div><div class="stop-name">' + escapeMasterHtml(s.name) + '</div>' + fb('first', '맨 앞') + fb('last', '맨 끝') + '</div>';
+      h += '<div class="route-stop"><div class="stop-dot"></div><div class="stop-name">' + escapeMasterHtml(s.name) + '</div>' + fb('first', '맨 앞') + fb('last', '맨 끝') + '<button aria-label="오늘 빼기" onclick="routeEditOut(' + jsArg(id).split('"').join('&quot;') + ')" style="margin-left:4px;padding:5px 8px;border:1px solid #FDA29B;border-radius:8px;background:#fff;color:#B42318;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">⏸ 빼기</button>' + '</div>';
     });
   } else
 
@@ -9898,8 +9941,17 @@ function routeEditRowsHtml(activeSt){
     h += '<div class="route-stop"><div class="stop-dot"></div>'
        + '<div class="stop-name"><b>' + (i + 1) + '.</b> ' + escapeMasterHtml(s.name) + '</div>'
        + '<button aria-label="위로" onclick="routeEditMove(' + i + ',-1)" style="' + bs(i > 0) + '">▲</button>'
-       + '<button aria-label="아래로" onclick="routeEditMove(' + i + ',1)" style="' + bs(i < n - 1) + 'margin-left:4px;">▼</button></div>';
+       + '<button aria-label="아래로" onclick="routeEditMove(' + i + ',1)" style="' + bs(i < n - 1) + 'margin-left:4px;">▼</button>'
+       + '<button aria-label="오늘 빼기" onclick="routeEditOut(' + jsArg(id).split('"').join('&quot;') + ')" style="margin-left:4px;padding:5px 8px;border:1px solid #FDA29B;border-radius:8px;background:#fff;color:#B42318;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">⏸ 빼기</button>' + '</div>';
   });
+  /* ★ 91-K: 「⏸ 오늘 뺀 곳」 — 줄마다 「↩ 넣기」(남은 곳 맨 끝) · 카드 「오늘 뺀 곳」과 같은 기준 */
+  var offIds = routeEditOffIds().filter(function(id){ return byId[id]; });
+  if(offIds.length){
+    h += '<div style="margin-top:10px;padding:8px 10px;border:1px dashed #D0D5DD;border-radius:10px;background:#F9FAFB;"><div style="font-size:12px;font-weight:800;color:#667085;margin-bottom:4px;">⏸ 오늘 뺀 곳 ' + fmtNum(offIds.length) + '곳</div>';
+    offIds.forEach(function(id){ h += '<div class="route-stop" style="opacity:.85;"><div class="stop-dot" style="background:#D0D5DD;"></div><div class="stop-name" style="color:#667085;">' + escapeMasterHtml(byId[id].name) + '</div>'
+      + '<button aria-label="넣기" onclick="routeEditIn(' + jsArg(id).split('"').join('&quot;') + ')" style="padding:5px 10px;border:1px solid var(--primary);border-radius:8px;background:#fff;color:var(--primary);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">↩ 넣기</button></div>'; });
+    h += '<div style="font-size:11px;color:#98A2B3;margin-top:4px;">넣은 곳은 남은 곳 맨 끝으로 들어가요 · 오늘만 빠지고 내일은 저절로 돌아와요 · 「저장」해야 반영돼요</div></div>';
+  }
   h += '<div style="display:flex;gap:8px;margin-top:8px;">'
      + '<button onclick="routeEditSave()" style="flex:1;padding:10px;border:none;border-radius:10px;background:var(--primary);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">저장</button>'
      + '<button onclick="routeEditCancel()" style="flex:1;padding:10px;border:1px solid #D0D5DD;border-radius:10px;background:#fff;color:#344054;font-size:13px;font-weight:700;cursor:pointer;">취소</button></div>';
@@ -10815,11 +10867,15 @@ function renderDrive(){
    변화를 **그날 기사가 못 본다**(검토회신 ① · 소스로 확인).
    ★ 보기는 그대로다 — 막는 것은 **쓰기**뿐이고 안내는 한 벌(`notTodayBlocked`)이 낸다.
    ★ 요일별 탑승 상태 자체는 **따로 회차**다(⑫) — 자료 꼴이 바뀐다. */
-function toggleStudent(mIdx){ if(notTodayBlocked('바꿀')) return; var _m=members[mIdx];
+/* ★★ 91-K: 「오늘 넣음/뺌」 한 칸 바꾸기 — 카드 토글·「↩ 다시 넣기」·순서 정하기 빼기·넣기가 **같은 값·같은 함수** · 돌려줌 = 등원 탑승(끔)이었나(90-M) */
+function rideOffApply(_m){
   /* ★ 80-E: 끄면 그날 날짜를 적는다 — 다음 날 저절로 켜진다(`rideRollover`) */
   if(isDropLeg()){ _m.offOn=(_m.offOn===false); if(_m.offOn) delete _m.offOnDay; else _m.offOnDay=todayStr(); }
   else { _m.on=!_m.on; if(_m.on) delete _m.offDay; else _m.offDay=todayStr(); }
-  var _boarded = (!isDropLeg() && !isLogiBiz() && !_m.on);   /* ★ 90-M: 등원 탑승(끔) = 그 곳 완료 */
+  return (!isDropLeg() && !isLogiBiz() && !_m.on);   /* ★ 90-M: 등원 탑승(끔) = 그 곳 완료 */
+}
+function toggleStudent(mIdx){ if(notTodayBlocked('바꿀')) return; var _m=members[mIdx];
+  var _boarded = rideOffApply(_m);
   optimizedOrder=null;etaMap={};etaRecalc();saveRideStateFromMembers();renderDrive();   /* ★ 90-V: 같은 칸 계획으로 남은 곳 예정 다시 셈 */
   if(_boarded) departChainNext(_m.id, 'pick');
 }
@@ -24418,6 +24474,8 @@ function renderCars(){
       html+='<span style="font-size:10px;font-weight:700;color:#067647;background:#ABEFC6;border-radius:4px;padding:1px 5px;">하원</span>';
       if(_pk) html+='<span style="font-size:10px;color:#98A2B3;">등원 '+escapeMasterHtml(_pk.name)+'</span>';
       html+=_rmBtn('drop','하원 해제','하원을 등원 차량과 같게 되돌립니다');
+      /* ★ 91-K(「빼면 넣는 길」): 「등원 해제」 뒤 등원이 비었으면 이 자리에서 다시 넣는다 — 같은 함수 `assignMemberToCar(…,'pickup')`(둘 다 이 차량으로 돌아감) */
+      if(!String(m.carId||'')) html+='<button title="등원도 이 차량으로 다시 넣습니다" onclick="assignMemberToCar('+m.id+','+jsArg(car.id)+',\'pickup\')" style="padding:3px 8px;border-radius:6px;border:1px solid var(--primary);background:#fff;color:var(--primary);font-size:11px;font-weight:700;cursor:pointer;">↩ 등원 다시 넣기</button>';
     } else if(_twoLeg && String(m.carIdDrop||'') && String(m.carIdDrop)!==car.id){
       /* 등원만 이 차량 — 하원은 다른 차량이다 */
       var _dp=cars.find(function(c){ return c.id===String(m.carIdDrop); });

@@ -150,10 +150,13 @@ console.log(NL + '════ ① 탑승/하차 토글 — 오늘만');
   ck('  기본은 「보낼」(v326 글 그대로)', /\(what\|\|'보낼'\)/.test(nb), true);
   ck('★ 보내기 다섯 자리는 **인자를 안 준다**(글이 안 바뀌었다)',
     (CODE.match(/if\(notTodayBlocked\(\)\) return;/g) || []).length, 5);
-  ck('  토글만 「바꿀」', (CODE.match(/notTodayBlocked\('바꿀'\)/g) || []).length, 1);
+  /* ★ 91-K: 순서 정하기 빼기·넣기(routeEditOut·routeEditIn)도 같은 「바꿀」 문지기를 쓴다 — 이 약속(v329)은 그 회차 커밋 글로 잰다 */
+  ck('  토글만 「바꿀」(v329 커밋 글)', (codeOnly(LF(T.srcAt(T.thisRef(329)) || APP)).match(/notTodayBlocked\('바꿀'\)/g) || []).length, 1);
   /* 실제로 돌려 본다 — 오늘이면 통과, 다른 요일이면 쓰기 0 */
   /* ★ 80-E(v335): 토글이 끌 때 그날 날짜(`todayStr`)를 적는다 — 함께 떠 온다(없으면 ReferenceError) */
   const names = ['notTodayBlocked', 'viewingToday', 'todayDay', 'todayStr', 'toggleStudent', 'isDropLeg'];
+  /* ★ 91-K: 토글 핵심이 `rideOffApply` 한 벌로 나갔다(순서 정하기 빼기·넣기와 같은 함수) — 있으면 함께 떠 온다 */
+  if (/function rideOffApply\(/.test(CODE)) names.push('rideOffApply', 'isLogiBiz');
   let body = '';
   names.forEach((n) => { body += grab(CODE, n) + NL; });
   const mk = (day) => {
