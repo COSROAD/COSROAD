@@ -244,7 +244,7 @@ console.log(NL + '════ ④ 90-P 자동 출발 알림 시점 — 다시 �
   ck('★ 지난 reta(1분 넘게)는 버리고 앱 예정으로', DC.autoDue(adep, [], { '2': '15:04' }, NOW, { '2': NOW - 5 * 60e3 }).join(','), '2');
   ck('  이미 보낸 곳 0', DC.autoDue(adep, ['2'], etaApp, NOW, { '2': NOW + 60e3 }).join(','), '');
   ck('  DEPART_AUTO_MIN 그대로 5', DC.DEPART_AUTO_MIN, 5);
-  ck('  api/live push 가 운행 문서 reta 를 넘긴다', /autoDue\(r\.c\.adep, r\.c\.asent, r\.c\.eta, now, r\.c\.reta\)/.test(LF(fs.readFileSync(COS_ROOT + '/api/live.js', 'utf8'))), true);
+  ck('  api/live push 가 운행 문서 reta 를 넘긴다(v397 커밋 글 · 91-L 부터 방금 셈한 nx.reta)', /autoDue\(r\.c\.adep, r\.c\.asent, r\.c\.eta, now, r\.c\.reta\)/.test(READ('api/live.js')), true);
 }
 
 console.log(NL + '════ ⑤ 받는 칸 그대로 — rc-quick 응답 · 규칙 0줄 · 앱·화면 한 줄');

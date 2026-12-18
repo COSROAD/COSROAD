@@ -11,6 +11,11 @@ const { chromium } = require('playwright');
 const NL = String.fromCharCode(10);
 let bad = 0, n = 0;
 const say = (ok, label, got) => { n++; if (!ok) bad++; console.log('  ' + (ok ? 'o' : 'X') + ' ' + String(label).padEnd(64) + (got == null ? '' : String(got).slice(0, 160))); };
+/* ★ 91-L(v407): 「늦으면 민다」(90-V·90-V3)를 지우고 운행 중 예정은 서버 한 벌이 됐다 → 이 묶음은 **그 셈이 살아 있던 마지막 판(v406)** 에 고정한다
+   (CLAUDE.md 검사 묶음 규칙 — 그 회차의 약속은 그 커밋 글로 잰다 · 지금 판은 tests/eta91l.mjs·pw262/day91m.js 가 잰다). */
+const PIN_REF = require('../thisref.js').thisRef(406) || 'HEAD';
+const PIN_APP = require('path').join(require('os').tmpdir(), 'cos90v_v406_index.html');
+require('fs').writeFileSync(PIN_APP, require('child_process').execSync('git show ' + PIN_REF + ':index.html', { cwd: COS_ROOT, maxBuffer: 64 << 20 }));
 const SEC = [22, 57, 84, 110, 130, 160].map((m) => m * 60);   /* 계획: 10:00 + 22·57·84·110·130·160분 */
 async function boot(b, biz, clockISO) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', timezoneId: 'Asia/Seoul' });
@@ -18,7 +23,7 @@ async function boot(b, biz, clockISO) {
   p.on('pageerror', (e) => p.__errs.push(String(e && e.message).slice(0, 160)));
   await p.clock.install({ time: new Date(clockISO) });
   await p.route('**', (r) => (r.request().url().startsWith('file://') ? r.continue() : r.abort()));
-  await p.goto('file:///' + COS_ROOT + '/index.html', { waitUntil: 'domcontentloaded' });
+  await p.goto('file:///' + PIN_APP.replace(/\\/g, '/'), { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => typeof etaRecalc === 'function' && typeof etaTick === 'function', {}, { timeout: 25000 });
   await p.evaluate(({ biz, SEC }) => {
     const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide');

@@ -170,5 +170,6 @@ run live90z.mjs    node live90z.mjs
 run price91f.mjs   node price91f.mjs
 run live91i.mjs    node live91i.mjs
 run veh91j.mjs    node veh91j.mjs
+run eta91l.mjs    node eta91l.mjs
 echo "────────────────────────────────────────"
-echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 154 · 154 · 0)"
+echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 155 · 155 · 0)"

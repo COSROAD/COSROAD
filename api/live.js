@@ -52,7 +52,7 @@ export default async function handler(req, res) {
   const b = (req.body && typeof req.body === 'object') ? req.body : {};
   const action = String(b.action || '');
   if (gate(req, res, action)) return;
-  if (['start', 'push', 'eta', 'stop', 'view', 'provided', 'pause', 'consent', 'reroute', 'autodep', 'resume'].indexOf(action) < 0) return no(res, 400, 'action', '알 수 없는 요청이에요.');
+  if (['start', 'push', 'eta', 'stop', 'view', 'provided', 'pause', 'consent', 'reroute', 'autodep', 'resume', 'runeta'].indexOf(action) < 0) return no(res, 400, 'action', '알 수 없는 요청이에요.');
 
   /* ★★ 깃발 — 켜진 기관이 하나도 없으면 다섯 동작 모두 여기서 끝난다(읽기·쓰기·빈도 기록 0).
      ★ 77-G: 기관 목록이 되었다 — 본문에 기관이 있는 셋(push·eta·stop)은 **여기서** 그 기관으로 본다(읽기 0) ·
@@ -82,6 +82,7 @@ export default async function handler(req, res) {
     if (action === 'autodep') return await doAutoDep(A, res, b, now);
     if (action === 'consent') return await doConsent(A, req, res, b, now);
     if (action === 'resume') return await doResume(A, req, res, b, now);
+    if (action === 'runeta') return await doRunEta(A, req, res, b, now);
     return await doStop(A, req, res, b, now);
   } catch (e) {
     console.log('[live] 처리 실패 ' + action);
@@ -207,7 +208,9 @@ async function doPush(A, res, b, now) {
     if (!trig && RR.needFill(r.c, now)) { trig = 'fill'; nx.rfill = now; }
     if (trig) { nx.rat = now; nx.roff = 0; }
     /* ★★ 90-P: 학원·공공 — 차례 나머지 곳 도착 예정 5분 전이면 자동 출발 알림(보낸 곳은 asent 에 먼저 적어 두 번 안 보냄) */
-    const due = autoDue(r.c.adep, r.c.asent, r.c.eta, now, r.c.reta);   /* ★ 90-V2 */
+    /* ★★ 91-L: 도착 예정 = 지금 + T맵 남은 구간 시간(다시 받은 길 위 차 위치 · 같은 쓰기 · 읽기·티맵 0) — 기사·관리자·받는 분·90-P 가 이 값 하나 */
+    { const re = RR.runEtaNow(r.c, Number(b.lat), Number(b.lon), now); if (re) nx.reta = re; }
+    const due = autoDue(r.c.adep, r.c.asent, r.c.eta, now, nx.reta);   /* ★ 90-V2 · ★ 91-L: 방금 셈한 값으로 */
     if (due.length) nx.asent = (Array.isArray(r.c.asent) ? r.c.asent : []).concat(due);
     tx.set(ref, nx);
     return { ok: true, by: String(r.c.by || ''), source: String(r.c.source || ''), trig: trig, run: nx, due: due };
@@ -284,6 +287,31 @@ async function doAutoDep(A, res, b, now) {
   });
   if (!out.ok) return no(res, out.code, out.why, out.message);
   return send(res, 200, { ok: true, n: ids.length });
+}
+
+/* ── runeta (91-L) ──────────────────────────────────────────────────────
+   운행 중 도착 예정(서버가 push 마다 셈한 `reta` · 지금 + T맵 남은 시간)을 화면이 15초마다 읽는다 — 기사 화면·관리자 카드가 받는 분 화면과 같은 값.
+   문지기: 로그인(익명 거부) · 기사·도우미 = 자기 차량(`callerCarScope`) · 관리자 = 그 업체(`canSendFor`) + 본문 차량 · 켜진 기관만 · 읽기 1(+관리자 확인).
+   돌려주는 것: 열려 있나 · 다리 · 마지막 위치 시각 · 멈춤 · {아이디: ms} — 좌표 0. */
+async function doRunEta(A, req, res, b, now) {
+  const caller = await whoIsCalling(A, req);
+  if (!caller) return no(res, 401, 'login', '다시 로그인해 주세요.');
+  const staffSide = caller.driver || caller.helper;
+  const org = staffSide ? caller.org : String(b.org || '');
+  if (!idOk(org)) return no(res, 400, 'org', '업체 정보가 빠졌어요.');
+  if (!LV.liveOnFor(org)) return send(res, 200, { ok: false, why: 'off', message: OFF_MSG });
+  let carId = '';
+  if (staffSide) { const sc = await callerCarScope(A, caller); if (!sc.ok || !sc.carId) return send(res, 200, { ok: true, live: false }); carId = sc.carId; }
+  else {
+    const can = await canSendFor(A, caller, org);
+    if (!can.ok) return no(res, can.code || 403, 'denied', '권한이 없어요.');
+    carId = String(b.carId || ''); if (!idOk(carId)) return no(res, 400, 'bad', '요청이 올바르지 않아요.');
+  }
+  const s = await A.db.collection(LV.COL_CAR).doc(LV.carDocId(org, carId)).get();
+  const c = (s.exists && s.data()) || {};
+  if (c.ended || !c.keyHash || String(c.day || '') !== LV.kstDateStr(now) || !(Number(c.expiresAt) > now)) return send(res, 200, { ok: true, live: false });
+  const reta = {}; Object.keys(c.reta || {}).forEach((k) => { const v = Number(c.reta[k]); if (v > 0) reta[k] = v; });
+  return send(res, 200, { ok: true, live: true, leg: String(c.leg || ''), at: Number(c.at) || 0, paused: !!c.paused, reta: reta });
 }
 
 /* ── reroute (90-O) ─────────────────────────────────────────────────────
@@ -427,7 +455,7 @@ async function doEta(A, res, b, now) {
     if (Array.isArray(b.order)) upd.order = ord;
     /* ★ 90-V2: 옛 차례로 잰 예정·거리는 버린다 · ★★ 91-I: 다시 받은 길(rgeo)과 비교용 선은 **새 선을 받을 때까지 둔다**(지우면 화면이 점선으로 돌아간다) —
        새 칸 선이 있으면 그 선으로 · 없으면 앞 선 그대로 · 새 길은 다음 push 가 받는다(needFill) */
-    if (sd) { if (sd.rline) { upd.rline = sd.rline; upd.rkey = sd.rkey; } upd.roff = 0; upd.reta = null; upd.rdist = null; upd.rtot = null; }
+    if (sd) { if (sd.rline) { upd.rline = sd.rline; upd.rkey = sd.rkey; } upd.roff = 0; upd.reta = null; upd.rdist = null; upd.rtot = null; upd.rsec = null; }
     tx.set(ref, Object.assign({}, r.c, upd));
     return { ok: true };
   });
