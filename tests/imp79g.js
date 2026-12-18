@@ -141,7 +141,7 @@ console.log(NL + '════ ① 탑승/하차 토글 — 오늘만');
   /* ★ 80-E(v335): 토글이 여러 줄이 되었다(끈 날짜) — 한 줄이면 grabLine, 아니면 grab(끝 `\n}`) */
   const _tg1 = grabLine(CODE, 'toggleStudent');
   const tg = /saveRideStateFromMembers/.test(_tg1) ? _tg1 : grab(CODE, 'toggleStudent');
-  ck('토글 **첫 줄**에서 막는다', /^function toggleStudent\(mIdx\)\{ if\(notTodayBlocked\('바꿀'\)\) return;/.test(tg), true);
+  ck('토글 **첫 줄**에서 막는다', /^function toggleStudent\(mIdx(, _noChain)?\)\{ if\(notTodayBlocked\('바꿀'\)\) return;/.test(tg)   /* ★ 91-N: 둘째 인자(되돌린 뒤 다시 완료 = 출발 알림 0)가 붙어도 막기는 그대로 첫 줄 */, true);
   ck('  막히면 **쓰지 않는다**(`saveRideStateFromMembers` 가 뒤에 있다)',
     tg.indexOf('notTodayBlocked') < tg.indexOf('saveRideStateFromMembers'), true);
   /* 한 벌이 말을 가린다 — 인자를 안 주면 v326 과 **같은 글** */

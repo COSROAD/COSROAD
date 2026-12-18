@@ -17,8 +17,11 @@ let pass = 0, fail = 0;
 const ck = (label, got, want) => { const ok = String(got) === String(want); if (ok) pass++; else fail++; console.log('  ' + (ok ? '✔' : '✘') + ' ' + String(label).padEnd(64) + String(got).slice(0, 110) + (ok ? '' : '   (기대 ' + want + ')')); };
 const NL = String.fromCharCode(10);
 const LF = (x) => String(x).split(String.fromCharCode(13) + NL).join(NL);
-const U = (p) => pathToFileURL(COS_ROOT + '/' + p).href;
-const APP = LF(fs.readFileSync(COS_ROOT + '/index.html', 'utf8'));
+/* ★ 91-N(v408): 승용 carType 1 · 5톤 carType 3 으로 표가 바뀌었다 → 이 묶음은 **91-J 회차(v405 · 4a68528)의 약속**이라 그 커밋의 api·lib·index.html 로 돈다
+   (지금 판은 tests/veh91n.mjs 가 잰다 · CLAUDE.md 검사 묶음 규칙) */
+const PIN = (() => { const d = fs.mkdtempSync(os.tmpdir().replace(/\\/g, '/') + '/c91jp-').replace(/\\/g, '/'); cp.execSync('git -C ' + COS_ROOT + ' archive ' + (process.env.COS91J_REF || '4a68528') + ' api lib index.html | tar -x -C "' + d + '"'); return d; })();
+const U = (p) => pathToFileURL(PIN + '/' + p).href;
+const APP = LF(fs.readFileSync(PIN + '/index.html', 'utf8'));
 const BASE = '1133391';
 
 /* ── 가짜 firebase-admin ── */
@@ -184,7 +187,7 @@ console.log('\n════ ⑤ 앱');
 }
 
 console.log('\n════ ⑥ 규칙');
-ck('  firestore.rules 0줄 바뀜(차량 칸은 data/cars 안 · 운행 문서는 서버 전용)', cp.execSync('git -C ' + COS_ROOT + ' diff ' + BASE + ' -- firestore.rules').toString().length, 0);
+ck('  firestore.rules 0줄 바뀜(차량 칸은 data/cars 안 · 운행 문서는 서버 전용)', cp.execSync('git -C ' + COS_ROOT + ' diff ' + BASE + ' 4a68528 -- firestore.rules').toString().length, 0);
 
 console.log(NL + '────────────────────────────────────────' + NL + '  ' + (fail ? '✘ ' : '✔ ') + pass + '/' + (pass + fail) + (fail ? ' 실패 ' + fail : ' 전부 통과'));
 process.exit(fail ? 1 : 0);

@@ -7,6 +7,11 @@ const COS_ROOT = require('path').resolve(__dirname, '../..').replace(/\\/g, '/')
    ④ 기사 — 화물 차: 「🚚 T맵 앱 설정 → 차종을 화물차로 맞춰 주세요」 · ✕ = 그날 0 · 다음 날 다시 · 승용 차: 0
    ★ 바깥 요청 전부 차단 · 실서버·티맵 0 · 캡처는 COS_SHOT 이 있으면 */
 const { chromium } = require('playwright');
+/* ★ 91-N(v408): 승용도 {k:'car'} 를 보내게 바뀌었다 → 이 묶음은 **91-J 회차(v405 · 4a68528)의 약속**이라 그 커밋의 index.html 로 돈다
+   (지금 판은 tests/n91n.mjs 가 잰다 · CLAUDE.md 검사 묶음 규칙) */
+const PIN_REF = require('../thisref.js').thisRef(405) || '4a68528';
+const PIN_APP = require('path').join(require('os').tmpdir(), 'cos91j_v405_index.html');
+require('fs').writeFileSync(PIN_APP, require('child_process').execSync('git show ' + PIN_REF + ':index.html', { cwd: COS_ROOT, maxBuffer: 64 << 20 }));
 const SHOT = process.env.COS_SHOT || '';
 let bad = 0, n = 0;
 const say = (ok, label, got) => { n++; if (!ok) bad++; console.log('  ' + (ok ? 'o' : 'X') + ' ' + String(label).padEnd(62) + (got == null ? '' : String(got).slice(0, 160))); };
@@ -21,7 +26,7 @@ async function boot(b, w, opt) {
     if (/api\/rc-quick/.test(u)) { p.__posts.push(r.request().postData() || ''); return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, order: [0], timeSec: 600, distanceM: 1000, stops: [{ i: 0, sec: 300 }], endSec: 600 }) }); }
     return r.abort();
   });
-  await p.goto('file:///' + COS_ROOT + '/index.html', { waitUntil: 'domcontentloaded' });
+  await p.goto('file:///' + PIN_APP.replace(/\\/g, '/'), { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => typeof carVehHtml === 'function' && typeof renderDrive === 'function', {}, { timeout: 25000 });
   await p.evaluate((o) => {
     const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide');

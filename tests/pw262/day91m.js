@@ -1,9 +1,15 @@
 /* tests/ 로 옮김(코스로드53) — 저장소 루트는 이 줄로 찾는다(절대경로 금지). */
-const COS_ROOT = require('path').resolve(__dirname, '../..').replace(/\\/g, '/');
+const COS_REPO = require('path').resolve(__dirname, '../..').replace(/\\/g, '/');
+/* ★ 91-N 대조: COS_DAY_REF=<커밋> 이면 그 커밋의 화면·서버로 같은 하루를 돌린다(새 규칙이 옛 판에서 ✗ 로 잡히는지) · 없으면 작업트리 */
+const COS_ROOT = (() => { const ref = process.env.COS_DAY_REF; if (!ref) return COS_REPO; const fs0 = require('fs'), os0 = require('os'), cp0 = require('child_process');
+  const d = fs0.mkdtempSync(os0.tmpdir().replace(/\\/g, '/') + '/c91m-').replace(/\\/g, '/'); cp0.execSync('git -C ' + COS_REPO + ' archive ' + ref + ' | tar -x -C "' + d + '"'); try { fs0.symlinkSync(COS_REPO + '/node_modules', d + '/node_modules', 'junction'); } catch (e) {} return d; })();
 /* 코스로드91-M 실제 크롬 — 「하루 운행」 세 화면(기사 · 관리자 · 받는 분)이 **진짜 서버 코드**(api/live.js · 같은 프로세스 · 가짜 Firestore · 가짜 티맵)와 이어져 같은 값을 보이는지
    4업종 × 장면(운행 전 · 출발 · 이동 · 정체 · 위치 공유 끔) × 화면 — 상식 규칙:
      W1 운행 중 카드 「⏱ HH:MM 도착예정」 ≥ 지금 · 「(계획)」 꼬리 0 · W2 기사 카드 = 관리자 카드 = 서버 reta(HH:MM)
      W3 받는 분 화면 「N분 이내」 = ceil((reta − 지금)/1분) · W4 정체면 예정이 늦어지거나 같음 · W5 공유 끝나면 서버 값 안 씀(지난 값으로 「지금」 0)
+   ★★ 91-N 넓힘(91-M 제안 1·3·4 · 91-N 4번): 학원 **하원** 줄 더함 · W6 학원·공공 등원 위 「도착」 = 서버 업체 도착(T맵 · reta.__org) ·
+     완료 단추를 **실제로 누름**(알림톡 창구 스텁 — 본문·받는 번호 · 픽업은 0) → 「↩ 완료 취소(5분)」 → 확인 창 → 남은 곳 · 다시 완료해도 재발송 0 · 5분 지나면 단추 0 ·
+     운행 중 「오늘 빼기·↩ 다시 넣기」(실제 단추) → 서버 운행 차례(order)에서 빠졌다 들어옴 · 계획(🔀 최적화 — 진짜 api/rc-quick) 있는 판에서 공유 끔 → 「(계획)」 글
    ★ 바깥 요청 전부 차단 · 실서버·티맵·발송 0 */
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('url');
@@ -57,7 +63,8 @@ globalThis.fetch = async (url, opt) => {
   return { ok: true, status: 200, text: async () => JSON.stringify(j), json: async () => j };
 };
 const P0 = [37.4400, 126.6500], PTS = [[37.4500, 126.6600], [37.4600, 126.6700], [37.4700, 126.6800]];
-const BIZ = [['academy', 'pick', 'pickup'], ['public', 'pick', 'pickup'], ['logistics', 'depart', 'go'], ['delivery', 'depart', 'go']];
+const BIZ = [['academy', 'pick', 'pickup'], ['academy', 'drop', 'dropoff'], ['public', 'pick', 'pickup'], ['logistics', 'depart', 'go'], ['delivery', 'depart', 'go']];   /* ★ 91-N: 학원 하원 더함 */
+const SENT = [];   /* ★ 91-N: 알림톡·문자 창구로 간 요청(스텁 · 진짜 발송 0) */
 function seed(biz) {
   const org = biz + '_test';
   S.docs = {};
@@ -89,6 +96,9 @@ const hm = (ms) => { const d = new Date(ms + 9 * 3600e3); return String(d.getUTC
 (async () => {
   const LV = await import(pathToFileURL(COS_ROOT + '/lib/live-core.js').href);
   const LIVE = (await import(pathToFileURL(COS_ROOT + '/api/live.js').href)).default;
+  const RCQ = (await import(pathToFileURL(COS_ROOT + '/api/rc-quick.js').href)).default;   /* ★ 91-N: 🔀 최적화 = 진짜 rc-quick(가짜 티맵) */
+  const callRcq = async (body) => { Date.now = fakeNow; const r = { code: 200, body: null }; r.status = (c) => { r.code = c; return r; }; r.json = (x) => { r.body = x; return r; }; r.end = () => r; r.setHeader = () => {}; r.send = (x) => { r.body = x; return r; };
+    await RCQ({ method: 'POST', headers: { origin: 'https://cosroad.com', 'x-forwarded-for': '10.2.' + ((++S.seq) % 250) + '.1' }, body: body }, r); return r; };
   const callLive = async (body, auth) => { Date.now = fakeNow; const r = { code: 200, body: null }; r.status = (c) => { r.code = c; return r; }; r.json = (x) => { r.body = x; return r; }; r.end = () => r; r.setHeader = () => {};
     await LIVE({ method: 'POST', headers: { origin: 'https://cosroad.com', 'x-forwarded-for': '10.1.' + ((++S.seq) % 250) + '.1', 'user-agent': 'Mozilla/5.0', authorization: auth || '' }, body: body }, r); return r; };
   const S0 = await serve();
@@ -104,6 +114,8 @@ const hm = (ms) => { const d = new Date(ms + 9 * 3600e3); return String(d.getUTC
       if (process.env.DBG) { const bb = JSON.parse(r.request().postData() || '{}'); console.log('REQ', role, bb.action, bb.op || '', JSON.stringify(bb.order || ''), res.code, JSON.stringify(res.body).slice(0, 120)); }
       return r.fulfill({ status: res.code, contentType: 'application/json', body: JSON.stringify(res.body || {}) });
     });
+    await p.route('https://cosroad.vercel.app/api/rc-quick', async (r) => { const res = await callRcq(JSON.parse(r.request().postData() || '{}')); return r.fulfill({ status: res.code, contentType: 'application/json', body: typeof res.body === 'string' ? res.body : JSON.stringify(res.body || {}) }); });
+    await p.route(/https:\/\/cosroad\.vercel\.app\/api\/send-(alimtalk|sms)/, async (r) => { SENT.push({ role: role, url: r.request().url(), body: JSON.parse(r.request().postData() || '{}') }); return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, code: 0, result_code: 1, message: 'ok' }) }); });   /* ★ 91-N: 알림톡·문자 스텁 */
     await p.goto('http://127.0.0.1:' + S0.port + '/index.html', { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => typeof srvEtaPoll === 'function' && typeof renderDrive === 'function', {}, { timeout: 25000 });
     await p.evaluate((o) => {
@@ -147,11 +159,16 @@ const hm = (ms) => { const d = new Date(ms + 9 * 3600e3); return String(d.getUTC
     const run = () => S.docs['carLive/' + org + '_car1'] || {};
     if (process.env.DBG) console.log('DBG', JSON.stringify(Object.keys(run())), JSON.stringify(run().order), !!run().rgeo, JSON.stringify(run().reta), JSON.stringify(S.docs['liveReroute/' + org + '_car1']||null));
     await D.p.evaluate(() => srvEtaPoll()); await A.p.evaluate(() => srvEtaPoll()); await D.p.waitForTimeout(80); await A.p.waitForTimeout(80);
-    const want = Object.keys(run().reta || {}).sort().map((k) => hm(run().reta[k]));
+    const want = Object.keys(run().reta || {}).filter((k) => k !== '__org').sort().map((k) => hm(run().reta[k]));   /* ★ 91-N: 업체 도착 칸은 카드가 아니라 위 「도착」 */
     c = await cards(D.p); const ca = await cards(A.p), nh = await nowHM(D.p);
     say(biz, '이동', 'W1 기사 카드 예정 ≥ 지금 · (계획) 0', c.length > 0 && c.every((x) => { const m = x.match(/⏱ (\d\d:\d\d)/); return m && m[1] >= nh && !/계획/.test(x); }), c.join(' | '));
     say(biz, '이동', 'W2 기사 = 서버 reta', c.map((x) => x.match(/⏱ (\d\d:\d\d)/)[1]).join(',') === want.join(','), c.join(' | ') + ' / ' + want.join(','));
     say(biz, '이동', 'W2 관리자 카드 = 기사 카드', ca.join('|') === c.join('|'), ca.join(' | '));
+    /* ★ 91-N W6: 학원·공공 등원 = 위 「도착」이 서버가 T맵으로 셈한 업체 도착 · 하원·물류·택배 = 칸 0(종전) */
+    { const arr = await D.p.evaluate(() => { const it = [...document.querySelectorAll('.summary-item')].find((e) => /도착/.test(e.textContent)); return it ? it.querySelector('.summary-num').textContent.trim() : ''; });
+      const ro = run().reta || {};
+      if (leg === 'pick') say(biz, '이동', 'W6 위 「도착」 = 서버 업체 도착(T맵 · 계획 09:00 아님)', !!ro.__org && arr === hm(ro.__org) && arr !== '09:00', arr + ' vs ' + (ro.__org ? hm(ro.__org) : '-'));
+      else say(biz, '이동', 'W6 업체 도착 칸 0(하원·물류·택배 종전)', !('__org' in ro), Object.keys(ro).join(',')); }
     /* 받는 분 화면 */
     const tok = (await LV.issueView(FB, org, M[1], leg, { now: T })).token;
     const v = (await callLive({ action: 'view', t: tok })).body;
@@ -163,10 +180,48 @@ const hm = (ms) => { const d = new Date(ms + 9 * 3600e3); return String(d.getUTC
     c = await cards(D.p);
     const after = c.map((x) => x.match(/⏱ (\d\d:\d\d)/)[1]);
     say(biz, '정체 2분', 'W4 예정이 늦어지거나 같음', after.every((x, i) => x >= before[i]) && after.some((x, i) => x > before[i]), before.join(',') + ' → ' + after.join(','));
+    /* ★★ 91-N 운행 중 빼기·넣기 — 실제 단추(셋째 곳) → 서버 운행 차례에서 빠졌다 들어옴 */
+    const ordHas = (id) => (run().order || []).map(String).indexOf(String(id)) >= 0;
+    await D.p.evaluate(() => { const i = members.findIndex((m) => m.id === 3); toggleStudent(i); }); await D.p.waitForTimeout(150);
+    const g3 = await D.p.evaluate(() => cardGroup(legView(_mById(3))));
+    say(biz, '빼기', '카드 「⏸ 오늘 뺀 곳」 · 서버 차례에서 빠짐', g3 === 'off' && !ordHas(3), g3 + ' / order ' + JSON.stringify(run().order));
+    await D.p.evaluate(() => { _cardFold.off = true; renderDrive(); }); await D.p.click('.card-back'); await D.p.waitForTimeout(150);
+    const g3b = await D.p.evaluate(() => cardGroup(legView(_mById(3))));
+    say(biz, '넣기', '「↩ 다시 넣기」(실제 단추) → 남은 곳 · 서버 차례에 다시', g3b === 'rem' && ordHas(3), g3b + ' / order ' + JSON.stringify(run().order));
+    /* ★★ 91-N 완료 단추 실제 누름 → 알림 스텁 · 「↩ 완료 취소(5분)」 · 다시 완료 재발송 0 · 5분 뒤 단추 0 */
+    const fn = leg === 'pick' ? 'sendPickupDone(1)' : leg === 'drop' ? 'sendDropoffDone(1)' : 'sendDeliveryDone(1)';
+    const kind = leg === 'pick' ? 'pick' : leg === 'drop' ? 'drop' : 'deliv';
+    SENT.length = 0;
+    await D.p.click('.student-card [onclick$="' + fn + '"]'); await D.p.waitForTimeout(200);
+    const doneMsgs = SENT.filter((x) => /send-alimtalk/.test(x.url) && x.body && x.body.mode !== 'depart');
+    if (leg === 'pick') say(biz, '완료', '✅ 픽업완료(실제 누름) — 완료 알림톡 0(픽업은 알림 없음)', doneMsgs.length === 0, SENT.length);
+    else say(biz, '완료', (leg === 'drop' ? '🏠 하차완료' : '완료') + '(실제 누름) — 알림톡 1건 · 받는 번호 = 곳1 · 본문에 이름', doneMsgs.length === 1 && String(doneMsgs[0].body.receiver || '').replace(/\D/g, '') === '01020000001' && JSON.stringify(doneMsgs[0].body).indexOf('곳1') >= 0, JSON.stringify(doneMsgs.map((x) => x.body)).slice(0, 160));
+    const undoN = () => D.p.evaluate(() => document.querySelectorAll('.done-undo').length);
+    say(biz, '완료 직후', '「↩ 완료 취소(5분)」 한 줄', (await undoN()) === 1, await undoN());
+    await D.p.click('.done-undo button'); await D.p.waitForTimeout(60);
+    const cm = await D.p.evaluate(() => { const m = document.getElementById('confirm-modal'); return (m && m.style.display !== 'none') ? m.textContent.replace(/\s+/g, ' ') : ''; });
+    say(biz, '완료 취소', '확인 창 「…이미 나갔어요. 완료만 되돌립니다.」', /이미 나갔어요\. 완료만 되돌립니다\./.test(cm) && (leg === 'pick' || /완료 알림/.test(cm)), cm.slice(0, 80));
+    await D.p.click('#confirm-ok-btn'); await D.p.waitForTimeout(150);
+    const st1 = await D.p.evaluate((k) => ({ g: cardGroup(legView(_mById(1))), mark: doneWasUndone(k, 1), undo: document.querySelectorAll('.done-undo').length }), kind);
+    say(biz, '완료 취소', '카드 남은 곳으로 · 되돌림 표시 · 단추 0', st1.g === 'rem' && st1.mark === true && st1.undo === 0, JSON.stringify(st1));
+    SENT.length = 0;
+    await D.p.click('.student-card [onclick$="' + fn + '"]'); await D.p.waitForTimeout(200);
+    const again = SENT.filter((x) => /send-(alimtalk|sms)/.test(x.url));
+    const g1 = await D.p.evaluate(() => cardGroup(legView(_mById(1))));
+    say(biz, '다시 완료', '완료로 · 알림톡·문자·출발 알림 재발송 0', g1 === 'done' && again.length === 0, g1 + ' / ' + again.length);
+    await advance([D.p], 5 * 60 * 1000 + 61000); await D.p.waitForTimeout(80);
+    say(biz, '5분 뒤', '「↩ 완료 취소」 단추 사라짐', (await undoN()) === 0, await undoN());
     /* 위치 공유 끔 */
     await D.p.evaluate(() => stopLive('user')); await advance([D.p], 100000); await D.p.evaluate(() => { srvEtaPoll(); etaRecalc(); renderDrive(); }); await D.p.waitForTimeout(80);
     c = await cards(D.p); const nh2 = await nowHM(D.p);
     say(biz, '공유 끔', 'W5 서버 값 안 씀 · 지난 값·「지금」 0', c.every((x) => /계획/.test(x)) || c.length === 0, c.join(' | ') || '(예정 칸 없음 — 계획 없음)');
+    /* ★★ 91-N: 계획(🔀 최적화 — 진짜 rc-quick) 있는 판에서 공유 끔 → 「(계획)」 글 · 시각 = 출발 기준 + 계획 초(「지금」으로 안 밂) */
+    await D.p.evaluate(() => { _departAt = Date.now() - 10 * 60000; optimizeRoute();   /* 출발 알림 누른 때 = 10분 전(택배는 코스 출발이 없어 이 값이 계획 기준) */ }); await D.p.waitForTimeout(400);
+    await D.p.evaluate(() => { etaRecalc(); renderDrive(); }); await D.p.waitForTimeout(80);
+    c = await cards(D.p);
+    if (process.env.DBG) console.log('PLAN', biz, JSON.stringify(await D.p.evaluate(() => ({ em: etaMap, src: _etaSrc, ok: etaPlanOk(), srv: etaSrvOk(), plan: _etaPlan, slot: etaSlotNow(), act: getActiveStudents().map((s) => s.id), base: etaBaseMs(), dep: _departAt, now: Date.now(), done: [2,3].map((i)=>isStopCompleted(i)), vt: viewingToday() }))));
+    const pl = await D.p.evaluate(() => { const b = etaBaseMs(); return (_etaPlan && _etaPlan.sec) ? Object.keys(_etaPlan.sec).filter((id) => !isStopCompleted(Number(id))).map((id) => etaHM(b + _etaPlan.sec[id] * 1000)).sort() : []; });
+    say(biz, '계획 + 공유 끔', '「(계획)」 글 · 시각 = 계획(출발 알림 때 + 계획 초 · 「지금」으로 안 밂)', c.length > 0 && c.every((x) => /계획/.test(x)) && c.map((x) => x.match(/⏱ (\d\d:\d\d)/)[1]).sort().join(',') === pl.join(','), c.join(' | ') + ' / ' + pl.join(','));
     say(biz, '하루', '페이지 오류 0', !D.p.__errs.length && !A.p.__errs.length, D.p.__errs.concat(A.p.__errs).join('|'));
     await D.ctx.close(); await A.ctx.close();
   }
