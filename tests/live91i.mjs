@@ -250,7 +250,8 @@ console.log(NL + '════ ⑥ 앱 liveRunOrder — 완료로 optimizedOrder
 
 console.log(NL + '════ ⑦ 티맵 호출 · searchOption · carType');
 {
-  const TR = LF(fs.readFileSync(COS_ROOT + '/lib/tmap-route.js', 'utf8'));
+  /* ★ 91-J: 이 약속(91-I 때 값)은 그 회차 커밋(1133391) 글로 잰다 — 91-J 부터 값은 lib/route-veh.js 한 벌(차량 값 없으면 같은 0·4) */
+  const TR = LF(cp.execSync('git -C ' + COS_ROOT + ' show 1133391:lib/tmap-route.js').toString());
   const so = (TR.match(/searchOption:\s*'(\d+)'/) || [])[1], ct = (TR.match(/carType:\s*'(\d+)'/) || [])[1];
   ck('  다시 받기·최적화·순서 셈 모두 lib/tmap-route.js 한 벌 — searchOption · carType', so + ' · ' + ct, '0 · 4');
 }

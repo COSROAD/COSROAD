@@ -81,7 +81,7 @@ async function app(b, iso, opt) {
     const line = await p.evaluate(() => !!document.getElementById('legal-line'));
     say(line, '  기사 운행 화면 맨 위에 한 줄', '');
     if (SHOT) await p.screenshot({ path: SHOT + '/h_app_driver_390.png', clip: { x: 0, y: 0, width: 390, height: 300 } });
-    await p.evaluate(() => openLegalNotice('admin'));
+    await p.evaluate(() => openLegalNotice('admin')); await p.waitForTimeout(400);   /* 창이 history 에 한 칸 넣을 시간(뒤로가기 시험 · 동시 부하 때 흔들림) */
     const m = await p.evaluate(() => (document.getElementById('legal-notice-modal') || {}).textContent || '');
     say(/위치기반서비스 이용약관 변경 안내/.test(m) && /이용약관 변경 안내\] 2027년 1월 16일/.test(m) && /약관 전문 보기/.test(m), '  누르면 창 — 둘 다 전문', '');
     if (SHOT) await p.screenshot({ path: SHOT + '/h_app_modal_390.png' });

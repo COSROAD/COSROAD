@@ -530,6 +530,7 @@ body.ver-band-on .header{top:var(--verh,0px);}   /* ★ 90-B: 새 판 띠가 맨
     <button class="btn-share" id="share-btn" onclick="showSharePanel()">📍 공유</button>
     <button class="btn-optimize" id="optimize-btn" onclick="optimizeRoute()">🔀 최적화</button>
     <button class="btn-tmap" onclick="openTmap()">T맵 출발 →</button>
+    <div id="truck-hint" style="display:none;position:absolute;left:12px;right:12px;bottom:100%;margin-bottom:6px;font-size:12px;font-weight:700;color:#93370D;background:#FFFAEB;border:1px solid #FEC84B;border-radius:8px;padding:6px 30px 6px 10px;">🚚 T맵 앱 설정 → 차종을 화물차로 맞춰 주세요<button onclick="truckHintClose()" aria-label="닫기" style="position:absolute;right:6px;top:3px;border:none;background:none;font-size:14px;color:#93370D;cursor:pointer;">✕</button></div>
   </div>
 </div>
 
@@ -746,7 +747,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 404;
+const APP_VERSION = 405;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -1079,7 +1080,7 @@ function carDataDocFor(carId){
     }),
     /* 자기 차량 **한 칸만** — 다른 차량 기사 이름·연락처가 안 내려간다 */
     car: car ? { id:car.id, name:car.name||'', plate:car.plate||'',
-                 driver:car.driver||'', phone:car.phone||'' } : null,
+                 driver:car.driver||'', phone:car.phone||'', routeVeh:car.routeVeh||undefined } : null,   /* ★ 91-J: 경로 차종(없으면 칸 0) */
     courses: (courses||[]).map(function(c){
       return { id:c.id, name:c.name||'', depart:c.depart||'', arrive:c.arrive||'' };
     })
@@ -8325,6 +8326,8 @@ var HELP_QA=[
    a:'1. 업종에 따라 탭 구성이 달라요\n2. 학원·공공: 현황 · «회원»관리 · «출결»관리 · 차량/근태관리 · 스케줄 · 수납관리 · 세무관리 · «알림장» · 파트너 · 이용안내 · 설정\n3. 물류: 여기에 「거래명세서」가 더 있고, 스케줄은 「배송현황」, «출결»관리는 「근태관리」로 보여요\n4. 택배: 수납관리 · 세무관리 · «알림장» 탭이 아예 없어요\n5. 탭이 많으면 탭 줄의 토글 버튼으로 아이콘 격자 보기와 가로 스크롤 보기를 바꿀 수 있어요'},
   {role:'admin', keys:['현황','대시보드','통계','날씨','일기예보'], t:'현황(대시보드) 보는 법',
    a:'1. 관리자 → 「📊 현황」 탭\n2. 위 카드: 전체 «회원» · 오늘 «출석» · 차량별 오늘 인원 — 카드를 누르면 명단이 아래에 펼쳐져요\n3. 「오늘 «출석률»」 막대와 차량별 진행 막대로 한눈에 확인해요\n3-1. 물류·택배의 「오늘 납품완료(배송완료)」는 <b>그날 기사가 누른 완료 수</b>예요 — 아직 안 간 곳은 「미완료」로 세요 (v335)\n4. 「💰 정부 지원사업」 카드를 누르면 공고 목록이 열려요\n5. 「📑 서류·인증 도움」에는 자주 쓰는 정부 사이트 바로가기가 있어요\n6. 맨 위 날씨 줄은 <b>업체 주소</b> 기준 오늘 날씨예요 — 누르면 며칠 날씨(단기예보 · 보통 4~5일)가 펼쳐져요. 설정의 「도착지 주소」를 「📍 검색」으로 넣어야 보이고, 비·눈 오는 날은 그 줄 안에 비·눈이 내려요. 기사는 로그인 뒤 출근 전(·퇴근 뒤) 첫 화면에 오늘 날씨 카드가 떠요 — 운행 중에는 안 보여요'},
+  {role:'admin', keys:['경로차종','경로 차종','화물차경로','화물차 경로','화물차 길','제원','1톤','2.5톤','5톤'], t:'🛣 경로 차종 (화물차 길)',
+   a:'1. 차량관리 → 차량 카드의 <b>「🛣 경로 차종」</b>에서 고르세요 — 승용(기본) · 승합(12~15인승) · 1톤 화물 · 2.5톤 화물 · 5톤 화물 (91-J)\n2. <b>화물</b>을 고르면 폭·높이·적재중량·총중량·길이가 대표 차종 표준값으로 채워져요 — 실제 차와 다르면 고쳐 주세요 (T맵 허용 범위 밖이면 「저장」이 멈춰요)\n3. 고른 차종으로 <b>🔀 최적화 · 도착 예정 셈 · «학부모» 위치 화면의 도로 선</b>을 T맵이 그 차에 맞는 길로 찾아요 (화물은 T맵 「화물차」 경로 — 높이·무게 제한 길을 피해요)\n4. 「차종」 글 칸(예: 포터2)은 <b>운행기록부용</b>이라 따로예요 — 그대로 두세요\n5. 고르지 않으면 지금까지와 똑같이 찾아요\n6. 화물로 고른 차의 기사님 운행 화면에는 「🚚 T맵 앱 설정 → 차종을 화물차로 맞춰 주세요」가 하루 한 번 떠요 — <b>기사님 폰 T맵 앱의 차종</b>은 코스로드가 바꿀 수 없어서 직접 맞춰야 해요'},
   {role:'admin', keys:['차량','호차','기사','배정','차량번호','차종','기사휴대폰','기사번호','차량연락처'], t:'차량 등록·기사 배정',
    a:'1. 관리자 → 차량관리 탭 → 「＋ 차량 추가」 (지울 땐 「🗑 현재 차량 삭제」)\n2. 위쪽 호차 단추로 차량을 바꿔 가며 관리해요 — 단추의 <b>( )</b> 안 숫자는 <b>아래 「배정된 «회원»」 수와 같아요</b> (v329). 등원·하원·요일별 가운데 <b>어느 쪽이든</b> 이 차량인 분을 세요 (전에는 등원 차량만 세어 아래 목록과 숫자가 달랐어요)\n3. 차량 카드에 기사명 · <b>기사 휴대폰</b> · 차량번호 · 차종 · 출퇴근 거리(km/일) · 시급 · 식대 · 공제방식을 넣어요\n3-1. <b>기사 휴대폰은 꼭 넣어 주세요</b> (77-G) — «학부모»가 보는 위치 화면의 「📞 기사에게 전화」가 이 번호로 걸려요. 쓰는 차량(기사명·차량번호·배정 «회원»이 있는 차량)에 번호가 없거나 휴대폰 번호(010…)가 아니면 「저장」이 멈춰요. 번호가 없는 차량은 호차 단추에 ⚠ · 대시보드 위에 「기사 휴대폰 없는 차량」이 떠요\n4. 차종·출퇴근 거리는 운행기록부에, 시급·식대·공제는 급여 계산에 쓰여요\n5. 기사 PIN 은 그 아래 「🔢 기사 로그인 (PIN)」 칸에서 정해요 — PIN 은 서버에만 안전하게 보관되고, 「PIN 설정됨 ✓」 옆 <b>「👁 PIN 보기」</b>로 10초 동안 볼 수 있어요 (90-H)\n6. 아래 「배정된 «회원»」에서 이 차량이 도는 «회원»을 넣고 뺄 수 있어요\n7. <b>학원·공공은 등원·하원을 따로 배정해요</b> — 「추가」 위의 「넣을 때: 둘 다 / 등원만 / 하원만」을 고른 뒤 이름을 누르세요 (기본은 「둘 다」)\n8. 하원만 이 차량인 «회원»은 초록 <b>「하원」</b> 띠와 등원 차량 이름이 함께 보여요 — 「하원 해제」로 되돌려요\n9. 등원·하원이 둘 다 이 차량이면 「등원 해제」(하원은 이 차량에 남겨요) · 「전체 해제」를 고를 수 있어요\n9-1. <b>동승 도우미</b>(학원·공공) — 차량 카드 아래 「🧑‍🤝‍🧑 동승 도우미」에서 그 차에 함께 타는 <b>직원</b>을 고를 수 있어요. 한 차량에 한 명이고, PIN 이 있는 직원만 고를 수 있어요\n9-2. 고른 도우미는 <b>자기 직원 PIN</b> 으로 「🚐 기사 로그인」에 들어와 그 차량 운행 화면을 봐요 — 배정을 바꾸면 도우미 화면도 <b>바로</b> 따라가고, 떼면 그 자리에서 자료가 막혀요\n10. 배정은 <b>관리자만</b> 바꿔요 — 기사 화면에는 바꾸는 길이 없어요. 운행 중에 바꾸면 기사 화면에 바로 반영돼요\n11. 기사 PIN은 차량마다 달라야 해요 — 겹치면 서버가 알려 줘요\n12. <b>차량을 지울 때는 서버에서 먼저 정리해요</b> (v303) — 그 차량의 <b>기사 PIN·묶인 기기·동승 도우미 배정</b>을 서버에서 지운 뒤에 차량이 사라져요. 그래야 지운 차량의 기사가 그 PIN 으로 더는 로그인할 수 없어요\n12-1. 인터넷이 끊겼거나 서버가 응답하지 않으면 <b>삭제를 멈추고</b> 알려 드려요 — 차량은 그대로 남아 있으니 <b>잠시 뒤 다시</b> 지우시면 돼요 (이용 기간이 끝난 업체도 막혀요)\n12-2. <b>연결된 것이 있으면 먼저 해제해 달라고 알려 드려요</b> (v304) — ① 이 차량에 배정된 «회원» 이 있으면 「배정된 «회원» N명의 차량을 먼저 바꿔 주세요」 ② 동승 도우미가 있으면 「동승 도우미 ○○ 배정을 먼저 해제해 주세요」. 전에는 말없이 비웠는데, 어디를 고쳐야 하는지 보이도록 바꿨어요\n12-3. <b>지나간 기록은 막지 않아요</b> — «출결»·수납·급여·차계부·운행기록은 그대로 남고 삭제를 막지 않아요\n12-4. <b>요일별로만 이 차를 쓰는 분은 막지 않고</b>, 지울 때 그 <b>요일별 칸만 비워</b> 기본으로 돌려요 (v326) — 확인 창에 「요일별 설정 N곳도 함께 비워져요」라고 적혀 있어요\n13. 배정 목록에 <b>「📅 요일별」 띠</b>로 보이는 분은 그 차를 <b>그 요일에만</b> 타요 — 그 줄에는 해제 단추가 없어요 (요일별은 «회원» 수정 창에서만 고쳐요)'},
   /* v273 — 두 차량 칸. 학원·공공만 쓰는 기능이라 그 점을 먼저 적는다. */
@@ -9672,6 +9675,61 @@ function routeFixName(id){ var m = _mById(id); return m ? m.name : ''; }
    끝난 곳도 **제 자리**에 둔다(그래야 번호가 운행 중에 밀리지 않는다). */
 /* ★★ 91-H: 운행(start·eta)에 보내는 차례는 **늘** 채운다 — 정한 순서·최적화가 없으면 오늘 그 차의 카드 차례(오늘 뺀 곳·하원 안 타는 분 빼고 · 끝난 곳은 넣음) →
    서버 「남은 곳 0 → 운행 닫기」(90-W 덧붙임 2)가 늘 돈다. liveOrderIds 는 그대로(보호자 화면 번호 · 차례 기록 칸에 쓰는 「정한 차례」) */
+/* ══ ★★ 91-J(사장님 12-18 14:01 「권고대로」): 차량 「🛣 경로 차종」 — 티맵 경로를 차량에 맞게 ══
+   값 = `cars[].routeVeh = { k, w, h, load, total, len }`(k: van·t1·t25·t5 · 화물만 제원 다섯 · cm·kg) · 없으면 승용(기본 · 티맵 본문 종전 그대로) ·
+   서버 `lib/route-veh.js` 와 **같은 표**(이름·표준값·범위 — `tests/veh91j.mjs` 가 맞댄다) · 최적화·순서 셈은 화면이 `veh` 를 보내고 다시 받기는 서버가 운행을 열 때 담는다.
+   ★ 로그아웃 짝: 차량 자료 안 한 칸(업체 자료 · 동기화 그대로) · 기사 안내 닫음 = 기기 칸 `tkd_truckhint_off`(그날 · 기기 설정) · 전역은 표 상수뿐 */
+var ROUTE_VEH = {
+  van: { label: '승합(12~15인승)' },
+  t1:  { label: '1톤 화물',   truck: { w: 174, h: 197, load: 1000, total: 2885, len: 518 } },
+  t25: { label: '2.5톤 화물', truck: { w: 208, h: 235, load: 2500, total: 6000, len: 621 } },
+  t5:  { label: '5톤 화물',   truck: { w: 240, h: 287, load: 5000, total: 11500, len: 780 } }
+};
+var TRUCK_RANGE = { w: [100, 300], h: [100, 600], load: [500, 40000], total: [500, 40000], len: [200, 4000] };
+var TRUCK_FIELDS = [['w', '폭(cm)'], ['h', '높이(cm)'], ['load', '적재중량(kg)'], ['total', '총중량(kg)'], ['len', '길이(cm)']];
+function routeVehOf(carId){ try{ var c = (cars||[]).find(function(x){ return String(x.id)===String(carId); }); var v = c && c.routeVeh; return (v && ROUTE_VEH[v.k]) ? v : undefined; }catch(e){ return undefined; } }
+function routeVehNow(){ return routeVehOf(currentCarId); }
+function isTruckCar(carId){ var v = routeVehOf(carId); return !!(v && ROUTE_VEH[v.k].truck); }
+/* 차량 관리 — 고르기 바뀜(화물이면 표준값으로 채움 · 승용이면 칸 지움) · 제원 고침 */
+function setCarVeh(i, k){
+  var c = cars[i]; if(!c) return;
+  if(!k || !ROUTE_VEH[k]){ delete c.routeVeh; }
+  else { var d = ROUTE_VEH[k], o = { k: k }; if(d.truck) Object.keys(d.truck).forEach(function(f){ o[f] = d.truck[f]; }); c.routeVeh = o; }
+  renderAdminTab('cars');
+}
+function setCarVehDim(i, f, el){ var c = cars[i]; if(!c || !c.routeVeh) return; c.routeVeh[f] = numOf(el); }
+/* 저장 때 — 화물 제원이 티맵 허용 범위 밖이면 멈춤(어느 차·어느 칸) · 맞으면 빈 문자열 */
+function carVehBad(){
+  for(var i = 0; i < (cars||[]).length; i++){
+    var v = cars[i] && cars[i].routeVeh; if(!v || !ROUTE_VEH[v.k] || !ROUTE_VEH[v.k].truck) continue;
+    for(var j = 0; j < TRUCK_FIELDS.length; j++){ var f = TRUCK_FIELDS[j][0], r = TRUCK_RANGE[f], n = Number(v[f]);
+      if(!isFinite(n) || n < r[0] || n > r[1]) return { i: i, msg: '🛣 경로 차종 — ' + vs(cars[i].name) + ' ' + TRUCK_FIELDS[j][1] + ' 은(는) ' + fmtNum(r[0]) + '~' + fmtNum(r[1]) + ' 사이로 넣어 주세요 (T맵 허용 범위)' }; }
+  }
+  return null;
+}
+/* 차량 카드 한 칸 */
+function carVehHtml(car, i){
+  var v = car.routeVeh && ROUTE_VEH[car.routeVeh.k] ? car.routeVeh : null, k = v ? v.k : '';
+  var h = '<div style="margin-top:8px;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:12px;font-weight:700;color:#475467;">🛣 경로 차종</span>'
+    + '<select class="setting-input" style="flex:1;min-width:150px;" onchange="setCarVeh('+i+',this.value)">'
+    + '<option value=""'+(k?'':' selected')+'>승용 (기본)</option>'
+    + Object.keys(ROUTE_VEH).map(function(x){ return '<option value="'+x+'"'+(k===x?' selected':'')+'>'+ROUTE_VEH[x].label+'</option>'; }).join('')
+    + '</select></div>';
+  if(v && ROUTE_VEH[k].truck){
+    h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">'
+      + TRUCK_FIELDS.map(function(p){ return '<label style="flex:1;min-width:96px;display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:700;color:#667085;">'+p[1]+'<input class="setting-input" style="width:100%;" type="text" inputmode="numeric" title="'+p[1]+'" aria-label="'+p[1]+'" placeholder="'+p[1]+'" value="'+(v[p[0]]!=null?fmtNum(v[p[0]]):'')+'" oninput="fmtAmountInput(this);setCarVehDim('+i+',\''+p[0]+'\',this)"/></label>'; }).join('') + '</div>'
+      + '<div style="font-size:11px;color:#98A2B3;margin-top:4px;">폭·높이·적재·총중량·길이 — 대표 차종 표준값으로 채웠어요(고칠 수 있어요) · T맵이 이 제원으로 <b>화물차 길</b>을 찾아요 · 기사님 폰 T맵 앱도 차종을 화물차로 맞춰 주세요</div>';
+  } else h += '<div style="font-size:11px;color:#98A2B3;margin-top:4px;">최적화·도착 예정·위치 화면 도로 선을 이 차종 길로 찾아요 (「차종」 글 칸은 운행기록부용 — 따로예요)</div>';
+  return h + '</div>';
+}
+/* 화물 차 기사 — 「T맵 출발」 옆 작은 글(하루 한 번 · ✕ = 그날 · 기기 설정) · T맵 앱 쪽 설정은 코스로드가 바꿀 수 없다 */
+function truckHintSync(){
+  var el = document.getElementById('truck-hint'); if(!el) return;
+  var off = ''; try{ off = localStorage.getItem('tkd_truckhint_off') || ''; }catch(e){}
+  var on = currentMode === 'driver' && !(typeof isDemoMode === 'function' && isDemoMode()) && isTruckCar(driverLockedCarId() || currentCarId) && off !== todayStr();
+  el.style.display = on ? '' : 'none';
+}
+function truckHintClose(){ try{ localStorage.setItem('tkd_truckhint_off', todayStr()); }catch(e){} truckHintSync(); }
 function liveRunOrder(){
   var ids = liveOrderIds(); if(ids && ids.length) return ids;
   /* ★★ 91-I: 곳을 완료하면 optimizedOrder 가 비어(90-V) 카드 차례로 떨어졌다 → 서버는 「차례 바뀜」으로 보고 도로 선을 버렸고
@@ -9764,7 +9822,7 @@ async function routeFixOptimize(all, active, f){
   try{
     if(mids.length >= 2){
       var st = a || { lon: orgSettings.destLon, lat: orgSettings.destLat, name: orgSettings.destName+'(출발)' };
-      optData = await post({ action:'optimize', sx: st.lon, sy: st.lat, sname: a ? a.name : st.name,
+      optData = await post({ action:'optimize', veh: routeVehNow(), sx: st.lon, sy: st.lat, sname: a ? a.name : st.name,
         ex: endPt.lon, ey: endPt.lat, ename: endPt.name,
         vias: mids.map(function(s){ return { name:s.name, lat:s.lat, lon:s.lon }; }) });
       var ord = optData.order || [];
@@ -9780,7 +9838,7 @@ async function routeFixOptimize(all, active, f){
       etaPlanFromOptimize(optData, mids, endPt);            /* 업체에서 출발한 최적화라 그 시각이 곧 전 구간 */
     } else {
       var last = seq[seq.length-1], vias = seq.slice(0, -1);
-      var sd = await post({ action:'sequential', sx: orgSettings.destLon, sy: orgSettings.destLat, sname: orgSettings.destName+'(출발)',
+      var sd = await post({ action:'sequential', veh: routeVehNow(), sx: orgSettings.destLon, sy: orgSettings.destLat, sname: orgSettings.destName+'(출발)',
         ex: last.lon, ey: last.lat, ename: last.name, vias: vias.map(function(s){ return { name:s.name, lat:s.lat, lon:s.lon }; }) });
       etaPlanFromOptimize(sd, vias, last);
       routeGeoTake(sd, vias, last); routeLastSet(); try{ saveCarState(); }catch(e){}   /* ★ 90-L: 업체 출발 다중 경유지 선 */
@@ -10510,6 +10568,7 @@ function appHintSync(){
 function renderDrive(){
   try{ etaPlanRestore(); }catch(e){}   /* ★ 91-C: 다시 열면 오늘 계획 되살림 */
   cars=loadCars(); members=loadMembers(); courses=loadCourses();
+  try{ truckHintSync(); }catch(e){}   /* ★ 91-J: 화물 차 기사 — T맵 앱 차종 안내 한 줄 */
   try{ shareBtnSync(); }catch(e){}   /* ★ 82-A ①: 단계·요일·차량이 바뀔 때마다 아래 줄 이름·색을 다시 적는다 */
   try{ optBtnLabel(); if(_roEdit && _roEditSlot !== routeOrderSlot()) _roEdit = null; }catch(e){}   /* ★ 90-I */
   const content=document.getElementById('app-content');
@@ -10935,7 +10994,7 @@ async function optimizeRoute(){
     const res = await fetch('https://cosroad.vercel.app/api/rc-quick', {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({
-        action:'optimize',
+        action:'optimize', veh: routeVehNow(),
         sx: orgSettings.destLon, sy: orgSettings.destLat, sname: orgSettings.destName+'(출발)',
         ex: far.lon, ey: far.lat, ename: far.name,
         vias: mids.map(function(s){ return { name:s.name, lat:s.lat, lon:s.lon }; })
@@ -10976,7 +11035,7 @@ async function routeSeqEta(all, active){
     const far = active[active.length-1], mids = active.slice(0, -1);
     const res = await fetch('https://cosroad.vercel.app/api/rc-quick', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ action:'sequential',
+      body: JSON.stringify({ action:'sequential', veh: routeVehNow(),
         sx: orgSettings.destLon, sy: orgSettings.destLat, sname: orgSettings.destName+'(출발)',
         ex: far.lon, ey: far.lat, ename: far.name,
         vias: mids.map(function(s){ return { name:s.name, lat:s.lat, lon:s.lon }; }) })
@@ -23477,6 +23536,7 @@ function saveCarsAndMembers(){
     try{ currentCarTab=_np; renderAdminTab('cars'); setTimeout(function(){ var e=document.getElementById('car-phone-'+_np); if(e) e.focus(); }, 50); }catch(e){}
     return;
   }
+  var _vb = carVehBad(); if(_vb){ alert(_vb.msg); try{ currentCarTab=_vb.i; renderAdminTab('cars'); }catch(e){} return; }   /* ★ 91-J */
   flushDriverPay();          /* 시급·식대·공제·출퇴근거리를 driverPay 로 올린다 */
   cars.forEach(cleanRecStr);   /* ★ 81-A: 사람이 「저장」할 때만 — "undefined"·"null" 글자 칸은 빈 값으로 */
   saveCars(cars); saveMembers();
@@ -24312,6 +24372,7 @@ function renderCars(){
     +'<option value="insure4"'+(_cp.taxMode==='insure4'?' selected':'')+'>공제: 4대보험</option></select>';
   html+='</div>';
   html+='<div style="font-size:11px;color:#98A2B3;margin-top:4px;">출퇴근 거리(km/일)는 운행기록부의 「출·퇴근용(km)」에 매일 자동 반영됩니다</div>';
+  html+=carVehHtml(car, i);   /* ★ 91-J: 🛣 경로 차종 */
   /* ★ 86-B: 기사 기본 근무시간(driverPay · 비우면 종전) */
   html+='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;"><span style="font-size:12px;font-weight:700;color:#475467;">기본 근무</span>'
     +'<input class="setting-input" type="time" style="flex:1;min-width:110px;" value="'+escapeMasterHtml(_cp.baseIn)+'" onchange="setCarPay('+jsArg(car.id)+',\'baseIn\',this.value)"/>'

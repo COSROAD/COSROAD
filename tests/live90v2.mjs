@@ -249,7 +249,7 @@ console.log(NL + '════ ④ 90-P 자동 출발 알림 시점 — 다시 �
 
 console.log(NL + '════ ⑤ 받는 칸 그대로 — rc-quick 응답 · 규칙 0줄 · 앱·화면 한 줄');
 {
-  const RC = LF(fs.readFileSync(COS_ROOT + '/api/rc-quick.js', 'utf8'));
+  const RC = READ('api/rc-quick.js');   /* ★ 91-J: rc-quick 이 veh 를 넘기게 바뀌었다 — 이 약속은 그 회차(v397) 글로 잰다 */
   ck('★ rc-quick 응답에 dist 0(골라 담음 · 로드잡 받는 칸 그대로)', RC === gshow(BASE2, 'api/rc-quick.js') && /const \{ order, stops, endSec, geo \} = tmapParse/.test(RC) && !/\bdist\b/.test(RC.split('tmapParse(j')[1].slice(0, 2000)), true);
   ck('  규칙 0줄', LF(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8')) === gshow(BASE2, 'firestore.rules'), true);
   const APPW = LF(fs.readFileSync(COS_ROOT + '/index.html', 'utf8'));

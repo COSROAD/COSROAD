@@ -139,7 +139,7 @@ export default async function handler(req, res) {
       }
       /* ★ 90-O: 보내기·읽기는 `lib/tmap-route.js` 한 벌(상품 크기·startTime·본문·Point·도착 예정·LineString) — 응답 바이트 그대로 */
       const startTime = tmapStartTime(Date.now());
-      const { r, raw, j } = await tmapRouteFetch(TMAP, seq, { sx: sx, sy: sy, sname: sname, ex: ex, ey: ey, ename: ename, vias: vias }, startTime);
+      const { r, raw, j } = await tmapRouteFetch(TMAP, seq, { sx: sx, sy: sy, sname: sname, ex: ex, ey: ey, ename: ename, vias: vias, veh: req.body.veh }, startTime);   /* ★ 91-J: 차량 경로 차종(없으면 종전 본문 · 로드잡은 안 보냄) */
       if (!r.ok || j.error) {
         /* 거절 사유 전문을 서버 기록에 남긴다 — 지점 이름·좌표는 개인정보가 아님 */
         console.error('최적화 T맵 거절 (' + r.status + '):', raw.replace(/\s+/g, ' ').slice(0, 400));

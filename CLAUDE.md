@@ -476,6 +476,12 @@
       push `needFill`(rgeo 없거나 차례 다름 · rat 3분 · rfill 10분 · 하루 10번) · view 는 rgeo 가 있으면 그 차례로 자르고 벗어나도 자르지 않은 선(`routeCut(...loose)`) · 멈춤은 선 0 그대로 ·
       화면(정정 2): 77-G2 보라 점선·77-G 지나간 길 얇은 선 **그리기 0**(pathOk 째 지움) · 선 받기 전 「🛣 길을 불러오는 중이에요」(`#tk-roadnote` · live 일 때만) · 받은 실선 기억 `_tk.roadKeep`(비어 오면 그대로 · 끝이면 지움) ·
       옛 묶음 live90o·live90v2 는 그 회차 api·lib 로 돈다(`git archive`) · 묶음 `live91i.mjs`·`pw262/run91i.js`.
+    ★★ **91-J(v405 · 사장님 12-18 14:01): 차량 「🛣 경로 차종」 → 티맵 경로** — 표 한 벌 **`lib/route-veh.js`**(서버 `ROUTE_VEH`·`TRUCK_RANGE`·`vehClean`·`vehBody`) = 앱 `index.html ROUTE_VEH`·`TRUCK_RANGE`(묶음이 맞댐) ·
+      값 `cars[].routeVeh = {k, w, h, load, total, len}`(k: van·t1·t25·t5 · 없으면 승용 기본) · 화물 = searchOption 17 + truckType 1 + 제원 다섯(cm·kg · T맵 범위 밖이면 저장 막음 · 서버는 표준값) ·
+      ★ **값이 없으면 티맵 본문이 종전 바이트 그대로**(searchOption '0' · carType '4' — rc-quick 은 로드잡 공용) · `tmapRouteFetch` 는 `q.veh` 로 받는다(`...vehBody(q.veh)`) ·
+      화면은 최적화·순서 셈 네 자리에 `veh: routeVehNow()`(없으면 JSON 에서 빠짐) · 위치 서버는 운행을 열 때 `RR.carVeh`(data/cars 읽기 1)로 `run.veh` 에 담아 다시 받기·채우기가 같은 값(push 읽기 0) ·
+      기사 사본(차 한 칸)에 `routeVeh`(없으면 칸 0) · 화물 차 기사 「T맵 출발」 위 「🚚 T맵 앱 설정 → 차종을 화물차로 맞춰 주세요」(`#truck-hint` · ✕ = 기기 칸 `tkd_truckhint_off` 그날) ·
+      「차종」 글 칸(운행기록부 `model`)은 그대로 · 규칙 0줄 · 묶음 `veh91j.mjs`·`pw262/run91j.js`.
   - ★★ **90-Z(v399 · 사장님 12-15 23:11·23:14): 기사 위치 동의는 「로그인 때 한 번」 · 한 페이지 모달** — 근무 시작 때 회사가 서면·구두로 미리 알린다 →
     로그인 직후 `liveConsentLogin`(위치 켜진 업체 · 기사·도우미 · 첫 동기화 전이면 2초씩 열 번) → `consent get` → **none 일 때만** 모달 `live-consent-modal`(제목·업체·차량 · 본문 = `LIVE_CONSENT_MSG` 줄 그대로 · 약관 전문은 모달 안 iframe 펼침 · 앱이면 「위치·알림 허용」 미리 한 줄 ·
       [동의하고 시작] [나중에] · 뒤로 = 나중에) → 같은 서버 길 `consent grant`(새 칸 0) → `livePermsAsk`(앱 다리 `askLivePerms` = 시스템 권한 창만 · 웹 `getCurrentPosition` 1회 · 값 버림 · 올리기 0) → 그다음 90-W 이어 가기 ·
@@ -1462,7 +1468,7 @@ C. **오류 수정**: 오류 원문(로그·스크린샷) 확보가 먼저다. �
   **새 회차 묶음도 거기에** 넣고 돌림판(`tests/runall275.sh`
   ·`tests/rulestest/runall41.sh`·`tests/pw262/runall41.sh`)에 **적는다.**
   · **돌지 않는 묶음은 통과도 실패도 아니다** — 회귀를 돌릴 때 **돌림판 끝줄의 「돈 묶음 수」를
-    먼저 본다**(기대: 스텁 **153** · 에뮬레이터 **36** · 크롬 **120**). 통과율부터 보지 말 것.
+    먼저 본다**(기대: 스텁 **154** · 에뮬레이터 **36** · 크롬 **121**). 통과율부터 보지 말 것.
   · **묶음이 아닌 것은 돌림판에 적지 않는다** — 공용 헬퍼(`env246`·`detect`·`qa252`·`drvenv`·`thisref`
     ·`sendenv`·`otpenv`·`env261`) · 측정 도구(`pw262/run262.js`) · 씨앗 자료.
     통과 문구를 내지 않는 것은 묶음이 아니다(41에서 「문제 1건」으로 잡혔다).

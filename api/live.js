@@ -160,6 +160,8 @@ async function doStart(A, req, res, b, now) {
   };
   /* ★ 90-J: 순서 id 목록 — 있을 때만 칸을 만든다(없으면 문서 꼴 종전 그대로) */
   const ord = LV.cleanOrder(b.order); if (ord.length) run.order = ord;
+  /* ★★ 91-J: 차량 「경로 차종」 — 운행을 열 때 한 번 읽어 담는다(다시 받기·채우기가 같은 값 · 없으면 칸 0 = 종전 본문) */
+  { const veh = await RR.carVeh(A, org, carId); if (veh) run.veh = veh; }
   /* ★ 90-O: 길 벗어남 판단용 선(그 칸 남은 구간 · 차량 기록 한 번 읽기) — 출발 알림 때 다시 받기는 앱이 reroute 로 부른다 */
   if (ord.length) { const sd = await RR.seedLine(A, org, carId, leg, ord, now); if (sd.rline) { run.rline = sd.rline; run.rkey = sd.rkey; } }
   await A.db.collection(LV.COL_CAR).doc(LV.carDocId(org, carId)).set(run);
