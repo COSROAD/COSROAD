@@ -172,7 +172,7 @@ async function doStart(A, req, res, b, now) {
 
 /* ★★ 91-O 보정: 구간 끝 문서 — 좌표·도로 선·도착 거리 0 · 다시 열 재료(열쇠 해시·차례·도착 예정·90-P 칸·차종·연 사람·취득경로)만 남긴다 */
 function legEndDoc(c, now) {
-  const keep = ['org', 'carId', 'runId', 'leg', 'day', 'keyHash', 'by', 'source', 'startedAt', 'legAt', 'expiresAt', 'order', 'veh', 'adep', 'asent', 'eta', 'reta'];
+  const keep = ['org', 'carId', 'runId', 'leg', 'day', 'keyHash', 'by', 'source', 'startedAt', 'legAt', 'expiresAt', 'order', 'veh', 'adep', 'asent', 'eta', 'reta', 'etaAt', 'retaAt'];   /* ★ 91-P: 예정을 셈한 때도 — 받는 분 「(○○분 전 예정)」 */
   const o = {}; keep.forEach((k) => { if (c[k] !== undefined) o[k] = c[k]; });
   if (!o.eta || typeof o.eta !== 'object') o.eta = {};
   return Object.assign(o, { lat: null, lon: null, acc: null, at: 0, ended: true, endedAt: now, endWhy: 'leg' });
@@ -243,7 +243,7 @@ async function doPush(A, res, b, now) {
     if (trig) { nx.rat = now; nx.roff = 0; }
     /* ★★ 90-P: 학원·공공 — 차례 나머지 곳 도착 예정 5분 전이면 자동 출발 알림(보낸 곳은 asent 에 먼저 적어 두 번 안 보냄) */
     /* ★★ 91-L: 도착 예정 = 지금 + T맵 남은 구간 시간(다시 받은 길 위 차 위치 · 같은 쓰기 · 읽기·티맵 0) — 기사·관리자·받는 분·90-P 가 이 값 하나 */
-    { const re = RR.runEtaNow(r.c, Number(b.lat), Number(b.lon), now); if (re) nx.reta = re; }
+    { const re = RR.runEtaNow(r.c, Number(b.lat), Number(b.lon), now); if (re) { nx.reta = re; nx.retaAt = now; } }   /* ★ 91-P: 셈한 때 */
     const due = autoDue(r.c.adep, r.c.asent, r.c.eta, now, nx.reta);   /* ★ 90-V2 · ★ 91-L: 방금 셈한 값으로 */
     if (due.length) nx.asent = (Array.isArray(r.c.asent) ? r.c.asent : []).concat(due);
     tx.set(ref, nx);
@@ -485,7 +485,7 @@ async function doEta(A, res, b, now) {
   const out = await A.db.runTransaction(async (tx) => {
     const r = checkRun(await tx.get(ref), b.key, now);
     if (!r.c) return r;
-    const upd = { eta: eta };
+    const upd = { eta: eta, etaAt: now };   /* ★ 91-P: 앱 예정을 받은 때 */
     if (Array.isArray(b.order)) upd.order = ord;
     /* ★ 90-V2: 옛 차례로 잰 예정·거리는 버린다 · ★★ 91-I: 다시 받은 길(rgeo)과 비교용 선은 **새 선을 받을 때까지 둔다**(지우면 화면이 점선으로 돌아간다) —
        새 칸 선이 있으면 그 선으로 · 없으면 앞 선 그대로 · 새 길은 다음 push 가 받는다(needFill) */

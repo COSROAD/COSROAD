@@ -459,7 +459,9 @@ function renderTrack(j, offline){
     mid = '<div class="tk-big">위치 보기가 끝났어요</div><div class="tk-small">오늘 운행 안내는 여기까지예요.</div>';
   } else if(j.state === 'shareoff'){
     /* ★★ 91-O 보정: 그 구간 위치 공유(30분)가 끝났는데 이 곳은 아직 — 지도 대신 한 줄 + 마지막 도착 예정 · 다음 완료로 다시 켜지면 저절로 돌아온다(계속 묻는다) */
-    mid = '<div class="tk-big tk-shareoff">📍 위치 공유가 끝났어요'+(j.eta ? ' · 도착 예정 <b>'+esc(j.eta)+'</b>' : '')+'</div>'
+    /* ★ 91-P: 예정을 셈한 지 5분이 넘으면 「(○○분 전 예정)」 — 15초마다 다시 그리므로 저절로 늘어난다 · 셈한 때를 모르면(옛 운행) 꼬리 0 */
+    const agoM = (j.eta && Number(j.etaAt) > 0) ? Math.floor((Date.now() - Number(j.etaAt)) / 60000) : 0;
+    mid = '<div class="tk-big tk-shareoff">📍 위치 공유가 끝났어요'+(j.eta ? ' · 도착 예정 <b>'+esc(j.eta)+'</b>'+(agoM >= 5 ? ' <span class="tk-ago">('+agoM+'분 전 예정)</span>' : '') : '')+'</div>'
         + '<div class="tk-small">기사님이 앞 곳을 마치면 위치가 다시 보여요.</div>';
   } else if(j.state === 'paused'){
     /* ★ 77-G2(위치정보법 제24조② 일시 중지): 기사가 잠시 멈췄다 — 위치 0 · 다시 켜지면 저절로 보인다 */

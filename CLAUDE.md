@@ -509,6 +509,12 @@
       · 안드로이드: 제 타이머로 끝나면 stop 에 `why:'time'`(APK 다시 빌드 필요 · 옛 APK 는 서버의 「끝 시각 뒤 why 없음」 판정이 받침).
       · 글: 위치 약관 3조 2항 · 처리방침 9-1 · `LIVE_CONSENT_MSG` 보유 줄 · 안드로이드 공개 창 · `LEGAL_NOTICES` · 문답 둘 → `node lib/build-helper-kb.js`.
       · 묶음: 스텁 `live91o.mjs` · 크롬 `pw262/run91o.js`(받는 분 「공유 끝」 업종 넷) · `pw262/day91m.js` 넓힘(30분 띠·구간 끝·shareoff·완료 되살림·끄기·지금 기준 셈 · 대조 `COS_DAY_REF=f0ddd67`).
+    ★★ **91-P(v410 · 사장님 12-21 20:33 「권고대로」): 91-O 보정 마무리** — 위치 약관·처리방침·원문 사본 **공고 2026-12-21 · 시행 2026-12-28** · 공고 띠 `LEGAL_NOTICES` = **`loc1228`**(until 12-28 · 「12월 24일 시행분을 고쳐」 한 줄 · 앱·홈 바이트 같음 · 12-24 띠는 이것으로 바꿈 · 이용약관 01-16 그대로).
+      ★ 올리는 날이 밀리면 하루씩 미룰 자리: `location-terms.html` 부칙·맨 아래 · `privacy.html` 맨 아래 · `tests/fixtures/location77g3.md` 부칙 · `LEGAL_NOTICES` loc1228 제목·until(앱·홈) · `tests/live91p.mjs` ③.
+      · 「지금 기준」 셈 값을 차량 기록에 — `carState/{차량}.etaCalc["코스|요일|구간"] = {day, at, eta:{아이디:HH:MM}}`(규칙 0줄 · 차량 기록 한 벌 아홉 자리에 departChain 과 나란히 · 기기 칸 `tkd_eta_calc_<업체>` 오늘 것만 · logout 지움) ·
+        `etaCalcNow` 성공 뒤 `etaCalcPut(base)` · `etaRecalc` 차례 = 서버 값(공유 중) → 셈 기록(이 폰 계획이 더 새것이 아니면) → 계획 · 꼬리 한 벌 `_etaCalcAt` 「(HH:MM 셈)」 · `renderDrive` 가 계획 없어도 셈 기록이면 다시 셈(관리자·다른 기기).
+      · 받는 분 공유 끝 — 운행 문서 `retaAt`(push 다시 셈·다시 받기)·`etaAt`(앱 예정 받은 때) · `legEndDoc` 이 남김 · shareoff 응답 `etaAt`(ms · 모르면 0) → 화면 5분 넘으면 「(N분 전 예정)」(`.tk-ago` · 15초마다 다시 그려 저절로 늘어남).
+      · 묶음: 스텁 `live91p.mjs` · 크롬 `run91o.js` ④ · `day91m.js` 「91-P 셈 공유」(기사 차량 문서 → 관리자 mergeCarState 길 · 대조 `COS_DAY_REF=11cff7c`).
   - ★★ **90-Z(v399 · 사장님 12-15 23:11·23:14): 기사 위치 동의는 「로그인 때 한 번」 · 한 페이지 모달** — 근무 시작 때 회사가 서면·구두로 미리 알린다 →
     로그인 직후 `liveConsentLogin`(위치 켜진 업체 · 기사·도우미 · 첫 동기화 전이면 2초씩 열 번) → `consent get` → **none 일 때만** 모달 `live-consent-modal`(제목·업체·차량 · 본문 = `LIVE_CONSENT_MSG` 줄 그대로 · 약관 전문은 모달 안 iframe 펼침 · 앱이면 「위치·알림 허용」 미리 한 줄 ·
       [동의하고 시작] [나중에] · 뒤로 = 나중에) → 같은 서버 길 `consent grant`(새 칸 0) → `livePermsAsk`(앱 다리 `askLivePerms` = 시스템 권한 창만 · 웹 `getCurrentPosition` 1회 · 값 버림 · 올리기 0) → 그다음 90-W 이어 가기 ·
@@ -1495,7 +1501,7 @@ C. **오류 수정**: 오류 원문(로그·스크린샷) 확보가 먼저다. �
   **새 회차 묶음도 거기에** 넣고 돌림판(`tests/runall275.sh`
   ·`tests/rulestest/runall41.sh`·`tests/pw262/runall41.sh`)에 **적는다.**
   · **돌지 않는 묶음은 통과도 실패도 아니다** — 회귀를 돌릴 때 **돌림판 끝줄의 「돈 묶음 수」를
-    먼저 본다**(기대: 스텁 **158** · 에뮬레이터 **36** · 크롬 **124**). 통과율부터 보지 말 것.
+    먼저 본다**(기대: 스텁 **159** · 에뮬레이터 **36** · 크롬 **124**). 통과율부터 보지 말 것.
   · **묶음이 아닌 것은 돌림판에 적지 않는다** — 공용 헬퍼(`env246`·`detect`·`qa252`·`drvenv`·`thisref`
     ·`sendenv`·`otpenv`·`env261`) · 측정 도구(`pw262/run262.js`) · 씨앗 자료.
     통과 문구를 내지 않는 것은 묶음이 아니다(41에서 「문제 1건」으로 잡혔다).

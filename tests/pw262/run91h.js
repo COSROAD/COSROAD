@@ -51,7 +51,7 @@ async function app(b, iso, opt) {
   for (const w of [360, 390, 1280]) {
     const { ctx, p } = await home(b, w, '2026-12-17T16:00:00+09:00');
     const r = await band(p);
-    say(r.vis && /위치기반서비스 이용약관 (?:2026년 12월 24일|____년 __월 __일) 시행 · 이용약관 2027년 1월 16일 시행/.test(r.head) && r.over <= 0 && !p.__errs.length, '★ ' + w + ' 12-17 — 띠 둘(위치·이용약관) · 넘침 0', r.head);
+    say(r.vis && /위치기반서비스 이용약관 (?:2026년 12월 24일|____년 __월 __일|2026년 12월 28일) 시행 · 이용약관 2027년 1월 16일 시행/.test(r.head) && r.over <= 0 && !p.__errs.length, '★ ' + w + ' 12-17 — 띠 둘(위치·이용약관) · 넘침 0', r.head);
     if (SHOT) await p.screenshot({ path: SHOT + '/h_home_' + w + '.png', clip: { x: 0, y: 0, width: w, height: 260 } });
     if (w === 390) {
       await p.click('#legal-band-more');
@@ -65,8 +65,8 @@ async function app(b, iso, opt) {
     await ctx.close();
   }
   {
-    const { ctx, p } = await home(b, 390, '2026-12-24T09:00:00+09:00'); const r = await band(p);
-    say(r.vis && !/위치기반서비스/.test(r.head) && /이용약관/.test(r.head), '★ 12-24 — 위치 공고 내림 · 이용약관만', r.head); await ctx.close();
+    const { ctx, p } = await home(b, 390, '2026-12-28T09:00:00+09:00'); const r = await band(p);
+    say(r.vis && !/위치기반서비스/.test(r.head) && /이용약관/.test(r.head), '★ 12-28(91-P 시행일) — 위치 공고 내림 · 이용약관만', r.head); await ctx.close();
   }
   {
     const { ctx, p } = await home(b, 390, '2027-01-16T09:00:00+09:00'); const r = await band(p);
@@ -76,7 +76,7 @@ async function app(b, iso, opt) {
   {
     const { ctx, p } = await app(b, '2026-12-17T16:00:00+09:00');
     const r = await p.evaluate(() => ({ adm: legalNoticeLine('admin'), drv: legalNoticeLine('driver') }));
-    say(/위치기반서비스 이용약관 (?:2026년 12월 24일|____년 __월 __일) 시행 · 이용약관 2027년 1월 16일 시행/.test(r.adm) && /위치기반서비스 이용약관/.test(r.drv) && !/이용약관 2027/.test(r.drv.replace(/<[^>]+>/g, '')), '★ 관리자 둘 · 기사는 위치만', r.drv.replace(/<[^>]+>/g, ''));
+    say(/위치기반서비스 이용약관 (?:2026년 12월 24일|____년 __월 __일|2026년 12월 28일) 시행 · 이용약관 2027년 1월 16일 시행/.test(r.adm) && /위치기반서비스 이용약관/.test(r.drv) && !/이용약관 2027/.test(r.drv.replace(/<[^>]+>/g, '')), '★ 관리자 둘 · 기사는 위치만', r.drv.replace(/<[^>]+>/g, ''));
     await p.evaluate(() => { renderDrive(); });
     const line = await p.evaluate(() => !!document.getElementById('legal-line'));
     say(line, '  기사 운행 화면 맨 위에 한 줄', '');
@@ -91,9 +91,9 @@ async function app(b, iso, opt) {
     await ctx.close();
   }
   {
-    const { ctx, p } = await app(b, '2026-12-24T09:00:00+09:00');
+    const { ctx, p } = await app(b, '2026-12-28T09:00:00+09:00');
     const r = await p.evaluate(() => ({ adm: legalNoticeLine('admin'), drv: legalNoticeLine('driver') }));
-    say(r.drv === '' && /이용약관/.test(r.adm), '★ 12-24 — 기사 0 · 관리자 이용약관만', ''); await ctx.close();
+    say(r.drv === '' && /이용약관/.test(r.adm), '★ 12-28(91-P 시행일) — 기사 0 · 관리자 이용약관만', ''); await ctx.close();
   }
   console.log('════ ③ 이용약관 부칙');
   {

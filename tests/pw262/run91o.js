@@ -2,6 +2,7 @@
    ① 업종 넷 × 390·360 — 「📍 위치 공유가 끝났어요 · 도착 예정 HH:MM」 · 「기사님이 앞 곳을 마치면…」 · 차 0 · 전화 단추 · 넘침 0 · 오류 0
    ② 계속 묻는다(멈추지 않음) → 다음 구간이 열려 live 가 오면 같은 화면이 차를 다시 보인다
    ③ 도착 예정 칸이 비면 「· 도착 예정」 줄 0(빈 칸·undefined 0)
+   ④ 91-P(v410): 예정을 셈한 때(etaAt)가 5분 넘게 지나면 「(N분 전 예정)」 · 5분 안이면 꼬리 0 · 계속 묻는 동안 저절로 붙음
    ★ 바깥 요청 전부 차단 · 가짜 api/live · 가짜 카카오 SDK · 진짜 카카오·티맵·실서버 0 · 캡처는 COS_SHOT 이 있으면 */
 const COS_ROOT = require('path').resolve(__dirname, '../..');
 const { chromium } = require('playwright');
@@ -90,6 +91,30 @@ const probe = (p) => p.evaluate(() => {
       const p = await openTrack(b, port, 360, () => OFF('logistics', ''));
       const r = await probe(p);
       say(r.big === '📍 위치 공유가 끝났어요' && !/undefined|null|NaN/.test(r.body) && r.over <= 0 && !p.__errs.length, '  도착 예정 없음 → 「· 도착 예정」 줄 0 · 빈 칸 0', r.big);
+      await p.__ctx.close();
+    }
+    console.log('════ ④ 91-P — 예정을 셈한 지 5분이 넘으면 「(N분 전 예정)」 · 업종 넷 × 390·360');
+    for (const biz of Object.keys(BW)) for (const w of [390, 360]) {
+      const p = await openTrack(b, port, w, () => Object.assign(OFF(biz, '08:40'), { etaAt: Date.now() - 12 * 60000 }));
+      const r = await probe(p);
+      say(/^📍 위치 공유가 끝났어요 · 도착 예정 08:40 \(1[23]분 전 예정\)$/.test(r.big) && r.over <= 0 && !p.__errs.length,
+        (w === 390 ? '★ ' : '  ') + w + ' ' + biz + ' — 12분 전 셈 → 꼬리 · 넘침 0 · 오류 0', JSON.stringify({ big: r.big, over: r.over }));
+      if (SHOT && w === 390) await p.screenshot({ path: path.join(SHOT, biz + '_91p_shareoff_ago.png') });
+      await p.__ctx.close();
+    }
+    {
+      const p = await openTrack(b, port, 360, () => Object.assign(OFF('academy', '08:40'), { etaAt: Date.now() - 3 * 60000 }));
+      const r = await probe(p);
+      say(r.big === '📍 위치 공유가 끝났어요 · 도착 예정 08:40', '  3분 전 셈(5분 안) → 꼬리 0', r.big);
+      await p.__ctx.close();
+    }
+    {
+      let at = Date.now() - 4 * 60000;
+      const p = await openTrack(b, port, 390, () => Object.assign(OFF('logistics', '08:40'), { etaAt: at }));
+      const r0 = await probe(p);
+      await p.clock.runFor(2 * 60000); await p.waitForTimeout(120);
+      const r1 = await probe(p);
+      say(!/분 전 예정/.test(r0.big) && /\((5|6)분 전 예정\)/.test(r1.big), '  계속 묻는 동안 시간이 지나면 꼬리가 저절로 붙는다(4분 → 6분)', r0.big + ' → ' + r1.big);
       await p.__ctx.close();
     }
   } finally { await b.close(); srv.close(); }

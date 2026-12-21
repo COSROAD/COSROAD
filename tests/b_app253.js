@@ -230,7 +230,9 @@ const blockedUp = (R) => !!R.byId['testorg-blocked'] ||
       /* ★ v395(91-C): 도착 예정 계획 기기 칸을 지운다(로그아웃 짝) */
       "try{localStorage.removeItem(etaPlanKey());}catch(e){}",
       /* ★ v403(91-H): 「나중에」 날짜 기기 칸을 지운다(로그아웃 짝) */
-      "try{localStorage.removeItem('cos_lcm_later_'+getFbOrgId());}catch(e){}"
+      "try{localStorage.removeItem('cos_lcm_later_'+getFbOrgId());}catch(e){}",
+      /* ★ v410(91-P): 지금 기준 셈 기기 칸을 지운다(로그아웃 짝) */
+      "try{localStorage.removeItem(etaCalcKey());}catch(e){}"
     ];
     const strip43 = (s) => ADDED43.reduce((a, x) => a.split(x).join(''), s);
     ck('기존 logout() 이 그대로인가 (기사·도우미 조각만 다름)',
@@ -238,8 +240,8 @@ const blockedUp = (R) => !!R.byId['testorg-blocked'] ||
         === norm(logoutOf(OLD)).replace(STRIP, ''), true);
     /* ★ v284(58)에서 **다섯째 조각**(저장 줄 비우기)이 더해졌다 — 숫자도 같이 올린다.
        (이 칸은 「민 조각이 정말 거기 있나」를 보는 자리다 — 목록만 늘리고 두면 헛돈다.) */
-    ck('   43-B·43-C·58 이 더한 조각 아홉이 다 있나(리스너 둘·도우미 표시 둘·저장 줄·읽기전용·새로받기·관리자리스너·91-C 도착 예정 칸·91-H 나중에 칸)',
-      ADDED43.filter((x) => norm(logoutOf(NEW)).indexOf(x) >= 0).length, 10);
+    ck('   43-B·43-C·58 이 더한 조각 아홉이 다 있나(리스너 둘·도우미 표시 둘·저장 줄·읽기전용·새로받기·관리자리스너·91-C 도착 예정 칸·91-H 나중에 칸·91-P 셈 칸)',
+      ADDED43.filter((x) => norm(logoutOf(NEW)).indexOf(x) >= 0).length, 11);
     /* ★ v324(78-D): `_orgCodeExpired=false;` 가 **`_orgCodeErr` 바로 뒤에** 들어갔다 —
        이 칸이 지킬 것은 「업체 번호 관련 전역을 **다 비우는가**」이므로 새 칸을 함께 센다. */
     ck('   v255 는 _drvInfo* 와 업체번호를 비운다 (v324: _orgCodeExpired 까지)',

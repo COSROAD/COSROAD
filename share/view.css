@@ -106,6 +106,7 @@
   .tk-car-mini{display:inline-block;width:18px;height:18px;vertical-align:-4px;}
   @media (prefers-reduced-motion: reduce){.tk-car-i{transition:none;}}
   .tk-paused{color:#B54708;}
+  .tk-ago{font-size:.8rem;font-weight:600;color:#667085;white-space:nowrap;}   /* ★ 91-P: 공유 끝 「(○○분 전 예정)」 */
   @media (prefers-color-scheme: dark){
     body[data-kind="track"]{background:#101828;color:#F2F4F7;}
     body[data-kind="track"] .doc, body[data-kind="track"] .msg{background:#1D2939;color:#F2F4F7;}

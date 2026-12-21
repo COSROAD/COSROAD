@@ -1,5 +1,7 @@
 /* tests/ 로 옮김(코스로드53) — 저장소 루트는 이 줄로 찾는다(절대경로 금지). */
 import { fileURLToPath as _cosF, pathToFileURL } from 'url';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
 import { dirname as _cosD, resolve as _cosR } from 'path';
 const COS_ROOT = _cosR(_cosD(_cosF(import.meta.url)), '..').replace(/\\/g, '/');
 /* 코스로드91-N(v408) — 작은 보완 묶음 + 완료 되돌리기 (스텁 · 실서버 0 · 실제 티맵 0 · 발송 0)
@@ -17,7 +19,7 @@ const ck = (label, got, want) => { const ok = String(got) === String(want); if (
 const NL = String.fromCharCode(10);
 const LF = (x) => String(x).split(String.fromCharCode(13) + NL).join(NL);
 const U = (p) => pathToFileURL(COS_ROOT + '/' + p).href;
-const APP = LF(fs.readFileSync(COS_ROOT + '/index.html', 'utf8'));
+const APP = LF(require('child_process').execSync('git -C ' + COS_ROOT + ' show f0ddd67:index.html', { encoding: 'utf8', maxBuffer: 64 << 20 }));   /* ★ 회차 기록 — 이 회차 커밋(f0ddd67)의 앱 글(뒤 회차가 같은 줄을 고쳐도 안 깨진다) */
 const BASE = 'e4bdadc';
 
 const FB = globalThis.__FB = { db: null, auth: null };

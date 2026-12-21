@@ -1,5 +1,7 @@
 /* tests/ 로 옮김(코스로드53) — 저장소 루트는 이 줄로 찾는다(절대경로 금지). */
 import { fileURLToPath as _cosF, pathToFileURL } from 'url';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
 import { dirname as _cosD, resolve as _cosR } from 'path';
 const COS_ROOT = _cosR(_cosD(_cosF(import.meta.url)), '..').replace(/\\/g, '/');
 /* 코스로드91-O 보정(v409) — 위치 공유 = 구간마다 30분 · 완료 때 다시 30분 · 끝나면 받는 분 「공유 끝 · 도착 예정」 (스텁 · 실서버 0 · 실제 티맵 0 · 발송 0)
@@ -20,7 +22,7 @@ const ck = (label, got, want) => { const ok = String(got) === String(want); if (
 const NL = String.fromCharCode(10);
 const LF = (x) => String(x).split(String.fromCharCode(13) + NL).join(NL);
 const U = (root, p) => pathToFileURL(root + '/' + p).href;
-const APP = LF(fs.readFileSync(COS_ROOT + '/index.html', 'utf8'));
+const APP = LF(require('child_process').execSync('git -C ' + COS_ROOT + ' show 11cff7c:index.html', { encoding: 'utf8', maxBuffer: 64 << 20 }));   /* ★ 회차 기록 — 이 회차 커밋(11cff7c)의 앱 글(뒤 회차가 같은 줄을 고쳐도 안 깨진다) */
 const BASE = 'f0ddd67';
 
 const FB = globalThis.__FB = { db: null, auth: null };
@@ -237,7 +239,7 @@ console.log('\n════ ⑥ 글 · 규칙');
   ck('★ 옛 글(「첫 거래처 출발부터 마지막 거래처 완료」) 0곳', left.join(',') || '0', '0');
   const n30 = files.filter((f) => /그 구간 30분/.test(fs.readFileSync(COS_ROOT + '/' + f, 'utf8')));
   ck('  새 글(「그 구간 30분」) — 여섯 곳 모두', n30.length, 6);
-  const LT = fs.readFileSync(COS_ROOT + '/location-terms.html', 'utf8');
+  const LT = require('child_process').execSync('git -C ' + COS_ROOT + ' show 11cff7c:location-terms.html', { encoding: 'utf8' });   /* ★ 회차 기록 — 91-P 가 날짜를 넣었다 */
   ck('  약관 부칙·맨 아래 시행일 칸 비움(사장님 판단)', /이 약관은 ____년 __월 __일부터 시행합니다/.test(LT) && /공고일: ____년 __월 __일 \/ 시행일: ____년 __월 __일/.test(LT), true);
   ck('  firestore.rules — f0ddd67 와 0줄 다름', cp.execSync('git -C ' + COS_ROOT + ' diff ' + BASE + ' -- firestore.rules').toString().length, 0);
 }

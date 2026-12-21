@@ -253,6 +253,16 @@ const hm = (ms) => { const d = new Date(ms + 9 * 3600e3); return String(d.getUTC
     const c4 = await cards(D.p);
     if (process.env.COS_DAY_SHOT) { await D.p.evaluate(() => { const h = document.getElementById('live-head'); if (h) h.scrollIntoView({ block: 'start' }); }); await D.p.screenshot({ path: require('path').join(process.env.COS_DAY_SHOT, biz + '_91o_calc.png') }); }   /* 보고문 그림(선택) */
     say(biz, '공유 없을 때 셈', '1분 다시 셈 뒤에도 「셈」 그대로(「계획」으로 안 되돌림)', c4.length === 1 && /셈\)/.test(c4[0]), c4.join(' | '));
+    /* ★★ 91-P: 그 셈 값을 차량 기록으로 → 관리자 화면도 같은 값·같은 꼬리 — 기사 폰이 서버로 보내는 차량 문서(driverCarStateLocal) 그대로를
+       관리자 페이지의 진짜 합치기 길(mergeCarState → csAtSetLocal = 리스너가 하는 일)에 넣는다 */
+    const docD = await D.p.evaluate(() => driverCarStateLocal('car1'));
+    say(biz, '91-P 셈 공유', '기사 차량 문서에 etaCalc 한 칸(그날 · 셈 시각 · 곳별 HH:MM)', !!(docD.etaCalc && Object.keys(docD.etaCalc).length === 1 && Object.values(docD.etaCalc)[0].at > 0), JSON.stringify(docD.etaCalc || null).slice(0, 120));
+    await A.p.evaluate((doc) => { csAtSetLocal(mergeCarState({ car1: doc }, {})); renderDrive(); }, docD); await A.p.waitForTimeout(80);
+    const ca5 = await cards(A.p);
+    say(biz, '91-P 셈 공유', '관리자 카드 = 기사와 같은 값·같은 꼬리 「(HH:MM 셈)」', ca5.length >= 1 && ca5.indexOf(c4[0]) >= 0, 'D:' + c4.join(' | ') + ' / A:' + ca5.join(' | '));
+    const tagA = await A.p.evaluate(() => { const e = document.querySelector('.eta-plan'); return e ? e.textContent : ''; });
+    say(biz, '91-P 셈 공유', '관리자 순서 목록 꼬리도 「셈」', /^\(\d\d:\d\d 셈\)$/.test(tagA), tagA);
+    if (process.env.COS_DAY_SHOT) { await A.p.screenshot({ path: require('path').join(process.env.COS_DAY_SHOT, biz + '_91p_admin_calc.png') }); }   /* 보고문 그림(선택) */
     say(biz, '하루', '페이지 오류 0', !D.p.__errs.length && !A.p.__errs.length, D.p.__errs.concat(A.p.__errs).join('|'));
     await D.ctx.close(); await A.ctx.close();
   }

@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 409;
+const APP_VERSION = 410;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -1297,6 +1297,16 @@ function splitCarState(){
       var a = ensure(cid); if(a){ a.departChain = a.departChain||{}; a.departChain[String(k).slice(i+1)] = v; }
     });
   }catch(e){}
+  /* ★ 91-P: 공유 없을 때 「지금 기준」 셈 결과(그날 그 칸)도 같은 꼴로 — 관리자 화면이 같은 값을 본다 */
+  try{
+    var _ec = loadEtaCalc();
+    Object.keys(_ec||{}).forEach(function(k){
+      var i = String(k).indexOf('|'); var v = _ec[k]; if(i < 1 || !(v && typeof v==='object' && v.eta && typeof v.eta==='object' && !Array.isArray(v.eta))) return;
+      var cid = String(k).slice(0, i);
+      if(!(cars||[]).some(function(c){ return String(c.id)===cid; })) return;
+      var a = ensure(cid); if(a){ a.etaCalc = a.etaCalc||{}; a.etaCalc[String(k).slice(i+1)] = v; }
+    });
+  }catch(e){}
   /* 출퇴근 — `carId_날짜` 는 그 차량 문서의 `att[날짜]` · `st…` 는 직원 몫으로 */
   try{
     var at = loadDriverAtt();
@@ -1314,7 +1324,7 @@ function splitCarState(){
 /* 차량 문서들 + 직원 근태를 **합쳐** 로컬 다섯 키에 넣는다 (관리자용).
    화면이 보는 모양은 지금과 **똑같다** — 그래서 관리자 화면 코드가 안 바뀐다. */
 function mergeCarState(byCar, staffAtt){
-  var ride={}, carlog={records:[],plans:{}}, dv={}, dp={}, att={}, dva={}, dpa={}, ro={}, rf={}, rl={}, dc={};
+  var ride={}, carlog={records:[],plans:{}}, dv={}, dp={}, att={}, dva={}, dpa={}, ro={}, rf={}, rl={}, dc={}, ec={};
   Object.keys(byCar||{}).forEach(function(cid){
     var s = byCar[cid] || {};
     Object.keys(s.ride||{}).forEach(function(id){ var r=(ride[id]=ride[id]||{}); r.on = s.ride[id].on; if(s.ride[id].offDay) r.offDay = s.ride[id].offDay; });
@@ -1330,9 +1340,10 @@ function mergeCarState(byCar, staffAtt){
     Object.keys(s.routeFix||{}).forEach(function(k){ var v=s.routeFix[k]; if(v && typeof v==='object' && !Array.isArray(v)) rf[String(cid)+'|'+k]=v; });   /* ★ 90-J */
     Object.keys(s.routeLast||{}).forEach(function(k){ var v=s.routeLast[k]; if(v && typeof v==='object' && Array.isArray(v.ids)) rl[String(cid)+'|'+k]=v; });   /* ★ 90-K */
     Object.keys(s.departChain||{}).forEach(function(k){ var v=s.departChain[k]; if(v && typeof v==='object' && Array.isArray(v.ord)) dc[String(cid)+'|'+k]=v; });   /* ★ 90-M */
+    Object.keys(s.etaCalc||{}).forEach(function(k){ var v=s.etaCalc[k]; if(v && typeof v==='object' && v.eta && typeof v.eta==='object' && !Array.isArray(v.eta)) ec[String(cid)+'|'+k]=v; });   /* ★ 91-P */
   });
   Object.keys(staffAtt||{}).forEach(function(k){ att[k]=staffAtt[k]; });
-  return { rideState: ride, carlog: carlog, deliveryDone: dv, dropoffDone: dp, driverAtt: att, deliveryAt: dva, dropoffAt: dpa, routeOrder: ro, routeFix: rf, routeLast: rl, departChain: dc };
+  return { rideState: ride, carlog: carlog, deliveryDone: dv, dropoffDone: dp, driverAtt: att, deliveryAt: dva, dropoffAt: dpa, routeOrder: ro, routeFix: rf, routeLast: rl, departChain: dc, etaCalc: ec };
 }
 /* 합친 출퇴근을 옛 모양(`{carId_날짜:…}`)으로 — 급여·근태 화면이 쓰던 그 모양 그대로.
    ★ 이것이 있어서 buildPayrollData·근태 네 화면이 **한 줄도 안 바뀐다**(v272 carPay 와 같은 방법). */
@@ -1442,6 +1453,7 @@ function carStatePatch(base, now, withAtt){
     routeFix:   _csMapDiff(base.routeFix,   now.routeFix),     /* ★ 90-J: 같은 칸 단위 */
     routeLast:  _csMapDiff(base.routeLast,  now.routeLast),    /* ★ 90-K: 같은 칸 단위 */
     departChain: _csMapDiff(base.departChain, now.departChain), /* ★ 90-M: 같은 칸 단위 */
+    etaCalc:    _csMapDiff(base.etaCalc,    now.etaCalc),      /* ★ 91-P: 같은 칸 단위 */
     plans:     _csMapDiff((base.carlog||{}).plans, (now.carlog||{}).plans),
     recs:      _csRecDiff((base.carlog||{}).records, (now.carlog||{}).records)
   };
@@ -1451,7 +1463,7 @@ function carStatePatch(base, now, withAtt){
 function carStatePatchEmpty(p){
   if(!p) return true;
   var n = 0;
-  ['ride','rideOff','delivDone','dropDone','delivAt','dropAt','plans','routeOrder','routeFix','routeLast','departChain'].forEach(function(k){
+  ['ride','rideOff','delivDone','dropDone','delivAt','dropAt','plans','routeOrder','routeFix','routeLast','departChain','etaCalc'].forEach(function(k){
     n += Object.keys((p[k]||{}).set||{}).length + ((p[k]||{}).del||[]).length;
   });
   n += ((p.recs||{}).put||[]).length + ((p.recs||{}).drop||[]).length;
@@ -1473,6 +1485,7 @@ function carStateApply(srv, p){
   if(p.routeFix && (Object.keys(p.routeFix.set||{}).length || (p.routeFix.del||[]).length)) out.routeFix = _csMapApply(out.routeFix || {}, p.routeFix);   /* ★ 90-J */
   if(p.routeLast && (Object.keys(p.routeLast.set||{}).length || (p.routeLast.del||[]).length)) out.routeLast = _csMapApply(out.routeLast || {}, p.routeLast);   /* ★ 90-K */
   if(p.departChain && (Object.keys(p.departChain.set||{}).length || (p.departChain.del||[]).length)) out.departChain = _csMapApply(out.departChain || {}, p.departChain);   /* ★ 90-M */
+  if(p.etaCalc && (Object.keys(p.etaCalc.set||{}).length || (p.etaCalc.del||[]).length)) out.etaCalc = _csMapApply(out.etaCalc || {}, p.etaCalc);   /* ★ 91-P */
   out.carlog.plans   = _csMapApply(out.carlog.plans, p.plans);
   out.carlog.records = _csRecApply(out.carlog.records, p.recs);
   if(p.att) out.att = _csAttApply(out.att, p.att);
@@ -2430,6 +2443,7 @@ function driverCarStateLocal(cid){
   try{ var _rf = loadRouteFix(); Object.keys(_rf||{}).forEach(function(k){ var v=_rf[k]; if(String(k).indexOf(cid+'|')===0 && v && typeof v==='object' && !Array.isArray(v)){ mine.routeFix = mine.routeFix||{}; mine.routeFix[String(k).slice(cid.length+1)] = v; } }); }catch(e){}   /* ★ 90-J */
   try{ var _rl = loadRouteLast(); Object.keys(_rl||{}).forEach(function(k){ var v=_rl[k]; if(String(k).indexOf(cid+'|')===0 && v && typeof v==='object' && Array.isArray(v.ids)){ mine.routeLast = mine.routeLast||{}; mine.routeLast[String(k).slice(cid.length+1)] = v; } }); }catch(e){}   /* ★ 90-K */
   try{ var _dc = loadDepartChain(); Object.keys(_dc||{}).forEach(function(k){ var v=_dc[k]; if(String(k).indexOf(cid+'|')===0 && v && typeof v==='object' && Array.isArray(v.ord)){ mine.departChain = mine.departChain||{}; mine.departChain[String(k).slice(cid.length+1)] = v; } }); }catch(e){}   /* ★ 90-M */
+  try{ var _ec = loadEtaCalc(); Object.keys(_ec||{}).forEach(function(k){ var v=_ec[k]; if(String(k).indexOf(cid+'|')===0 && v && typeof v==='object' && v.eta && typeof v.eta==='object' && !Array.isArray(v.eta)){ mine.etaCalc = mine.etaCalc||{}; mine.etaCalc[String(k).slice(cid.length+1)] = v; } }); }catch(e){}   /* ★ 91-P */
   return mine;
 }
 /* 서버에서 받은 값 R 에 **아직 안 올린 내 변경**(기준본 B → 지금 로컬 L)을 얹는다.
@@ -2539,6 +2553,7 @@ function _addsOnlyCs(srvCs, p){
     routeFix:   _addsOnlyMap(s.routeFix,   p.routeFix   || {set:{},del:[]}),
     routeLast:  _addsOnlyMap(s.routeLast,  p.routeLast  || {set:{},del:[]}),
     departChain: _addsOnlyMap(s.departChain, p.departChain || {set:{},del:[]}),
+    etaCalc: _addsOnlyMap(s.etaCalc, p.etaCalc || {set:{},del:[]}),
     plans:     _addsOnlyMap((s.carlog||{}).plans, p.plans),
     recs:      _addsOnlyRec((s.carlog||{}).records, p.recs)
   };
@@ -6667,7 +6682,7 @@ function pwrMailPath(){
     .catch(function(e){ pwrMsg('err', e.code==='auth/user-not-found' ? '가입되지 않은 이메일이에요.' : ('보내지 못했어요: '+e.message)); });
 }
 
-function logout(){currentMode='';try{ localStorage.removeItem(etaPlanKey()); }catch(e){}   /* ★ 91-C: 도착 예정 계획 칸 */try{ localStorage.removeItem('cos_lcm_later_'+getFbOrgId()); }catch(e){}   /* ★ 91-H: 「나중에」 날짜 */
+function logout(){currentMode='';try{ localStorage.removeItem(etaPlanKey()); }catch(e){}   /* ★ 91-C: 도착 예정 계획 칸 */try{ localStorage.removeItem(etaCalcKey()); }catch(e){}   /* ★ 91-P: 지금 기준 셈 칸 */try{ localStorage.removeItem('cos_lcm_later_'+getFbOrgId()); }catch(e){}   /* ★ 91-H: 「나중에」 날짜 */
 
   /* 43-B: 붙여 둔 리스너를 **뗀다** — 안 떼면 다음 사람(관리자) 화면에서 깨어나
      도우미 갈래가 돌고(배정 바뀜으로 보여) 폰의 명단을 비운다. 두 겹 중 한 겹이다. */
@@ -8246,7 +8261,7 @@ var HELP_QA=[
   {role:'all', keys:['최적화','코스','경로','순서','순서정하기','경유지','순서빼기','오늘빼기','다시넣기'], t:'코스 최적화',
    a:'1. 운행 화면 → 「🔀 최적화」\n2. T맵 실시간 교통을 반영해 최적 순서로 정렬돼요\n3. <b>위치(좌표)가 없는 지점</b>은 카드에 <b>「⚠ 위치 확인 필요」</b>로 보여요 (v326) — 그분은 최적화·T맵 안내에서 <b>빠지고</b> 「위치가 없는 N명은 빼고 계산해요」라고 알려 드려요\n4. 그 지점은 «회원» 수정 → 주소 「📍 검색」으로 위치를 잡아 주세요. <b>기관 좌표로 대신 넣지 않아요</b> — 엉뚱한 곳으로 안내되면 더 위험하니까요\n5. 요일별 장소를 쓰는 분은 <b>그 요일 장소의 위치</b>를 봐요 (고른 요일 기준)\n6. <b>순서를 직접 정할 수도 있어요</b> (90-I) — 순서 목록 머리의 「✏ 순서 정하기」 → 줄마다 ▲▼ 로 옮기고 「저장」 · 관리자·기사·동승 도우미 모두 같은 단추예요 · <b>오늘 안 갈 곳은 줄 끝 「⏸ 빼기」</b>, 아래 「⏸ 오늘 뺀 곳」에서 <b>「↩ 넣기」</b>(남은 곳 맨 끝으로 · ▲▼ 로 옮김) — 카드의 오늘 빼기·「↩ 다시 넣기」와 같은 값이고, 「저장」해야 반영 · 「취소」면 그대로 · 오늘만(내일 저절로 돌아옴) · 앞·끝 고정에서도 같아요 (91-K)\n7. 저장하면 「📌 직접 정한 순서」가 붙고 카드·T맵 길안내도 그 순서를 따라요 · 차량·코스·요일·픽업/하차마다 따로 저장되고 <b>지울 때까지 그대로</b>예요 (날이 바뀌어도)\n8. 정한 순서가 있으면 아래 단추가 「🔀 도착 예정 셈」으로 바뀌어요 — 순서는 그대로 두고 T맵으로 도착 예정만 셈해요\n9. 그날 빠진 곳은 건너뛰고, 새로 생긴 곳은 끝에 붙어요 · 다시 자동으로 하려면 「↺ 자동 순서로」\n10. <b>맨 앞·맨 끝만 고정할 수도 있어요</b> (90-J) — 「✏ 순서 정하기」 위 고르기에서 「앞·끝만 고정」 → 줄마다 [맨 앞] [맨 끝] 을 눌러 고르고 「저장」 · 「🔀 최적화」가 맨 앞 → (나머지 자동) → 맨 끝 순서로 정해요\n11. 고정과 직접 순서는 함께 쓰지 않아요 — 하나를 저장하면 다른 하나는 지워져요 · 그날 고정한 곳이 빠졌거나 끝났으면 그 고정만 건너뛰어요\n12. 정한 순서·고정이 있으면 «학부모» 위치 화면의 번호도 그 차례를 따라요'},
   {role:'all', keys:['티맵','tmap','5곳','출발','내비'], t:'T맵 5곳씩 이어가기',
-   a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n3-3. 운행 카드는 <b>셋으로</b> 나뉘어요 — 남은 곳(번호 1부터 · 위 순서 목록과 같은 차례) · <b>✅ 완료 n곳</b>(접힘 · 누르면 펼침 · 완료 시각) · <b>⏸ 오늘 뺀 곳 n곳</b>(토글 끔·결석 · 접힘 · 완료 단추 없이 「↩ 다시 넣기」만 · 91-B) — 차량 칸 머리에 「남은 · 완료 · 뺀」 수가 보여요 (91-A)\n3-4. 크롬·카톡 등 <b>브라우저로 쓰는 기사님</b>께는 운행 화면 위에 「📲 코스로드 앱을 쓰면 T맵을 열어도 위치 공유가 계속돼요」 띠가 하루 한 번 떠요(✕ 로 닫으면 그날은 안 떠요 · 앱 설치는 관리자에게 문의 · 91-B) · 도착 예정은 <b>위치 공유 중이면 T맵 길 위 지금 위치에서 「지금 + 남은 시간」</b>으로 15초마다 바뀌고(받는 분 화면·관리자 화면과 같은 값 · 막히면 그만큼 늦어져요), 위치 공유가 없으면 <b>「(계획)」</b>으로 보여요 · 운행 중 「🔀 도착 예정 셈」은 지금 위치에서 길을 다시 받아요 (91-L) · <b>위치 공유가 꺼져 있을 때</b>(출발 알림 뒤·완료 1곳 이상) 「🔀 도착 예정 셈」·「🔀 최적화」는 <b>폰의 지금 위치를 한 번</b> 받아 지금 차례 그대로 「지금 + 남은 시간」을 셈해요 — 꼬리에 「(14:05 셈)」처럼 셈한 시각이 붙어요(위치를 못 받으면 마지막으로 끝낸 곳 기준 · 차량당 하루 10번 · 91-O 보정) · 학원·공공 <b>등원</b>은 위 「도착」(학원·기관 도착)도 T맵 길로 「지금 + 남은 시간」이에요 (91-N)\n3-5. <b>완료를 잘못 눌렀으면 5분 안에 되돌릴 수 있어요</b> — 완료 직후 「✅ 완료 n곳」 위에 「✅ ○○ 하차 완료 HH:MM [↩ 완료 취소(5분)]」 줄이 보여요 · 누르면 「완료 알림·다음 곳 출발 알림은 이미 나갔어요. 완료만 되돌립니다.」 확인 뒤 그곳이 다시 남은 곳으로 와요(순서 그대로 · «학부모» 위치 화면도 다시 보여요) · <b>이미 나간 알림은 되돌리지 않고</b>, 다시 완료해도 알림을 또 보내지 않아요 · 완료 시각에서 5분이 지나면 단추가 사라져요 (픽업완료·하차완료·납품완료·배송완료 · 91-N)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
+   a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n3-3. 운행 카드는 <b>셋으로</b> 나뉘어요 — 남은 곳(번호 1부터 · 위 순서 목록과 같은 차례) · <b>✅ 완료 n곳</b>(접힘 · 누르면 펼침 · 완료 시각) · <b>⏸ 오늘 뺀 곳 n곳</b>(토글 끔·결석 · 접힘 · 완료 단추 없이 「↩ 다시 넣기」만 · 91-B) — 차량 칸 머리에 「남은 · 완료 · 뺀」 수가 보여요 (91-A)\n3-4. 크롬·카톡 등 <b>브라우저로 쓰는 기사님</b>께는 운행 화면 위에 「📲 코스로드 앱을 쓰면 T맵을 열어도 위치 공유가 계속돼요」 띠가 하루 한 번 떠요(✕ 로 닫으면 그날은 안 떠요 · 앱 설치는 관리자에게 문의 · 91-B) · 도착 예정은 <b>위치 공유 중이면 T맵 길 위 지금 위치에서 「지금 + 남은 시간」</b>으로 15초마다 바뀌고(받는 분 화면·관리자 화면과 같은 값 · 막히면 그만큼 늦어져요), 위치 공유가 없으면 <b>「(계획)」</b>으로 보여요 · 운행 중 「🔀 도착 예정 셈」은 지금 위치에서 길을 다시 받아요 (91-L) · <b>위치 공유가 꺼져 있을 때</b>(출발 알림 뒤·완료 1곳 이상) 「🔀 도착 예정 셈」·「🔀 최적화」는 <b>폰의 지금 위치를 한 번</b> 받아 「지금 + 남은 시간」을 셈해요(직접 정한 순서면 그 차례 그대로 · 아니면 남은 곳을 그 자리에서 다시 최적화) — 꼬리에 「(14:05 셈)」처럼 셈한 시각이 붙고 <b>관리자 화면에도 같은 값</b>으로 보여요(위치를 못 받으면 마지막으로 끝낸 곳 기준 · 차량당 하루 10번 · 91-O 보정 · 91-P) · 학원·공공 <b>등원</b>은 위 「도착」(학원·기관 도착)도 T맵 길로 「지금 + 남은 시간」이에요 (91-N)\n3-5. <b>완료를 잘못 눌렀으면 5분 안에 되돌릴 수 있어요</b> — 완료 직후 「✅ 완료 n곳」 위에 「✅ ○○ 하차 완료 HH:MM [↩ 완료 취소(5분)]」 줄이 보여요 · 누르면 「완료 알림·다음 곳 출발 알림은 이미 나갔어요. 완료만 되돌립니다.」 확인 뒤 그곳이 다시 남은 곳으로 와요(순서 그대로 · «학부모» 위치 화면도 다시 보여요) · <b>이미 나간 알림은 되돌리지 않고</b>, 다시 완료해도 알림을 또 보내지 않아요 · 완료 시각에서 5분이 지나면 단추가 사라져요 (픽업완료·하차완료·납품완료·배송완료 · 91-N)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
   {role:'all', keys:['공유','위치공유','카톡공유','출발알림','픽업출발','귀가출발','납품출발','배송출발'], t:'출발 알림 보내기 (옛 「📍 공유」)',
    a:'1. 운행 화면 아래 줄 맨 왼쪽 단추 — 이름이 <b>업종·단계에 따라</b> 달라요: 픽업 「🚐 픽업 출발 알림」 · 하원 「🏠 귀가 출발 알림」 · 물류 「📦 납품 출발 알림」 · 택배 「🚚 배송 출발 알림」 (폰이 좁으면 「알림」이 빠져요). 누르면 지금은 <b>「🚐 운행 안내」</b> 창이 열려요 (실시간 위치가 켜지면 그 이름의 「… 보내기」 창이 되고, 단추가 <b>카톡 노란색</b>으로 바뀌어요 — 노란색은 누르면 카톡이 실제로 나갈 때만이에요)\n1-1. <b>학원·공공 하원 단계의 「🏠 귀가 출발 알림」은 지금부터 열려요</b> (85-A) — 카톡 노란색이고, 창 안 「📩 귀가 출발 알림 보내기 (○명)」를 누르면 그날 <b>차량을 타는 «회원»</b> «학부모»께 귀가 알림톡이 <b>첫 곳부터 차례로</b> 가요 — 누를 때 첫 곳, 나머지는 <b>그 곳 도착 5분 전에 자동으로</b>(위치가 켜져 있고 도착 예정이 있을 때 · 아니면 「🏠 하차완료」를 누를 때마다 다음 곳 · 90-P · 위치 링크는 실시간 위치가 켜지면 붙어요)\n2. 차량·요일·반·출발 시각·도착 예정이 보이고, 오늘 그 차 «회원» 수가 함께 나와요\n3. <b>«회원» 이름·주소는 «학부모»에게 보이지 않아요</b> — 전에는 오늘 타는 아이 <b>전원의 이름과 집 주소</b>가 글에 들어가 있었어요 (받는 분이 남의 집 주소를 보게 돼서 없앴어요)\n4. 전에 있던 「📋 복사」·「📱 문자 보내기」는 없앴어요 — 문자는 <b>첫 «학부모» 한 명에게만</b> 그 목록을 보내는 것이어서요\n5. 창 안의 <b>「📩 … 출발 알림 보내기」</b>는 <b>실시간 위치가 켜지면</b> 열려요 — 그때는 「○명에게 보낼까요?」를 확인하면 오늘 차례의 <b>첫 곳</b>에 먼저 가고(결과 창 끝에 <b>「오늘 받은 곳: ○·○」</b> 한 줄 · 91-B), 나머지는 <b>완료를 누를 때마다 다음 곳</b>에 차례로 가요(같은 장소 여럿이면 함께 · 건너뛴 곳은 건너뜀 · 단추를 누른 날만) — <b>학원·공공</b>은 나머지 곳이 <b>도착 5분 전에 자동으로</b> 가요(도착 예정이 없으면 완료 때 · 90-P) · <b>한 분에게 하루 한 번만</b> 가요 (받는 번호·횟수는 서버가 정해요 · 90-M)\n5-0. 운행 중에 <b>순서를 다시 정하고</b> 단추를 다시 누르면 <b>새 순서의 첫 곳</b>에 가요 — 그 곳이 이미 받았으면 <b>아무에게도 새로 안 보내고</b> 「○○에 이미 출발 알림이 갔어요」가 떠요(다음 곳은 완료 때 · 학원·공공은 도착 5분 전 자동) · 토글로 <b>오늘 뺀 곳</b>에는 출발 알림이 안 가요 (91-A)\n5-1. 위치가 켜진 뒤 보내면 「보냄 · 이미 받음 · 번호 없음 · 실패」 수가 떠요 — <b>이미 받음</b>은 오늘 벌써 보낸 분이에요(하원 단계라면 하원 PIN 귀가 알림을 받은 분도 포함)\n5-2. 실시간 위치는 <b>업체별로 차례로</b> 켜요 (77-G) — 아직 안 켜진 업체에는 <b>픽업·납품·배송 출발</b> 단추가 <b>없어요</b> — 하원 「🏠 귀가 출발 알림」(1-1)·하원 PIN 귀가 알림(차량 안 타는 분)·출석 알림·하차 알림은 그대로 나가요\n5-3. 켜진 업체에서 보내면 «학부모» 화면에 <b>지도·🚐·그날 노선 선·들르는 곳 번호(N곳 중 K번째 · 앞에 M곳)</b>가 보여요 — 다른 집은 <b>번호만</b>(이름·주소 0)이에요 · 도로 선은 <b>출발 알림을 누를 때 차 위치에서 남은 곳까지</b> 다시 받고, 차가 그 길에서 300m 넘게 벗어나면 저절로 다시 받아요(차량당 하루 10번까지 · 90-O)\n6. 「🗺 네이버지도」·「🗺 T맵으로 경로 확인」은 그대로예요 — <b>기사님 길찾기</b>용이에요 (아래 「T맵 출발 →」는 경유지까지 넣어 띄우는 다른 단추예요)\n7. 실시간 위치는 업체별로 차례로 켜요 (77-G) — 켜지면 <b>기사·동승 도우미 폰</b>의 위치만 올라가고, «학부모»에게 위치가 갈 때마다 기사 운행 화면 위에 <b>「«학부모» ○건에 위치 제공 · 최근 시각·누구·목적」</b>이 떠요(법에 따른 알림). 관리자 화면에서 운행해도 위치는 올리지 않아요(관리자 기기가 차에 없을 수 있어서요)'},
   {role:'admin', keys:['명세서','거래명세','명세서수정'], biz:['logistics'], t:'거래명세서 작성',
@@ -8309,7 +8324,7 @@ var HELP_QA=[
   {role:'driver', keys:['출근','퇴근','출퇴근','계기판','근태','출근단추','퇴근단추','둘러보기출퇴근','날씨'], t:'출근·퇴근 기록하기',
    a:'1. 운행 화면 맨 위의 「🌅 출근」·「🌆 퇴근」 단추를 쓰세요 (PIN 을 다시 넣지 않아요 — 기사 화면에는 PIN 판이 아예 없어요)\n2. 로그인과 출근은 따로예요 — 로그인만 해 두면 출근으로 세지 않아요. 일을 시작할 때 「출근」을 눌러 주세요\n3. 시각은 서버가 한국시간으로 찍어요 — 폰 시계를 바꿔도 기록은 바뀌지 않아요\n4. 눌러서 기록되면 단추에 시각이 함께 보여요 (출근 08:30 ✓). 하루에 출근 한 번, 퇴근 한 번이에요\n5. 출근·퇴근 바로 뒤에 「계기판 km」 칸이 떠요 (선택 — 안 넣어도 출퇴근 기록은 그대로 남아요). 칸은 「저장」을 누를 때까지 그대로 있어요 — 화면이 새로 그려져도 넣던 숫자가 남아요. 비운 채 「저장」을 누르면 닫혀요\n6. 출근 때 넣은 값이 운행기록부의 「주행 전」으로 실측 기록돼요 (안 넣으면 전날 마지막 값을 자동으로 써요)\n7. 퇴근 때 넣은 값은 「주행 후」가 돼요\n8. 「지금은 들어갈 수 없어요」가 뜨면 업체 이용 기간이 끝났거나 내 PIN 이 지워진 거예요 — 관리자에게 말씀해 주세요\n9. 출근 전(·퇴근 뒤) 화면 맨 위에 오늘 날씨 카드가 떠요(업체 주소 기준) — 출근하면 사라지고, ✕ 로 닫으면 그날은 다시 안 떠요'},
   {role:'driver', keys:['잠시멈춤','위치멈춤','위치끄기','멈춤','동의철회','위치철회','위치동의','위치공유중','알림줄','이어갈까','30분','다시켜기','공유끝'], t:'위치 공유 잠시 멈춤 · 동의 철회',
-   a:'0. 위치가 켜진 업체에서는 <b>처음 로그인할 때 위치 공유 동의 창이 한 번</b> 떠요 — 「동의하고 시작」을 누르면 이어서 폰이 위치·알림 허용을 물어요. 「나중에」를 누르면 운행 화면 맨 위 「📍 위치 공유 동의 안 함 — 동의하기」로 언제든 할 수 있어요\n1. 실시간 위치가 켜진 업체에서는 운행 화면 맨 위에 <b>「📍 위치 공유 중」</b> 한 줄이 떠요(단추 아님) — 안드로이드 앱은 알림줄에 「📍 위치 공유 중 — 코스로드」가 떠 있어요\n2. <b>잠시 멈추려면</b> 머리줄 <b>⚙</b> → 「⏸ 위치 잠시 멈춤」(앱은 알림줄의 「잠시 멈춤」도 돼요) — 멈춘 동안은 위치를 모으지도 보내지도 않고, «학부모» 화면에는 「잠시 위치를 볼 수 없어요」가 보여요\n3. 다시 켜려면 ⚙ → 「▶ 위치 다시 켜기」(앱은 알림줄 「다시 켜기」)\n4. <b>동의를 거두려면</b> ⚙ → 「위치 동의 철회」 — 지금 운행 중이면 위치 공유가 바로 끝나고, 앞으로 출발 알림은 위치 없이 가요. 철회한 뒤에는 출발 알림 때 <b>동의 창을 다시 띄우지 않아요</b> — 다시 켜려면 ⚙ 「위치 공유에 다시 동의」(기록은 서버에 남아요)\n5. 위치 공유는 <b>구간마다 30분</b>이에요 — 「출발 알림」을 보낼 때 30분 켜지고, <b>한 곳을 완료할 때마다(남은 곳이 있으면) 다시 30분</b> 켜져요(다음 곳 출발 알림이 가는 그때 · 91-O 보정) · 마지막 지점을 마치거나 퇴근·「끄기」·자정이면 그때 끝나요 · 받는 분 화면은 그 곳 완료 때 닫혀요 — 차고지로 돌아가는 길은 보이지 않아요\n5-0. 30분이 지나 꺼지면 운행 화면 맨 위에 「📍 위치 공유가 끝났어요(30분) — 다음 완료 때 다시 켜져요 · [지금 다시 켜기]」가 떠요 — 누르면 지금부터 30분 다시 켜져요(출발 알림은 다시 안 가요) · 받는 분 화면에는 「📍 위치 공유가 끝났어요 · 도착 예정 HH:MM」이 보이고, 다시 켜지면 같은 링크에 위치가 다시 보여요\n5-1. 운행 중에 앱을 닫았다가 다시 열거나 새로고침해도 <b>묻지 않고 그대로 이어 가요</b>(같은 링크 · 동의 다시 0) — 운행 화면 맨 위 「📍 위치 공유 이어 가는 중 · 끄기」\n5-2. 기사(기기)가 바뀌면 다음 운행 때 위치 동의를 다시 받아요\n6. 도로 경로·도착 예정을 계산하려고 운행 중 이 차의 위치를 <b>티맵모빌리티(주) 길찾기</b>에 보내요 — 계산에만 쓰고, 코스로드는 그 경로만 운행 동안 둬요(처음 로그인할 때 동의한 내용이에요 · 90-O)\n7. 위치정보 관리책임자: 문준식 · 010-3660-3911\n8. 약관 전문: 홈페이지 맨 아래 「위치기반서비스 이용약관」(cosroad.com/location-terms.html · 90-Q)'},
+   a:'0. 위치가 켜진 업체에서는 <b>처음 로그인할 때 위치 공유 동의 창이 한 번</b> 떠요 — 「동의하고 시작」을 누르면 이어서 폰이 위치·알림 허용을 물어요. 「나중에」를 누르면 운행 화면 맨 위 「📍 위치 공유 동의 안 함 — 동의하기」로 언제든 할 수 있어요\n1. 실시간 위치가 켜진 업체에서는 운행 화면 맨 위에 <b>「📍 위치 공유 중」</b> 한 줄이 떠요(단추 아님) — 안드로이드 앱은 알림줄에 「📍 위치 공유 중 — 코스로드」가 떠 있어요\n2. <b>잠시 멈추려면</b> 머리줄 <b>⚙</b> → 「⏸ 위치 잠시 멈춤」(앱은 알림줄의 「잠시 멈춤」도 돼요) — 멈춘 동안은 위치를 모으지도 보내지도 않고, «학부모» 화면에는 「잠시 위치를 볼 수 없어요」가 보여요\n3. 다시 켜려면 ⚙ → 「▶ 위치 다시 켜기」(앱은 알림줄 「다시 켜기」)\n4. <b>동의를 거두려면</b> ⚙ → 「위치 동의 철회」 — 지금 운행 중이면 위치 공유가 바로 끝나고, 앞으로 출발 알림은 위치 없이 가요. 철회한 뒤에는 출발 알림 때 <b>동의 창을 다시 띄우지 않아요</b> — 다시 켜려면 ⚙ 「위치 공유에 다시 동의」(기록은 서버에 남아요)\n5. 위치 공유는 <b>구간마다 30분</b>이에요 — 「출발 알림」을 보낼 때 30분 켜지고, <b>한 곳을 완료할 때마다(남은 곳이 있으면) 다시 30분</b> 켜져요(다음 곳 출발 알림이 가는 그때 · 91-O 보정) · 마지막 지점을 마치거나 퇴근·「끄기」·자정이면 그때 끝나요 · 받는 분 화면은 그 곳 완료 때 닫혀요 — 차고지로 돌아가는 길은 보이지 않아요\n5-0. 30분이 지나 꺼지면 운행 화면 맨 위에 「📍 위치 공유가 끝났어요(30분) — 다음 완료 때 다시 켜져요 · [지금 다시 켜기]」가 떠요 — 누르면 지금부터 30분 다시 켜져요(출발 알림은 다시 안 가요) · 받는 분 화면에는 「📍 위치 공유가 끝났어요 · 도착 예정 HH:MM」이 보이고(예정을 셈한 지 5분이 넘으면 「(12분 전 예정)」처럼 붙어요 · 91-P), 다시 켜지면 같은 링크에 위치가 다시 보여요\n5-1. 운행 중에 앱을 닫았다가 다시 열거나 새로고침해도 <b>묻지 않고 그대로 이어 가요</b>(같은 링크 · 동의 다시 0) — 운행 화면 맨 위 「📍 위치 공유 이어 가는 중 · 끄기」\n5-2. 기사(기기)가 바뀌면 다음 운행 때 위치 동의를 다시 받아요\n6. 도로 경로·도착 예정을 계산하려고 운행 중 이 차의 위치를 <b>티맵모빌리티(주) 길찾기</b>에 보내요 — 계산에만 쓰고, 코스로드는 그 경로만 운행 동안 둬요(처음 로그인할 때 동의한 내용이에요 · 90-O)\n7. 위치정보 관리책임자: 문준식 · 010-3660-3911\n8. 약관 전문: 홈페이지 맨 아래 「위치기반서비스 이용약관」(cosroad.com/location-terms.html · 90-Q)'},
   {role:'driver', keys:['기사로그인','업체번호','내pin','pin','로그인','기기','번호','비밀번호','탭','운전자'], t:'기사 로그인 (업체 번호 + PIN)',
    a:'1. 첫 화면에서 <b>「🚐 기사 로그인」</b> 탭을 고르세요 (옆은 관리자용이에요)\n2. 관리자에게 받은 <b>업체 번호 6자리</b>와 <b>내 PIN 4자리</b>를 넣고 「🚐 기사로 시작」\n3. 업체 번호는 같은 업체 기사가 모두 같고, PIN 은 사람마다 달라요. 기사는 비밀번호가 없어요\n4. 번호·PIN 을 모르면 관리자에게 물어보세요 — 기사는 스스로 가입하지 않아요. PIN 을 잊었어도 관리자가 바로 다시 정해 줘요\n5. 「로그인 상태 유지」를 켜 두면 다음부터 바로 들어가요\n6. 처음 로그인한 <b>기기·브라우저</b>에 묶여요 (v322) — <b>크롬·엣지·삼성인터넷은 서로 다른 브라우저로 셉니다</b> (같은 폰이어도 다른 브라우저로 열면 막혀요). 기기나 브라우저를 바꿨으면 관리자에게 「📱 기기 풀기」를 요청한 뒤 다시 로그인하세요\n6-1. <b>「이 브라우저가 기기 정보를 저장하지 못해…」</b> 가 뜨면 <b>시크릿(비공개) 창</b>이거나 사이트 데이터(쿠키)가 막힌 거예요 — <b>일반 창</b>에서 열고 쿠키 저장을 허용해 주세요 (v322)\n6-2. <b>카카오톡·네이버 같은 앱 안에서 링크를 열었다면</b> 로그인 화면 위 <b>「크롬으로 열기」</b>를 눌러 크롬에서 로그인하세요 — 앱 안 화면에서 로그인하면 그 화면에 묶여 나중에 크롬으로 못 들어가요 (아이폰에서 단추가 없으면 ⋯ → 『Safari로 열기』) (90-S)\n6-3. <b>한 브라우저에서 두 업체(두 계정)를 동시에 쓰면 먼저 연 탭이 멈춰요</b> — 「새로고침」을 누르면 지금 로그인된 계정으로 다시 열려요. 두 업체를 같이 쓰려면 다른 브라우저나 시크릿 창으로 여세요 (90-T)\n7. 로그인할 때 <b>시각</b>만 기록돼요 — 위치는 묻지도 남기지도 않아요 (실시간 위치는 운행 중에만 보이고 끝나면 지워져요)\n8. 여러 번 틀리면 10분 동안 잠겨요. 10분 뒤에 다시 해 주세요\n9. 들어가면 바로 운행 화면이에요 — 운행과 «회원» 목록만 보여요 (관리·수납·세무·급여는 안 보여요)\n10. 로그인은 출근이 아니에요 — 출근은 운행 화면의 「🌅 출근」 단추로 해요'},
   {role:'driver', keys:['곧도착','문자','납품완료','배송완료','완료','전화'], t:'운행 중 완료·알림',
@@ -9541,7 +9556,7 @@ function loadDropoffAt(){ try{ return JSON.parse(localStorage.getItem(dropoffAtK
 function deliveryAtKey(){ try{ return 'tkd_delivery_at_'+getFbOrgId(); }catch(e){ return 'tkd_delivery_at_org'; } }
 function loadDeliveryAt(){ try{ return JSON.parse(localStorage.getItem(deliveryAtKey())||'{}'); }catch(e){ return {}; } }
 function csAtSetLocal(mg){ try{ localStorage.setItem(deliveryAtKey(), JSON.stringify((mg&&mg.deliveryAt)||{})); localStorage.setItem(dropoffAtKey(), JSON.stringify((mg&&mg.dropoffAt)||{})); }catch(e){}
-  saveRouteOrderLocal((mg&&mg.routeOrder)||{}); saveRouteFixLocal((mg&&mg.routeFix)||{}); saveRouteLastLocal((mg&&mg.routeLast)||{}); saveDepartChainLocal((mg&&mg.departChain)||{}); }   /* ★ 90-I: 직접 정한 순서도 같은 네 자리(동기화·리스너 둘·차량 바뀜)에서 · ★ 90-J 앞·끝 고정도 */
+  saveRouteOrderLocal((mg&&mg.routeOrder)||{}); saveRouteFixLocal((mg&&mg.routeFix)||{}); saveRouteLastLocal((mg&&mg.routeLast)||{}); saveDepartChainLocal((mg&&mg.departChain)||{}); saveEtaCalcLocal((mg&&mg.etaCalc)||{}); }   /* ★ 90-I: 직접 정한 순서도 같은 네 자리(동기화·리스너 둘·차량 바뀜)에서 · ★ 90-J 앞·끝 고정도 */
 /* ══ ★★ 90-I(v371 · 사장님 12-09 11:54 「경유지를 고정하거나 순서를 정할 수 있으면」) — 경유지 순서 직접 정하기 ══
    사장님 답: ① 관리자·기사(도우미) 모두 ② ▲▼ 로 전부 손으로 줄 세움 → 그 순서대로 T맵 도착 예정만 다시 셈 ③ 지울 때까지 유지.
    · 저장 자리 = 차량 기록 문서 **`carState/{차량}.routeOrder["코스|요일|구간"] = [id 차례]`** — 기사·도우미가 이미 쓰는
@@ -10630,6 +10645,7 @@ function appHintSync(){
 }
 function renderDrive(){
   try{ etaPlanRestore(); }catch(e){}   /* ★ 91-C: 다시 열면 오늘 계획 되살림 */
+  try{ if(etaCalcRec() && !etaSrvOk()) etaRecalc(); }catch(e){}   /* ★ 91-P: 차량 기록의 지금 기준 셈(관리자·다른 기기) */
   cars=loadCars(); members=loadMembers(); courses=loadCourses();
   try{ truckHintSync(); }catch(e){}   /* ★ 91-J: 화물 차 기사 — T맵 앱 차종 안내 한 줄 */
   try{ shareBtnSync(); }catch(e){}   /* ★ 82-A ①: 단계·요일·차량이 바뀔 때마다 아래 줄 이름·색을 다시 적는다 */
@@ -11527,7 +11543,7 @@ function etaBaseMs(){
    · **위치 공유가 없을 때** = 계획 그대로(출발 기준 `etaBaseMs` + 계획 초 · 끝난 곳 0) · 화면에 「(계획)」 꼬리 — 「도착 = 지금」으로 미는 셈(90-V·90-V3 `_etaShiftMs`·`etaDoneAtMs`)은 **없앴다**.
    · 「🔀 도착 예정 셈」 — 운행 중이면 지금 위치에서 도로 선을 바로 다시 받는다(`liveReroute` · 90-O 한도 안) · 운행 전이면 종전(T맵 순서 셈).
    ★ 로그아웃 짝: 메모리 `_srvEta`(받은 값 · 차량·받은 때) · `_etaSrc` · 타이머 하나(`_srvEtaTimer` — 지금 전역을 다시 읽어 돌므로 사람이 바뀌어도 맞다 · 새로 받기가 거둔다) · 기기 칸 0 */
-var _srvEta = null, _etaSrc = 'plan', SRV_ETA_MS = 15*1000, SRV_ETA_FRESH_MS = 90*1000;
+var _etaCalcAt = 0, _srvEta = null, _etaSrc = 'plan', SRV_ETA_MS = 15*1000, SRV_ETA_FRESH_MS = 90*1000;
 var ETA_DEST_ID = '__org';   /* ★ 91-N: 서버 lib/live-reroute.js DEST_ID 와 같은 값 — 등원(학원·공공) 업체 주소 도착 칸(카드 예정에는 안 넣고 위 「도착」에만) */
 function etaSlotNow(){ try{ return String(currentCarId||'')+'|'+String(currentCourseId||'')+'|'+String(currentDay||'')+'|'+String(driveLeg||''); }catch(e){ return ''; } }
 function etaPlanOk(){ return !!(_etaPlan && (_etaPlan.order === optimizedOrder || (_etaPlan.slot === etaSlotNow() && _etaPlan.day === todayStr()))); }
@@ -11542,8 +11558,14 @@ function etaRecalc(){
     Object.keys(_srvEta.reta).forEach(function(id){ if(id === ETA_DEST_ID || doneOf(id)) return; var t = Number(_srvEta.reta[id]); if(t > 0) etaMap[id] = etaHM(Math.max(t, now)); });
     _etaSrc = 'live'; liveEta(); return;
   }
+  _etaCalcAt = 0;
+  var _cr = etaCalcRec();   /* ★ 91-P: 공유 없을 때 지금 기준 셈 결과(차량 기록) — 이 폰 계획이 그보다 새것이 아니면 그 값 */
+  if(_cr && !(etaPlanOk() && Number(_etaPlan.base) >= Number(_cr.at))){
+    Object.keys(_cr.eta).forEach(function(id){ if(id === ETA_DEST_ID || doneOf(id)) return; etaMap[id] = String(_cr.eta[id]); });
+    _etaSrc = 'calc'; _etaCalcAt = Number(_cr.at); liveEta(); return;
+  }
   if(!etaPlanOk()) return;
-  if(_etaPlan && Number(_etaPlan.base) > 0) _etaSrc = 'calc';   /* ★ 91-O 보정: 「(HH:MM 셈)」 — 1분 다시 셈도 계획으로 안 되돌린다 */
+  if(_etaPlan && Number(_etaPlan.base) > 0){ _etaSrc = 'calc'; _etaCalcAt = Number(_etaPlan.base); }   /* ★ 91-O 보정: 「(HH:MM 셈)」 — 1분 다시 셈도 계획으로 안 되돌린다 */
   var b = etaBaseMs(); if(!b) return;
   var sec = _etaPlan.sec, today = viewingToday();
   Object.keys(sec).forEach(function(id){ if(today && doneOf(id)) return; etaMap[id] = etaHM(b + sec[id]*1000); });
@@ -11571,7 +11593,7 @@ async function srvEtaPoll(){
 }
 var _srvEtaTimer = null; try{ _srvEtaTimer = setInterval(srvEtaPoll, SRV_ETA_MS); }catch(e){}
 /* ★ 91-O 보정: 꼬리 글 한 벌 — 계획 = 「(계획)」 · 공유 없이 지금 기준으로 셈한 값 = 「(HH:MM 셈)」 · 운행 중 서버 값 = 꼬리 0 */
-function etaTagText(){ if(_etaSrc === 'calc' && _etaPlan && Number(_etaPlan.base) > 0) return '('+etaHM(Number(_etaPlan.base))+' 셈)'; return _etaSrc === 'plan' ? '(계획)' : ''; }
+function etaTagText(){ if(_etaSrc === 'calc' && _etaCalcAt > 0) return '('+etaHM(_etaCalcAt)+' 셈)'; return _etaSrc === 'plan' ? '(계획)' : ''; }
 function etaTag(){ var t = etaTagText(); return t ? ' <span class="eta-plan">'+t+'</span>' : ''; }
 /* 1분마다(보일 때 · ★ 91-B: 5분 → 1분) 다시 셈 — 오늘·계획 있음·입력 중 아님일 때만 · 값이 바뀌었으면 운행 화면만 다시 그린다 */
 var ETA_TICK_MS = 60*1000, _etaTimer = null;   /* ★ 91-B: 5분 → 1분 — 값은 늦을 때만 바뀌고(90-V3) 서버로는 바뀌었을 때만 보낸다(liveEta) */
@@ -11765,7 +11787,7 @@ async function etaCalcNow(all, active){
     else { var od = data.order || []; optimizedOrder = (od.length ? od.map(function(i){ return mids[i]; }) : mids).concat([far]); }   /* 셈 칸 i 는 보낸 mids 차례 그대로 */
     etaPlanFromOptimize(data, mids, far);
     if(_etaPlan){ _etaPlan.base = base; etaPlanStore(); }
-    etaRecalc(); renderDrive();
+    etaRecalc(); etaCalcPut(base); renderDrive();   /* ★ 91-P: 셈 결과를 차량 기록에도 — 관리자·다른 기기 같은 값 */
     showStatus('✅ '+(from.src==='gps' ? '지금 위치' : '마지막으로 끝낸 곳('+escapeMasterHtml(from.name||'')+')')+'에서 '+etaHM(base)+' 기준으로 도착 예정을 셈했어요','success');
   }catch(e){
     console.warn('지금 기준 도착 예정 실패:', e && e.message);   /* 화면에 안내(토스트)가 뜬다 — 망 끊김은 오류가 아니다 */
@@ -12144,7 +12166,7 @@ async function liveConsentOp(op){
    글은 홈 띠와 **같은 한 벌**(묶음이 맞댄다) · 기사에게는 위치 공고만 · 둘러보기 0.
    ★ 로그아웃 짝: 창 `legal-notice-modal`(닫으면 지움) · 기기 칸·전역(상수만)·리스너·타이머 0 */
 var LEGAL_NOTICES = [
-  { id:'loc1224', until:'2026-12-24', roles:['admin','driver'], title:'[위치기반서비스 이용약관 변경 안내] ____년 __월 __일 시행 (공고 ____년 __월 __일)', lines:['위치 공유는 <b>「출발 알림」을 보낼 때와 한 곳을 완료할 때부터 그 구간 30분 동안</b>입니다(남은 곳이 없거나 퇴근·공유 끄기·자정이면 그때 먼저 끝납니다). 받는 분 화면은 그 거래처가 완료되면 닫힙니다.','운행 중 앱을 닫았다 다시 열어도 <b>위치 공유가 저절로 이어집니다</b>(언제든 [끄기]).','기사는 <b>처음 로그인할 때 한 번</b> 위치 동의를 합니다. 운행하는 기사(기기)가 바뀌면 다시 동의를 받습니다.'], link:'location-terms.html' },
+  { id:'loc1228', until:'2026-12-28', roles:['admin','driver'], title:'[위치기반서비스 이용약관 변경 안내] 2026년 12월 28일 시행 (공고 2026년 12월 21일)', lines:['2026년 12월 17일에 공고한 12월 24일 시행분을 고쳐 <b>12월 28일부터 시행</b>합니다.','위치 공유는 <b>「출발 알림」을 보낼 때와 한 곳을 완료할 때부터 그 구간 30분 동안</b>입니다(남은 곳이 없거나 퇴근·공유 끄기·자정이면 그때 먼저 끝납니다). 받는 분 화면은 그 거래처가 완료되면 닫힙니다.','운행 중 앱을 닫았다 다시 열어도 <b>위치 공유가 저절로 이어집니다</b>(언제든 [끄기]).','기사는 <b>처음 로그인할 때 한 번</b> 위치 동의를 합니다. 운행하는 기사(기기)가 바뀌면 다시 동의를 받습니다.'], link:'location-terms.html' },
   { id:'trm0116', until:'2027-01-16', roles:['admin'], title:'[이용약관 변경 안내] 2027년 1월 16일 시행 (공고 2026년 12월 17일)', lines:['무료 체험(30일)을 없애고, 입금이 확인되면 <b>바로 이용 기간이 시작되는 이용권(1개월·12개월)</b>으로 바꿉니다. 가입 전에는 「데모 둘러보기」로 실제 화면을 보실 수 있습니다.','<b>자동 결제(정기 결제)는 없습니다.</b> 기간이 끝나면 다시 결제하시면 됩니다.','환불 계산의 「월간 정상 요금」을 「1개월 이용권 정상 요금」으로 바꿉니다(결제 후 7일 안 전액 환불은 그대로).','<b>2026년 12월 17일 이후 새로 이용 신청하는 업체</b>는 신청할 때부터 바뀐 약관이 적용됩니다.','이미 승인된 업체는 시행일 전까지 종전 약관을 따릅니다. 변경에 동의하지 않으시면 시행일 전까지 해지하실 수 있습니다. 문의 ☎ 010-3660-3911'], link:'terms.html' }
 ];
 function legalNoticesFor(role){ var t = todayStr(); if(typeof isDemoMode==='function' && isDemoMode()) return []; return LEGAL_NOTICES.filter(function(n){ return t < n.until && n.roles.indexOf(role) >= 0; }); }
@@ -12216,6 +12238,15 @@ async function liveProvided(L){
    · 단추를 **누른 날(그 칸)만** 이어 보낸다 · 건너뛴 곳은 건너뜀 · 번호 없는 곳(좌표 없음)은 차례에 없다 · 마지막 곳 뒤로는 0.
    · 차례 = 위치 화면과 같은 차례(`liveOrderIds` → 없으면 화면 카드 차례) · 그날 다시 최적화·순서 저장하면 차례 기록도 따라 바뀐다(`routeLastSet`).
    ★ 로그아웃 짝: 기기 칸 `tkd_depart_chain_<업체>`(업체 자료 · 꼬리 = 로그인한 업체 · 새로 받기가 거둔다) · 새 전역·리스너·타이머 0. */
+/* ★★ 91-P: 공유 없을 때 「지금 기준」 셈 결과 — `carState/{차량}.etaCalc["코스|요일|구간"] = { day, at:셈 시각(ms), eta:{아이디:'HH:MM'} }`(규칙 0줄 · 차량 기록 한 벌) ·
+   기기 칸 `tkd_eta_calc_<업체>`(`차량|코스|요일|구간` · **오늘 것만** — 저장할 때 다른 날은 버림) · 관리자·같은 차 다른 기기도 같은 값·같은 꼬리 「(HH:MM 셈)」 ·
+   공유가 다시 켜지면 서버 값(reta)이 이긴다(etaRecalc 맨 앞) · 이 폰에 더 새 계획(셈 시각이 더 늦음)이 있으면 그것 · 위치·주소·이름 0
+   ★ 로그아웃 짝: 기기 칸(업체 자료 · 꼬리 = 로그인한 업체 · logout 에서 지움) · 메모리 `_etaCalcAt` · 리스너·타이머 0 */
+function etaCalcKey(){ try{ return 'tkd_eta_calc_'+getFbOrgId(); }catch(e){ return 'tkd_eta_calc_org'; } }
+function loadEtaCalc(){ try{ var o=JSON.parse(localStorage.getItem(etaCalcKey())||'{}'); return (o && typeof o==='object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; } }
+function saveEtaCalcLocal(o){ try{ var t=todayStr(), a={}; Object.keys(o||{}).forEach(function(k){ var v=o[k]; if(v && v.day===t) a[k]=v; }); if(!Object.keys(a).length){ localStorage.removeItem(etaCalcKey()); return; } localStorage.setItem(etaCalcKey(), JSON.stringify(a)); }catch(e){} }
+function etaCalcRec(){ try{ if(!viewingToday()) return null; var v=loadEtaCalc()[etaSlotNow()]; return (v && typeof v==='object' && v.eta && typeof v.eta==='object' && !Array.isArray(v.eta) && v.day===todayStr() && Number(v.at)>0) ? v : null; }catch(e){ return null; } }
+function etaCalcPut(at){ try{ var all=loadEtaCalc(), e={}; Object.keys(etaMap||{}).forEach(function(id){ if(/^\d\d:\d\d$/.test(String(etaMap[id]))) e[String(id)]=String(etaMap[id]); }); if(!Object.keys(e).length) return; all[etaSlotNow()]={ day: todayStr(), at: Number(at)||Date.now(), eta: e }; saveEtaCalcLocal(all); try{ saveCarState(); }catch(x){} }catch(e){} }
 function departChainKey(){ try{ return 'tkd_depart_chain_'+getFbOrgId(); }catch(e){ return 'tkd_depart_chain_org'; } }
 function loadDepartChain(){ try{ var o=JSON.parse(localStorage.getItem(departChainKey())||'{}'); return (o && typeof o==='object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; } }
 function saveDepartChainLocal(o){ try{ localStorage.setItem(departChainKey(), JSON.stringify(o||{})); }catch(e){} }
