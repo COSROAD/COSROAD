@@ -57,7 +57,7 @@ async function boot(b, opt) {
 }
 async function asAdmin(p, org, biz) {
   await p.evaluate(async ({ org, biz }) => {
-    window.showToast = function () {};
+    window.showToast = function () {}; if (typeof retOn === 'function') window.retOn = function () { return false; };   /* ★ 91-R: 이 묶음은 90-G 「도착 = 마지막 곳」(회사로 끔) 길을 잰다 · 회사로 켬은 run91q·run91r */
     const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide');
     const ap = document.getElementById('main-app'); if (ap) ap.style.display = 'block';
     window._userBizType = biz; currentMode = 'admin';

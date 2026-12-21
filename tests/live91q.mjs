@@ -19,7 +19,7 @@ const ck = (label, got, want) => { const ok = String(got) === String(want); if (
 const NL = String.fromCharCode(10);
 const LF = (x) => String(x).split(String.fromCharCode(13) + NL).join(NL);
 const U = (root, p) => pathToFileURL(root + '/' + p).href;
-const APP = LF(fs.readFileSync(COS_ROOT + '/index.html', 'utf8'));
+const APP = LF(cp.execSync('git -C ' + COS_ROOT + ' show 4dfb39f:index.html', { encoding: 'utf8', maxBuffer: 64 << 20 }));   /* ★ 회차 기록 — 이 회차 커밋(4dfb39f)의 앱 글 */
 const BASE = '8aa2044';
 
 const FB = globalThis.__FB = { db: null, auth: null };

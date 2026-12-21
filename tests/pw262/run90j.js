@@ -67,7 +67,7 @@ async function boot(b, opt) {
 }
 async function asAdmin(p, org, biz) {
   await p.evaluate(async ({ org, biz }) => {
-    window.showToast = function () {}; window.showStatus = function (m) { window.__st = m; };
+    window.showToast = function () {}; window.showStatus = function (m) { window.__st = m; }; if (typeof retOn === 'function') window.retOn = function () { return false; };   /* ★ 91-R: 90-J 호출 수(회사로 끔) 길 · 회사로 켬은 run91r */
     const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide');
     const ap = document.getElementById('main-app'); if (ap) ap.style.display = 'block';
     window._userBizType = biz; currentMode = 'admin';

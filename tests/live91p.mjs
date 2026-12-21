@@ -152,17 +152,18 @@ console.log('\n════ ② 앱 예정(eta)만 있을 때 · 예정 없을 �
   ck('  예정이 아예 없음 → eta 빈 값 · etaAt 0(꼬리 0)', v1.b.state + ' [' + v1.b.eta + '] ' + v1.b.etaAt, 'shareoff [] 0');
 }
 
-console.log('\n════ ③ 날짜 — 공고 2026-12-21 · 시행 2026-12-28');
+console.log('\n════ ③ 날짜 — 공고 2026-12-22 · 시행 2026-12-29(91-R 에 하루 밂 · 작업트리 글)');
 {
+  const APP = LF(fs.readFileSync(COS_ROOT + '/index.html', 'utf8')), HOME = LF(fs.readFileSync(COS_ROOT + '/home.html', 'utf8'));
   const LT = LF(fs.readFileSync(COS_ROOT + '/location-terms.html', 'utf8')), PV = LF(fs.readFileSync(COS_ROOT + '/privacy.html', 'utf8')), FX = LF(fs.readFileSync(COS_ROOT + '/tests/fixtures/location77g3.md', 'utf8'));
-  ck('★ 위치 약관 부칙 — 12-28 시행 · 공고 12-21', LT.indexOf('이 약관은 2026년 12월 28일부터 시행합니다. (공고일 2026년 12월 21일 · 최초 시행 2026년 12월 15일') >= 0, true);
-  ck('  위치 약관 맨 아래', LT.indexOf('공고일: 2026년 12월 21일 / 시행일: 2026년 12월 28일 (최초 시행 2026년 12월 15일)') >= 0, true);
-  ck('  처리방침 맨 아래', PV.indexOf('공고일: 2026년 12월 21일 / 시행일: 2026년 12월 28일 (최초 시행 2026년 8월 1일)') >= 0, true);
-  ck('  원문 사본(fixtures) 부칙 = 약관', FX.indexOf('이 약관은 2026년 12월 28일부터 시행합니다. (공고일 2026년 12월 21일 ·') >= 0, true);
+  ck('★ 위치 약관 부칙 — 12-29 시행 · 공고 12-22', LT.indexOf('이 약관은 2026년 12월 29일부터 시행합니다. (공고일 2026년 12월 22일 · 최초 시행 2026년 12월 15일') >= 0, true);
+  ck('  위치 약관 맨 아래', LT.indexOf('공고일: 2026년 12월 22일 / 시행일: 2026년 12월 29일 (최초 시행 2026년 12월 15일)') >= 0, true);
+  ck('  처리방침 맨 아래', PV.indexOf('공고일: 2026년 12월 22일 / 시행일: 2026년 12월 29일 (최초 시행 2026년 8월 1일)') >= 0, true);
+  ck('  원문 사본(fixtures) 부칙 = 약관', FX.indexOf('이 약관은 2026년 12월 29일부터 시행합니다. (공고일 2026년 12월 22일 ·') >= 0, true);
   ck('★ 빈 날짜 칸(____) 0 — 다섯 파일', [LT, PV, FX, APP, HOME].filter((x) => x.indexOf('____년') >= 0).length, 0);
-  const ln = (src) => (src.split(NL).find((l) => l.indexOf("{ id:'loc1228'") >= 0) || '').trim();
-  ck('★ 공고 — id loc1228 · until 12-28 · 제목 날짜 · 「12월 24일 시행분을 고쳐」 한 줄', /until:'2026-12-28'/.test(ln(APP)) && /2026년 12월 28일 시행 \(공고 2026년 12월 21일\)/.test(ln(APP)) && /12월 24일 시행분을 고쳐/.test(ln(APP)), true);
-  ck('  12-24 공고 띠는 바뀜(loc1224 0) · 위치 공고 띠 하나', (APP.indexOf("id:'loc1224'") < 0) + ' ' + (APP.split("roles:['admin','driver']").length - 1), 'true 1');
+  const ln = (src) => (src.split(NL).find((l) => l.indexOf("{ id:'loc1229'") >= 0) || '').trim();
+  ck('★ 공고 — id loc1229 · until 12-29 · 제목 날짜 · 「12월 24일 시행분을 고쳐 12월 29일」 한 줄', /until:'2026-12-29'/.test(ln(APP)) && /2026년 12월 29일 시행 \(공고 2026년 12월 22일\)/.test(ln(APP)) && /12월 29일부터 시행/.test(ln(APP)) && /12월 24일 시행분을 고쳐/.test(ln(APP)), true);
+  ck('  12-24·12-28 공고 띠는 바뀜(loc1224·loc1228 0) · 위치 공고 띠 하나', (APP.indexOf("id:'loc1224'") < 0 && APP.indexOf("id:'loc1228'") < 0) + ' ' + (APP.split("roles:['admin','driver']").length - 1), 'true 1');
   ck('★ 앱 공고 = 홈 공고(바이트)', ln(APP) !== '' && ln(APP) === ln(HOME), true);
   ck('  이용약관(01-16) 공고 그대로', /\{ id:'trm0116', until:'2027-01-16'/.test(APP) && /\{ id:'trm0116', until:'2027-01-16'/.test(HOME), true);
 }

@@ -43,6 +43,7 @@ async function boot(b, biz, w) {
     window.fetch = async function (u, opt) {
       if (/rc-quick/.test(String(u))) {
         const q = JSON.parse(opt.body); window.__rq.push(q);
+        if (q.action === 'route') return { ok: true, json: async () => ({ ok: true, timeSec: 900, distanceM: 5000 }) };   /* ★ 91-R ⓑ 회사 구간 */
         const n = (q.vias || []).length;
         const d = { ok: true, order: q.action === 'optimize' ? q.vias.map((_, i) => i) : undefined, stops: q.vias.map((_, i) => ({ i: i, sec: 600 * (i + 1) })), endSec: 600 * (n + 1) };
         return { ok: true, json: async () => d };
@@ -69,17 +70,17 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         tag + (ret ? '① 회사 줄(목록·카드 끝) · 카드 3 그대로 · 넘침 0' : '① 등원 — 회사 줄 0(업체 도착 줄 종전)'), JSON.stringify(r0));
       /* 🔀 최적화 — 끝점 */
       await p.evaluate(() => { window.__rq.length = 0; if (isLogiBiz()) _departAt = Date.now();   /* 물류·택배 도착 예정 기준 = 출발 알림 누른 때(종전) */ return optimizeRoute(); }); await wait(150);
-      const q1 = await p.evaluate(() => window.__rq[window.__rq.length - 1] || null);
+      const q1 = await p.evaluate(() => window.__rq.filter((x) => x.action !== 'route').pop() || null);
       say(!!q1 && (ret ? (Number(q1.ey) === GAR[0] && Number(q1.ex) === GAR[1] && q1.vias.length === 3) : (Number(q1.sx) === CO[1] && q1.vias.length === 2)), tag + (ret ? '① 최적화 끝점 = 최종 도착지(차고) · 경유 = 남은 곳 셋' : '① 등원 — 업체 출발 최적화 종전(출발 = 도착이면 티맵 거부 → 끝 = 가장 먼 곳)'), q1 && JSON.stringify({ sx: q1.sx, ex: q1.ex, ey: q1.ey, v: q1.vias.length }));
       const r1 = await p.evaluate(() => ({ top: [...document.querySelectorAll('.summary-num')][3].textContent, row: (document.querySelector('.route-preview .ret-row') || {}).textContent || '', cards: document.querySelectorAll('.student-card').length, sum: [...document.querySelectorAll('.summary-num')].slice(0, 2).map((e) => e.textContent).join('/') }));
-      say(/^\d\d:\d\d$/.test(r1.top) && (!ret || /회사 도착 예정 \d\d:\d\d/.test(r1.row)) && r1.cards === 3 && r1.sum === r0.sum, tag + '① 위 「도착」 = 끝점 도착 예정' + (ret ? ' · 회사 줄 「회사 도착 예정」' : '') + ' · 수·카드 그대로', JSON.stringify(r1));
+      say(/^\d\d:\d\d$/.test(r1.top) && (!ret || /⏱\d\d:\d\d 도착 예정/.test(r1.row)) && r1.cards === 3 && r1.sum === r0.sum, tag + '① 위 「도착」 = 끝점 도착 예정' + (ret ? ' · 회사 줄 「회사 도착 예정」' : '') + ' · 수·카드 그대로', JSON.stringify(r1));
       if (ret) {
         /* 끄기 → 꺼짐·켜기 → 최적화 = 종전(가장 먼 곳) → 켜기 */
         await p.click('.route-preview .ret-row button'); await wait(80);
         const r2 = await p.evaluate(() => ({ off: retOffToday(), txt: (document.querySelector('.route-preview .ret-row') || {}).textContent || '', btn: ((document.querySelector('.route-preview .ret-row button') || {}).textContent || '') }));
         say(r2.off && /회사로 돌아가기 꺼짐/.test(r2.txt) && r2.btn === '켜기', tag + '① 끄기 → 「꺼짐 · 켜기」(같은 자리)', JSON.stringify(r2));
         await p.evaluate(() => { window.__rq.length = 0; return optimizeRoute(); }); await wait(150);
-        const q2 = await p.evaluate(() => window.__rq[window.__rq.length - 1] || null);
+        const q2 = await p.evaluate(() => window.__rq.filter((x) => x.action !== 'route').pop() || null);
         say(!!q2 && !(Number(q2.ex) === CO[1] && Number(q2.ey) === CO[0]) && q2.vias.length === 2, tag + '① 끔 — 최적화 종전(끝 = 가장 먼 곳 · 경유 둘)', q2 && JSON.stringify({ ex: q2.ex, v: q2.vias.length }));
         await p.click('.route-preview .ret-row button'); await wait(80);
         say(await p.evaluate(() => !retOffToday() && /최종 도착/.test((document.querySelector('.route-preview .ret-row') || {}).textContent || '')), tag + '① 켜기 → 회사 줄 다시', '');
@@ -88,7 +89,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         const tm = await p.evaluate(() => window.__tm.slice());
         say(tm.length === 1 && tm[0].indexOf('goalx=' + GAR[1]) >= 0 && tm[0].indexOf('goaly=' + GAR[0]) >= 0, tag + '① 모든 곳 완료 뒤 T맵 = 회사(차고)', tm.join(' '));
         /* 회사 = 업체 주소(최종 도착지 비움) — 업체 출발 최적화는 종전(출발 = 도착 → 티맵 022004 거부를 피함) · 회사 줄·T맵은 그대로 */
-        const q3 = await p.evaluate(async () => { [dropoffDoneKey(), deliveryDoneKey()].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} }); orgSettings.finalLat = ''; orgSettings.finalLon = ''; orgSettings.finalName = ''; window.__rq.length = 0; await optimizeRoute(); const q = window.__rq[window.__rq.length - 1]; const row = (document.querySelector('.route-preview .ret-row') || {}).textContent || ''; orgSettings.finalLat = 37.43; orgSettings.finalLon = 126.62; orgSettings.finalName = '차고'; return { ex: q && q.ex, sx: q && q.sx, v: q && q.vias.length, row: row }; });
+        const q3 = await p.evaluate(async () => { [dropoffDoneKey(), deliveryDoneKey()].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} }); orgSettings.finalLat = ''; orgSettings.finalLon = ''; orgSettings.finalName = ''; window.__rq.length = 0; await optimizeRoute(); const q = window.__rq.filter((x) => x.action !== 'route').pop(); const row = (document.querySelector('.route-preview .ret-row') || {}).textContent || ''; orgSettings.finalLat = 37.43; orgSettings.finalLon = 126.62; orgSettings.finalName = '차고'; return { ex: q && q.ex, sx: q && q.sx, v: q && q.vias.length, row: row }; });
         say(q3.v === 2 && Number(q3.ex) !== CO[1] && /🏢 본사/.test(q3.row), tag + '① 회사 = 업체 주소 — 업체 출발 최적화 종전(티맵 출발=도착 거부 피함) · 회사 줄 「본사」', JSON.stringify(q3));
       }
       if (biz === 'academy') {

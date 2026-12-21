@@ -127,8 +127,8 @@ const GO = { ok: true, open: true, carId: 'car1', leg: 'pick', startedAt: Date.p
   }
   console.log('════ ④ 약관 화면');
   for (const [f, re] of [['terms.html', /제6조 \(이용권 및 요금\)[\s\S]*자동 결제\(정기 결제\)는 없습니다[\s\S]*2027년 1월 16일부터 시행/], ['terms_20261104.html', /종전 이용약관[\s\S]*30일간 체험 기간/],
-    ['location-terms.html', /(?:그날 첫 거래처 출발부터 마지막 거래처 완료\(또는 퇴근·공유 끄기\)까지|그 구간 30분 동안)[\s\S]*운행하는 기사\(기기\)가 바뀌면 다시 동의를 받습니다[\s\S]*시행일: (?:2026년 12월 24일|____년 __월 __일|2026년 12월 28일)/], ['location-terms_20261215.html', /종전 위치기반서비스 이용약관[\s\S]*시작 후 2시간/],
-    ['privacy.html', /(?:그날 첫 거래처 출발부터 마지막 거래처 완료|그 구간 30분 동안)[\s\S]*시행일: (?:2026년 12월 24일|____년 __월 __일|2026년 12월 28일)/]]) {
+    ['location-terms.html', /(?:그날 첫 거래처 출발부터 마지막 거래처 완료\(또는 퇴근·공유 끄기\)까지|그 구간 30분 동안)[\s\S]*운행하는 기사\(기기\)가 바뀌면 다시 동의를 받습니다[\s\S]*시행일: (?:2026년 12월 24일|____년 __월 __일|2026년 12월 28일|2026년 12월 29일)/], ['location-terms_20261215.html', /종전 위치기반서비스 이용약관[\s\S]*시작 후 2시간/],
+    ['privacy.html', /(?:그날 첫 거래처 출발부터 마지막 거래처 완료|그 구간 30분 동안)[\s\S]*시행일: (?:2026년 12월 24일|____년 __월 __일|2026년 12월 28일|2026년 12월 29일)/]]) {
     const ctx = await b.newContext({ viewport: { width: 360, height: 800 } }); const p = await ctx.newPage(); const errs = [];
     p.on('pageerror', (e) => errs.push(String(e.message)));
     await p.route('**', (r) => (r.request().url().startsWith('file://') ? r.continue() : r.abort()));
