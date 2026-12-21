@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 410;
+const APP_VERSION = 411;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -1023,7 +1023,7 @@ function loadOrgSettings(){
      · `icon`  — initApp 이 머리글 아이콘에 쓴다
      · `tel`   — 도우미 문의에서 차량 전화가 없을 때 쓰는 대체 연락처
    ★ 칸을 늘릴 때는 **정말 기사에게 필요한지** 먼저 보고, 규칙·앱 목록을 같이 본다. */
-var ORG_DRIVER_KEYS = ['name','icon','bizType','destName','destLat','destLon','tel'];
+var ORG_DRIVER_KEYS = ['name','icon','bizType','destName','destLat','destLon','tel','finalName','finalLat','finalLon'];   /* ★ 91-Q ①: 최종 도착지(회사) — 기사 최적화·위치 서버 끝점 */
 function buildOrgDriver(o){
   var src = o || {}, out = {};
   ORG_DRIVER_KEYS.forEach(function(k){ if(src[k]!==undefined && src[k]!==null) out[k]=src[k]; });
@@ -1307,6 +1307,16 @@ function splitCarState(){
       var a = ensure(cid); if(a){ a.etaCalc = a.etaCalc||{}; a.etaCalc[String(k).slice(i+1)] = v; }
     });
   }catch(e){}
+  /* ★ 91-Q ①: 「🏢 회사로 돌아가기」 그날 끔(그 칸)도 같은 꼴로 */
+  try{
+    var _rf2 = loadRetOff();
+    Object.keys(_rf2||{}).forEach(function(k){
+      var i = String(k).indexOf('|'); var v = _rf2[k]; if(i < 1 || !(v && typeof v==='object' && typeof v.day==='string')) return;
+      var cid = String(k).slice(0, i);
+      if(!(cars||[]).some(function(c){ return String(c.id)===cid; })) return;
+      var a = ensure(cid); if(a){ a.retOff = a.retOff||{}; a.retOff[String(k).slice(i+1)] = v; }
+    });
+  }catch(e){}
   /* 출퇴근 — `carId_날짜` 는 그 차량 문서의 `att[날짜]` · `st…` 는 직원 몫으로 */
   try{
     var at = loadDriverAtt();
@@ -1324,7 +1334,7 @@ function splitCarState(){
 /* 차량 문서들 + 직원 근태를 **합쳐** 로컬 다섯 키에 넣는다 (관리자용).
    화면이 보는 모양은 지금과 **똑같다** — 그래서 관리자 화면 코드가 안 바뀐다. */
 function mergeCarState(byCar, staffAtt){
-  var ride={}, carlog={records:[],plans:{}}, dv={}, dp={}, att={}, dva={}, dpa={}, ro={}, rf={}, rl={}, dc={}, ec={};
+  var ride={}, carlog={records:[],plans:{}}, dv={}, dp={}, att={}, dva={}, dpa={}, ro={}, rf={}, rl={}, dc={}, ec={}, ro2={};
   Object.keys(byCar||{}).forEach(function(cid){
     var s = byCar[cid] || {};
     Object.keys(s.ride||{}).forEach(function(id){ var r=(ride[id]=ride[id]||{}); r.on = s.ride[id].on; if(s.ride[id].offDay) r.offDay = s.ride[id].offDay; });
@@ -1341,9 +1351,10 @@ function mergeCarState(byCar, staffAtt){
     Object.keys(s.routeLast||{}).forEach(function(k){ var v=s.routeLast[k]; if(v && typeof v==='object' && Array.isArray(v.ids)) rl[String(cid)+'|'+k]=v; });   /* ★ 90-K */
     Object.keys(s.departChain||{}).forEach(function(k){ var v=s.departChain[k]; if(v && typeof v==='object' && Array.isArray(v.ord)) dc[String(cid)+'|'+k]=v; });   /* ★ 90-M */
     Object.keys(s.etaCalc||{}).forEach(function(k){ var v=s.etaCalc[k]; if(v && typeof v==='object' && v.eta && typeof v.eta==='object' && !Array.isArray(v.eta)) ec[String(cid)+'|'+k]=v; });   /* ★ 91-P */
+    Object.keys(s.retOff||{}).forEach(function(k){ var v=s.retOff[k]; if(v && typeof v==='object' && typeof v.day==='string') ro2[String(cid)+'|'+k]=v; });   /* ★ 91-Q */
   });
   Object.keys(staffAtt||{}).forEach(function(k){ att[k]=staffAtt[k]; });
-  return { rideState: ride, carlog: carlog, deliveryDone: dv, dropoffDone: dp, driverAtt: att, deliveryAt: dva, dropoffAt: dpa, routeOrder: ro, routeFix: rf, routeLast: rl, departChain: dc, etaCalc: ec };
+  return { rideState: ride, carlog: carlog, deliveryDone: dv, dropoffDone: dp, driverAtt: att, deliveryAt: dva, dropoffAt: dpa, routeOrder: ro, routeFix: rf, routeLast: rl, departChain: dc, etaCalc: ec, retOff: ro2 };
 }
 /* 합친 출퇴근을 옛 모양(`{carId_날짜:…}`)으로 — 급여·근태 화면이 쓰던 그 모양 그대로.
    ★ 이것이 있어서 buildPayrollData·근태 네 화면이 **한 줄도 안 바뀐다**(v272 carPay 와 같은 방법). */
@@ -1454,6 +1465,7 @@ function carStatePatch(base, now, withAtt){
     routeLast:  _csMapDiff(base.routeLast,  now.routeLast),    /* ★ 90-K: 같은 칸 단위 */
     departChain: _csMapDiff(base.departChain, now.departChain), /* ★ 90-M: 같은 칸 단위 */
     etaCalc:    _csMapDiff(base.etaCalc,    now.etaCalc),      /* ★ 91-P: 같은 칸 단위 */
+    retOff:     _csMapDiff(base.retOff,     now.retOff),       /* ★ 91-Q: 같은 칸 단위 */
     plans:     _csMapDiff((base.carlog||{}).plans, (now.carlog||{}).plans),
     recs:      _csRecDiff((base.carlog||{}).records, (now.carlog||{}).records)
   };
@@ -1463,7 +1475,7 @@ function carStatePatch(base, now, withAtt){
 function carStatePatchEmpty(p){
   if(!p) return true;
   var n = 0;
-  ['ride','rideOff','delivDone','dropDone','delivAt','dropAt','plans','routeOrder','routeFix','routeLast','departChain','etaCalc'].forEach(function(k){
+  ['ride','rideOff','delivDone','dropDone','delivAt','dropAt','plans','routeOrder','routeFix','routeLast','departChain','etaCalc','retOff'].forEach(function(k){
     n += Object.keys((p[k]||{}).set||{}).length + ((p[k]||{}).del||[]).length;
   });
   n += ((p.recs||{}).put||[]).length + ((p.recs||{}).drop||[]).length;
@@ -1486,6 +1498,7 @@ function carStateApply(srv, p){
   if(p.routeLast && (Object.keys(p.routeLast.set||{}).length || (p.routeLast.del||[]).length)) out.routeLast = _csMapApply(out.routeLast || {}, p.routeLast);   /* ★ 90-K */
   if(p.departChain && (Object.keys(p.departChain.set||{}).length || (p.departChain.del||[]).length)) out.departChain = _csMapApply(out.departChain || {}, p.departChain);   /* ★ 90-M */
   if(p.etaCalc && (Object.keys(p.etaCalc.set||{}).length || (p.etaCalc.del||[]).length)) out.etaCalc = _csMapApply(out.etaCalc || {}, p.etaCalc);   /* ★ 91-P */
+  if(p.retOff && (Object.keys(p.retOff.set||{}).length || (p.retOff.del||[]).length)) out.retOff = _csMapApply(out.retOff || {}, p.retOff);   /* ★ 91-Q */
   out.carlog.plans   = _csMapApply(out.carlog.plans, p.plans);
   out.carlog.records = _csRecApply(out.carlog.records, p.recs);
   if(p.att) out.att = _csAttApply(out.att, p.att);
@@ -2444,6 +2457,7 @@ function driverCarStateLocal(cid){
   try{ var _rl = loadRouteLast(); Object.keys(_rl||{}).forEach(function(k){ var v=_rl[k]; if(String(k).indexOf(cid+'|')===0 && v && typeof v==='object' && Array.isArray(v.ids)){ mine.routeLast = mine.routeLast||{}; mine.routeLast[String(k).slice(cid.length+1)] = v; } }); }catch(e){}   /* ★ 90-K */
   try{ var _dc = loadDepartChain(); Object.keys(_dc||{}).forEach(function(k){ var v=_dc[k]; if(String(k).indexOf(cid+'|')===0 && v && typeof v==='object' && Array.isArray(v.ord)){ mine.departChain = mine.departChain||{}; mine.departChain[String(k).slice(cid.length+1)] = v; } }); }catch(e){}   /* ★ 90-M */
   try{ var _ec = loadEtaCalc(); Object.keys(_ec||{}).forEach(function(k){ var v=_ec[k]; if(String(k).indexOf(cid+'|')===0 && v && typeof v==='object' && v.eta && typeof v.eta==='object' && !Array.isArray(v.eta)){ mine.etaCalc = mine.etaCalc||{}; mine.etaCalc[String(k).slice(cid.length+1)] = v; } }); }catch(e){}   /* ★ 91-P */
+  try{ var _ro3 = loadRetOff(); Object.keys(_ro3||{}).forEach(function(k){ var v=_ro3[k]; if(String(k).indexOf(cid+'|')===0 && v && typeof v==='object' && typeof v.day==='string'){ mine.retOff = mine.retOff||{}; mine.retOff[String(k).slice(cid.length+1)] = v; } }); }catch(e){}   /* ★ 91-Q */
   return mine;
 }
 /* 서버에서 받은 값 R 에 **아직 안 올린 내 변경**(기준본 B → 지금 로컬 L)을 얹는다.
@@ -2554,6 +2568,7 @@ function _addsOnlyCs(srvCs, p){
     routeLast:  _addsOnlyMap(s.routeLast,  p.routeLast  || {set:{},del:[]}),
     departChain: _addsOnlyMap(s.departChain, p.departChain || {set:{},del:[]}),
     etaCalc: _addsOnlyMap(s.etaCalc, p.etaCalc || {set:{},del:[]}),
+    retOff: _addsOnlyMap(s.retOff, p.retOff || {set:{},del:[]}),
     plans:     _addsOnlyMap((s.carlog||{}).plans, p.plans),
     recs:      _addsOnlyRec((s.carlog||{}).records, p.recs)
   };
@@ -3071,6 +3086,11 @@ function payIsSpecialDay(ds){
 function payLegalHoliday(ds){
   try{ if(typeof TAX_HOLIDAYS==='undefined' || !TAX_HOLIDAYS) return false; var hl=TAX_HOLIDAYS[String(ds).slice(0,4)]; return !!(hl && hl.indexOf(String(ds).slice(5,10))>=0); }catch(e){ return false; }
 }
+/* ★★ 91-Q ③(사장님 12-21): 달력 날짜 색 한 벌 — 일요일·공휴일(법정 `TAX_HOLIDAYS` + 그달 임시공휴일 `payrollHolidays`) = 빨강 · 토요일 = 파랑 ·
+   화면 달력은 `CAL_RED`·`CAL_BLUE` 두 값 하나씩(요일 머리줄과 같은 값) · 문서 꼴(급여상세·운행기록부 표·엑셀)은 원본 양식 색 #CC0000·#1A6BFF 그대로 · 표 없는 해는 일·토만(종전 · 90-K 작은 글) */
+var CAL_RED = '#F04438', CAL_BLUE = '#1570EF';
+function calHoliday(ds){ try{ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(ds||''))) return false; if(payLegalHoliday(ds)) return true; return payrollHolidays(String(ds).slice(0,7)).indexOf(ds) >= 0; }catch(e){ return false; } }
+function calDayColor(ds, base){ try{ var dw=new Date(String(ds)+'T12:00:00').getDay(); if(dw===0 || calHoliday(ds)) return CAL_RED; if(dw===6) return CAL_BLUE; }catch(e){} return base; }
 /* ★ 90-K: 그해 공휴일 표가 없으면 작은 안내 한 줄(있으면 빈 글 — 화면 바이트 그대로) */
 function payHolNoteHtml(y){
   try{ if(typeof TAX_HOLIDAYS!=='undefined' && TAX_HOLIDAYS && Object.prototype.hasOwnProperty.call(TAX_HOLIDAYS, String(y))) return ''; }catch(e){ return ''; }
@@ -4591,7 +4611,7 @@ function renderAttCalendar(y, mo){
     var isSel=(attCalSelDate===ds);
     var isToday=(ds===today);
     var bg=isSel?'#7C3AED':(st?'#F9FAFB':'white');
-    var fg=isSel?'white':(dow===0?'#F04438':(dow===6?'#1570EF':'#344054'));
+    var fg=isSel?'white':calDayColor(ds,'#344054');   /* ★ 91-Q ③ 공휴일도 빨강 */
     var bc=isSel?'#7C3AED':(isToday?'#12B76A':'#F2F4F7');
     var bw=(!isSel&&isToday)?'2px':'1px';
     c+='<div onclick="attCalSelectDate(\''+ds+'\')" style="min-height:52px;display:flex;flex-direction:column;border:'+bw+' solid '+bc+';border-radius:7px;padding:3px;cursor:pointer;background:'+bg+';overflow:hidden;">';
@@ -5863,6 +5883,19 @@ function fmtDecInput(el){
     }, true);
   }catch(e){}
 })();
+/* ★★ 91-Q ⑤(사장님 12-21 21:28): 입력창 안에서 시작한 끌기(번호 칸 글자 끌기·선택·커서 옮기기)가 **당겨서 새로고침**으로 넘어가지 않게 —
+   입력창에 포커스가 있거나 입력창에서 손을 댄 동안만 화면 맨 위 넘침을 막는다(overscroll-behavior-y: contain) · 그 밖(입력창 밖 맨 위에서 당김)은 종전 새로고침 그대로 ·
+   새 단추 0 · 앱(APK)은 다리 setScrollUp 이 같은 일을 한다(MainActivity 주입 글) · 로그아웃 짝 0(문서 스타일 한 칸 · 포커스가 빠지면 되돌림) */
+function isEditField(t){ try{ if(!t || t.nodeType!==1) return false; if(t.isContentEditable) return true; var n=String(t.tagName||'').toUpperCase(); if(n==='TEXTAREA' || n==='SELECT') return true; if(n!=='INPUT') return false; var ty=String(t.type||'text').toLowerCase(); return ['button','submit','reset','checkbox','radio','range','file','image','color','hidden'].indexOf(ty)<0; }catch(e){ return false; } }
+(function(){
+  try{
+    var root=document.documentElement, on=function(){ root.style.overscrollBehaviorY='contain'; }, off=function(){ if(!isEditField(document.activeElement)) root.style.overscrollBehaviorY=''; };
+    document.addEventListener('focusin', function(ev){ if(isEditField(ev.target)) on(); }, true);
+    document.addEventListener('focusout', function(){ setTimeout(off, 0); }, true);
+    document.addEventListener('touchstart', function(ev){ if(isEditField(ev.target)) on(); }, {passive:true, capture:true});
+    document.addEventListener('touchend', function(){ setTimeout(off, 0); }, {passive:true, capture:true});
+  }catch(e){}
+})();
 /* 로그인 칸에 적힌 것이 이메일이 아니라 휴대폰 번호인가 */
 function looksLikePhoneId(raw){
   var t = String(raw||'').trim();
@@ -6682,7 +6715,7 @@ function pwrMailPath(){
     .catch(function(e){ pwrMsg('err', e.code==='auth/user-not-found' ? '가입되지 않은 이메일이에요.' : ('보내지 못했어요: '+e.message)); });
 }
 
-function logout(){currentMode='';try{ localStorage.removeItem(etaPlanKey()); }catch(e){}   /* ★ 91-C: 도착 예정 계획 칸 */try{ localStorage.removeItem(etaCalcKey()); }catch(e){}   /* ★ 91-P: 지금 기준 셈 칸 */try{ localStorage.removeItem('cos_lcm_later_'+getFbOrgId()); }catch(e){}   /* ★ 91-H: 「나중에」 날짜 */
+function logout(){currentMode='';try{ localStorage.removeItem(etaPlanKey()); }catch(e){}   /* ★ 91-C: 도착 예정 계획 칸 */try{ localStorage.removeItem(etaCalcKey()); }catch(e){}   /* ★ 91-P: 지금 기준 셈 칸 */try{ localStorage.removeItem(retOffKey()); }catch(e){}   /* ★ 91-Q: 회사로 돌아가기 끔 칸 */try{ localStorage.removeItem('cos_lcm_later_'+getFbOrgId()); }catch(e){}   /* ★ 91-H: 「나중에」 날짜 */
 
   /* 43-B: 붙여 둔 리스너를 **뗀다** — 안 떼면 다음 사람(관리자) 화면에서 깨어나
      도우미 갈래가 돌고(배정 바뀜으로 보여) 폰의 명단을 비운다. 두 겹 중 한 겹이다. */
@@ -8260,6 +8293,8 @@ var HELP_QA=[
    a:'1. 건물명 또는 도로명+번지까지 입력하세요 (예: 유원아파트 5동)\n2. 기관에서 가까운 곳이 먼저 나와요\n3. 카카오 지도에 없는 곳은 네이버 결과로 보조 검색돼요'},
   {role:'all', keys:['최적화','코스','경로','순서','순서정하기','경유지','순서빼기','오늘빼기','다시넣기'], t:'코스 최적화',
    a:'1. 운행 화면 → 「🔀 최적화」\n2. T맵 실시간 교통을 반영해 최적 순서로 정렬돼요\n3. <b>위치(좌표)가 없는 지점</b>은 카드에 <b>「⚠ 위치 확인 필요」</b>로 보여요 (v326) — 그분은 최적화·T맵 안내에서 <b>빠지고</b> 「위치가 없는 N명은 빼고 계산해요」라고 알려 드려요\n4. 그 지점은 «회원» 수정 → 주소 「📍 검색」으로 위치를 잡아 주세요. <b>기관 좌표로 대신 넣지 않아요</b> — 엉뚱한 곳으로 안내되면 더 위험하니까요\n5. 요일별 장소를 쓰는 분은 <b>그 요일 장소의 위치</b>를 봐요 (고른 요일 기준)\n6. <b>순서를 직접 정할 수도 있어요</b> (90-I) — 순서 목록 머리의 「✏ 순서 정하기」 → 줄마다 ▲▼ 로 옮기고 「저장」 · 관리자·기사·동승 도우미 모두 같은 단추예요 · <b>오늘 안 갈 곳은 줄 끝 「⏸ 빼기」</b>, 아래 「⏸ 오늘 뺀 곳」에서 <b>「↩ 넣기」</b>(남은 곳 맨 끝으로 · ▲▼ 로 옮김) — 카드의 오늘 빼기·「↩ 다시 넣기」와 같은 값이고, 「저장」해야 반영 · 「취소」면 그대로 · 오늘만(내일 저절로 돌아옴) · 앞·끝 고정에서도 같아요 (91-K)\n7. 저장하면 「📌 직접 정한 순서」가 붙고 카드·T맵 길안내도 그 순서를 따라요 · 차량·코스·요일·픽업/하차마다 따로 저장되고 <b>지울 때까지 그대로</b>예요 (날이 바뀌어도)\n8. 정한 순서가 있으면 아래 단추가 「🔀 도착 예정 셈」으로 바뀌어요 — 순서는 그대로 두고 T맵으로 도착 예정만 셈해요\n9. 그날 빠진 곳은 건너뛰고, 새로 생긴 곳은 끝에 붙어요 · 다시 자동으로 하려면 「↺ 자동 순서로」\n10. <b>맨 앞·맨 끝만 고정할 수도 있어요</b> (90-J) — 「✏ 순서 정하기」 위 고르기에서 「앞·끝만 고정」 → 줄마다 [맨 앞] [맨 끝] 을 눌러 고르고 「저장」 · 「🔀 최적화」가 맨 앞 → (나머지 자동) → 맨 끝 순서로 정해요\n11. 고정과 직접 순서는 함께 쓰지 않아요 — 하나를 저장하면 다른 하나는 지워져요 · 그날 고정한 곳이 빠졌거나 끝났으면 그 고정만 건너뛰어요\n12. 정한 순서·고정이 있으면 «학부모» 위치 화면의 번호도 그 차례를 따라요'},
+  {role:'all', keys:['최종도착','최종 도착','회사로','차고','회사 도착'], t:'운행 끝에 회사(최종 도착지)로',
+   a:'1. <b>하원(학원·공공)·물류·택배</b> 운행은 순서 목록·카드 맨 끝에 <b>「🏢 ○○ (최종 도착)」</b> 줄이 붙어요 — 남은·완료 수에는 안 세고 완료 단추도 없어요\n2. 「🔀 최적화」·「도착 예정 셈」·위치 공유 길 다시 받기의 <b>끝점이 회사</b>라 남은 곳을 모두 들른 뒤 회사로 가는 차례·「회사 도착 예정 HH:MM」이 나와요(위 「도착」 칸도 회사 도착 · 회사가 업체 주소와 같으면 업체에서 출발하는 처음 최적화는 종전 차례이고, 운행 중 「도착 예정 셈」·위치 공유 길에서 회사 도착이 붙어요 — 티맵은 출발지와 도착지가 같으면 받지 않아요)\n3. 마지막 곳을 완료하면 T맵이 <b>회사로</b> 열려요\n4. 오늘 회사로 안 돌아가면 그 줄의 <b>「끄기」</b> — 마지막 곳에서 끝나요(같은 자리 「켜기」로 되돌림 · 그날만)\n5. 회사 주소는 설정 → 사용자 정보 <b>「🏢 최종 도착지」</b>(비우면 도착지 주소) · 등원(학원·공공)은 종전대로 학원·기관 도착이에요 (91-Q)'},
   {role:'all', keys:['티맵','tmap','5곳','출발','내비'], t:'T맵 5곳씩 이어가기',
    a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n3-3. 운행 카드는 <b>셋으로</b> 나뉘어요 — 남은 곳(번호 1부터 · 위 순서 목록과 같은 차례) · <b>✅ 완료 n곳</b>(접힘 · 누르면 펼침 · 완료 시각) · <b>⏸ 오늘 뺀 곳 n곳</b>(토글 끔·결석 · 접힘 · 완료 단추 없이 「↩ 다시 넣기」만 · 91-B) — 차량 칸 머리에 「남은 · 완료 · 뺀」 수가 보여요 (91-A)\n3-4. 크롬·카톡 등 <b>브라우저로 쓰는 기사님</b>께는 운행 화면 위에 「📲 코스로드 앱을 쓰면 T맵을 열어도 위치 공유가 계속돼요」 띠가 하루 한 번 떠요(✕ 로 닫으면 그날은 안 떠요 · 앱 설치는 관리자에게 문의 · 91-B) · 도착 예정은 <b>위치 공유 중이면 T맵 길 위 지금 위치에서 「지금 + 남은 시간」</b>으로 15초마다 바뀌고(받는 분 화면·관리자 화면과 같은 값 · 막히면 그만큼 늦어져요), 위치 공유가 없으면 <b>「(계획)」</b>으로 보여요 · 운행 중 「🔀 도착 예정 셈」은 지금 위치에서 길을 다시 받아요 (91-L) · <b>위치 공유가 꺼져 있을 때</b>(출발 알림 뒤·완료 1곳 이상) 「🔀 도착 예정 셈」·「🔀 최적화」는 <b>폰의 지금 위치를 한 번</b> 받아 「지금 + 남은 시간」을 셈해요(직접 정한 순서면 그 차례 그대로 · 아니면 남은 곳을 그 자리에서 다시 최적화) — 꼬리에 「(14:05 셈)」처럼 셈한 시각이 붙고 <b>관리자 화면에도 같은 값</b>으로 보여요(위치를 못 받으면 마지막으로 끝낸 곳 기준 · 차량당 하루 10번 · 91-O 보정 · 91-P) · 학원·공공 <b>등원</b>은 위 「도착」(학원·기관 도착)도 T맵 길로 「지금 + 남은 시간」이에요 (91-N)\n3-5. <b>완료를 잘못 눌렀으면 5분 안에 되돌릴 수 있어요</b> — 완료 직후 「✅ 완료 n곳」 위에 「✅ ○○ 하차 완료 HH:MM [↩ 완료 취소(5분)]」 줄이 보여요 · 누르면 「완료 알림·다음 곳 출발 알림은 이미 나갔어요. 완료만 되돌립니다.」 확인 뒤 그곳이 다시 남은 곳으로 와요(순서 그대로 · «학부모» 위치 화면도 다시 보여요) · <b>이미 나간 알림은 되돌리지 않고</b>, 다시 완료해도 알림을 또 보내지 않아요 · 완료 시각에서 5분이 지나면 단추가 사라져요 (픽업완료·하차완료·납품완료·배송완료 · 91-N)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
   {role:'all', keys:['공유','위치공유','카톡공유','출발알림','픽업출발','귀가출발','납품출발','배송출발'], t:'출발 알림 보내기 (옛 「📍 공유」)',
@@ -9064,9 +9099,12 @@ function initApp(){
     tabsEl.appendChild(btn);
   });
   switchTab('drive');
+  requestAnimationFrame(dayTabReveal);   /* ★ 91-Q ② */
 }
 
-function updateTabs(){document.querySelectorAll('.day-tab').forEach((b,i)=>{if(b)b.classList.toggle('active',DAYS[i]===currentDay);});}
+function updateTabs(){document.querySelectorAll('.day-tab').forEach((b,i)=>{if(b)b.classList.toggle('active',DAYS[i]===currentDay);});dayTabReveal();}
+/* ★ 91-Q ②: 좁은 폰에서 고른(처음엔 오늘) 요일 탭이 오른쪽 밖이면 보이게 — 탭 줄 **자기 가로 스크롤만** 옮긴다(scrollIntoView 는 화면 위아래도 움직일 수 있어 안 씀) · 탭 가운데로 · 줄이 안 넘치면 0 */
+function dayTabReveal(){ try{ var row=document.getElementById('day-tabs'); if(!row || row.style.display==='none') return; var b=row.querySelector('.day-tab.active'); if(!b || row.scrollWidth <= row.clientWidth + 1) return; var rr=row.getBoundingClientRect(), br=b.getBoundingClientRect(), want=row.scrollLeft + (br.left - rr.left) - (row.clientWidth - br.width)/2; row.scrollLeft=Math.max(0, Math.min(want, row.scrollWidth - row.clientWidth)); }catch(e){} }
 
 function switchTab(tab){
   currentTab=tab;
@@ -9080,7 +9118,7 @@ function switchTab(tab){
   if(tab==='drive'){
     document.getElementById('drive-screen').classList.add('active');requestAnimationFrame(function(){var hdr=document.getElementById('main-header');var hh=hdr?hdr.offsetHeight:110;document.getElementById('drive-screen').style.top=hh+'px';});
     document.getElementById('bottom-action').style.display='flex';
-    document.getElementById('day-tabs').style.display='flex';
+    document.getElementById('day-tabs').style.display='flex'; requestAnimationFrame(dayTabReveal);   /* ★ 91-Q ② */
     document.getElementById('tab-drive')?.classList.add(currentMode==='admin'?'admin-active':'active');
     renderDrive();
   } else if(tab==='member'){
@@ -9556,7 +9594,7 @@ function loadDropoffAt(){ try{ return JSON.parse(localStorage.getItem(dropoffAtK
 function deliveryAtKey(){ try{ return 'tkd_delivery_at_'+getFbOrgId(); }catch(e){ return 'tkd_delivery_at_org'; } }
 function loadDeliveryAt(){ try{ return JSON.parse(localStorage.getItem(deliveryAtKey())||'{}'); }catch(e){ return {}; } }
 function csAtSetLocal(mg){ try{ localStorage.setItem(deliveryAtKey(), JSON.stringify((mg&&mg.deliveryAt)||{})); localStorage.setItem(dropoffAtKey(), JSON.stringify((mg&&mg.dropoffAt)||{})); }catch(e){}
-  saveRouteOrderLocal((mg&&mg.routeOrder)||{}); saveRouteFixLocal((mg&&mg.routeFix)||{}); saveRouteLastLocal((mg&&mg.routeLast)||{}); saveDepartChainLocal((mg&&mg.departChain)||{}); saveEtaCalcLocal((mg&&mg.etaCalc)||{}); }   /* ★ 90-I: 직접 정한 순서도 같은 네 자리(동기화·리스너 둘·차량 바뀜)에서 · ★ 90-J 앞·끝 고정도 */
+  saveRouteOrderLocal((mg&&mg.routeOrder)||{}); saveRouteFixLocal((mg&&mg.routeFix)||{}); saveRouteLastLocal((mg&&mg.routeLast)||{}); saveDepartChainLocal((mg&&mg.departChain)||{}); saveEtaCalcLocal((mg&&mg.etaCalc)||{}); saveRetOffLocal((mg&&mg.retOff)||{}); }   /* ★ 90-I: 직접 정한 순서도 같은 네 자리(동기화·리스너 둘·차량 바뀜)에서 · ★ 90-J 앞·끝 고정도 */
 /* ══ ★★ 90-I(v371 · 사장님 12-09 11:54 「경유지를 고정하거나 순서를 정할 수 있으면」) — 경유지 순서 직접 정하기 ══
    사장님 답: ① 관리자·기사(도우미) 모두 ② ▲▼ 로 전부 손으로 줄 세움 → 그 순서대로 T맵 도착 예정만 다시 셈 ③ 지울 때까지 유지.
    · 저장 자리 = 차량 기록 문서 **`carState/{차량}.routeOrder["코스|요일|구간"] = [id 차례]`** — 기사·도우미가 이미 쓰는
@@ -9864,7 +9902,8 @@ async function routeFixOptimize(all, active, f){
   if(!a && !z) return false;
   var mids = active.filter(function(s){ return s!==a && s!==z; });
   var base = { lat: orgSettings.destLat, lon: orgSettings.destLon };
-  var endPt = z;
+  var co = routeEndOrg();   /* ★ 91-Q ①: 끝점(회사·학원 도착) — 맨 끝 고정이 있으면 그 곳까지 최적화하고 회사 구간은 아래 순서 셈이 잇는다 */
+  var endPt = z || co;
   if(!endPt && mids.length){
     var far = mids[0], farD = -1;
     mids.forEach(function(s){ var d = dist(base, s); if(d > farD){ farD = d; far = s; } });
@@ -9888,16 +9927,16 @@ async function routeFixOptimize(all, active, f){
       var ord = optData.order || [];
       midOrder = ord.length ? ord.map(function(i){ return mids[i]; }) : mids;
     }
-    var seq = (a ? [a] : []).concat(midOrder, endPt ? [endPt] : []);
+    var seq = (a ? [a] : []).concat(midOrder, (endPt && endPt !== co) ? [endPt] : []);
     optimizedOrder = seq.concat(noGeo);
     _routeGeo = {};
     if(optData && !a) routeGeoTake(optData, mids, endPt);  /* ★ 90-L: 업체에서 출발한 최적화 — 그 선이 곧 전 구간 */
     routeLastSet(); try{ saveCarState(); }catch(e){}      /* ★ 90-K */
     stage = 'eta';
-    if(optData && !a){
+    if(optData && !a && (!co || endPt === co)){
       etaPlanFromOptimize(optData, mids, endPt);            /* 업체에서 출발한 최적화라 그 시각이 곧 전 구간 */
     } else {
-      var last = seq[seq.length-1], vias = seq.slice(0, -1);
+      var last = co || seq[seq.length-1], vias = co ? seq.slice() : seq.slice(0, -1);   /* ★ 91-Q ① */
       var sd = await post({ action:'sequential', veh: routeVehNow(), sx: orgSettings.destLon, sy: orgSettings.destLat, sname: orgSettings.destName+'(출발)',
         ex: last.lon, ey: last.lat, ename: last.name, vias: vias.map(function(s){ return { name:s.name, lat:s.lat, lon:s.lon }; }) });
       etaPlanFromOptimize(sd, vias, last);
@@ -9908,7 +9947,7 @@ async function routeFixOptimize(all, active, f){
     showStatus('✅ 맨 앞·맨 끝은 그대로 · 나머지는 T맵으로 최적화했어요','success');
   }catch(e){
     console.error('고정 최적화 실패('+stage+'):', e && e.message);
-    if(stage === 'opt') optimizedOrder = (a ? [a] : []).concat(nearestNeighbor(mids), endPt ? [endPt] : [], noGeo);
+    if(stage === 'opt') optimizedOrder = (a ? [a] : []).concat(nearestNeighbor(mids), (endPt && endPt !== co) ? [endPt] : [], noGeo);
     _etaPlan = null; etaPlanForget(); etaMap = {}; renderDrive();
     showStatus(stage === 'opt' ? '⚠️ T맵 연결 실패 — 맨 앞·맨 끝은 그대로, 나머지는 직선거리로 임시 정렬했어요'
                                : '⚠️ 도착 예정을 셈하지 못했어요 — 순서는 그대로예요','warn');
@@ -10643,7 +10682,26 @@ function appHintSync(){
   el.appendChild(t); el.appendChild(x);
   ac.parentNode.insertBefore(el, ac);
 }
+/* ★★ 91-Q ④(사장님 12-21 「입력할 때 입력창 자리 그대로」): 운행 화면 안 입력창에 포커스가 있으면 **사람이 누르지 않은** 다시 그리기(타이머·서버 응답·위치)를 미룬다 —
+   다시 그리면 목록이 새로 그려져 칸이 위아래로 튀었다(조사: _dropPendTimer · 위치 시작·응답 · 출발 알림 결과 등은 liveEditing 문지기가 없었다) ·
+   누른 뒤 1초 안(단추·토글 — 아이폰은 단추를 눌러도 입력창 포커스가 남을 수 있다)은 바로 그린다 · 포커스가 빠지면 한 번 그린다 ·
+   관리자 탭은 80-C liveApply 가 이미 같은 일을 한다 · ★ 로그아웃 짝: 메모리 `_rdPend`·`_rdTapAt` 둘(새로 받기가 비움) · 리스너 둘(문서 · 해지 0 — 지금 전역만 읽는다) */
+var _rdPend = false, _rdTapAt = 0;
+function rdDefer(){
+  try{
+    if(Date.now() - _rdTapAt < 1000) return false;
+    var ae = document.activeElement, ds = document.getElementById('drive-screen');
+    if(!ae || !ds || !isEditField(ae) || String(ae.tagName).toUpperCase() === 'SELECT' || !ds.contains(ae)) return false;   /* 고르기 칸은 바뀌면 바로 그린다(글자 칸만 미룸) */
+    _rdPend = true; return true;
+  }catch(e){ return false; }
+}
+(function(){ try{
+  document.addEventListener('pointerdown', function(ev){ if(!isEditField(ev.target)) _rdTapAt = Date.now(); }, true);
+  document.addEventListener('focusout', function(){ setTimeout(function(){ if(_rdPend && !rdDefer()){ _rdPend = false; try{ renderDrive(); }catch(e){} } }, 0); }, true);
+}catch(e){} })();
 function renderDrive(){
+  if(rdDefer()) return;   /* ★ 91-Q ④ */
+  _rdPend = false;
   try{ etaPlanRestore(); }catch(e){}   /* ★ 91-C: 다시 열면 오늘 계획 되살림 */
   try{ if(etaCalcRec() && !etaSrvOk()) etaRecalc(); }catch(e){}   /* ★ 91-P: 차량 기록의 지금 기준 셈(관리자·다른 기기) */
   cars=loadCars(); members=loadMembers(); courses=loadCourses();
@@ -10784,7 +10842,7 @@ function renderDrive(){
     <div class="summary-item"><div class="summary-num">${_sum1[0]}</div><div class="summary-label">${_sum1[1]}</div></div>
     <div class="summary-item"><div class="summary-num">${_sum2[0]}</div><div class="summary-label">${_sum2[1]}</div></div>
     <div class="summary-item"><div class="summary-num">${etaSummaryDep(course)||'–'}</div><div class="summary-label">출발</div></div>
-    <div class="summary-item"><div class="summary-num">${isLogiBiz()?(logiLastEta()||'—'):(etaSummaryArr(course)||'–')}</div><div class="summary-label">도착</div></div>
+    <div class="summary-item"><div class="summary-num">${isLogiBiz()?((retOn()&&etaArrCo())||logiLastEta()||'—'):(etaSummaryArr(course)||'–')}</div><div class="summary-label">도착</div></div>
   </div>`;
 
   if(vs(car.driver)) html+=`<div class="info-box">🚐 ${escapeMasterHtml(car.name)} · 기사: ${escapeMasterHtml(car.driver)}${car.licenseVerified?' <span style="background:#ECFDF3;color:#027A48;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;">✓ 면허확인</span>':''}${car.phone?' · 📞 '+car.phone:''}</div>`;
@@ -10805,15 +10863,16 @@ function renderDrive(){
     if(_roEdit) html+=routeEditRowsHtml(activeSt);   /* ★ 90-I: 편집 중 — ▲▼ · 저장 · 취소 */
     else activeSt.forEach((s,i)=>{
       const eta=etaMap[s.id]||'';
-      html+=`<div class="route-stop"><div class="stop-dot${(!_drop&&i===activeSt.length-1)?' dest':''}"></div>
+      html+=`<div class="route-stop"><div class="stop-dot${(!_drop&&i===activeSt.length-1&&!retOn())?' dest':''}"></div>
         <div class="stop-name"><b>${i+1}.</b> ${s.name} <span style="color:var(--gray-400);font-size:11px;">— ${fullLoc(s)}</span></div>
         ${eta?`<span class="stop-eta-badge">⏱${eta}${etaTagText()?' '+etaTagText():''}</span>`:''}</div>`;
     });
-    if(!_logiDrive){
+    if(!_logiDrive && !(_drop && retDest())){   /* ★ 91-Q ①: 하원은 아래 회사 줄(끄기·켜기)이 대신한다 */
       html+=`<div class="route-stop"><div class="stop-dot dest"></div>
         <div class="stop-name" style="color:var(--danger);font-weight:700;">${getBizType()==='public'?'🏢':'🏫'} ${orgSettings.destName} ${_drop?'복귀':'도착'}</div>
         <div style="font-size:11px;color:var(--gray-400);">${_drop?'하차 완료 후 복귀':etaSummaryArr(course)}</div></div>`;
     }
+    if(!_roEdit) html+=retRowHtml(false);   /* ★ 91-Q ①: 🏢 회사(최종 도착) — 하원·물류·택배 · 남은/완료 수 0 */
     if(_rgDone.length) html+=`<div class="route-stop route-grp" data-grp="done"><div class="stop-dot" style="background:#D0D5DD;"></div><div class="stop-name" style="color:#98A2B3;">✅ 완료 ${fmtNum(_rgDone.length)}곳 <span style="font-size:11px;">— ${_rgDone.map(s=>escapeMasterHtml(s.name)+(cardDoneHm(s.id)?' '+cardDoneHm(s.id):'')).join(' · ')}</span></div></div>`;
     if(_rgOff.length) html+=`<div class="route-stop route-grp" data-grp="off"><div class="stop-dot" style="background:#EAECF0;"></div><div class="stop-name" style="color:#98A2B3;">⏸ 오늘 뺀 곳 ${fmtNum(_rgOff.length)}곳 <span style="font-size:11px;">— ${_rgOff.map(s=>escapeMasterHtml(s.name)).join(' · ')}</span></div></div>`;
     html+=`</div>`;
@@ -10878,6 +10937,7 @@ function renderDrive(){
   /* ★★ 91-A 덧붙임: 남은 곳(순서 목록과 같은 차례·번호) → ✅ 완료(접힘) → ⏸ 오늘 뺀 곳(접힘 · ↩ 다시 넣기) */
   const _cg={rem:[],done:[],off:[]}; clsSt.forEach(s=>{ _cg[cardGroup(s)].push(s); });
   _cg.rem.sort((a,b)=>{ const x=_numIds.indexOf(a.id), y=_numIds.indexOf(b.id); return (x<0?1e9:x)-(y<0?1e9:y); }).forEach(_card);
+  if(clsSt.length) html+=retRowHtml(true);   /* ★ 91-Q ①: 남은 곳 카드 끝에 🏢 회사(최종 도착) 고정 줄 — 번호·완료 단추 0 · 수에 안 셈 */
   if(_cg.done.length){ html+=doneUndoHtml(_cg.done); html+=cardFoldHead('done', _cg.done); if(_cardFold.done) _cg.done.forEach(_card); }   /* ★ 91-N: 방금(5분 안) 완료한 곳 = 접힘 위에 「↩ 완료 취소」 */
   if(_cg.off.length){ html+=cardFoldHead('off', _cg.off); if(_cardFold.off) _cg.off.forEach(s=>{ _card(s); html+=`<div style="margin:-4px 0 10px;text-align:right;"><button type="button" class="card-back" onclick="toggleStudent(${members.findIndex(m=>m.id===s.id)})" style="padding:6px 12px;border-radius:8px;border:1px solid var(--primary);background:#fff;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer;">↩ 다시 넣기</button></div>`; }); }
   if(clsSt.length===0)html+=`<div class="empty-state">오늘(${currentDay}) ${_logiDrive?escapeMasterHtml(car.name)+' 배송 거래처':escapeMasterHtml(course?.name||'')+' '+escapeMasterHtml(car.name)+' 이용자'}가 없습니다.</div>`;
@@ -11155,9 +11215,10 @@ async function optimizeRoute(){
        도착을 기관으로 두면 중복이므로, 가장 먼 곳을 종점으로 삼습니다.
        티맵 호출은 서버(Vercel)를 거칩니다 — 키는 서버에만 둡니다. */
     const base = { lat: orgSettings.destLat, lon: orgSettings.destLon };
-    let far = active[0], farD = -1;
-    active.forEach(function(s){ var d = dist(base, s); if(d > farD){ farD = d; far = s; } });
-    const mids = active.filter(function(s){ return s.id !== far.id; });
+    const _end = routeEndOrg();   /* ★ 91-Q ①: 끝점 = 학원 도착(등원)·회사(하원·물류·택배) — 남은 곳은 모두 경유 · 출발(업체)과 같은 곳이면 종전 */
+    let far = _end || active[0], farD = -1;
+    if(!_end) active.forEach(function(s){ var d = dist(base, s); if(d > farD){ farD = d; far = s; } });
+    const mids = _end ? active.slice() : active.filter(function(s){ return s.id !== far.id; });
 
     const res = await fetch('https://cosroad.vercel.app/api/rc-quick', {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -11176,7 +11237,7 @@ async function optimizeRoute(){
 
     /* 서버가 준 경유지 순서 + 마지막에 가장 먼 곳 */
     const order = data.order || [];
-    optimizedOrder = (order.length ? order.map(function(i){ return mids[i]; }) : mids).concat([far]);
+    optimizedOrder = (order.length ? order.map(function(i){ return mids[i]; }) : mids).concat(_end ? [] : [far]);
     _routeGeo = {}; routeGeoTake(data, mids, far);        /* ★ 90-L: 구간별 도로 선 */
     routeLastSet(); try{ saveCarState(); }catch(e){}      /* ★ 90-K: 출발 전 보호자 화면 번호도 이 차례 */
 
@@ -11210,7 +11271,8 @@ async function routeSeqEta(all, active){
   }
   const btn=document.getElementById('optimize-btn'); if(btn){ btn.textContent='⏳ 도착 예정 셈 중...'; btn.classList.add('loading'); }
   try{
-    const far = active[active.length-1], mids = active.slice(0, -1);
+    const _end = routeEndOrg();   /* ★ 91-Q ① */
+    const far = _end || active[active.length-1], mids = _end ? active.slice() : active.slice(0, -1);
     const res = await fetch('https://cosroad.vercel.app/api/rc-quick', {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ action:'sequential', veh: routeVehNow(),
@@ -11278,6 +11340,8 @@ function openTmap(opts){
   var doneCnt=todayListT.filter(function(m){ return isStopCompleted(m.id); }).length;
 
   if(remaining.length===0){
+    var _co = (doneCnt>0 && retOn()) ? retDest() : null;   /* ★ 91-Q ①: 마지막 곳 뒤 회사로 */
+    if(_co){ if(_auto) showToast('🏢 모든 곳 완료 — T맵으로 '+_co.name+'에 돌아가요'); tmapLaunch('tmap://route?goalname='+encodeURIComponent(_co.name)+'&goalx='+_co.lon+'&goaly='+_co.lat+'&coordType=WGS84GEO'); return; }
     if(doneCnt>0){ alert('🎉 모든 지점 완료! 오늘 운행을 마쳤습니다. (완료 '+doneCnt+'곳)'); }
     else if(!_auto){ alert('오늘 운행할 '+조사(T('회원'),'을','를')+' 선택해주세요.'); }
     return;
@@ -11545,6 +11609,70 @@ function etaBaseMs(){
    ★ 로그아웃 짝: 메모리 `_srvEta`(받은 값 · 차량·받은 때) · `_etaSrc` · 타이머 하나(`_srvEtaTimer` — 지금 전역을 다시 읽어 돌므로 사람이 바뀌어도 맞다 · 새로 받기가 거둔다) · 기기 칸 0 */
 var _etaCalcAt = 0, _srvEta = null, _etaSrc = 'plan', SRV_ETA_MS = 15*1000, SRV_ETA_FRESH_MS = 90*1000;
 var ETA_DEST_ID = '__org';   /* ★ 91-N: 서버 lib/live-reroute.js DEST_ID 와 같은 값 — 등원(학원·공공) 업체 주소 도착 칸(카드 예정에는 안 넣고 위 「도착」에만) */
+/* ══ ★★ 91-Q ①(사장님 12-21 21:20): 운행 최종 도착지 = 회사(기본) ══
+   · 회사 = 업체 설정 「최종 도착지」(finalName·finalLat·finalLon) → 비면 업체 주소(destName·destLat·destLon) · `retDest()` 한 벌
+   · 하원(학원·공공)·물류·택배 = 마지막 곳 뒤 회사로(그날 그 칸 「끄기」면 종전 — 마지막 곳에서 끝) · 등원(학원·공공) = 업체 주소 도착(91-N · 끄기 없음)
+   · 끝점 한 벌 `routeEnd()` — 최적화·정한 순서 셈·앞끝 고정·지금 기준 셈 네 곳이 끝점만 바꾼다(티맵 호출 수 같음) · 도착 예정 칸 이름 = `ETA_DEST_ID`(서버 DEST_ID 와 같음)
+   · 순서 목록·카드 끝 고정 줄 「🏢 … (최종 도착)」 — 남은/완료 수에 안 셈 · 완료 단추 0 · 순서 정하기에 안 나옴 · 받는 분 화면 0(회사 구간에 받는 분 0)
+   · 그날 끔 = 차량 기록 `carState/{차량}.retOff["코스|요일|구간"] = {day}`(규칙 0줄 · 아홉 자리 · 기기 칸 `tkd_ret_off_<업체>` 오늘 것만 · logout 지움) — 끄기↔켜기 같은 화면(원칙 12)
+   ★ 로그아웃 짝: 기기 칸 하나(위) · 전역·리스너·타이머 0 */
+function retDest(){
+  try{ var o = orgSettings || {}, ok = function(a, b){ return isFinite(Number(a)) && isFinite(Number(b)) && Number(a) && Number(b); };
+    if(ok(o.finalLat, o.finalLon)) return { id: ETA_DEST_ID, name: vs(o.finalName) || vs(o.destName) || '회사', lat: Number(o.finalLat), lon: Number(o.finalLon) };
+    if(ok(o.destLat, o.destLon)) return { id: ETA_DEST_ID, name: vs(o.destName) || '회사', lat: Number(o.destLat), lon: Number(o.destLon) };
+  }catch(e){} return null;
+}
+function retLegOk(){ try{ return isLogiBiz() || isDropLeg(); }catch(e){ return false; } }
+function retOffKey(){ try{ return 'tkd_ret_off_'+getFbOrgId(); }catch(e){ return 'tkd_ret_off_org'; } }
+function loadRetOff(){ try{ var o=JSON.parse(localStorage.getItem(retOffKey())||'{}'); return (o && typeof o==='object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; } }
+function saveRetOffLocal(o){ try{ var t=todayStr(), a={}; Object.keys(o||{}).forEach(function(k){ var v=o[k]; if(v && v.day===t) a[k]=v; }); if(!Object.keys(a).length){ localStorage.removeItem(retOffKey()); return; } localStorage.setItem(retOffKey(), JSON.stringify(a)); }catch(e){} }
+function retOffToday(){ try{ var v = loadRetOff()[routeOrderSlot()]; return !!(v && v.day === todayStr()); }catch(e){ return false; } }
+function retOn(){ return retLegOk() && !!retDest() && !retOffToday(); }
+/* ★★ 티맵은 출발지와 도착지가 같으면 거부한다(022004 — 이 앱 openTmap·optimizeRoute 주석에 적힌 실측) → 끝점이 그 요청의 출발지와 100m 안이면 끝점을 쓰지 않는다(종전 길) ·
+   기본(회사 = 업체 주소)에서 업체 출발 최적화는 종전 그대로이고, 회사 구간은 운행 중 셈(폰 위치·마지막 완료 곳 출발 · 위치 서버 차 위치 출발)에서 붙는다 · 최종 도착지를 다른 곳(차고)으로 두면 처음 최적화부터 붙는다 */
+function retNear(a, b){ try{ return Math.hypot((Number(a.lat)-Number(b.lat))*111320, (Number(a.lon)-Number(b.lon))*88000) < 100; }catch(e){ return false; } }
+function routeEndFrom(st){ var e = routeEnd(); return (e && st && retNear(e, st)) ? null : e; }
+function routeEndOrg(){ return routeEndFrom({ lat: orgSettings.destLat, lon: orgSettings.destLon }); }   /* 업체 출발 요청 셋(최적화·정한 순서·앞끝 고정) */
+/* 끝점 — 등원(학원·공공) = 업체 주소 · 하원·물류·택배 = 회사(켜져 있을 때) · 없으면 null(종전: 가장 먼 곳·마지막 곳) */
+function routeEnd(){
+  try{
+    if(!isLogiBiz() && driveLeg === 'pickup'){ var o = orgSettings || {}; if(Number(o.destLat) && Number(o.destLon)) return { id: ETA_DEST_ID, name: vs(o.destName) || '도착지', lat: Number(o.destLat), lon: Number(o.destLon) }; return null; }
+    return retOn() ? retDest() : null;
+  }catch(e){ return null; }
+}
+/* 끄기·켜기 한 벌 — 같은 값(그날 그 칸) · 저장은 차량 기록 바뀐 칸만 · 계획은 끝점이 바뀌니 버린다(다시 「🔀」) */
+function retToggle(on){
+  if(typeof notTodayBlocked === 'function' && notTodayBlocked('바꿀')) return;
+  try{ var all = loadRetOff(), k = routeOrderSlot(); if(on) delete all[k]; else all[k] = { day: todayStr() }; saveRetOffLocal(all); }catch(e){}
+  try{ saveCarState(); }catch(e){}
+  optimizedOrder = null; _etaPlan = null; etaPlanForget(); etaMap = {}; etaRecalc();
+  try{ if(_live) liveEta(); }catch(e){}
+  showToast(on ? '🏢 마지막 곳 뒤 회사로 돌아가요 — 「🔀」을 다시 누르면 도착 예정을 셈해요' : '🏢 오늘은 마지막 곳에서 끝나요(회사로 돌아가기 끔)');
+  renderDrive();
+}
+/* 회사(끝점) 도착 예정 — 운행 중 서버 값(reta) → 계획(etaMap) */
+function etaArrCo(){
+  try{ if(etaSrvOk()){ var t = Number(_srvEta.reta[ETA_DEST_ID]); if(t > 0) return etaHM(Math.max(t, Date.now())); } }catch(e){}
+  return String((etaMap && etaMap[ETA_DEST_ID]) || '');
+}
+/* 순서 목록·카드 끝 고정 줄 — 하원·물류·택배(회사 좌표 있을 때) · 카드 쪽은 작게(card:true) */
+function retRowHtml(card){
+  try{
+    if(!retLegOk()) return ''; var d = retDest(); if(!d) return '';
+    var btnS = 'margin-left:auto;padding:3px 9px;border:1px solid #D0D5DD;background:#fff;border-radius:8px;font-size:11px;font-weight:700;color:#475467;cursor:pointer;white-space:nowrap;';
+    var wrapS = card ? 'margin:8px 0 0;padding:10px 12px;border:1.5px dashed #D0D5DD;border-radius:12px;background:#F9FAFB;display:flex;align-items:center;gap:8px;flex-wrap:wrap;'
+                     : '';
+    if(retOffToday()){
+      var off = '<span style="font-size:12px;color:#98A2B3;font-weight:700;">🏢 회사로 돌아가기 꺼짐 — 오늘은 마지막 곳에서 끝나요</span><button onclick="retToggle(true)" style="'+btnS+'">켜기</button>';
+      return card ? '<div class="ret-row" style="'+wrapS+'">'+off+'</div>' : '<div class="route-stop ret-row"><div class="stop-dot" style="background:#EAECF0;"></div><div class="stop-name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'+off+'</div></div>';
+    }
+    var eta = etaArrCo();
+    var on = '<span style="font-weight:800;color:var(--danger);">🏢 '+escapeMasterHtml(d.name)+' <span style="font-size:11px;font-weight:700;color:#667085;">(최종 도착)</span></span>'
+      + (eta ? '<span class="stop-eta-badge">회사 도착 예정 '+eta+(etaTagText()?' '+etaTagText():'')+'</span>' : '')
+      + '<button onclick="retToggle(false)" style="'+btnS+'">끄기</button>';
+    return card ? '<div class="ret-row" style="'+wrapS+'">'+on+'</div>' : '<div class="route-stop ret-row"><div class="stop-dot dest"></div><div class="stop-name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'+on+'</div></div>';
+  }catch(e){ return ''; }
+}
 function etaSlotNow(){ try{ return String(currentCarId||'')+'|'+String(currentCourseId||'')+'|'+String(currentDay||'')+'|'+String(driveLeg||''); }catch(e){ return ''; } }
 function etaPlanOk(){ return !!(_etaPlan && (_etaPlan.order === optimizedOrder || (_etaPlan.slot === etaSlotNow() && _etaPlan.day === todayStr()))); }
 function etaHM(ms){ var d = new Date(ms); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
@@ -11613,6 +11741,7 @@ function etaSummaryDep(course){ if(viewingToday() && _departAt && localDateStr(n
    그 밖(하원·운행 전·공유 끔·업체 좌표 없음)은 코스 도착(계획) 그대로 */
 function etaSummaryArr(course){
   try{ if(driveLeg === 'pickup' && !isLogiBiz() && etaSrvOk()){ var t = Number(_srvEta.reta[ETA_DEST_ID]); if(t > 0) return etaHM(Math.max(t, Date.now())); } }catch(e){}
+  try{ if(routeEnd()){ var c = etaArrCo(); if(c) return c; } }catch(e){}   /* ★ 91-Q ①: 끝점(학원 도착·회사) 도착 예정 — 계획에도 */
   return String((course && course.arrive) || '');
 }
 
@@ -11771,9 +11900,12 @@ async function etaCalcNow(all, active){
   var base = Date.now();
   try{
     /* 직접 정한 순서·남은 곳 1곳 = 그 차례 그대로(sequential) · 그 밖 = 남은 곳을 지금 자리에서 다시 최적화(optimize · 가장 먼 곳 = 끝) */
-    var seq = !!routeOrderNow() || active.length < 2, far, mids;
-    if(seq){ far = active[active.length-1]; mids = active.slice(0, -1); }
+    var co = routeEndFrom(from);   /* ★ 91-Q ①: 끝점이 있으면 남은 곳은 모두 경유 · 지금 자리가 회사(100m 안)면 종전 */
+    var seq = !!routeOrderNow() || active.length < (co ? 1 : 2), far, mids;
+    if(co){ far = co; mids = active.slice(); }
+    else if(seq){ far = active[active.length-1]; mids = active.slice(0, -1); }
     else { far = active[0]; var farD = -1; active.forEach(function(x){ var d = dist(from, x); if(d > farD){ farD = d; far = x; } }); mids = active.filter(function(x){ return x.id !== far.id; }); }
+    if(co && active.length < 2) seq = true;
     var res = await fetch('https://cosroad.vercel.app/api/rc-quick', {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ action: seq ? 'sequential' : 'optimize', veh: routeVehNow(),
@@ -11784,7 +11916,7 @@ async function etaCalcNow(all, active){
     var data = await res.json();
     if(!data || !data.ok) throw new Error((data && data.message) || 'T맵 응답 없음');
     if(seq) optimizedOrder = all.slice();                    /* 지금 차례 그대로 · 도착 예정만 */
-    else { var od = data.order || []; optimizedOrder = (od.length ? od.map(function(i){ return mids[i]; }) : mids).concat([far]); }   /* 셈 칸 i 는 보낸 mids 차례 그대로 */
+    else { var od = data.order || []; optimizedOrder = (od.length ? od.map(function(i){ return mids[i]; }) : mids).concat(co ? [] : [far]); }   /* 셈 칸 i 는 보낸 mids 차례 그대로 */
     etaPlanFromOptimize(data, mids, far);
     if(_etaPlan){ _etaPlan.base = base; etaPlanStore(); }
     etaRecalc(); etaCalcPut(base); renderDrive();   /* ★ 91-P: 셈 결과를 차량 기록에도 — 관리자·다른 기기 같은 값 */
@@ -11843,7 +11975,7 @@ async function liveStart(leg){
   if(_live && _live.leg===leg) return true;
   if(_live) stopLive('leg');
   var org = getFbOrgId(), carId = driverLockedCarId();
-  var body = { action:'start', leg: leg, eta: etaMap||{}, order: liveRunOrder(),   /* ★ 91-H: 차례 늘 */ native: (typeof liveNative==='function' && liveNative()) };   /* ★ 77-H: 안드로이드 앱(Fused)인지 — 서버는 안드로이드 UA 일 때만 믿는다(확인자료 취득경로) */
+  var body = { action:'start', leg: leg, eta: etaMap||{}, order: liveRunOrder(), ret: retOn(),   /* ★ 91-Q ①: 다시 받는 길 끝점 = 회사 */   /* ★ 91-H: 차례 늘 */ native: (typeof liveNative==='function' && liveNative()) };   /* ★ 77-H: 안드로이드 앱(Fused)인지 — 서버는 안드로이드 UA 일 때만 믿는다(확인자료 취득경로) */
   var r = await liveApi(body, true);
   /* ★ 77-G3: ⚙ 에서 동의를 거둔 사람은 **다시 묻지 않는다** — 위치만 안 올린다(출발 알림은 위치 없는 판 · 다시 켜기는 ⚙ 다시 동의) */
   if(r.body && r.body.why==='revoked') return false;
@@ -11970,10 +12102,10 @@ function liveEta(){
   /* ★ 90-V: 지난 시각(지금보다 이른 HH:MM)은 빼고 보낸다 — 서버 90-P `autoDue` 는 지난 예정을 「곧」으로 센다(재현: 남은 곳 다섯이 한꺼번에) */
   var _e = {}, _n = new Date(), _nm = _n.getHours()*60 + _n.getMinutes();
   Object.keys(etaMap||{}).forEach(function(k){ var v = String(etaMap[k]||''), p = v.split(':'); if(p.length===2 && (+p[0])*60 + (+p[1]) >= _nm) _e[k] = v; });
-  var _ord = liveRunOrder(), _k = JSON.stringify([_e, _ord]);   /* ★ 91-H: 차례 늘 */
+  var _ord = liveRunOrder(), _ret = retOn(), _k = JSON.stringify([_e, _ord, _ret]);   /* ★ 91-H: 차례 늘 · ★ 91-Q 회사로 */
   if(L.etaSent === _k) return;   /* ★ 91-B: 지난번 보낸 것과 같으면 안 보낸다(1분 다시 셈에도 서버 요청은 바뀐 때만) · 운행(_live)마다 새로 센다 */
   L.etaSent = _k;
-  liveApi({ action:'eta', org: L.org, carId: L.carId, key: L.key, eta: _e, order: _ord }, false);   /* ★ 90-J: 위치 화면 번호 차례 */
+  liveApi({ action:'eta', org: L.org, carId: L.carId, key: L.key, eta: _e, order: _ord, ret: _ret }, false);   /* ★ 90-J: 위치 화면 번호 차례 */
 }
 /* 끝 — **한 벌**. 여러 번 불려도 된다(멱등) · 서버 stop 도 멱등 */
 function stopLive(why){
@@ -14106,6 +14238,15 @@ function renderSettings(){
         <div id="dest-addr-result" style="font-size:11px;color:#12B76A;margin-bottom:6px;display:${orgSettings.destLat?'block':'none'};">✅ 위도: ${escapeMasterHtml(orgSettings.destLat)} / 경도: ${escapeMasterHtml(orgSettings.destLon)}</div>
         <input type="hidden" id="dest-lat" value="${escapeMasterHtml(orgSettings.destLat)}"/>
         <input type="hidden" id="dest-lon" value="${escapeMasterHtml(orgSettings.destLon)}"/>
+        <label class="form-label">🏢 최종 도착지(회사·차고) <span style="font-weight:500;color:var(--gray-400);font-size:11px;">— 비우면 위 도착지 주소 · 운행 마지막 곳 뒤 돌아가는 곳</span></label>
+        <input class="form-input" id="final-name" value="${escapeMasterHtml(orgSettings.finalName)}" placeholder="예) 본사 차고지" style="margin-bottom:6px;"/>
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <input class="form-input" id="final-addr" value="${escapeMasterHtml(orgSettings.finalAddr)}" placeholder="비우면 도착지 주소와 같아요" style="margin-bottom:0;flex:1;" oninput="finalAddrTouched()"/>
+          <button onclick="searchDestAddr('final')" style="padding:8px 12px;background:#1A6BFF;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">📍 검색</button>
+        </div>
+        <div id="final-addr-result" style="font-size:11px;color:#12B76A;margin-bottom:6px;display:${orgSettings.finalLat?'block':'none'};">✅ 위도: ${escapeMasterHtml(orgSettings.finalLat)} / 경도: ${escapeMasterHtml(orgSettings.finalLon)}</div>
+        <input type="hidden" id="final-lat" value="${escapeMasterHtml(orgSettings.finalLat)}"/>
+        <input type="hidden" id="final-lon" value="${escapeMasterHtml(orgSettings.finalLon)}"/>
         <button class="setting-save-btn" style="width:100%;padding:11px;" onclick="saveOrgInfo()">사용자 정보 저장</button>
       </div>
     </div>
@@ -14222,7 +14363,7 @@ function saveOrgInfo(){
   var _leaveEl = document.getElementById('org-leavenotify');
   var _leaveOn = _leaveEl ? (_leaveEl.checked === true)
                           : ((orgSettings && orgSettings.leaveNotify) === true);
-  orgSettings={name:document.getElementById('org-name').value.trim(),icon:document.getElementById('org-icon-input').value.trim(),bizType:bizTypeVal,destName:document.getElementById('dest-name').value.trim(),destAddr:document.getElementById('dest-addr').value.trim(),destLat:parseFloat(document.getElementById('dest-lat').value),destLon:parseFloat(document.getElementById('dest-lon').value),bizNo:gv('org-bizno'),ceo:gv('org-ceo'),bizCat:gv('org-bizcat'),bizItem:gv('org-bizitem'),address:gv('org-addr'),addrSido:ga('org-addr','data-sido'),addrSigungu:ga('org-addr','data-sigungu'),tel:gv('org-tel'),bankAccount:gv('org-bank'),stamp:_prevStamp,insRates:_prevIns,supportAlert:_prevSup,leaveNotify:_leaveOn};
+  orgSettings={name:document.getElementById('org-name').value.trim(),icon:document.getElementById('org-icon-input').value.trim(),bizType:bizTypeVal,destName:document.getElementById('dest-name').value.trim(),destAddr:document.getElementById('dest-addr').value.trim(),destLat:parseFloat(document.getElementById('dest-lat').value),destLon:parseFloat(document.getElementById('dest-lon').value),bizNo:gv('org-bizno'),ceo:gv('org-ceo'),bizCat:gv('org-bizcat'),bizItem:gv('org-bizitem'),address:gv('org-addr'),addrSido:ga('org-addr','data-sido'),addrSigungu:ga('org-addr','data-sigungu'),tel:gv('org-tel'),bankAccount:gv('org-bank'),stamp:_prevStamp,insRates:_prevIns,supportAlert:_prevSup,leaveNotify:_leaveOn,finalName:gv('final-name'),finalAddr:gv('final-addr'),finalLat:(gv('final-addr')?parseFloat(gv('final-lat')):NaN),finalLon:(gv('final-addr')?parseFloat(gv('final-lon')):NaN)};   /* ★ 91-Q ①: 주소를 비우면 좌표도 비움(업체 주소로) */
   cleanRecStr(orgSettings);   /* ★ 81-A: "undefined"·"null" 글자는 빈 값으로 */
   saveOrgSettings(orgSettings);
   orgHeaderSync();   /* ★ 90-G: 머리줄 업체 이름·아이콘 한 벌(서버에서 받은 뒤에도 같은 함수로 다시 쓴다) */
@@ -15529,7 +15670,7 @@ function renderAttendance(){
   h+='<div style="background:white;border-radius:12px;border:1px solid #EAECF0;padding:14px;margin-top:10px;">';
   h+='<div style="font-size:12px;font-weight:700;color:#475467;margin-bottom:10px;">📅 이번 달 '+T('출결')+' 현황</div>';
   h+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;">';
-  for(var di=0;di<7;di++)h+='<div style="font-size:10px;font-weight:700;color:#98A2B3;padding:3px 0;">'+dns[di]+'</div>';
+  for(var di=0;di<7;di++)h+='<div style="font-size:10px;font-weight:700;color:'+(di===0?CAL_RED:(di===6?CAL_BLUE:'#98A2B3'))+';padding:3px 0;">'+dns[di]+'</div>';   /* ★ 91-Q ③ */
   for(var fi=0;fi<fd;fi++)h+='<div></div>';
   for(var dt=1;dt<=ld;dt++){
     var mo=String(cm+1).padStart(2,'0'),da=String(dt).padStart(2,'0');
@@ -15538,7 +15679,7 @@ function renderAttendance(){
     var dd=data[ds]||{};var dpc=0,dac=0;
     Object.values(dd).forEach(function(v){if(v==='present')dpc++;else if(v==='absent')dac++;});
     h+='<div onclick="attViewDate=\''+ds+'\';renderAttendance();" style="cursor:pointer;padding:4px 2px;border-radius:6px;background:'+(isel?'var(--admin)':it?'var(--admin-light)':'transparent')+';">';
-    h+='<div style="font-size:12px;font-weight:'+(isel||it?'700':'400')+';color:'+(isel?'white':it?'var(--admin)':'#344054')+';">'+dt+'</div>';
+    h+='<div style="font-size:12px;font-weight:'+(isel||it?'700':'400')+';color:'+(isel?'white':it?'var(--admin)':calDayColor(ds,'#344054'))+';">'+dt+'</div>';
     if(dpc>0||dac>0){
       h+='<div style="display:flex;gap:1px;justify-content:center;">';
       if(dpc>0)h+='<div style="width:4px;height:4px;border-radius:50%;background:'+(isel?'white':'#12B76A')+'"></div>';
@@ -16832,7 +16973,7 @@ function renderLogiCalendar(y, mo, byDate, payByDate){
     var hasPay = pays.length>0;
     var isSel = logiPaySelDate===ds;
     var bg = isSel?'#7C3AED':((hasInv||hasPay)?'#F9FAFB':'white');
-    var fg = isSel?'white':'#344054';
+    var fg = isSel?'white':calDayColor(ds,'#344054');   /* ★ 91-Q ③ 일·공휴일 빨강 · 토 파랑 */
     function _fmt(v){ return Number(v).toLocaleString(); }
     c += '<div onclick="logiPaySelectDate(\''+ds+'\')" style="min-height:58px;max-height:92px;display:flex;flex-direction:column;border:1px solid '+(isSel?'#7C3AED':'#F2F4F7')+';border-radius:7px;padding:3px;cursor:pointer;background:'+bg+';overflow:hidden;">';
     c += '<div style="font-size:13px;font-weight:700;color:'+fg+';flex-shrink:0;">'+d+'</div>';
@@ -17565,7 +17706,7 @@ function renderTaxCalendar(y, mo, md){
     var up = unpaidByDate[ds];
     var isSel = taxSelDate===ds;
     var bg = isSel?'#7C3AED':(rec?'#F9FAFB':'white');
-    var fg = isSel?'white':'#344054';
+    var fg = isSel?'white':calDayColor(ds,'#344054');   /* ★ 91-Q ③ 일·공휴일 빨강 · 토 파랑 */
     // 미수금(받을 돈)=빨강, 미결제(줄 돈)=주황 테두리 강조
     var borderClr = isSel?'#7C3AED':(up&&up.recv>0?'#F04438':(up&&up.pay>0?'#F79009':'#F2F4F7'));
     var borderW = (!isSel && up && (up.recv>0||up.pay>0))?'2px':'1px';
@@ -18842,7 +18983,7 @@ function renderInvListCalendar(y, mo, byDate){
     var hasInv = invs.length>0;
     var isSel = invListSelDate===ds;
     var bg = isSel?'#7C3AED':(hasInv?'#F9FAFB':'white');
-    var fg = isSel?'white':'#344054';
+    var fg = isSel?'white':calDayColor(ds,'#344054');   /* ★ 91-Q ③ 일·공휴일 빨강 · 토 파랑 */
     c += '<div onclick="invListSelectDate(\''+ds+'\')" style="min-height:58px;max-height:92px;display:flex;flex-direction:column;border:1px solid '+(isSel?'#7C3AED':'#F2F4F7')+';border-radius:7px;padding:3px;cursor:pointer;background:'+bg+';overflow:hidden;">';
     c += '<div style="font-size:13px;font-weight:700;color:'+fg+';flex-shrink:0;">'+d+'</div>';
     if(hasInv){
@@ -19388,10 +19529,10 @@ function closeBarcodeScan(){
   var m=document.getElementById('bc-modal'); if(m) m.remove();
 }
 
-// 폰에서 입력칸 탭 시 키패드에 가리지 않도록 해당 칸을 화면 가운데로 스크롤
+// 폰에서 입력칸 탭 시 키패드에 가리지 않도록 — 가려졌을 때만 보이는 만큼 (★ 91-Q ④: 종전 가운데 · 부드럽게 → nearest)
 function invFocusScroll(el){
   setTimeout(function(){
-    try{ el.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){ try{ el.scrollIntoView(); }catch(e2){} }
+    try{ el.scrollIntoView({block:'nearest'}); }catch(e){}   /* ★ 91-Q ④: 가운데로 옮기지 않고 가려졌을 때만 보이는 만큼(칸이 위아래로 튀지 않게) */
   }, 300);
 }
 
@@ -22740,11 +22881,11 @@ function buildDriveLogData(carId, ym){
   var dept=man.dept||bizName;
 
   var 요일=['일','월','화','수','목','금','토'];
-  var body=[], totalKm=0, totalBiz=0, driveDays=[], dayDows=[];
+  var body=[], totalKm=0, totalBiz=0, driveDays=[], dayDows=[], dayHol=[];
   for(var d=1; d<=lastDay; d++){
     var ds=ym+'-'+String(d).padStart(2,'0');
     var dow=new Date(ds+'T00:00:00').getDay();
-    dayDows.push(dow);
+    dayDows.push(dow); dayHol.push(calHoliday(ds));   /* ★ 91-Q ③ */
     var after=endByDate[ds]||null;
     var start=startByDate[ds]||null;
     var before=null, drive='', cm='', bizKm='';
@@ -22786,7 +22927,7 @@ function buildDriveLogData(carId, ym){
   });
   expenseRows.sort(function(a,b){ return a.date<b.date?-1:1; });
   return { car:car, org:org, ym:ym, year:year, mon:mon, lastDay:lastDay, bizName:bizName, expenseRows:expenseRows,
-    dept:dept, manual:man, dows:요일, body:body, dayDows:dayDows, driveDays:driveDays,
+    dept:dept, manual:man, dows:요일, body:body, dayDows:dayDows, dayHol:dayHol, driveDays:driveDays,
     totalKm:totalKm, totalBiz:totalBiz, fuelRecs:fuelRecs, repRecs:repRecs,
     totalL:totalL, fuelAmt:fuelAmt, repAmt:repAmt, eff:eff, avg:avg, pct:pct };
 }
@@ -22884,7 +23025,7 @@ function exportDriveLogbook(carId, ym){
   /* 요일 색: 토=파랑, 일=빨강 (본문 사용일자 셀) */
   var dateFonts=[];
   dayDows.forEach(function(dow, di){
-    if(dow===0) dateFonts.push({r:B0+di, c:0, argb:'FFCC0000'});
+    if(dow===0 || (D.dayHol && D.dayHol[di])) dateFonts.push({r:B0+di, c:0, argb:'FFCC0000'});   /* ★ 91-Q ③ 공휴일도 */
     else if(dow===6) dateFonts.push({r:B0+di, c:0, argb:'FF1A6BFF'});
   });
   /* 사진은 URL fetch → base64 변환 후 ExcelJS addImage. 실패하면 사진 없이 내보내고 안내 */
@@ -23066,7 +23207,7 @@ function dlvFormHtml(D, mode, photoSrc, part){
   /* 날짜별 본문 — 요일 색은 엑셀과 동일 (일=빨강, 토=파랑) */
   D.body.forEach(function(row, idx){
     var dow=D.dayDows[idx];
-    var dcol = dow===0 ? 'color:#CC0000;' : (dow===6 ? 'color:#1A6BFF;' : '');
+    var dcol = (dow===0 || (D.dayHol && D.dayHol[idx])) ? 'color:#CC0000;' : (dow===6 ? 'color:#1A6BFF;' : '');   /* ★ 91-Q ③ 공휴일도 */
     h+='<tr><td style="'+CT+dcol+'">'+esc(row[0])+'</td>';
     h+=man('dept', idx+1, row[1]);
     h+='<td style="'+CT+'">'+esc(row[2]||'')+'</td>';
@@ -26920,8 +27061,11 @@ function geoBiasParam(){
   return '&x='+encodeURIComponent(lon)+'&y='+encodeURIComponent(lat);
 }
 
-function searchDestAddr(){
-  var addr = document.getElementById('dest-addr').value.trim();
+/* ★ 91-Q ①: 「최종 도착지」도 같은 검색(칸 앞붙이 p = 'dest' | 'final') — 종전 searchDestAddr() 는 그대로 'dest' */
+function finalAddrTouched(){ try{ document.getElementById('final-lat').value=''; document.getElementById('final-lon').value=''; var r=document.getElementById('final-addr-result'); if(r){ r.style.display='none'; r.innerHTML=''; } }catch(e){} }
+function searchDestAddr(p){
+  p = (p === 'final') ? 'final' : 'dest';
+  var addr = document.getElementById(p+'-addr').value.trim();
   if(!addr){ showToast('⚠ 주소를 입력해주세요'); return; }
   fetch('https://cosroad.vercel.app/api/kakao-search?query='+encodeURIComponent(addr)+'&size=5'+geoBiasParam())
   .then(function(r){ return r.json(); })
@@ -26933,20 +27077,21 @@ function searchDestAddr(){
       .then(function(data2){
         var docs2 = (data2.documents && data2.documents.length > 0) ? data2.documents : [];
         if(docs2.length === 0){ showToast('⚠ 주소를 찾을 수 없어요.'); return; }
-        showDestResults(docs2.map(function(p){ return {name:p.address_name, address:p.address_name, x:p.x, y:p.y}; }));
+        showDestResults(docs2.map(function(q){ return {name:q.address_name, address:q.address_name, x:q.x, y:q.y}; }), p);
       });
       return;
     }
-    showDestResults(docs.map(function(p){ return {name:p.place_name, address:p.address_name, x:p.x, y:p.y}; }));
+    showDestResults(docs.map(function(q){ return {name:q.place_name, address:q.address_name, x:q.x, y:q.y}; }), p);
   }).catch(function(e){ showToast('⚠ 검색 실패: '+e.message); });
 }
 
-function showDestResults(results){
-  var el = document.getElementById('dest-addr-result');
+function showDestResults(results, p){
+  p = (p === 'final') ? 'final' : 'dest';
+  var el = document.getElementById(p+'-addr-result');
   if(!el) return;
   el.style.display = 'block';
   window._destResults = results;
-  var html = '<div id="dest-result-box" style="background:white;border:1.5px solid #EAECF0;border-radius:8px;overflow:hidden;margin-top:4px;">';
+  var html = '<div id="'+p+'-result-box" style="background:white;border:1.5px solid #EAECF0;border-radius:8px;overflow:hidden;margin-top:4px;">';
   results.forEach(function(r, i){
     var bb = i===results.length-1 ? 'border-bottom:none;' : '';
     html += '<div class="addr-ri" data-idx="'+i+'" style="padding:9px 12px;border-bottom:1px solid #F2F4F7;cursor:pointer;'+bb+'">'
@@ -26955,14 +27100,14 @@ function showDestResults(results){
   });
   html += '</div>';
   el.innerHTML = html;
-  document.getElementById('dest-result-box').addEventListener('click', function(e){
+  document.getElementById(p+'-result-box').addEventListener('click', function(e){
     var item = e.target.closest('.addr-ri');
     if(!item) return;
     var idx = parseInt(item.getAttribute('data-idx'));
     var r = window._destResults[idx];
     if(!r) return;
-    document.getElementById('dest-lat').value = r.y;
-    document.getElementById('dest-lon').value = r.x;
+    document.getElementById(p+'-lat').value = r.y;
+    document.getElementById(p+'-lon').value = r.x;
     el.innerHTML = '<span style="color:#12B76A;font-size:12px;">✅ '+escapeMasterHtml(r.name)+' ('+escapeMasterHtml(r.address)+')</span>';
     showToast('✅ 주소 검색 완료!');
   });

@@ -569,6 +569,9 @@ class MainActivity : Activity() {
   document.addEventListener('touchstart', function(e){
     var up=false, el=e.target;
     if(document.querySelector('.modal-overlay.show')) up=true;
+    /* 91-Q: 입력창 안에서 시작한 끌기(번호 글자 끌기·선택)는 당겨서 새로고침으로 넘기지 않는다 — 입력창 밖 맨 위에서 당기면 종전 그대로 새로고침 */
+    var t0=e.target, tn=t0 && t0.tagName ? String(t0.tagName).toUpperCase() : '';
+    if(t0 && (t0.isContentEditable || tn==='TEXTAREA' || tn==='SELECT' || (tn==='INPUT' && ['button','submit','reset','checkbox','radio','range','file','image','color','hidden'].indexOf(String(t0.type||'text').toLowerCase())<0))) up=true;
     while(!up && el && el!==document.documentElement){
       if(el.scrollTop>0){ var oy=getComputedStyle(el).overflowY; if(oy==='auto'||oy==='scroll') up=true; }
       el=el.parentElement;

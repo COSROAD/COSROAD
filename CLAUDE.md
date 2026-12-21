@@ -515,6 +515,17 @@
         `etaCalcNow` 성공 뒤 `etaCalcPut(base)` · `etaRecalc` 차례 = 서버 값(공유 중) → 셈 기록(이 폰 계획이 더 새것이 아니면) → 계획 · 꼬리 한 벌 `_etaCalcAt` 「(HH:MM 셈)」 · `renderDrive` 가 계획 없어도 셈 기록이면 다시 셈(관리자·다른 기기).
       · 받는 분 공유 끝 — 운행 문서 `retaAt`(push 다시 셈·다시 받기)·`etaAt`(앱 예정 받은 때) · `legEndDoc` 이 남김 · shareoff 응답 `etaAt`(ms · 모르면 0) → 화면 5분 넘으면 「(N분 전 예정)」(`.tk-ago` · 15초마다 다시 그려 저절로 늘어남).
       · 묶음: 스텁 `live91p.mjs` · 크롬 `run91o.js` ④ · `day91m.js` 「91-P 셈 공유」(기사 차량 문서 → 관리자 mergeCarState 길 · 대조 `COS_DAY_REF=11cff7c`).
+    ★★ **91-Q(v411 · 사장님 12-21 21:20 다섯 가지)**
+      ① **운행 최종 도착지 = 회사(기본)** — 회사 = 업체 설정 「🏢 최종 도착지」(`finalName·finalAddr·finalLat·finalLon` · 비우면 도착지 주소) · 한 벌 `retDest()`·`retOn()`·**`routeEnd()`**(등원 학원·공공 = 업체 주소 · 하원·물류·택배 = 켜져 있으면 회사 · 없으면 종전) ·
+        네 곳이 **끝점만** 바꾼다(최적화·정한 순서 셈·앞끝 고정·지금 기준 셈 · 티맵 호출 수 같음 · 결과 차례에 회사 0) · ★★ **끝점이 그 요청 출발지와 100m 안이면 안 쓴다**(`retNear`·`routeEndOrg`·`routeEndFrom` · 서버 `nearCo`) — 티맵은 출발 = 도착을 거부(022004) · 기본(회사 = 업체 주소)에서 업체 출발 최적화는 종전이고 회사 구간은 운행 중 셈·위치 서버에서 붙는다 · 도착 예정 칸 `ETA_DEST_ID`(`__org`) · 위 「도착」·「회사 도착 예정」(`etaArrCo`) ·
+        순서 목록·카드 끝 고정 줄 `retRowHtml`(수에 안 셈 · 완료 단추 0 · 편집 중 0) · **끄기↔켜기 같은 자리** `retToggle` = 차량 기록 `carState.retOff["코스|요일|구간"]={day}`(그날 · 아홉 자리 · 기기 칸 `tkd_ret_off_<업체>` · logout 지움) ·
+        마지막 곳 완료 뒤 T맵 = 회사(`openTmap` 남은 곳 0) · 위치 서버: start·eta 에 `ret` → 운행 문서 `ret`(legEndDoc 남김) → `rerouteCar` 끝 = 최종 도착지 → 업체 주소(`orgInfo.finalLat/Lon`) · 받는 분 0 ·
+        기사 요약 `ORG_DRIVER_KEYS` 에 final 셋(규칙 0줄) · 설정 검색은 `searchDestAddr('final')`(같은 함수 · 칸 앞붙이).
+      ② 요일 탭 `dayTabReveal` — 탭 줄 **자기 scrollLeft 만**(scrollIntoView 는 위아래도 움직여 안 씀) · updateTabs·처음 그릴 때·보일 때.
+      ③ 달력 색 한 벌 `calHoliday`·`calDayColor`(`CAL_RED`·`CAL_BLUE`) — 일·공휴일(TAX_HOLIDAYS + 그달 임시공휴일) 빨강 · 토 파랑 · 달력 다섯(근태·«출결»·수납·세무·거래명세서) · 운행기록부 표·엑셀은 문서 색(#CC0000) 그대로 공휴일 더함 · 급여상세는 90-K 그대로.
+      ④ 입력 중 운행 화면 다시 그리기 미룸 `rdDefer`(운행 화면 안 글자 칸 포커스 · 누른 뒤 1초·고르기 칸은 바로 · 포커스 빠지면 한 번) · 품목 칸 포커스 `invFocusScroll` = nearest(가운데로 안 옮김).
+      ⑤ 입력창에서 시작한 끌기 → 새로고침 0: 웹 `overscroll-behavior-y: contain`(포커스·손댄 동안만) · APK 주입 touchstart 가 입력창이면 `setScrollUp(true)` · 당겨서 새로고침은 그대로 · APK 0.5(versionCode 6).
+      · 묶음: 스텁 `live91q.mjs` · 크롬 `pw262/run91q.js`(업종 넷 × 360·390).
   - ★★ **90-Z(v399 · 사장님 12-15 23:11·23:14): 기사 위치 동의는 「로그인 때 한 번」 · 한 페이지 모달** — 근무 시작 때 회사가 서면·구두로 미리 알린다 →
     로그인 직후 `liveConsentLogin`(위치 켜진 업체 · 기사·도우미 · 첫 동기화 전이면 2초씩 열 번) → `consent get` → **none 일 때만** 모달 `live-consent-modal`(제목·업체·차량 · 본문 = `LIVE_CONSENT_MSG` 줄 그대로 · 약관 전문은 모달 안 iframe 펼침 · 앱이면 「위치·알림 허용」 미리 한 줄 ·
       [동의하고 시작] [나중에] · 뒤로 = 나중에) → 같은 서버 길 `consent grant`(새 칸 0) → `livePermsAsk`(앱 다리 `askLivePerms` = 시스템 권한 창만 · 웹 `getCurrentPosition` 1회 · 값 버림 · 올리기 0) → 그다음 90-W 이어 가기 ·
@@ -1501,7 +1512,7 @@ C. **오류 수정**: 오류 원문(로그·스크린샷) 확보가 먼저다. �
   **새 회차 묶음도 거기에** 넣고 돌림판(`tests/runall275.sh`
   ·`tests/rulestest/runall41.sh`·`tests/pw262/runall41.sh`)에 **적는다.**
   · **돌지 않는 묶음은 통과도 실패도 아니다** — 회귀를 돌릴 때 **돌림판 끝줄의 「돈 묶음 수」를
-    먼저 본다**(기대: 스텁 **159** · 에뮬레이터 **36** · 크롬 **124**). 통과율부터 보지 말 것.
+    먼저 본다**(기대: 스텁 **160** · 에뮬레이터 **36** · 크롬 **125**). 통과율부터 보지 말 것.
   · **묶음이 아닌 것은 돌림판에 적지 않는다** — 공용 헬퍼(`env246`·`detect`·`qa252`·`drvenv`·`thisref`
     ·`sendenv`·`otpenv`·`env261`) · 측정 도구(`pw262/run262.js`) · 씨앗 자료.
     통과 문구를 내지 않는 것은 묶음이 아니다(41에서 「문제 1건」으로 잡혔다).

@@ -156,6 +156,7 @@ async function doStart(A, req, res, b, now) {
   const key = LV.newKey();
   const run = {
     org: org, carId: String(carId), runId: LV.newToken(), leg: leg, day: LV.kstDateStr(now),
+    ret: b.ret === true,   /* ★ 91-Q ①: 마지막 곳 뒤 회사로(앱이 정함 · 하원·물류·택배) — 다시 받는 길의 끝점 */
     keyHash: LV.sha256(key), by: String(caller.uid), startedAt: now, legAt: now, expiresAt: LV.runExpireAt(now, now),   /* ★★ 91-O 보정: 구간 30분(완료 때 leg 가 지금 + 30분으로 다시 잡는다 · push 는 안 민다) */
     source: LV.sourceOf(req.headers && req.headers['user-agent'], b.native === true),   /* ★ 77-H: 취득경로(확인자료) */
     lat: null, lon: null, acc: null, at: 0, eta: LV.cleanEta(b.eta), ended: false
@@ -172,7 +173,7 @@ async function doStart(A, req, res, b, now) {
 
 /* ★★ 91-O 보정: 구간 끝 문서 — 좌표·도로 선·도착 거리 0 · 다시 열 재료(열쇠 해시·차례·도착 예정·90-P 칸·차종·연 사람·취득경로)만 남긴다 */
 function legEndDoc(c, now) {
-  const keep = ['org', 'carId', 'runId', 'leg', 'day', 'keyHash', 'by', 'source', 'startedAt', 'legAt', 'expiresAt', 'order', 'veh', 'adep', 'asent', 'eta', 'reta', 'etaAt', 'retaAt'];   /* ★ 91-P: 예정을 셈한 때도 — 받는 분 「(○○분 전 예정)」 */
+  const keep = ['org', 'carId', 'runId', 'leg', 'day', 'keyHash', 'by', 'source', 'startedAt', 'legAt', 'expiresAt', 'order', 'veh', 'adep', 'asent', 'eta', 'reta', 'etaAt', 'retaAt', 'ret'];   /* ★ 91-P: 예정을 셈한 때도 — 받는 분 「(○○분 전 예정)」 */
   const o = {}; keep.forEach((k) => { if (c[k] !== undefined) o[k] = c[k]; });
   if (!o.eta || typeof o.eta !== 'object') o.eta = {};
   return Object.assign(o, { lat: null, lon: null, acc: null, at: 0, ended: true, endedAt: now, endWhy: 'leg' });
@@ -487,6 +488,7 @@ async function doEta(A, res, b, now) {
     if (!r.c) return r;
     const upd = { eta: eta, etaAt: now };   /* ★ 91-P: 앱 예정을 받은 때 */
     if (Array.isArray(b.order)) upd.order = ord;
+    if (typeof b.ret === 'boolean') upd.ret = b.ret;   /* ★ 91-Q ①: 회사로 켬/끔 — 다음 다시 받기(벗어남·채움·출발 알림)부터 끝점에 쓴다 */
     /* ★ 90-V2: 옛 차례로 잰 예정·거리는 버린다 · ★★ 91-I: 다시 받은 길(rgeo)과 비교용 선은 **새 선을 받을 때까지 둔다**(지우면 화면이 점선으로 돌아간다) —
        새 칸 선이 있으면 그 선으로 · 없으면 앞 선 그대로 · 새 길은 다음 push 가 받는다(needFill) */
     if (sd) { if (sd.rline) { upd.rline = sd.rline; upd.rkey = sd.rkey; } upd.roff = 0; upd.reta = null; upd.rdist = null; upd.rtot = null; upd.rsec = null; }

@@ -276,7 +276,8 @@ const pick = (p, r) => p.R.ev('(function(){ var loc=document.getElementById("org
       'bizType,destLat,destLon,destName,icon,name');
     ck('★ 지역 칸이 없다',
       /addrSido|addrSigungu/.test(String(p.R.ev('JSON.stringify(buildOrgDriver(orgSettings))'))), false);
-    ck('  `ORG_DRIVER_KEYS` 는 7개 그대로', p.R.ev('ORG_DRIVER_KEYS.length'), 7);
+    /* ★ 회차 기록 — 이 회차 커밋(713cf9c)의 목록으로 잰다(91-Q 가 최종 도착지 셋을 더했다) */
+    ck('  `ORG_DRIVER_KEYS` 는 7개 그대로', ((String(require('child_process').execSync('git -C ' + COS_ROOT + ' show ' + THIS_REF + ':index.html', { encoding: 'utf8', maxBuffer: 64 << 20 })).match(/ORG_DRIVER_KEYS = \[([^\]]*)\]/) || ['', ''])[1].split(',').length), 7);
   }
 
   console.log('\n⑨ 서버는 **안 바뀌었다** · 소스 전수');

@@ -18,7 +18,7 @@ const ck = (label, got, want) => { const ok = String(got) === String(want); if (
 const NL = String.fromCharCode(10);
 const LF = (x) => String(x).split(String.fromCharCode(13) + NL).join(NL);
 const U = (root, p) => pathToFileURL(root + '/' + p).href;
-const APP = LF(fs.readFileSync(COS_ROOT + '/index.html', 'utf8'));
+const APP = LF(cp.execSync('git -C ' + COS_ROOT + ' show 8aa2044:index.html', { encoding: 'utf8', maxBuffer: 64 << 20 }));   /* ★ 회차 기록 — 이 회차 커밋(8aa2044)의 앱 글 */
 const BASE = '11cff7c';
 
 const FB = globalThis.__FB = { db: null, auth: null };
@@ -100,7 +100,7 @@ const MIN = 60000;
 const push = (C, key, p, dt) => { T += (dt || 15000); return C({ action: 'push', org: ORG, carId: 'car1', key: key, lat: p[0], lon: p[1], acc: 10 }); };
 const done = (id) => { const st = JSON.parse(S.docs['orgs/' + ORG + '/carState/car1'].value); st.delivDone = Object.assign(st.delivDone || {}, { [id]: LV.kstDateStr(T) }); S.docs['orgs/' + ORG + '/carState/car1'] = { value: JSON.stringify(st) }; };
 
-const HOME = LF(fs.readFileSync(COS_ROOT + '/home.html', 'utf8'));
+const HOME = LF(cp.execSync('git -C ' + COS_ROOT + ' show 8aa2044:home.html', { encoding: 'utf8', maxBuffer: 64 << 20 }));
 const fnOf = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0, j = src.indexOf('{', i); for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}') { d--; if (!d) return src.slice(i, k + 1); } } return ''; };
 
 console.log('════ ⓪ 재현 — 고치기 전(11cff7c) · 공유 끝 응답');

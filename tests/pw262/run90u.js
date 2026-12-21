@@ -74,8 +74,11 @@ const ids = (u) => { const q = decodeURIComponent(u); const out = []; const g = 
       await p.evaluate((fn) => { for (let i = 2; i <= 7; i++) window[fn](i); }, c.done);
       await p.waitForTimeout(200);
       st = await p.evaluate(() => ({ tmap: window.__tmap.map((u) => u), alerts: window.__alerts.slice() }));
-      say(st.tmap.length === 6 && ids(st.tmap[5]) === '7', tag + '  마지막 직전(6 완료) → T맵 = 7 하나', ids(st.tmap[5] || ''));
-      say(st.tmap.length === 6 && st.alerts.some((a) => /🎉 모든 지점 완료/.test(a)), tag + '★ 마지막 곳(7) 완료 → 「🎉 모든 지점 완료」 · T맵 안 엶', st.alerts.join(' | ').slice(0, 80));
+      /* ★ 91-Q ①(v411): 하원(학원·공공)·물류·택배는 마지막 곳 완료 뒤 T맵이 **회사로** 한 번 더 열린다(회사 = 업체 주소 · 「🎉」 창 대신) · 등원은 종전 */
+      const _co = c.drive === 'dropoff' || c.biz === 'logistics' || c.biz === 'delivery';
+      say(st.tmap.length === (_co ? 7 : 6) && ids(st.tmap[5]) === '7', tag + '  마지막 직전(6 완료) → T맵 = 7 하나', ids(st.tmap[5] || ''));
+      if (_co) say(st.tmap.length === 7 && /goalname=[^&]*&goalx=126\.65&goaly=37\.44/.test(st.tmap[6]) && !st.alerts.some((a) => /🎉 모든 지점 완료/.test(a)), tag + '★ 마지막 곳(7) 완료 → T맵 = 회사(91-Q) · 「🎉」 창 0', String(st.tmap[6] || '').slice(0, 90));
+      else say(st.tmap.length === 6 && st.alerts.some((a) => /🎉 모든 지점 완료/.test(a)), tag + '★ 마지막 곳(7) 완료 → 「🎉 모든 지점 완료」 · T맵 안 엶', st.alerts.join(' | ').slice(0, 80));
       say(p.__errs.length === 0, tag + '  페이지 오류 0', p.__errs.join(' | '));
       await ctx.close();
     }

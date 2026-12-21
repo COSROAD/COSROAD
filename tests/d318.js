@@ -461,7 +461,7 @@ const doSave = (K) => K.save + JSON.stringify(K.mine) + '); ' + saveCall[K.key] 
     ck('  `ORG_KEYS` 그대로',
       ((String(require('./thisref.js').srcAt(require('./thisref.js').thisRef(318), 'index.html') || NEW_SRC).split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10))).match(/ORG_KEYS = \[[^\]]*\]/) || [''])[0] === (OLD_SRC.match(/ORG_KEYS = \[[^\]]*\]/) || [''])[0], true);   /* ★ 84-A: 이 칸은 **그 회차의 약속** — 그 커밋의 글로 잰다(84-A 가 업체 칸 `tkd_tax_sched`·map 키 `taxSched` 를 더했다) */
     ck('  `ORG_DRIVER_KEYS` 그대로(기사 읽기 범위)',
-      (NEW_SRC.match(/ORG_DRIVER_KEYS = \[[^\]]*\]/) || [''])[0] === (OLD_SRC.match(/ORG_DRIVER_KEYS = \[[^\]]*\]/) || [''])[0], true);
+      (String(srcAt(THIS_REF, 'index.html') || NEW_SRC).match(/ORG_DRIVER_KEYS = \[[^\]]*\]/) || [''])[0] === (OLD_SRC.match(/ORG_DRIVER_KEYS = \[[^\]]*\]/) || [''])[0], true);   /* ★ 회차 기록 — 그 커밋 글(91-Q 가 셋을 더함) */
     const appV = Number((NEW_SRC.match(/const APP_VERSION = (\d+);/) || [])[1] || 0);
     ck('  버전 318 이상', appV >= 318 ? 'OK(' + appV + ')' : 'NG(' + appV + ')', 'OK(' + appV + ')');
     ck('  `version.json` 과 같다', String(JSON.parse(F('version.json')).version), String(appV));

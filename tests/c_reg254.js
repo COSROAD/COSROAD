@@ -100,6 +100,8 @@ function norm309(s) {
    그 **한 묶음만** 지우고 견준다(v256 보정3·v299·v302·v306·v309 예외와 같은 방식).
    ★ 지우고도 나머지는 바이트 동일해야 한다 — 그래서 이 예외가 다른 변화를 덮지 않는다. */
 function norm319(s) {
+  /* ★ v411(91-Q ①): 설정 화면에 「🏢 최종 도착지」 칸 묶음이 일부러 더해졌다(업종 넷) — 그 묶음 하나만 지운다(나머지는 바이트 동일) */
+  s = String(s).replace(/\s*<label class="form-label">🏢 최종 도착지[\s\S]*?id="final-lon" value="[^"]*"\/>/g, '');
   return String(s).replace(
     /<label class="form-label">[^<]*알림 보내기<\/label>[\s\S]*?건당 문자 요금[\s\S]*?<\/div>/g, '');
 }

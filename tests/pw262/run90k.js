@@ -71,7 +71,9 @@ async function open(b, file) {
   say(/2030년 공휴일 표 없음/.test(pv['2030-01'].note) && pv['2030-01'].holCnt === 0, '★ 표 없는 해(2030) — 안내 한 줄 · 법정공휴일 「공휴」 0', pv['2030-01'].note);
   say(pv.cal.n30 === 1 && pv.cal.n26 === 0, '  근태 달력 — 2030 안내 1 · 2026 안내 0', JSON.stringify(pv.cal));
   const oldCal = await O.p.evaluate(() => renderAttCalendar(2026, 2)), newCal = await A.p.evaluate(() => renderAttCalendar(2026, 2));
-  say(oldCal === newCal, '  표 있는 해 근태 달력 = v374 바이트 그대로', oldCal.length + '/' + newCal.length);
+  /* ★ 91-Q ③(v411): 달력 날짜도 공휴일 빨강 — 2026-02 설 연휴(16·17·18 평일) 세 칸만 색이 바뀐다 · 그 세 칸만 되돌려 나머지는 바이트 그대로인지 잰다 */
+  const newCal0 = newCal.replace(/color:#F04438;flex-shrink:0;">(16|17|18)</g, 'color:#344054;flex-shrink:0;">$1<');
+  say(newCal !== oldCal && oldCal === newCal0, '  표 있는 해 근태 달력 = v374 바이트 그대로(91-Q 공휴일 세 칸 빨강만 다름)', oldCal.length + '/' + newCal.length);
 
   console.log(NL + '════ ③ 앱 — 출발 전 번호 차례 남기기');
   const r3 = await A.p.evaluate(() => {
