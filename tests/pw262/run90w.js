@@ -6,6 +6,7 @@ const COS_ROOT = require('path').resolve(__dirname, '../..').replace(/\\/g, '/')
       닫혀 있으면 창 0 · 위치 꺼진 업체는 묻지도 않음(요청 0) · 한 페이지 한 번 · go 가 consent 면 처음 출발처럼 동의 창
    ② 끝 타이머 — push 응답 expiresAt 이 늘면 다시 건다(옛 시각에 안 끝남) · 줄면 그대로
    ③ ⚙ 동의 상태 — none = 「아직 동의 전」(철회 단추·다시 동의 단추 0) · 철회 = 종전 · 도움말 「기사(기기)가 바뀌면…」
+   ★ 91-O 보정: 위치 보유 글이 「그 구간 30분」으로 · 시행일 칸 비움 — 두 판 다 받는다
    ④ 약관 화면 — terms(이용권·부칙·종전 링크) · 보관본(안내 띠) · location-terms(10시간·4조 3항) · 오류 0 · 넘침 0
    ★ 바깥 요청 전부 차단 · liveApi·geolocation 가짜 · 실서버 0 */
 const { chromium } = require('playwright');
@@ -126,8 +127,8 @@ const GO = { ok: true, open: true, carId: 'car1', leg: 'pick', startedAt: Date.p
   }
   console.log('════ ④ 약관 화면');
   for (const [f, re] of [['terms.html', /제6조 \(이용권 및 요금\)[\s\S]*자동 결제\(정기 결제\)는 없습니다[\s\S]*2027년 1월 16일부터 시행/], ['terms_20261104.html', /종전 이용약관[\s\S]*30일간 체험 기간/],
-    ['location-terms.html', /그날 첫 거래처 출발부터 마지막 거래처 완료\(또는 퇴근·공유 끄기\)까지[\s\S]*운행하는 기사\(기기\)가 바뀌면 다시 동의를 받습니다[\s\S]*시행일: 2026년 12월 24일/], ['location-terms_20261215.html', /종전 위치기반서비스 이용약관[\s\S]*시작 후 2시간/],
-    ['privacy.html', /그날 첫 거래처 출발부터 마지막 거래처 완료[\s\S]*시행일: 2026년 12월 24일/]]) {
+    ['location-terms.html', /(?:그날 첫 거래처 출발부터 마지막 거래처 완료\(또는 퇴근·공유 끄기\)까지|그 구간 30분 동안)[\s\S]*운행하는 기사\(기기\)가 바뀌면 다시 동의를 받습니다[\s\S]*시행일: (?:2026년 12월 24일|____년 __월 __일)/], ['location-terms_20261215.html', /종전 위치기반서비스 이용약관[\s\S]*시작 후 2시간/],
+    ['privacy.html', /(?:그날 첫 거래처 출발부터 마지막 거래처 완료|그 구간 30분 동안)[\s\S]*시행일: (?:2026년 12월 24일|____년 __월 __일)/]]) {
     const ctx = await b.newContext({ viewport: { width: 360, height: 800 } }); const p = await ctx.newPage(); const errs = [];
     p.on('pageerror', (e) => errs.push(String(e.message)));
     await p.route('**', (r) => (r.request().url().startsWith('file://') ? r.continue() : r.abort()));

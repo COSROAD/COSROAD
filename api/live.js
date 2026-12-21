@@ -52,13 +52,13 @@ export default async function handler(req, res) {
   const b = (req.body && typeof req.body === 'object') ? req.body : {};
   const action = String(b.action || '');
   if (gate(req, res, action)) return;
-  if (['start', 'push', 'eta', 'stop', 'view', 'provided', 'pause', 'consent', 'reroute', 'autodep', 'resume', 'runeta'].indexOf(action) < 0) return no(res, 400, 'action', '알 수 없는 요청이에요.');
+  if (['start', 'push', 'eta', 'stop', 'view', 'provided', 'pause', 'consent', 'reroute', 'autodep', 'resume', 'runeta', 'leg'].indexOf(action) < 0) return no(res, 400, 'action', '알 수 없는 요청이에요.');
 
   /* ★★ 깃발 — 켜진 기관이 하나도 없으면 다섯 동작 모두 여기서 끝난다(읽기·쓰기·빈도 기록 0).
      ★ 77-G: 기관 목록이 되었다 — 본문에 기관이 있는 셋(push·eta·stop)은 **여기서** 그 기관으로 본다(읽기 0) ·
        start 는 토큰의 기관이 정해진 뒤 · view 는 보기 문서의 기관으로(`viewOf`). */
   if (!LV.liveAny()) return send(res, 200, { ok: false, why: 'off', message: OFF_MSG });
-  if ((action === 'push' || action === 'eta' || action === 'stop' || action === 'pause' || action === 'reroute' || action === 'autodep') && !LV.liveOnFor(String(b.org || ''))) return send(res, 200, { ok: false, why: 'off', message: OFF_MSG });
+  if ((action === 'push' || action === 'eta' || action === 'stop' || action === 'pause' || action === 'reroute' || action === 'autodep' || action === 'leg') && !LV.liveOnFor(String(b.org || ''))) return send(res, 200, { ok: false, why: 'off', message: OFF_MSG });
 
   /* 빈도 — IP 별(lib/rate-limit.js 한 벌). push 는 세지 않는다(아래 push 쪽지). */
   if (action !== 'push') {
@@ -83,6 +83,7 @@ export default async function handler(req, res) {
     if (action === 'consent') return await doConsent(A, req, res, b, now);
     if (action === 'resume') return await doResume(A, req, res, b, now);
     if (action === 'runeta') return await doRunEta(A, req, res, b, now);
+    if (action === 'leg') return await doLeg(A, res, b, now);
     return await doStop(A, req, res, b, now);
   } catch (e) {
     console.log('[live] 처리 실패 ' + action);
@@ -155,7 +156,7 @@ async function doStart(A, req, res, b, now) {
   const key = LV.newKey();
   const run = {
     org: org, carId: String(carId), runId: LV.newToken(), leg: leg, day: LV.kstDateStr(now),
-    keyHash: LV.sha256(key), by: String(caller.uid), startedAt: now, expiresAt: LV.runExpireAt(now, now),   /* ★ 90-W: 시행일 전 2시간 · 뒤 30분(위치가 오면 push 가 민다 · 최대 10시간) */
+    keyHash: LV.sha256(key), by: String(caller.uid), startedAt: now, legAt: now, expiresAt: LV.runExpireAt(now, now),   /* ★★ 91-O 보정: 구간 30분(완료 때 leg 가 지금 + 30분으로 다시 잡는다 · push 는 안 민다) */
     source: LV.sourceOf(req.headers && req.headers['user-agent'], b.native === true),   /* ★ 77-H: 취득경로(확인자료) */
     lat: null, lon: null, acc: null, at: 0, eta: LV.cleanEta(b.eta), ended: false
   };
@@ -167,6 +168,39 @@ async function doStart(A, req, res, b, now) {
   if (ord.length) { const sd = await RR.seedLine(A, org, carId, leg, ord, now); if (sd.rline) { run.rline = sd.rline; run.rkey = sd.rkey; } }
   await A.db.collection(LV.COL_CAR).doc(LV.carDocId(org, carId)).set(run);
   return send(res, 200, { ok: true, runId: run.runId, key: key, expiresAt: run.expiresAt, every: LV.PUSH_EVERY });
+}
+
+/* ★★ 91-O 보정: 구간 끝 문서 — 좌표·도로 선·도착 거리 0 · 다시 열 재료(열쇠 해시·차례·도착 예정·90-P 칸·차종·연 사람·취득경로)만 남긴다 */
+function legEndDoc(c, now) {
+  const keep = ['org', 'carId', 'runId', 'leg', 'day', 'keyHash', 'by', 'source', 'startedAt', 'legAt', 'expiresAt', 'order', 'veh', 'adep', 'asent', 'eta', 'reta'];
+  const o = {}; keep.forEach((k) => { if (c[k] !== undefined) o[k] = c[k]; });
+  if (!o.eta || typeof o.eta !== 'object') o.eta = {};
+  return Object.assign(o, { lat: null, lon: null, acc: null, at: 0, ended: true, endedAt: now, endWhy: 'leg' });
+}
+
+/* ── leg (91-O 보정) ─────────────────────────────────────────────────────
+   완료 때(남은 곳이 있고 그날 출발 알림 차례가 있을 때) 앱이 부른다(열쇠 · 위치 서버 push 와 같은 문지기) — 그 구간 공유를 **지금 + 30분**으로.
+   · 열려 있으면 끝 시각만 다시 잡는다 · 30분이 지나 끝났으면(endWhy 'leg' · 또는 끝 시각 지남) **같은 runId 를 다시 연다**(좌표는 다음 push 부터 · 도로 선은 다음 push 가 받는다)
+   · 다른 까닭으로 닫혔거나(퇴근·끄기·마지막 완료·철회) 다른 날이면 404 → 앱이 start(동의 다시 0 — 90-Z)
+   · 읽기 1 · 쓰기 1 · 티맵 0 */
+async function doLeg(A, res, b, now) {
+  if (!idOk(b.org) || !idOk(b.carId) || !LV.isKey(b.key)) return no(res, 400, 'bad', '요청이 올바르지 않아요.');
+  const ref = runRef(A, b);
+  const out = await A.db.runTransaction(async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists) return { code: 404, why: 'ended', message: '운행이 끝났어요.' };
+    const c = s.data() || {};
+    if (String(c.day || '') !== LV.kstDateStr(now)) return { code: 404, why: 'ended', message: '운행이 끝났어요.' };
+    if (c.ended && c.endWhy !== 'leg') return { code: 404, why: 'ended', message: '운행이 끝났어요.' };
+    if (!c.keyHash || c.keyHash !== LV.sha256(b.key)) return { code: 403, why: 'key', message: '올리기 열쇠가 맞지 않아요.' };
+    const revived = !!c.ended || !(Number(c.expiresAt) > now);
+    const nx = Object.assign({}, c, { legAt: now, expiresAt: LV.runExpireAt(now, now) });
+    if (revived) { delete nx.ended; delete nx.endedAt; delete nx.endWhy; nx.paused = false; nx.pausedAt = 0; nx.lat = null; nx.lon = null; nx.acc = null; nx.at = 0; }
+    tx.set(ref, nx);
+    return { ok: true, revived: revived, expiresAt: nx.expiresAt, runId: nx.runId };
+  });
+  if (!out.ok) return no(res, out.code, out.why, out.message);
+  return send(res, 200, { ok: true, revived: out.revived, expiresAt: out.expiresAt, runId: out.runId, every: LV.PUSH_EVERY });
 }
 
 /* 열쇠로 그 운행 문서를 연다(트랜잭션 안) — 맞으면 { c }, 아니면 { code, why, message } */
@@ -199,7 +233,7 @@ async function doPush(A, res, b, now) {
     /* ★★ 90-O: 도로 선 다시 받기 — ① 출발 알림 때 표시(rpend · 3분 안 첫 위치) ② 선에서 300m 넘게 벗어난 위치가 연속 2번 · 마지막에서 3분 ·
        하루 10번은 본체(takeQuota)가 센다 · 판단에 읽기 0(운행 문서에 든 비교용 선 rline) · 선이 없으면 셈 0 */
     const nx = Object.assign({}, r.c, { lat: Number(b.lat), lon: Number(b.lon), acc: accV, at: now });
-    nx.expiresAt = Math.max(Number(r.c.expiresAt) || 0, LV.runExpireAt(r.c.startedAt, now));   /* ★★ 90-W 덧붙임 2: 시행일부터 그날 자정(시행일 전 시작 + 2시간 그대로) */
+    /* ★★ 91-O 보정: 끝 시각은 **밀지 않는다** — 구간 시작(legAt) + 30분 그대로(다시 잡는 것은 완료 때 leg 하나) */
     let trig = '';
     if (r.c.rline) nx.roff = (RR.lineOffM(r.c.rline, b.lat, b.lon) > LV.ROUTE_OFF_M) ? (Number(r.c.roff) || 0) + 1 : 0;
     if (Number(r.c.rpend) > 0) { if (now - Number(r.c.rpend) < RR.REROUTE_PEND) trig = 'depart'; nx.rpend = 0; }
@@ -387,7 +421,7 @@ async function doResume(A, req, res, b, now) {
     if (!open) return { open: false };
     if (!go) return { open: true, c: c };
     const nx = Object.assign({}, c, { keyHash: LV.sha256(key), paused: false, pausedAt: 0, resumedAt: now });
-    nx.expiresAt = Math.max(Number(c.expiresAt) || 0, LV.runExpireAt(c.startedAt, now));
+    /* ★ 91-O 보정: 끝 시각 그대로(그 구간 30분) — 이어 가기가 공유를 늘리지 않는다 */
     tx.set(ref, nx);
     return { open: true, c: nx };
   });
@@ -491,6 +525,13 @@ async function doStop(A, req, res, b, now) {
     if (c.ended) return { ok: true, had: false };
     if (!byLogin && (!c.keyHash || c.keyHash !== LV.sha256(b.key))) {
       return { code: 403, why: 'key', message: '올리기 열쇠가 맞지 않아요.' };
+    }
+    /* ★★ 91-O 보정: 그 구간 30분이 지나 끝난 것(앱 타이머 why:'time' · 또는 끝 시각이 이미 지남 — 옛 앱·옛 APK 도 이 갈래)은 **구간 끝**(endWhy 'leg'):
+       좌표·도로 선은 지우고 열쇠 해시·차례·도착 예정·90-P 자동 칸은 남긴다 → 그날 다음 완료 때 leg 로 같은 runId 를 다시 연다 · 받는 분 화면은 「공유 끝 · 도착 예정」 */
+    const legEnd = !byLogin && (b.why === 'time' || (!b.why && !(Number(c.expiresAt) > now)));   /* 새 앱은 까닭을 보낸다(time 만 구간 끝 · out·user·done·leg·logout 은 종전 끝) · 옛 앱은 까닭 없음 → 끝 시각이 지났으면 구간 끝 */
+    if (legEnd) {
+      tx.set(ref, legEndDoc(c, now));
+      return { ok: true, had: true, leg: true };
     }
     tx.set(ref, { org: c.org, carId: c.carId, runId: c.runId, leg: c.leg, day: c.day,
                   keyHash: '', lat: null, lon: null, acc: null, at: 0, eta: {},

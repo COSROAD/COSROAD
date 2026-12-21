@@ -207,7 +207,8 @@ class LiveLocationService : Service() {
                     c.requestMethod = "POST"; c.doOutput = true
                     c.connectTimeout = 8000; c.readTimeout = 8000
                     c.setRequestProperty("Content-Type", "application/json")
-                    val b = (if (why == "closed") JSONObject().put("action", "pause").put("paused", true) else JSONObject().put("action", "stop"))
+                    /* ★ 91-O 보정: 까닭을 같이 — 끝 시각이 지나 스스로 끝낸 것(stopped)은 「time」(그 구간 30분 끝 · 서버가 그날 같은 운행을 다시 열 수 있게 둔다) */
+                    val b = (if (why == "closed") JSONObject().put("action", "pause").put("paused", true) else JSONObject().put("action", "stop").put("why", if (why == "stopped") "time" else why))
                         .put("org", s.org).put("carId", s.carId).put("key", s.key).toString()
                     c.outputStream.use { it.write(b.toByteArray(Charsets.UTF_8)) }
                     c.responseCode; c.disconnect()
@@ -240,6 +241,6 @@ class LiveLocationService : Service() {
         const val ACT_PAUSE = "com.cosroad.app.LIVE_PAUSE"
         const val ACT_RESUME = "com.cosroad.app.LIVE_RESUME"
         const val STILL_M = 20f
-        const val MAX_MS = 24 * 3600 * 1000L   // ★ 90-W 덧붙임 2: 시간 상한 없음 — 끝은 서버가 정한다(시행일부터 그날 자정 · 전에는 2시간) · 이 값은 안전망
+        const val MAX_MS = 24 * 3600 * 1000L   // ★ 91-O 보정: 끝은 서버가 정한다(그 구간 시작 + 30분 · 완료 때 다시 30분 · 응답 expiresAt 을 따름) · 이 값은 안전망
     }
 }

@@ -70,7 +70,7 @@ const box = (p) => p.evaluate(() => {
       if (zoom !== 1) await p.evaluate((z) => { const m = document.getElementById('live-consent-modal'); m.querySelectorAll('*').forEach((e) => { const fs = parseFloat(getComputedStyle(e).fontSize); e.style.fontSize = (fs * z) + 'px'; }); }, zoom);
       await wait(p, 50);
       const r = await box(p);
-      const ok = !!r && /📍 위치 정보 수집·이용 동의/.test(r.t) && /가온학원 · 1호차 · 김기사/.test(r.t) && /목적: 운행 중 이 차의 위치/.test(r.t) && /그날 첫 거래처 출발부터 마지막 거래처 완료/.test(r.t)   /* ★ 90-W 덧붙임 2 글(동의 글 한 벌을 그대로 보인다) */
+      const ok = !!r && /📍 위치 정보 수집·이용 동의/.test(r.t) && /가온학원 · 1호차 · 김기사/.test(r.t) && /목적: 운행 중 이 차의 위치/.test(r.t) && /그날 첫 거래처 출발부터 마지막 거래처 완료|그 구간 30분 동안/.test(r.t)   /* ★ 90-W 덧붙임 2 글(동의 글 한 벌을 그대로 보인다) · 91-O 보정 「그 구간 30분」 */
         && /약관 전문 보기/.test(r.t) && r.btns === '동의하고 시작|나중에' && r.btnBottom <= r.vh && r.cardBottom <= r.vh && r.over <= 0 && !/\[위치 공유 동의\]|동의할까요\?/.test(r.t);
       say(ok, (zoom === 1 ? '★ ' : '  ') + w + '×' + h + ' 글자 ' + Math.round(zoom * 100) + '% — 한 화면 · 단추 보임 · 본문만 스크롤(' + (r && r.bodyScroll ? '스크롤' : '안 넘침') + ')', r && JSON.stringify({ btnBottom: r.btnBottom, vh: r.vh, over: r.over }));
       if (SHOT && zoom === 1) await p.screenshot({ path: SHOT + '/z_modal_' + w + '.png' });

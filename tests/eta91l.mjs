@@ -160,8 +160,8 @@ console.log('\n════ ④ 차례 바뀜 · 재료 없음');
 console.log('\n════ ⑤ 앱 etaRecalc — 서버 값 / 계획(「도착 = 지금」 0)');
 {
   const s = APP.indexOf('var _srvEta = null'), e = APP.indexOf('/* 15초마다(보일 때)', s);
-  const tail = APP.indexOf('function etaTag(){', e);
-  const etaTag = APP.slice(tail, APP.indexOf(NL, tail));
+  const tail = APP.indexOf('function etaTagText(){') >= 0 ? APP.indexOf('function etaTagText(){') : APP.indexOf('function etaTag(){', e);   /* ★ 91-O 보정: 꼬리 글 한 벌(etaTagText)이 etaTag 바로 위 */
+  const etaTag = APP.slice(tail, APP.indexOf(NL, APP.indexOf('function etaTag(){', tail)));
   const body = APP.slice(s, e);
   const env = new Function('members', 'isStopCompleted', 'viewingToday', 'todayStr', 'etaBaseMs', 'liveEta',
     'var currentCarId="car1", currentCourseId="c1", currentDay="수", driveLeg="go", optimizedOrder=null, _etaPlan=null, etaMap={}; ' + body + NL + etaTag + NL

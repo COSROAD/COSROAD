@@ -401,7 +401,7 @@ async function trackPoll(){
 }
 function telHtml(j){
   /* 사장님 12-01 18:17: 「📞 기사에게 전화」 — **wait·live 일 때만**(서버가 그때만 번호 칸을 준다) */
-  if(!(j.state === 'wait' || j.state === 'live' || j.state === 'paused')) return '';
+  if(!(j.state === 'wait' || j.state === 'live' || j.state === 'paused' || j.state === 'shareoff')) return '';   /* ★ 91-O 보정: 공유 끝(이 곳은 아직)에도 전화 */
   const t = String(j.driverTel || '').replace(/[^0-9+-]/g, '');
   if(t.replace(/[^0-9]/g, '').length < 9) return '';
   return '<a class="tk-call" href="tel:'+esc(t)+'">📞 기사에게 전화</a>'
@@ -457,6 +457,10 @@ function renderTrack(j, offline){
         + '<div class="tk-small">위치 보기가 끝났어요.</div>';
   } else if(j.state === 'ended'){
     mid = '<div class="tk-big">위치 보기가 끝났어요</div><div class="tk-small">오늘 운행 안내는 여기까지예요.</div>';
+  } else if(j.state === 'shareoff'){
+    /* ★★ 91-O 보정: 그 구간 위치 공유(30분)가 끝났는데 이 곳은 아직 — 지도 대신 한 줄 + 마지막 도착 예정 · 다음 완료로 다시 켜지면 저절로 돌아온다(계속 묻는다) */
+    mid = '<div class="tk-big tk-shareoff">📍 위치 공유가 끝났어요'+(j.eta ? ' · 도착 예정 <b>'+esc(j.eta)+'</b>' : '')+'</div>'
+        + '<div class="tk-small">기사님이 앞 곳을 마치면 위치가 다시 보여요.</div>';
   } else if(j.state === 'paused'){
     /* ★ 77-G2(위치정보법 제24조② 일시 중지): 기사가 잠시 멈췄다 — 위치 0 · 다시 켜지면 저절로 보인다 */
     const eta2 = j.eta ? '<div class="tk-line">'+esc(w.what)+' 예정 <b>'+esc(j.eta)+'</b></div>' : '';

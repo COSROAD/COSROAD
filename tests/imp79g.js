@@ -169,7 +169,7 @@ console.log(NL + '════ ① 탑승/하차 토글 — 오늘만');
       + 'function renderDrive(){}' + NL
       + 'function showToast(s){ TOASTS.push(String(s)); }' + NL
       /* ★ 90-M(v378): 토글이 등원 탑승(끔)이면 다음 곳 출발 알림을 부른다 — 그 둘은 이 시험 밖(빈 함수) */
-      + 'function isLogiBiz(){ return false; } function departChainNext(){}' + NL
+      + 'function isLogiBiz(){ return false; } function departChainNext(){} function liveLegOn(){}' + NL   /* ★ 91-O 보정: 완료 = 그 구간 위치 공유 다시(이 시험 밖) */
       /* ★ 90-U2(v387): 토글이 도착 예정을 다시 센다 — 이 시험 밖(빈 함수) */
       + 'function etaRecalc(){}' + NL;
     // eslint-disable-next-line no-new-func

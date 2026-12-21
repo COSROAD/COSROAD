@@ -452,9 +452,9 @@
       (`setDriverPin`·`removeDriverPin`·`unbindDevice`(기사·도우미 · 출석 기기 제외)·`setStaffPin`·`removeStaffPin`)이 `LV.consentReset` 한 벌 —
       `drivers/{uid}` 가 **있을 때만** `liveConsentAt:0 · liveConsentOffAt:0`(철회 표시도 비워 새 사람은 「처음」) · 동의·철회가 있었을 때만 `liveConsentLog kind:'reset' why:pin|pinoff|unbind`(6개월 그대로) ·
       ⚙ `consent get` 에 `none`(처음) → 「아직 동의 전 — 다음 출발 알림 때 여쭤요」(「철회함」 아님 · 단추 0).
-    · **운행 끝 시각** `LV.runExpireAt(start, now)` 한 벌 — 시행일 `RUN_EXT_FROM`(위치 약관 시행일 · KST) 전 = 시작 + 2시간(종전) · 뒤 = min(지금 + 30분, 시작 + 10시간) ·
+    · **운행 끝 시각** `LV.runExpireAt(legAt, now)` 한 벌 — ★ 91-O 보정(v409)에 바뀜: **구간 30분**(`LEG_MS`) · min(구간 시작 + 30분, 그날 자정) · `RUN_EXT_FROM`·`runExtOn` 은 없앴다 ·
       start 가 정하고 **push 가 받을 때마다 민다**(잠시 멈춤 push 는 안 민다) · push 응답 `expiresAt` → 웹 `liveExpTake`·안드로이드 `LiveState.until` 이 끝 타이머를 다시 건다(웹은 안드로이드면 타이머 0) · 보기 토큰 VIEW_MS 그대로.
-      ★ 올리는 날이 바뀌면 **세 곳**을 같이: `RUN_EXT_FROM` · `location-terms.html` 부칙·맨 아래(공고·시행) · `tests/fixtures/location77g3.md`(+ privacy 맨 아래).
+      ★ 91-O 보정: 시행일 칸은 비워 두었다(`location-terms.html` 부칙·맨 아래 · `LEGAL_NOTICES` loc1224 제목·until — 앱·홈 둘 · `tests/fixtures/location77g3.md`) — 날짜는 사장님이 정한다(코드의 날짜 장치 0).
     · **다시 열면 이어 가기** — `api/live action:'resume'`(기사·도우미 로그인 · check|go) · 열림 = 끝 안 남·열쇠 있음·오늘·끝 시각 전·연 사람(by) = 나 ·
       go = **같은 runId** · 새 열쇠 · 잠시 멈춤 풂 · 동의가 지금 없으면 `why:'consent'`(앱은 처음 출발처럼 묻는다) · 그만 = 종전 stop(로그인 갈래) ·
       앱 `liveResumeCheck`(들어온 뒤 한 번 · 첫 동기화 전이면 2초씩 열 번) → 창 `live-resume-modal`(뒤로 = 그만) · `liveAdopt` 한 벌(처음 시작과 같은 길) ·
@@ -496,6 +496,19 @@
         **다시 완료하면 `doneWasUndone` 이 보고 완료 알림톡·다음 곳 출발 알림 0**(이미 나간 알림은 되돌리지 않는다) · 위치 공유가 끝났으면(마지막 곳) 그날 출발 알림을 눌렀던 기사 화면에서 다시 켠다.
         ★ 「완료」 값을 새로 쓸 때 **참거짓(`if(dropDone[id])`)으로 읽지 말 것** — 「~u」가 참이 된다(지금 읽는 곳은 전수 `===` · `tests/n91n.mjs` ③).
       · 묶음: 스텁 `n91n.mjs` · 크롬 `pw262/day91m.js` 넓힘(학원 하원 줄 · W6 업체 도착 · 완료 실제 누름 + 알림톡 스텁 · 완료 취소 · 운행 중 빼기·넣기 · 계획 + 공유 끔 「(계획)」 · 대조 `COS_DAY_REF=e4bdadc`).
+    ★★ **91-O 보정(v409 · 사장님 12-21): 위치 공유는 구간마다 30분** — 원인(조사): 시행일 전 운행 끝 = 시작 + 2시간이고 끝나면 앱이 **말없이** `stopLive`(타이머 · push 410) ·
+      완료는 다음 곳 출발 알림만 보내고 공유를 다시 열지 않았다 · 보기 토큰도 2시간(`VIEW_MS`)이라 받는 분은 「expired」.
+      · 시작 = 출발 알림(그대로) + **완료 때 남은 곳이 있고 오늘 차례 기록(`departChain`)이 있으면** `liveLegOn(아이디, 구간)`(완료 셋: `toggleStudent` 태움 · `sendDropoffDone` · `sendDeliveryDone`) ·
+        끝 = 30분 · 남은 곳 0(90-W) · 퇴근 · 끄기 · 자정 · push 는 끝을 **안 민다**.
+      · 서버 `api/live action:'leg'`(열쇠) = 이어 가기(끝만 지금 + 30분) 또는 **구간 끝 운행 되살림(같은 runId · 링크·90-P adep 그대로)** · 읽기 1 쓰기 1 ·
+        구간 끝 = `stop why:'time'`(또는 옛 앱이 끝 시각 뒤 why 없이) → `legEndDoc`(열쇠·차례·eta·reta·adep·asent·veh 남김 · 좌표·rgeo 0 · `endWhy:'leg'`) · 그 밖 stop·로그인 stop 은 종전 닫음.
+      · 받는 분: 구간 끝·끝 시각 지남 + 그 곳 안 끝남 = **`state:'shareoff'`**(차 0 · `eta` HH:MM = reta → eta · 전화) → 「📍 위치 공유가 끝났어요 · 도착 예정 HH:MM」 · 화면은 계속 물어 다음 구간에 다시 live · 보기 토큰 = 그날 자정.
+      · 기사 띠 `liveEndBandHtml`(운행 화면 맨 위 · `_liveEnd` 메모리) 「📍 위치 공유가 끝났어요(30분) — 다음 완료 때 다시 켜져요 · [지금 다시 켜기]」(`liveRelight(true)`) · 끄기는 「껐어요」 · 공유 중 머리 「· HH:MM까지」.
+      · **공유 없을 때 「🔀 도착 예정 셈」 = 지금 기준** `etaCalcNow`(그날 하나라도 끝났거나 출발 알림 뒤 · 폰 위치 `etaPosOnce` 8초 → 마지막 완료 곳 → 종전) · sequential 1번 · 하루 10번(`tkd_etanow_<업체>` · 업체 자료) ·
+        `_etaPlan.base = 지금` · 꼬리 「(HH:MM 셈)」(`etaTagText`) · routeLast 안 씀 · 그 폰에만.
+      · 안드로이드: 제 타이머로 끝나면 stop 에 `why:'time'`(APK 다시 빌드 필요 · 옛 APK 는 서버의 「끝 시각 뒤 why 없음」 판정이 받침).
+      · 글: 위치 약관 3조 2항 · 처리방침 9-1 · `LIVE_CONSENT_MSG` 보유 줄 · 안드로이드 공개 창 · `LEGAL_NOTICES` · 문답 둘 → `node lib/build-helper-kb.js`.
+      · 묶음: 스텁 `live91o.mjs` · 크롬 `pw262/run91o.js`(받는 분 「공유 끝」 업종 넷) · `pw262/day91m.js` 넓힘(30분 띠·구간 끝·shareoff·완료 되살림·끄기·지금 기준 셈 · 대조 `COS_DAY_REF=f0ddd67`).
   - ★★ **90-Z(v399 · 사장님 12-15 23:11·23:14): 기사 위치 동의는 「로그인 때 한 번」 · 한 페이지 모달** — 근무 시작 때 회사가 서면·구두로 미리 알린다 →
     로그인 직후 `liveConsentLogin`(위치 켜진 업체 · 기사·도우미 · 첫 동기화 전이면 2초씩 열 번) → `consent get` → **none 일 때만** 모달 `live-consent-modal`(제목·업체·차량 · 본문 = `LIVE_CONSENT_MSG` 줄 그대로 · 약관 전문은 모달 안 iframe 펼침 · 앱이면 「위치·알림 허용」 미리 한 줄 ·
       [동의하고 시작] [나중에] · 뒤로 = 나중에) → 같은 서버 길 `consent grant`(새 칸 0) → `livePermsAsk`(앱 다리 `askLivePerms` = 시스템 권한 창만 · 웹 `getCurrentPosition` 1회 · 값 버림 · 올리기 0) → 그다음 90-W 이어 가기 ·
@@ -1482,7 +1495,7 @@ C. **오류 수정**: 오류 원문(로그·스크린샷) 확보가 먼저다. �
   **새 회차 묶음도 거기에** 넣고 돌림판(`tests/runall275.sh`
   ·`tests/rulestest/runall41.sh`·`tests/pw262/runall41.sh`)에 **적는다.**
   · **돌지 않는 묶음은 통과도 실패도 아니다** — 회귀를 돌릴 때 **돌림판 끝줄의 「돈 묶음 수」를
-    먼저 본다**(기대: 스텁 **157** · 에뮬레이터 **36** · 크롬 **123**). 통과율부터 보지 말 것.
+    먼저 본다**(기대: 스텁 **158** · 에뮬레이터 **36** · 크롬 **124**). 통과율부터 보지 말 것.
   · **묶음이 아닌 것은 돌림판에 적지 않는다** — 공용 헬퍼(`env246`·`detect`·`qa252`·`drvenv`·`thisref`
     ·`sendenv`·`otpenv`·`env261`) · 측정 도구(`pw262/run262.js`) · 씨앗 자료.
     통과 문구를 내지 않는 것은 묶음이 아니다(41에서 「문제 1건」으로 잡혔다).

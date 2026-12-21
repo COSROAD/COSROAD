@@ -51,12 +51,12 @@ async function app(b, iso, opt) {
   for (const w of [360, 390, 1280]) {
     const { ctx, p } = await home(b, w, '2026-12-17T16:00:00+09:00');
     const r = await band(p);
-    say(r.vis && /위치기반서비스 이용약관 2026년 12월 24일 시행 · 이용약관 2027년 1월 16일 시행/.test(r.head) && r.over <= 0 && !p.__errs.length, '★ ' + w + ' 12-17 — 띠 둘(위치·이용약관) · 넘침 0', r.head);
+    say(r.vis && /위치기반서비스 이용약관 (?:2026년 12월 24일|____년 __월 __일) 시행 · 이용약관 2027년 1월 16일 시행/.test(r.head) && r.over <= 0 && !p.__errs.length, '★ ' + w + ' 12-17 — 띠 둘(위치·이용약관) · 넘침 0', r.head);
     if (SHOT) await p.screenshot({ path: SHOT + '/h_home_' + w + '.png', clip: { x: 0, y: 0, width: w, height: 260 } });
     if (w === 390) {
       await p.click('#legal-band-more');
       const r2 = await band(p);
-      say(/그날 첫 거래처 출발부터 마지막 거래처 완료/.test(r2.body) && /2026년 12월 17일 이후 새로 이용 신청하는 업체/.test(r2.body) && /저절로 이어집니다/.test(r2.body) && /처음 로그인할 때 한 번/.test(r2.body), '  펼침 — 덧붙임 2 기준 글 · 새 신청 한 줄', '');
+      say(/그날 첫 거래처 출발부터 마지막 거래처 완료|그 구간 30분 동안/.test(r2.body) && /2026년 12월 17일 이후 새로 이용 신청하는 업체/.test(r2.body) && /저절로 이어집니다/.test(r2.body) && /처음 로그인할 때 한 번/.test(r2.body), '  펼침 — 덧붙임 2 기준 글 · 새 신청 한 줄', '');
       if (SHOT) await p.screenshot({ path: SHOT + '/h_home_390_open.png', fullPage: false });
       await p.click('#legal-band-x');
       await p.reload({ waitUntil: 'load' });
@@ -76,7 +76,7 @@ async function app(b, iso, opt) {
   {
     const { ctx, p } = await app(b, '2026-12-17T16:00:00+09:00');
     const r = await p.evaluate(() => ({ adm: legalNoticeLine('admin'), drv: legalNoticeLine('driver') }));
-    say(/위치기반서비스 이용약관 2026년 12월 24일 시행 · 이용약관 2027년 1월 16일 시행/.test(r.adm) && /위치기반서비스 이용약관/.test(r.drv) && !/이용약관 2027/.test(r.drv.replace(/<[^>]+>/g, '')), '★ 관리자 둘 · 기사는 위치만', r.drv.replace(/<[^>]+>/g, ''));
+    say(/위치기반서비스 이용약관 (?:2026년 12월 24일|____년 __월 __일) 시행 · 이용약관 2027년 1월 16일 시행/.test(r.adm) && /위치기반서비스 이용약관/.test(r.drv) && !/이용약관 2027/.test(r.drv.replace(/<[^>]+>/g, '')), '★ 관리자 둘 · 기사는 위치만', r.drv.replace(/<[^>]+>/g, ''));
     await p.evaluate(() => { renderDrive(); });
     const line = await p.evaluate(() => !!document.getElementById('legal-line'));
     say(line, '  기사 운행 화면 맨 위에 한 줄', '');

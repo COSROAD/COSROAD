@@ -10,6 +10,9 @@ const COS_ROOT = (() => { const ref = process.env.COS_DAY_REF; if (!ref) return 
    ★★ 91-N 넓힘(91-M 제안 1·3·4 · 91-N 4번): 학원 **하원** 줄 더함 · W6 학원·공공 등원 위 「도착」 = 서버 업체 도착(T맵 · reta.__org) ·
      완료 단추를 **실제로 누름**(알림톡 창구 스텁 — 본문·받는 번호 · 픽업은 0) → 「↩ 완료 취소(5분)」 → 확인 창 → 남은 곳 · 다시 완료해도 재발송 0 · 5분 지나면 단추 0 ·
      운행 중 「오늘 빼기·↩ 다시 넣기」(실제 단추) → 서버 운행 차례(order)에서 빠졌다 들어옴 · 계획(🔀 최적화 — 진짜 api/rc-quick) 있는 판에서 공유 끔 → 「(계획)」 글
+   ★★ 91-O 보정 넓힘: ① 출발 → 30분 넘김 → 운행 화면 띠 「위치 공유가 끝났어요(30분)」·[지금 다시 켜기] · 서버 구간 끝(leg) ② 받는 분 「공유 끝 · 도착 예정」
+     ③ 완료 → 같은 runId 다시 · 끝 = 지금 + 30분 · 다음 곳 출발 알림(학원·공공은 90-P 자동이 끊겨도 이 길) · 받는 분 다시 live
+     ④ 끄기 → 띠 「껐어요」 · 공유 없을 때 「🔀」 = 폰 지금 위치 기준(꼬리 「(HH:MM 셈)」 · 1분 다시 셈에도 그대로 · 캡처 장면: 남은 1곳)
    ★ 바깥 요청 전부 차단 · 실서버·티맵·발송 0 */
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('url');
@@ -211,17 +214,45 @@ const hm = (ms) => { const d = new Date(ms + 9 * 3600e3); return String(d.getUTC
     say(biz, '다시 완료', '완료로 · 알림톡·문자·출발 알림 재발송 0', g1 === 'done' && again.length === 0, g1 + ' / ' + again.length);
     await advance([D.p], 5 * 60 * 1000 + 61000); await D.p.waitForTimeout(80);
     say(biz, '5분 뒤', '「↩ 완료 취소」 단추 사라짐', (await undoN()) === 0, await undoN());
-    /* 위치 공유 끔 */
-    await D.p.evaluate(() => stopLive('user')); await advance([D.p], 100000); await D.p.evaluate(() => { srvEtaPoll(); etaRecalc(); renderDrive(); }); await D.p.waitForTimeout(80);
-    c = await cards(D.p); const nh2 = await nowHM(D.p);
-    say(biz, '공유 끔', 'W5 서버 값 안 씀 · 지난 값·「지금」 0', c.every((x) => /계획/.test(x)) || c.length === 0, c.join(' | ') || '(예정 칸 없음 — 계획 없음)');
-    /* ★★ 91-N: 계획(🔀 최적화 — 진짜 rc-quick) 있는 판에서 공유 끔 → 「(계획)」 글 · 시각 = 출발 기준 + 계획 초(「지금」으로 안 밂) */
-    await D.p.evaluate(() => { _departAt = Date.now() - 10 * 60000; optimizeRoute();   /* 출발 알림 누른 때 = 10분 전(택배는 코스 출발이 없어 이 값이 계획 기준) */ }); await D.p.waitForTimeout(400);
-    await D.p.evaluate(() => { etaRecalc(); renderDrive(); }); await D.p.waitForTimeout(80);
+    /* ★★★ 91-O 보정 ① 30분 넘김 → 기사 띠 · 서버 구간 끝 · 받는 분 「공유 끝 · 도착 예정」 */
+    const runId0 = run().runId;
+    const legStart = Number(run().legAt) || 0;
+    await advance([D.p, A.p], Math.max(0, legStart + 30 * 60000 - T) + 20000); await D.p.waitForTimeout(150);
+    const band1 = await D.p.evaluate(() => { const e = document.getElementById('live-head'); return { live: !!_live, txt: e ? e.textContent.replace(/\s+/g, ' ').trim() : '', btn: !!(e && e.querySelector('button')) }; });
+    if (process.env.COS_DAY_SHOT) { await D.p.evaluate(() => { const h = document.getElementById('live-head'); if (h) h.scrollIntoView({ block: 'start' }); }); await D.p.screenshot({ path: require('path').join(process.env.COS_DAY_SHOT, biz + '_91o_band30.png') }); }   /* 보고문 그림(선택) */
+    say(biz, '30분 넘김', '띠 「위치 공유가 끝났어요(30분)」·[지금 다시 켜기] · 공유 꺼짐', !band1.live && /위치 공유가 끝났어요\(30분\)/.test(band1.txt) && band1.btn, JSON.stringify(band1));
+    say(biz, '30분 넘김', '서버 — 구간 끝(endWhy leg · 같은 runId · 좌표 0)', run().ended === true && run().endWhy === 'leg' && run().runId === runId0 && run().lat === null, JSON.stringify({ e: run().ended, w: run().endWhy, lat: run().lat }));
+    const tok3 = (await LV.issueView(FB, org, M[2], leg, { now: T })).token;
+    const vOff = (await callLive({ action: 'view', t: tok3 })).body;
+    say(biz, '받는 분 30분 뒤', '「공유 끝 · 도착 예정 HH:MM」(shareoff · 차 0 · 빈 화면·오류 0)', vOff.state === 'shareoff' && !vOff.car && (vOff.eta === '' || /^\d\d:\d\d$/.test(vOff.eta)), JSON.stringify({ s: vOff.state, eta: vOff.eta }));
+    /* ② 완료 → 같은 runId 다시 · 끝 = 지금 + 30분 · 다음 곳 출발 알림 */
+    await D.p.evaluate((lg) => { const m = _mById(1); const all = loadDepartChain(); all[departSlotOf(m, lg)] = { day: todayStr(), ord: ['1', '2', '3'], sent: ['1', '2'] }; saveDepartChainLocal(all); }, leg);
+    SENT.length = 0;
+    const fn2 = leg === 'pick' ? 'sendPickupDone(2)' : leg === 'drop' ? 'sendDropoffDone(2)' : 'sendDeliveryDone(2)';
+    await D.p.click('.student-card [onclick$="' + fn2 + '"]'); await D.p.waitForTimeout(400);
+    const lv2 = await D.p.evaluate(() => ({ live: !!_live, exp: _live && _live.expiresAt, now: Date.now(), head: (document.getElementById('live-head') || {}).textContent || '' }));
+    say(biz, '완료 → 다시 켜짐', '같은 runId 다시 · 서버 끝 = 지금 + 30분 · 화면 「…HH:MM까지」', lv2.live && run().runId === runId0 && !run().ended && Math.round((run().expiresAt - T) / 60000) === 30 && /까지/.test(lv2.head), JSON.stringify({ live: lv2.live, same: run().runId === runId0, ended: run().ended, min: Math.round((run().expiresAt - T) / 60000), head: lv2.head.replace(/\s+/g, ' ').slice(0, 60) }));
+    const dep = SENT.filter((x) => /send-alimtalk/.test(x.url) && x.body && x.body.mode === 'depart');
+    say(biz, '완료 → 다음 곳', '다음 곳(3) 출발 알림 — 공유가 끊긴 동안에도 완료 때 감(90-P 대체 길)', dep.length === 1 && JSON.stringify(dep[0].body.ids || dep[0].body).indexOf('3') >= 0, JSON.stringify(dep.map((x) => x.body.ids)));
+    const key2 = await D.p.evaluate(() => _live && _live.key);
+    await callLive({ action: 'push', org: org, carId: 'car1', key: key2, lat: PTS[1][0], lon: PTS[1][1], acc: 10 });
+    say(biz, '받는 분 다시', '같은 링크 — 다시 live', (await callLive({ action: 'view', t: tok3 })).body.state === 'live', '');
+    /* ③ 끄기 → 띠 · 공유 없을 때 「🔀」 = 지금 기준(남은 1곳 — 캡처 장면) */
+    await D.p.evaluate(() => stopLive('user')); await D.p.waitForTimeout(80);
+    const band2 = await D.p.evaluate(() => { const e = document.getElementById('live-head'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; });
+    say(biz, '끄기', '띠 「위치 공유를 껐어요 — 다음 완료 때 다시 켜져요」', /위치 공유를 껐어요/.test(band2), band2);
+    await advance([D.p], 100000); await D.p.evaluate(() => { srvEtaPoll(); etaRecalc(); renderDrive(); }); await D.p.waitForTimeout(80);
     c = await cards(D.p);
-    if (process.env.DBG) console.log('PLAN', biz, JSON.stringify(await D.p.evaluate(() => ({ em: etaMap, src: _etaSrc, ok: etaPlanOk(), srv: etaSrvOk(), plan: _etaPlan, slot: etaSlotNow(), act: getActiveStudents().map((s) => s.id), base: etaBaseMs(), dep: _departAt, now: Date.now(), done: [2,3].map((i)=>isStopCompleted(i)), vt: viewingToday() }))));
-    const pl = await D.p.evaluate(() => { const b = etaBaseMs(); return (_etaPlan && _etaPlan.sec) ? Object.keys(_etaPlan.sec).filter((id) => !isStopCompleted(Number(id))).map((id) => etaHM(b + _etaPlan.sec[id] * 1000)).sort() : []; });
-    say(biz, '계획 + 공유 끔', '「(계획)」 글 · 시각 = 계획(출발 알림 때 + 계획 초 · 「지금」으로 안 밂)', c.length > 0 && c.every((x) => /계획/.test(x)) && c.map((x) => x.match(/⏱ (\d\d:\d\d)/)[1]).sort().join(',') === pl.join(','), c.join(' | ') + ' / ' + pl.join(','));
+    say(biz, '공유 끔', 'W5 서버 값 안 씀 · 지난 값·「지금」 0', c.every((x) => /계획|셈/.test(x)) || c.length === 0, c.join(' | ') || '(예정 칸 없음 — 계획 없음)');
+    await D.p.evaluate(() => { optimizeRoute(); }); await D.p.waitForTimeout(500);
+    await D.p.evaluate(() => { etaRecalc(); renderDrive(); }); await D.p.waitForTimeout(80);
+    c = await cards(D.p); const nh3 = await nowHM(D.p);
+    const pl = await D.p.evaluate(() => { const b = etaBaseMs(); return { base: b, now: Date.now(), list: (_etaPlan && _etaPlan.sec) ? Object.keys(_etaPlan.sec).filter((id) => !isStopCompleted(Number(id))).map((id) => etaHM(b + _etaPlan.sec[id] * 1000)).sort() : [] }; });
+    say(biz, '공유 없을 때 셈', '남은 1곳 · 꼬리 「(HH:MM 셈)」 · 셈 시각 = 지금 · 예정 = 지금 + 구간 시간(≥ 지금)', c.length === 1 && /\(\d\d:\d\d 셈\)/.test(c[0]) && Math.abs(pl.base - pl.now) < 5000 && c[0].match(/⏱ (\d\d:\d\d)/)[1] === pl.list[0] && pl.list[0] >= nh3, c.join(' | ') + ' / ' + JSON.stringify(pl));
+    await advance([D.p], 61000); await D.p.waitForTimeout(80);
+    const c4 = await cards(D.p);
+    if (process.env.COS_DAY_SHOT) { await D.p.evaluate(() => { const h = document.getElementById('live-head'); if (h) h.scrollIntoView({ block: 'start' }); }); await D.p.screenshot({ path: require('path').join(process.env.COS_DAY_SHOT, biz + '_91o_calc.png') }); }   /* 보고문 그림(선택) */
+    say(biz, '공유 없을 때 셈', '1분 다시 셈 뒤에도 「셈」 그대로(「계획」으로 안 되돌림)', c4.length === 1 && /셈\)/.test(c4[0]), c4.join(' | '));
     say(biz, '하루', '페이지 오류 0', !D.p.__errs.length && !A.p.__errs.length, D.p.__errs.concat(A.p.__errs).join('|'));
     await D.ctx.close(); await A.ctx.close();
   }

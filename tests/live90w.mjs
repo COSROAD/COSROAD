@@ -13,7 +13,8 @@ const COS_ROOT = _cosR(_cosD(_cosF(import.meta.url)), '..').replace(/\\/g, '/');
    ★ 90-O2: 다시 받은 길은 운행 문서(carLive.rgeo)에만 — 차량 기록 routeLast.geo 바이트 그대로 · 보기는 rgeo 먼저 · 운행이 닫히면 0 */
 import fs from 'fs';
 import cp from 'child_process';
-import { registerHooks } from 'module';
+import { registerHooks, createRequire } from 'module';
+const require0 = createRequire(import.meta.url);
 
 let pass = 0, fail = 0;
 const ck = (label, got, want) => { const ok = String(got) === String(want); if (ok) pass++; else fail++; console.log('  ' + (ok ? '✔' : '✘') + ' ' + String(label).padEnd(62) + String(got).slice(0, 80) + (ok ? '' : '   (기대 ' + want + ')')); };
@@ -26,6 +27,10 @@ const THIS_REF = thisRef(398);
 const READ = (f) => (THIS_REF ? gshow(THIS_REF, f) : LF(fs.readFileSync(COS_ROOT + '/' + f, 'utf8')));
 const APP = READ('index.html');
 const BASE = '11e5603', BASE2 = thisRef(397);   /* BASE2 = 90-W 바로 앞(90-V2 · v397) */
+/* ★ 91-O 보정(v409): 구간 30분으로 바뀌어 RUN_EXT_FROM·자정 상한·push 가 미는 끝이 없어졌다 → 이 묶음은 **90-W(+덧붙임 2) 회차의 약속**이라
+   서버 모듈을 91-O 바로 앞(f0ddd67) 판으로 돌린다(지금 판은 tests/live91o.mjs 가 잰다 · CLAUDE.md 검사 묶음 규칙) */
+const API_ROOT = (() => { const os0 = require0('os'); const d = fs.mkdtempSync(os0.tmpdir().replace(/\\/g, '/') + '/c90w-').replace(/\\/g, '/'); cp.execSync('git -C ' + COS_ROOT + ' archive ' + (process.env.COS90W_API_REF || 'f0ddd67') + ' api lib | tar -x -C "' + d + '"'); return d; })();
+const UA = (p) => pathToFileURL(API_ROOT + '/' + p).href;
 
 /* ── 가짜 firebase-admin (route90j 와 같은 틀) ── */
 const FB = globalThis.__FB = { db: null, auth: null };
@@ -55,8 +60,8 @@ function col(prefix) {
 }
 FB.db = { collection: (c) => col(c), runTransaction: async (fn) => { const w = []; const tx = { get: async (r) => snap(r._p), set: (r, d) => { w.push([r._p, d]); }, update: (r, d) => { w.push([r._p, Object.assign({}, S.docs[r._p] || {}, d)]); } }; const out = await fn(tx); w.forEach(([p, d]) => { S.docs[p] = JSON.parse(JSON.stringify(d)); }); return out; } };
 FB.auth = { verifyIdToken: async (t) => { if (!S.tokens[t]) throw new Error('bad'); return S.tokens[t]; } };
-const LV = await import(U('lib/live-core.js'));
-const LIVE_API = (await import(U('api/live.js'))).default;
+const LV = await import(UA('lib/live-core.js'));
+const LIVE_API = (await import(UA('api/live.js'))).default;
 async function call(api, body, tok) {
   const r = { code: 200, body: null, headers: {} }; r.status = (c) => { r.code = c; return r; }; r.json = (b) => { r.body = b; return r; }; r.end = () => r; r.setHeader = (k, v) => { r.headers[k] = v; };
   const req = { method: 'POST', headers: { origin: 'https://cosroad.com', 'x-forwarded-for': '1.2.3.4', 'user-agent': 'Mozilla/5.0 (X11)' }, body };
@@ -83,7 +88,7 @@ function seed(cs1, cs2) {
 
 /* ── 90-O 틀 ── */
 let T = NOW; Date.now = () => T;
-const RR = await import(U('lib/live-reroute.js'));
+const RR = await import(UA('lib/live-reroute.js'));
 const SEG = (lat0, lon0, lat1, lon1, k) => { const o = []; for (let i = 0; i <= (k || 20); i++) o.push([lat0 + (lat1 - lat0) * i / (k || 20), lon0 + (lon1 - lon0) * i / (k || 20)]); return o; };
 const P0 = [37.4500, 126.7000], P1 = [37.451, 126.701], P2 = [37.452, 126.702], P3 = [37.453, 126.703];   /* M 좌표(37.45+i/1000) 와 같다 */
 const G = [SEG(...P0, ...P1), SEG(...P1, ...P2), SEG(...P2, ...P3)].map((g) => LV.lineEncode(g));
@@ -119,7 +124,7 @@ const reroute = async (key) => (await call(LIVE_API, { action: 'reroute', org: O
 const ON = [37.4505, 126.7005], OFF = [37.4600, 126.7005];   /* 선 위(1번째 구간 가운데) · 북쪽 약 1km */
 
 
-const ADM = (await import(U('api/admin-account.js'))).default;
+const ADM = (await import(UA('api/admin-account.js'))).default;
 FB.auth.revokeRefreshTokens = async () => {};
 process.env.OTP_SECRET = 'SEKRIT-TEST';
 const KST = (y, mo, d, h, mi) => Date.UTC(y, mo - 1, d, h - 9, mi || 0, 0);
