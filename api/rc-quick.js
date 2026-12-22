@@ -13,7 +13,8 @@ const TMAP = (process.env.RC_TMAP_KEY || process.env.TMAP_KEY || '').trim();
    창구를 지운 것과 **같은 꼴**). 숫자·까닭은 `lib/rate-limit.js` 에 모아 두었다.
    ★ **CORS `'*'` 는 그대로 둔다** — 바로 아래 쪽지대로 카톡 인앱 브라우저 때문이다. */
 import { rlGuard } from '../lib/rate-limit.js';
-import { tmapStartTime, tmapRouteFetch, tmapParse } from '../lib/tmap-route.js';   /* ★ 90-O: 최적화·다중 경유지 한 벌(보내기·읽기 · 90-L 도로 선 포함) — 위치 서버 다시 받기와 같이 쓴다 */
+import { tmapStartTime, tmapRouteFetch, tmapParse, tmapSize } from '../lib/tmap-route.js';
+import { vehBody } from '../lib/route-veh.js';   /* ★ 91-S 정정3: 거절 기록에 실제로 보낸 차종 칸(searchOption·carType 등)을 남기려고 — 계산만 · 보내는 본문은 tmapRouteFetch 그대로 */   /* ★ 90-O: 최적화·다중 경유지 한 벌(보내기·읽기 · 90-L 도로 선 포함) — 위치 서버 다시 받기와 같이 쓴다 */
 
 export default async function handler(req, res) {
   /* 카카오톡 인앱 브라우저는 origin을 다르게 보내 허용목록 방식이 CORS로 막힌다.
@@ -145,6 +146,12 @@ export default async function handler(req, res) {
         console.error('최적화 T맵 거절 (' + r.status + '):', raw.replace(/\s+/g, ' ').slice(0, 400));
         console.error('보낸 요청 요약:', JSON.stringify({ sx: sx, sy: sy, ex: ex, ey: ey,
           vias: vias.map(function (v) { return { name: v.name, lat: v.lat, lon: v.lon }; }) }).slice(0, 500));
+        /* ★ 91-S 정정3(운영 1100 원인 찾기): 같은 거절에 무엇을 보냈는지 더 남긴다 — action·이름·앱이 보낸 veh·경유 수·**티맵에 실제로 간 차종 칸**·상품·startTime · 키 값 0 */
+        try {
+          console.error('[TMAP_REJECT] ' + JSON.stringify({ action: action, sname: String(sname || ''), ename: String(ename || ''), veh: req.body.veh === undefined ? null : req.body.veh,
+            nVias: vias.length, sent: vehBody(req.body.veh), product: (seq ? 'routeSequential' : 'routeOptimization') + tmapSize(seq, vias.length), startTime: startTime,
+            code: (j.error && (j.error.code || j.error.id)) || '', status: r.status }).slice(0, 600));
+        } catch (e) {}
         return res.status(200).json({
           ok: false,
           message: 'T맵 오류 (' + r.status + ') ' + ((j.error && (j.error.id || j.error.code)) || ''),
