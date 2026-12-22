@@ -93,7 +93,7 @@ const hm = (s) => (String(s).match(/(\d\d:\d\d)/) || [])[1] || '';
       const rr = await p.evaluate(() => window.__rq.find((x) => x.action === 'route') || null);
       say(L.routeN === 1 && rq.filter((x) => x !== 'route').length === 1 && !!rr && Number(rr.ex) === CO[1] && Number(rr.ey) === CO[0], tag + '① 처음 최적화 뒤 「마지막 곳 → 회사」 경로 셈 +1(끝 = 회사)', JSON.stringify({ rq, ex: rr && rr.ex }));
       /* 물류·택배는 도착 예정 기준이 출발 알림이라(_departAt) 🔀 = 지금 기준 셈 「(HH:MM 셈)」 · 하원은 「(계획)」 */
-      say(/⏱\d\d:\d\d 도착 예정 \((계획|\d\d:\d\d 셈)\)/.test(L.row) && hm(L.row) === L.top && L.cards === 3 && L.sum === sum0, tag + '① 회사 줄 ⏱HH:MM (계획/셈) · 「도착」 = 같은 값 · 카드·수 그대로', JSON.stringify(L));
+      say(/⏱\d\d:\d\d 도착 예정/.test(L.row) && !/셈\)/.test(L.row) && hm(L.row) === L.top && L.cards === 3 && L.sum === sum0, tag + '① 회사 줄 ⏱HH:MM (계획/셈) · 「도착」 = 같은 값 · 카드·수 그대로', JSON.stringify(L));
       const mx = L.stopEta.map(hm).sort().pop();
       say(hm(L.row) > mx, tag + '① 회사 도착 > 마지막 곳 예정(마지막 곳 + 머묾 + 경로 초)', hm(L.row) + ' > ' + mx);
       if (w === 390 && process.env.COS_SHOT) { await p.evaluate(() => { const e = document.querySelector('.route-preview'); if (e) e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -220); }); await p.screenshot({ path: path.join(process.env.COS_SHOT, biz + '_91r_route.png') }); }
@@ -120,7 +120,7 @@ const hm = (s) => (String(s).match(/(\d\d:\d\d)/) || [])[1] || '';
       await p.evaluate(async () => { orgSettings.finalName = ''; orgSettings.finalLat = ''; orgSettings.finalLon = ''; optimizedOrder = null; _etaPlan = null; etaPlanForget(); etaMap = {};
         if (isDropLeg()) markDropoffDone(1); else markDeliveryDone(1); _departAt = Date.now() - 600000; window.__rq.length = 0; await optimizeRoute(); }); await wait(300);
       L = await p.evaluate(() => window.__look());
-      say(L.routeN === 1 && /⏱\d\d:\d\d 도착 예정 \(\d\d:\d\d 셈\)/.test(L.row) && hm(L.row) === L.top, tag + '⑥ 공유 없을 때 지금 기준 셈 — 회사 구간 1번 · 회사 줄 ⏱ … 셈 · 「도착」 같은 값', JSON.stringify(L));
+      say(L.routeN === 1 && /⏱\d\d:\d\d 도착 예정/.test(L.row) && !/계획|셈\)/.test(L.row) && hm(L.row) === L.top, tag + '⑥ 공유 없을 때 지금 기준 셈 — 회사 구간 1번 · 회사 줄 ⏱(91-V 꼬리 0) · 「도착」 같은 값', JSON.stringify(L));
       /* ⑦ 공유 중 서버 값 */
       const sv = await p.evaluate(() => { const t = Date.now() + 25 * 60000; _srvEta = { car: String(currentCarId), at: Date.now(), reta: { 2: Date.now() + 5 * 60000, 3: Date.now() + 12 * 60000, __org: t } }; etaRecalc(); renderDrive(); return etaHM(t); });
       L = await p.evaluate(() => window.__look());

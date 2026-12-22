@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 414;
+const APP_VERSION = 415;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8296,7 +8296,7 @@ var HELP_QA=[
   {role:'all', keys:['최종도착','최종 도착','회사로','차고','회사 도착'], t:'운행 끝에 회사(최종 도착지)로',
    a:'1. <b>하원(학원·공공)·물류·택배</b> 운행은 순서 목록·카드 맨 끝에 <b>「🏢 ○○ (최종 도착)」</b> 줄이 붙어요 — 남은·완료 수에는 안 세고 완료 단추도 없어요\n2. 「🔀 최적화」·「도착 예정 셈」·위치 공유 길 다시 받기의 <b>끝점이 회사</b>라 남은 곳을 모두 들른 뒤 회사로 가는 차례·「회사 도착 예정 HH:MM」이 나와요(위 「도착」 칸도 회사 도착 · 회사가 업체 주소와 같아도 처음 최적화부터 나와요 — 티맵은 출발지와 도착지가 같은 길을 받지 않아서, 그때는 최적화 뒤 「마지막 곳 → 회사」 길을 한 번 더 셈해요 · 셈하지 못하면 회사 줄에 「예정 못 셈」 · 91-R)\n3. 마지막 곳을 완료하면 T맵이 <b>회사로</b> 열려요\n4. 오늘 회사로 안 돌아가면 그 줄의 <b>「끄기」</b> — 마지막 곳에서 끝나요(같은 자리 「켜기」로 되돌림 · 그날만)\n5. 회사 주소는 설정 → 사용자 정보 <b>「🏢 최종 도착지」</b>(비우면 도착지 주소) · 등원(학원·공공)은 종전대로 학원·기관 도착이에요 (91-Q)'},
   {role:'all', keys:['티맵','tmap','5곳','출발','내비'], t:'T맵 5곳씩 이어가기',
-   a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n3-3. 운행 카드는 <b>셋으로</b> 나뉘어요 — 남은 곳(번호 1부터 · 위 순서 목록과 같은 차례) · <b>✅ 완료 n곳</b>(접힘 · 누르면 펼침 · 완료 시각) · <b>⏸ 오늘 뺀 곳 n곳</b>(토글 끔·결석 · 접힘 · 완료 단추 없이 「↩ 다시 넣기」만 · 91-B) — 차량 칸 머리에 「남은 · 완료 · 뺀」 수가 보여요 (91-A)\n3-4. 크롬·카톡 등 <b>브라우저로 쓰는 기사님</b>께는 운행 화면 위에 「📲 코스로드 앱을 쓰면 T맵을 열어도 위치 공유가 계속돼요」 띠가 하루 한 번 떠요(✕ 로 닫으면 그날은 안 떠요 · 앱 설치는 관리자에게 문의 · 91-B) · 도착 예정은 <b>위치 공유 중이면 T맵 길 위 지금 위치에서 「지금 + 남은 시간」</b>으로 15초마다 바뀌고(받는 분 화면·관리자 화면과 같은 값 · 막히면 그만큼 늦어져요), 위치 공유가 없으면 <b>「(계획)」</b>으로 보여요 · 운행 중 「🔀 도착 예정 셈」은 지금 위치에서 길을 다시 받아요 (91-L) · <b>위치 공유가 꺼져 있을 때</b>(출발 알림 뒤·완료 1곳 이상) 「🔀 도착 예정 셈」·「🔀 최적화」는 <b>폰의 지금 위치를 한 번</b> 받아 「지금 + 남은 시간」을 셈해요(직접 정한 순서면 그 차례 그대로 · 아니면 남은 곳을 그 자리에서 다시 최적화) — 꼬리에 「(14:05 셈)」처럼 셈한 시각이 붙고 <b>관리자 화면에도 같은 값</b>으로 보여요(위치를 못 받으면 마지막으로 끝낸 곳 기준 · 차량당 하루 10번 · 91-O 보정 · 91-P) · 학원·공공 <b>등원</b>은 위 「도착」(학원·기관 도착)도 T맵 길로 「지금 + 남은 시간」이에요 (91-N)\n3-5. <b>완료를 잘못 눌렀으면 5분 안에 되돌릴 수 있어요</b> — 완료 직후 「✅ 완료 n곳」 위에 「✅ ○○ 하차 완료 HH:MM [↩ 완료 취소(5분)]」 줄이 보여요 · 누르면 「완료 알림·다음 곳 출발 알림은 이미 나갔어요. 완료만 되돌립니다.」 확인 뒤 그곳이 다시 남은 곳으로 와요(순서 그대로 · «학부모» 위치 화면도 다시 보여요) · <b>이미 나간 알림은 되돌리지 않고</b>, 다시 완료해도 알림을 또 보내지 않아요 · 완료 시각에서 5분이 지나면 단추가 사라져요 (픽업완료·하차완료·납품완료·배송완료 · 91-N)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
+   a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n3-3. 운행 카드는 <b>셋으로</b> 나뉘어요 — 남은 곳(번호 1부터 · 위 순서 목록과 같은 차례) · <b>✅ 완료 n곳</b>(접힘 · 누르면 펼침 · 완료 시각) · <b>⏸ 오늘 뺀 곳 n곳</b>(토글 끔·결석 · 접힘 · 완료 단추 없이 「↩ 다시 넣기」만 · 91-B) — 차량 칸 머리에 「남은 · 완료 · 뺀」 수가 보여요 (91-A)\n3-4. 크롬·카톡 등 <b>브라우저로 쓰는 기사님</b>께는 운행 화면 위에 「📲 코스로드 앱을 쓰면 T맵을 열어도 위치 공유가 계속돼요」 띠가 하루 한 번 떠요(✕ 로 닫으면 그날은 안 떠요 · 앱 설치는 관리자에게 문의 · 91-B) · 도착 예정은 <b>위치 공유 중이면 T맵 길 위 지금 위치에서 「지금 + 남은 시간」</b>으로 15초마다 바뀌고(받는 분 화면·관리자 화면과 같은 값 · 막히면 그만큼 늦어져요), 위치 공유가 없으면 <b>「(계획)」</b>으로 보여요 · 운행 중 「🔀 도착 예정 셈」은 지금 위치에서 길을 다시 받아요 (91-L) · <b>위치 공유가 꺼져 있을 때</b>(출발 알림 뒤·완료 1곳 이상) 「🔀 도착 예정 셈」·「🔀 최적화」는 <b>폰의 지금 위치를 한 번</b> 받아 「지금 + 남은 시간」을 셈해요(직접 정한 순서면 그 차례 그대로 · 아니면 남은 곳을 그 자리에서 다시 최적화) — 셈한 시각은 따로 적지 않고 도착 예정만 보여요 · 가장 나중에 셈한 값이 <b>관리자 화면에도 같은 값</b>으로 보여요(91-V)(위치를 못 받으면 마지막으로 끝낸 곳 기준 · 차량당 하루 10번 · 91-O 보정 · 91-P) · 학원·공공 <b>등원</b>은 위 「도착」(학원·기관 도착)도 T맵 길로 「지금 + 남은 시간」이에요 (91-N)\n3-5. <b>완료를 잘못 눌렀으면 5분 안에 되돌릴 수 있어요</b> — 완료 직후 「✅ 완료 n곳」 위에 「✅ ○○ 하차 완료 HH:MM [↩ 완료 취소(5분)]」 줄이 보여요 · 누르면 「완료 알림·다음 곳 출발 알림은 이미 나갔어요. 완료만 되돌립니다.」 확인 뒤 그곳이 다시 남은 곳으로 와요(순서 그대로 · «학부모» 위치 화면도 다시 보여요) · <b>이미 나간 알림은 되돌리지 않고</b>, 다시 완료해도 알림을 또 보내지 않아요 · 완료 시각에서 5분이 지나면 단추가 사라져요 (픽업완료·하차완료·납품완료·배송완료 · 91-N)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
   {role:'all', keys:['공유','위치공유','카톡공유','출발알림','픽업출발','귀가출발','납품출발','배송출발'], t:'출발 알림 보내기 (옛 「📍 공유」)',
    a:'1. 운행 화면 아래 줄 맨 왼쪽 단추 — 이름이 <b>업종·단계에 따라</b> 달라요: 픽업 「🚐 픽업 출발 알림」 · 하원 「🏠 귀가 출발 알림」 · 물류 「📦 납품 출발 알림」 · 택배 「🚚 배송 출발 알림」 (폰이 좁으면 「알림」이 빠져요). 누르면 지금은 <b>「🚐 운행 안내」</b> 창이 열려요 (실시간 위치가 켜지면 그 이름의 「… 보내기」 창이 되고, 단추가 <b>카톡 노란색</b>으로 바뀌어요 — 노란색은 누르면 카톡이 실제로 나갈 때만이에요)\n1-1. <b>학원·공공 하원 단계의 「🏠 귀가 출발 알림」은 지금부터 열려요</b> (85-A) — 카톡 노란색이고, 창 안 「📩 귀가 출발 알림 보내기 (○명)」를 누르면 그날 <b>차량을 타는 «회원»</b> «학부모»께 귀가 알림톡이 <b>첫 곳부터 차례로</b> 가요 — 누를 때 첫 곳, 나머지는 <b>그 곳 도착 5분 전에 자동으로</b>(위치가 켜져 있고 도착 예정이 있을 때 · 아니면 「🏠 하차완료」를 누를 때마다 다음 곳 · 90-P · 위치 링크는 실시간 위치가 켜지면 붙어요)\n2. 차량·요일·반·출발 시각·도착 예정이 보이고, 오늘 그 차 «회원» 수가 함께 나와요\n3. <b>«회원» 이름·주소는 «학부모»에게 보이지 않아요</b> — 전에는 오늘 타는 아이 <b>전원의 이름과 집 주소</b>가 글에 들어가 있었어요 (받는 분이 남의 집 주소를 보게 돼서 없앴어요)\n4. 전에 있던 「📋 복사」·「📱 문자 보내기」는 없앴어요 — 문자는 <b>첫 «학부모» 한 명에게만</b> 그 목록을 보내는 것이어서요\n5. 창 안의 <b>「📩 … 출발 알림 보내기」</b>는 <b>실시간 위치가 켜지면</b> 열려요 — 그때는 「○명에게 보낼까요?」를 확인하면 오늘 차례의 <b>첫 곳</b>에 먼저 가고(결과 창 끝에 <b>「오늘 받은 곳: ○·○」</b> 한 줄 · 91-B), 나머지는 <b>완료를 누를 때마다 다음 곳</b>에 차례로 가요(같은 장소 여럿이면 함께 · 건너뛴 곳은 건너뜀 · 단추를 누른 날만) — <b>학원·공공</b>은 나머지 곳이 <b>도착 5분 전에 자동으로</b> 가요(도착 예정이 없으면 완료 때 · 90-P) · <b>한 분에게 하루 한 번만</b> 가요 (받는 번호·횟수는 서버가 정해요 · 90-M)\n5-0. 운행 중에 <b>순서를 다시 정하고</b> 단추를 다시 누르면 <b>새 순서의 첫 곳</b>에 가요 — 그 곳이 이미 받았으면 <b>아무에게도 새로 안 보내고</b> 「○○에 이미 출발 알림이 갔어요」가 떠요(다음 곳은 완료 때 · 학원·공공은 도착 5분 전 자동) · 토글로 <b>오늘 뺀 곳</b>에는 출발 알림이 안 가요 (91-A)\n5-1. 위치가 켜진 뒤 보내면 「보냄 · 이미 받음 · 번호 없음 · 실패」 수가 떠요 — <b>이미 받음</b>은 오늘 벌써 보낸 분이에요(하원 단계라면 하원 PIN 귀가 알림을 받은 분도 포함)\n5-2. 실시간 위치는 <b>업체별로 차례로</b> 켜요 (77-G) — 아직 안 켜진 업체에는 <b>픽업·납품·배송 출발</b> 단추가 <b>없어요</b> — 하원 「🏠 귀가 출발 알림」(1-1)·하원 PIN 귀가 알림(차량 안 타는 분)·출석 알림·하차 알림은 그대로 나가요\n5-3. 켜진 업체에서 보내면 «학부모» 화면에 <b>지도·🚐·그날 노선 선·들르는 곳 번호(N곳 중 K번째 · 앞에 M곳)</b>가 보여요 — 다른 집은 <b>번호만</b>(이름·주소 0)이에요 · 도로 선은 <b>출발 알림을 누를 때 차 위치에서 남은 곳까지</b> 다시 받고, 차가 그 길에서 300m 넘게 벗어나면 저절로 다시 받아요(차량당 하루 10번까지 · 90-O)\n6. 「🗺 네이버지도」·「🗺 T맵으로 경로 확인」은 그대로예요 — <b>기사님 길찾기</b>용이에요 (아래 「T맵 출발 →」는 경유지까지 넣어 띄우는 다른 단추예요)\n7. 실시간 위치는 업체별로 차례로 켜요 (77-G) — 켜지면 <b>기사·동승 도우미 폰</b>의 위치만 올라가고, «학부모»에게 위치가 갈 때마다 기사 운행 화면 위에 <b>「«학부모» ○건에 위치 제공 · 최근 시각·누구·목적」</b>이 떠요(법에 따른 알림). 관리자 화면에서 운행해도 위치는 올리지 않아요(관리자 기기가 차에 없을 수 있어서요)'},
   {role:'admin', keys:['명세서','거래명세','명세서수정'], biz:['logistics'], t:'거래명세서 작성',
@@ -9945,6 +9945,7 @@ async function routeFixOptimize(all, active, f){
     etaRecalc();
     renderDrive();
     showStatus('✅ 맨 앞·맨 끝은 그대로 · 나머지는 T맵으로 최적화했어요','success');
+    try{ if(_etaPlan) etaCalcPut(_etaPlan.calcAt, _etaSrc === 'plan'); }catch(e){}   /* ★ 91-V */
     retLegAfterPlan();   /* ★ 91-R ⓑ */
   }catch(e){
     console.warn('고정 최적화 실패('+stage+'):', e && e.message);
@@ -11251,6 +11252,7 @@ async function optimizeRoute(){
     etaRecalc();
     renderDrive();
     showStatus('✅ T맵 실시간 교통 반영 최적화 완료!','success');
+    try{ if(_etaPlan) etaCalcPut(_etaPlan.calcAt, _etaSrc === 'plan'); }catch(e){}   /* ★ 91-V: 셈 결과를 차량 기록에도 — 가장 나중 셈 · 관리자·다른 기기 같은 값 */
     retLegAfterPlan();   /* ★ 91-R ⓑ: 회사 = 업체 주소라 끝점이 빠졌으면 회사 구간 1번 */
   } catch(e){
     console.warn('T맵 최적화 실패:', e && e.message);
@@ -11293,6 +11295,7 @@ async function routeSeqEta(all, active){
     etaRecalc();
     renderDrive();
     showStatus('✅ 정한 순서대로 도착 예정을 셈했어요 (T맵 실시간 교통 반영)','success');
+    try{ if(_etaPlan) etaCalcPut(_etaPlan.calcAt, _etaSrc === 'plan'); }catch(e){}   /* ★ 91-V */
     retLegAfterPlan();   /* ★ 91-R ⓑ */
   }catch(e){
     console.warn('정한 순서 도착 예정 실패:', e && e.message);   /* ★ 91-T: 차례·있던 예정 그대로(지우지 않고 다시 그리지 않음) */
@@ -11580,7 +11583,7 @@ function etaPlanStore(){
     if(!_etaPlan || !_etaPlan.slot || _etaPlan.day!==todayStr()) return;
     var all=etaPlanLoadAll(), ids=(optimizedOrder||[]).map(function(x){ return String(x.id); });
     var dep=(_departAt && localDateStr(new Date(_departAt))===todayStr()) ? _departAt : 0;   /* 출발 알림 누른 때(물류·택배는 코스 출발이 없어 이것이 기준) */
-    all[_etaPlan.slot]={ day:_etaPlan.day, sec:_etaPlan.sec, ids:ids.slice(0,200), dep:dep, base:Number(_etaPlan.base)||0, cf:_etaPlan.coFail?1:0, vf:_etaPlan.vehFb?1:0 };   /* ★ 91-U vf */ etaPlanSaveAll(all);   /* ★ 91-O 보정: 지금 기준 셈 시각도 */
+    all[_etaPlan.slot]={ day:_etaPlan.day, sec:_etaPlan.sec, ids:ids.slice(0,200), dep:dep, base:Number(_etaPlan.base)||0, cf:_etaPlan.coFail?1:0, vf:_etaPlan.vehFb?1:0, ca:Number(_etaPlan.calcAt)||0 };   /* ★ 91-U vf · ★ 91-V ca */ etaPlanSaveAll(all);   /* ★ 91-O 보정: 지금 기준 셈 시각도 */
   }catch(e){}
 }
 function etaPlanForget(slot){ try{ var all=etaPlanLoadAll(), k=slot||etaSlotNow(); if(all[k]){ delete all[k]; etaPlanSaveAll(all); } }catch(e){} }
@@ -11595,7 +11598,7 @@ function etaPlanRestore(){
     }
     _etaRestored[slot]=1;
     if(!(_departAt && localDateStr(new Date(_departAt))===todayStr()) && Number(r.dep)>0 && localDateStr(new Date(Number(r.dep)))===todayStr()) _departAt=Number(r.dep);
-    _etaPlan={ order: optimizedOrder, sec: r.sec, slot: slot, day: r.day, base: Number(r.base)||0 }; if(r.cf) _etaPlan.coFail = 1; if(r.vf) _etaPlan.vehFb = 1;   /* ★ 91-R · ★ 91-U */
+    _etaPlan={ order: optimizedOrder, sec: r.sec, slot: slot, day: r.day, base: Number(r.base)||0 }; if(r.cf) _etaPlan.coFail = 1; if(r.vf) _etaPlan.vehFb = 1; if(Number(r.ca) > 0) _etaPlan.calcAt = Number(r.ca);   /* ★ 91-R · ★ 91-U · ★ 91-V */
     etaRecalc();
     return true;
   }catch(e){ return false; }
@@ -11735,9 +11738,9 @@ function etaRecalc(){
   }
   _etaCalcAt = 0;
   var _cr = etaCalcRec();   /* ★ 91-P: 공유 없을 때 지금 기준 셈 결과(차량 기록) — 이 폰 계획이 그보다 새것이 아니면 그 값 */
-  if(_cr && !(etaPlanOk() && Number(_etaPlan.base) >= Number(_cr.at))){
+  if(_cr && !(etaPlanOk() && Number(_etaPlan.calcAt || _etaPlan.base) >= Number(_cr.at))){   /* ★ 91-V: 이 폰 계획의 셈 시각(셈 넷 모두 찍음) — 전에는 지금 기준 셈만 base 를 찍어 🔀·정한 순서·앞끝 고정 결과가 옛 기록에 덮였다 */
     Object.keys(_cr.eta).forEach(function(id){ if(doneOf(id)) return; etaMap[id] = String(_cr.eta[id]); });   /* ★ 91-R: 회사 도착(ETA_DEST_ID)도 — 관리자·다른 기기의 회사 줄·「도착」 */
-    _etaSrc = 'calc'; _etaCalcAt = Number(_cr.at); liveEta(); return;
+    _etaSrc = _cr.pl ? 'plan' : 'calc'; _etaCalcAt = Number(_cr.at); liveEta(); return;   /* ★ 91-V: 계획 셈을 받은 기록이면 「(계획)」 그대로 */
   }
   if(!etaPlanOk()) return;
   if(_etaPlan && Number(_etaPlan.base) > 0){ _etaSrc = 'calc'; _etaCalcAt = Number(_etaPlan.base); }   /* ★ 91-O 보정: 「(HH:MM 셈)」 — 1분 다시 셈도 계획으로 안 되돌린다 */
@@ -11774,12 +11777,14 @@ var _srvEtaTimer = null; try{ _srvEtaTimer = setInterval(srvEtaPoll, SRV_ETA_MS)
 function vehFbMark(d){
   try{
     if(!_etaPlan) return;
+    _etaPlan.calcAt = Date.now();   /* ★★ 91-V: 셈 넷 모두 「셈한 시각」 — 차량 기록(다른 기기·앞서 한 지금 기준 셈)과 견줘 가장 나중 셈이 이긴다 */
     if(d && d.vehFallback === 'car'){ _etaPlan.vehFb = 1; showToast('🚚 화물 차종으로는 T맵이 셈을 받지 않아 승용 기준으로 셈했어요', { id:'veh-fb', ms:6000 }); }
     else delete _etaPlan.vehFb;
     etaPlanStore();
   }catch(e){}
 }
-function etaTagText(){ var t = (_etaSrc === 'calc' && _etaCalcAt > 0) ? '('+etaHM(_etaCalcAt)+' 셈)' : (_etaSrc === 'plan' ? '(계획)' : ''); if(t && _etaPlan && _etaPlan.vehFb && etaPlanOk()) t += ' (승용 기준 셈)'; return t; }   /* ★ 91-U */
+/* ★★ 91-V(사장님 12-22 16:02 「셈한 타임은 안 넣어도 되고 도착 예정만 빠르게」): 「(HH:MM 셈)」 꼬리는 뺀다 — 셈 시각은 기록(_etaCalcAt·계획 calcAt·차량 기록 at)에만 · 「(계획)」·「(승용 기준 셈)」은 그대로 */
+function etaTagText(){ var t = (_etaSrc === 'plan') ? '(계획)' : ''; if(_etaPlan && _etaPlan.vehFb && etaPlanOk()) t = t ? t + ' (승용 기준 셈)' : '(승용 기준 셈)'; return t; }   /* ★ 91-U · ★ 91-V */
 function etaTag(){ var t = etaTagText(); return t ? ' <span class="eta-plan">'+t+'</span>' : ''; }
 /* 1분마다(보일 때 · ★ 91-B: 5분 → 1분) 다시 셈 — 오늘·계획 있음·입력 중 아님일 때만 · 값이 바뀌었으면 운행 화면만 다시 그린다 */
 var ETA_TICK_MS = 60*1000, _etaTimer = null;   /* ★ 91-B: 5분 → 1분 — 값은 늦을 때만 바뀌고(90-V3) 서버로는 바뀌었을 때만 보낸다(liveEta) */
@@ -11928,13 +11933,18 @@ function etaNowTake(){
     o.n = o.n || {}; o.n[k] = n + 1; localStorage.setItem(etaNowKey(), JSON.stringify(o)); return true;
   }catch(e){ return true; }
 }
+/* ★ 91-V: 이 폰이 2분 안에 받은 위치(위치 공유가 받은 값 · 앞 셈 값)는 기다리지 않고 그대로 · 없을 때만 GPS 한 번(캐시 2분 · 3초 · 전체 3.5초)
+   ★ 로그아웃 짝: 메모리 `_posMem` 하나(새로 받기가 비움 · 기기 칸 0) */
+var _posMem = null, ETA_POS_FRESH_MS = 2 * 60 * 1000;
 function etaPosOnce(){
   return new Promise(function(resolve){
     try{
-      if(currentMode !== 'driver' || !(navigator && navigator.geolocation)) return resolve(null);
-      var done = false, t = setTimeout(function(){ if(!done){ done = true; resolve(null); } }, 8000);
-      navigator.geolocation.getCurrentPosition(function(p){ if(done) return; done = true; clearTimeout(t); var la = p && p.coords && p.coords.latitude, lo = p && p.coords && p.coords.longitude; resolve(isFinite(la) && isFinite(lo) ? { lat: la, lon: lo, src: 'gps' } : null); },
-        function(){ if(done) return; done = true; clearTimeout(t); resolve(null); }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 7000 });
+      if(currentMode !== 'driver') return resolve(null);
+      if(_posMem && Date.now() - _posMem.t < ETA_POS_FRESH_MS) return resolve({ lat: _posMem.lat, lon: _posMem.lon, src: 'gps' });
+      if(!(navigator && navigator.geolocation)) return resolve(null);
+      var done = false, t = setTimeout(function(){ if(!done){ done = true; resolve(null); } }, 3500);
+      navigator.geolocation.getCurrentPosition(function(p){ if(done) return; done = true; clearTimeout(t); var la = p && p.coords && p.coords.latitude, lo = p && p.coords && p.coords.longitude; if(isFinite(la) && isFinite(lo)) _posMem = { lat: la, lon: lo, t: Date.now() }; resolve(isFinite(la) && isFinite(lo) ? { lat: la, lon: lo, src: 'gps' } : null); },
+        function(){ if(done) return; done = true; clearTimeout(t); resolve(null); }, { enableHighAccuracy: true, maximumAge: 120000, timeout: 3000 });   /* ★ 91-V */
     }catch(e){ resolve(null); }
   });
 }
@@ -11951,10 +11961,10 @@ function etaLastDonePlace(){
   }catch(e){ return null; }
 }
 async function etaCalcNow(all, active){
+  var btn=document.getElementById('optimize-btn'); if(btn){ btn.textContent='⏳ 도착 예정 셈 중...'; btn.classList.add('loading'); }   /* ★ 91-V: 누르는 즉시(위치를 기다리기 전) */
   var from = await etaPosOnce(); if(!from) from = etaLastDonePlace();
-  if(!from) return false;                                   /* 기준이 없으면 종전 길(「(계획)」) */
-  if(!etaNowTake()){ showStatus('오늘은 도착 예정 셈을 더 할 수 없어요 (차량당 하루 '+ETA_NOW_MAX+'번)','warn'); return true; }
-  var btn=document.getElementById('optimize-btn'); if(btn){ btn.textContent='⏳ 도착 예정 셈 중...'; btn.classList.add('loading'); }
+  if(!from){ if(btn) btn.classList.remove('loading'); try{ optBtnLabel(); }catch(e){} return false; }   /* 기준이 없으면 종전 길(「(계획)」) */
+  if(!etaNowTake()){ if(btn) btn.classList.remove('loading'); try{ optBtnLabel(); }catch(e){} showStatus('오늘은 도착 예정 셈을 더 할 수 없어요 (차량당 하루 '+ETA_NOW_MAX+'번)','warn'); return true; }
   var base = Date.now();
   try{
     /* 직접 정한 순서·남은 곳 1곳 = 그 차례 그대로(sequential) · 그 밖 = 남은 곳을 지금 자리에서 다시 최적화(optimize · 가장 먼 곳 = 끝) */
@@ -11976,7 +11986,7 @@ async function etaCalcNow(all, active){
     if(seq) optimizedOrder = all.slice();                    /* 지금 차례 그대로 · 도착 예정만 */
     else { var od = data.order || []; optimizedOrder = (od.length ? od.map(function(i){ return mids[i]; }) : mids).concat(co ? [] : [far]); }   /* 셈 칸 i 는 보낸 mids 차례 그대로 */
     etaPlanFromOptimize(data, mids, far); vehFbMark(data);   /* ★ 91-U */
-    if(_etaPlan){ _etaPlan.base = base; etaPlanStore(); }
+    if(_etaPlan){ _etaPlan.base = base; _etaPlan.calcAt = base; etaPlanStore(); }   /* ★ 91-V: 지금 기준 셈의 셈 시각 = 위치를 받은 때(base) */
     if(!co && retOn()) await retLegAfterPlan();   /* ★ 91-R ⓑ: 지금 자리가 회사(100m 안)라 끝점이 빠졌으면 회사 구간 1번 — 차량 기록에 넣기 전에 */
     etaRecalc(); etaCalcPut(base); renderDrive();   /* ★ 91-P: 셈 결과를 차량 기록에도 — 관리자·다른 기기 같은 값 */
     showStatus('✅ '+(from.src==='gps' ? '지금 위치' : '마지막으로 끝낸 곳('+escapeMasterHtml(from.name||'')+')')+'에서 '+etaHM(base)+' 기준으로 도착 예정을 셈했어요','success');
@@ -12090,6 +12100,7 @@ function livePos(pos){
   var L = _live; if(!L || !pos || !pos.coords) return;
   if(L.paused) return;                                   /* ★ 77-G2: 잠시 멈춤 — 모으지도 보내지도 않는다 */
   var now = Date.now(), c = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+  _posMem = { lat: c.lat, lon: c.lon, t: now };   /* ★ 91-V: 도착 예정 셈이 기다리지 않게(받은 위치는 다 기억 · 보내기 거름과 따로) */
   if(L.last){
     if(now - L.last.t < LIVE_PUSH_MS) return;
     if(liveDistM(L.last, c) < LIVE_STILL_M && now - L.last.t < LIVE_FORCE_MS) return;
@@ -12437,7 +12448,7 @@ function etaCalcKey(){ try{ return 'tkd_eta_calc_'+getFbOrgId(); }catch(e){ retu
 function loadEtaCalc(){ try{ var o=JSON.parse(localStorage.getItem(etaCalcKey())||'{}'); return (o && typeof o==='object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; } }
 function saveEtaCalcLocal(o){ try{ var t=todayStr(), a={}; Object.keys(o||{}).forEach(function(k){ var v=o[k]; if(v && v.day===t) a[k]=v; }); if(!Object.keys(a).length){ localStorage.removeItem(etaCalcKey()); return; } localStorage.setItem(etaCalcKey(), JSON.stringify(a)); }catch(e){} }
 function etaCalcRec(){ try{ if(!viewingToday()) return null; var v=loadEtaCalc()[etaSlotNow()]; return (v && typeof v==='object' && v.eta && typeof v.eta==='object' && !Array.isArray(v.eta) && v.day===todayStr() && Number(v.at)>0) ? v : null; }catch(e){ return null; } }
-function etaCalcPut(at){ try{ var all=loadEtaCalc(), e={}; Object.keys(etaMap||{}).forEach(function(id){ if(/^\d\d:\d\d$/.test(String(etaMap[id]))) e[String(id)]=String(etaMap[id]); }); if(!Object.keys(e).length) return; all[etaSlotNow()]={ day: todayStr(), at: Number(at)||Date.now(), eta: e }; saveEtaCalcLocal(all); try{ saveCarState(); }catch(x){} }catch(e){} }
+function etaCalcPut(at, pl){ try{ var all=loadEtaCalc(), e={}; Object.keys(etaMap||{}).forEach(function(id){ if(/^\d\d:\d\d$/.test(String(etaMap[id]))) e[String(id)]=String(etaMap[id]); }); if(!Object.keys(e).length) return; all[etaSlotNow()]={ day: todayStr(), at: Number(at)||Date.now(), eta: e }; if(pl) all[etaSlotNow()].pl = 1;   /* ★ 91-V: 계획 셈(출발 시각 기준)이면 pl — 받는 쪽 꼬리 「(계획)」 */ saveEtaCalcLocal(all); try{ saveCarState(); }catch(x){} }catch(e){} }
 function departChainKey(){ try{ return 'tkd_depart_chain_'+getFbOrgId(); }catch(e){ return 'tkd_depart_chain_org'; } }
 function loadDepartChain(){ try{ var o=JSON.parse(localStorage.getItem(departChainKey())||'{}'); return (o && typeof o==='object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; } }
 function saveDepartChainLocal(o){ try{ localStorage.setItem(departChainKey(), JSON.stringify(o||{})); }catch(e){} }
