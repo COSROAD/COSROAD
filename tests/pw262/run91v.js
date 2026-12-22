@@ -70,11 +70,11 @@ const look = (p) => p.evaluate(() => ({ cards: [...document.querySelectorAll('.c
     for (const biz of ['academy', 'public', 'logistics', 'delivery']) {
       const tag = '★ 390 ' + biz.slice(0, 5) + ' ';
       const { ctx, p } = await boot(b, biz);
-      /* 운행 전 계획(학원·공공) — 「(계획)」 그대로 · 셈 꼬리 0 */
+      /* 운행 전(학원·공공) — ★ 91-Y: 기사 폰 위치가 있으면 운행 전도 지금 위치에서 셈 → 꼬리 0(「(계획)」은 업체 주소로 셈했을 때만) · 셈 꼬리 0 */
       if (biz === 'academy' || biz === 'public') {
         await p.evaluate(() => { _departAt = 0; return optimizeRoute(); }); await p.waitForTimeout(400);
         const L0 = await look(p);
-        say(/\(계획\)/.test(L0.text) && !/\(\d\d:\d\d 셈\)/.test(L0.text), tag + '운행 전 계획 — 「(계획)」 그대로 · 「(HH:MM 셈)」 0', L0.tag);
+        say(!/\(계획\)/.test(L0.text) && !/\(\d\d:\d\d 셈\)/.test(L0.text), tag + '운행 전 — 지금 위치 셈(91-Y) · 「(계획)」 0 · 「(HH:MM 셈)」 0', L0.tag);
       }
       /* 지금 기준 셈 → 기록 · 그다음 앞끝 고정 🔀(초 두 배) → 새 값 */
       await p.evaluate(() => { optimizedOrder = null; _etaPlan = null; etaPlanForget(); etaMap = {}; _departAt = Date.now() - 600000; markDeliveryDone && (isDropLeg() ? markDropoffDone(4) : (isLogiBiz() ? markDeliveryDone(4) : toggleStudent(members.findIndex((m) => m.id === 4)))); _posMem = null; });

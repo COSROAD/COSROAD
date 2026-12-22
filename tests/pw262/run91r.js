@@ -94,8 +94,11 @@ const hm = (s) => (String(s).match(/(\d\d:\d\d)/) || [])[1] || '';
       say(L.routeN === 1 && rq.filter((x) => x !== 'route').length === 1 && !!rr && Number(rr.ex) === CO[1] && Number(rr.ey) === CO[0], tag + '① 처음 최적화 뒤 「마지막 곳 → 회사」 경로 셈 +1(끝 = 회사)', JSON.stringify({ rq, ex: rr && rr.ex }));
       /* 물류·택배는 도착 예정 기준이 출발 알림이라(_departAt) 🔀 = 지금 기준 셈 「(HH:MM 셈)」 · 하원은 「(계획)」 */
       say(/⏱\d\d:\d\d 도착 예정/.test(L.row) && !/셈\)/.test(L.row) && hm(L.row) === L.top && L.cards === 3 && L.sum === sum0, tag + '① 회사 줄 ⏱HH:MM (계획/셈) · 「도착」 = 같은 값 · 카드·수 그대로', JSON.stringify(L));
-      const mx = L.stopEta.map(hm).sort().pop();
-      say(hm(L.row) > mx, tag + '① 회사 도착 > 마지막 곳 예정(마지막 곳 + 머묾 + 경로 초)', hm(L.row) + ' > ' + mx);
+      /* ★ 91-Y: 예정 기준이 「지금」이라 자정 앞뒤로 갈릴 수 있다 — 글자 비교 대신 지금부터 몇 분 뒤인지로 견준다 */
+      const _nowM = (() => { const d = new Date(Date.now() + 9 * 3600000); return d.getUTCHours() * 60 + d.getUTCMinutes(); })();
+      const rel = (x) => { const m = /(\d\d):(\d\d)/.exec(String(x || '')); return m ? ((+m[1] * 60 + +m[2]) - _nowM + 1440 + 60) % 1440 : -1; };
+      const mx = L.stopEta.map(hm).sort((a, b) => rel(a) - rel(b)).pop();
+      say(rel(hm(L.row)) > rel(mx), tag + '① 회사 도착 > 마지막 곳 예정(마지막 곳 + 머묾 + 경로 초)', hm(L.row) + ' > ' + mx);
       if (w === 390 && process.env.COS_SHOT) { await p.evaluate(() => { const e = document.querySelector('.route-preview'); if (e) e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -220); }); await p.screenshot({ path: path.join(process.env.COS_SHOT, biz + '_91r_route.png') }); }
       /* ② 다시 그리기 · 1분 다시 셈 */
       await p.evaluate(() => { renderDrive(); etaRecalc(); renderDrive(); etaPlanRestore(); renderDrive(); }); await wait(80);
