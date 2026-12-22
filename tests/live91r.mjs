@@ -59,7 +59,7 @@ console.log('\n════ ③ 회사 줄 ⏱ · 「도착」 = 회사 도착')
   ck('★ 물류·택배 「도착」 — 회사로 켬이면 회사 도착만(없으면 —)', APP.indexOf("${isLogiBiz()?(retOn()?(etaArrCo()||'—'):(logiLastEta()||'—')):(etaSummaryArr(course)||'–')}") >= 0, true);
   ck('  하원 「도착」 — 회사로 켬인데 예정 없으면 –(코스 도착으로 안 바꿈)', /if\(retOn\(\)\) return '';/.test(fnOf(APP, 'etaSummaryArr')), true);
   ck('★ 셈 기록 갈래(관리자·다른 기기)도 회사 도착 넣음', /Object\.keys\(_cr\.eta\)\.forEach\(function\(id\)\{ if\(doneOf\(id\)\) return; etaMap\[id\] = String\(_cr\.eta\[id\]\); \}\);/.test(fnOf(APP, 'etaRecalc')), true);
-  ck('  버전 412', /const APP_VERSION = 412;/.test(APP) && /"version": 412/.test(rd('version.json')), true);
+  ck('  버전 412(이 회차 커밋 8eacbf3 글)', /const APP_VERSION = 412;/.test(at('8eacbf3', 'index.html')) && /"version": 412/.test(at('8eacbf3', 'version.json')), true);
   ck('  문답 — 회사 = 업체 주소여도 처음부터 · 「예정 못 셈」', /회사가 업체 주소와 같아도 처음 최적화부터 나와요/.test(APP) && /예정 못 셈」 · 91-R/.test(APP), true);
 }
 console.log('────────────────────────────────────────');

@@ -67,7 +67,7 @@ async function boot(b, opt) {
 }
 async function asAdmin(p, org, biz) {
   await p.evaluate(async ({ org, biz }) => {
-    window.showToast = function () {}; window.showStatus = function (m) { window.__st = m; };
+    window.showToast = function (m) { window.__toast = String(m); }; window.showStatus = function (m) { window.__st = m; };   /* ★ 91-T: 셈 실패 안내는 토스트 — 글을 받아 둔다 */
     const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide');
     const ap = document.getElementById('main-app'); if (ap) ap.style.display = 'block';
     window._userBizType = biz; currentMode = 'admin';
@@ -158,7 +158,7 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
       const k = (biz === 'logistics' ? '-' : 'c1') + '|' + td + '|' + (biz === 'logistics' ? 'go' : 'pickup');
       const p = await boot(b, { org, biz, extra: { cs1: { routeOrder: { [k]: ['2', '3', '1'] } } } });
       await p.evaluate(async ({ org, who }) => {
-        window.showToast = function () {};
+        window.showToast = function (m) { window.__toast = String(m); };
         const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide');
         const ap = document.getElementById('main-app'); if (ap) ap.style.display = 'block';
         currentMode = 'driver'; window._isDriverAcct = true; window._driverOrg = org; window._driverCarId = 'car1';
@@ -195,7 +195,7 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
     await p.evaluate(() => { const st = loadRideState(); st[1] = { on: true }; localStorage.setItem('tkd_ridestate', JSON.stringify(st)); members = applyRideState(members); renderDrive(); });
     await p.evaluate(async () => { await optimizeRoute(); });
     s = await state(p);
-    const st = await p.evaluate(() => window.__st || '');
+    /* ★ 91-T(v413): 실패 안내는 토스트(route-fail)로 옮겼다 · 차례·예정은 그대로 */ const st = await p.evaluate(() => window.__toast || window.__st || '');
     say(s.list.join() === '곳3,곳1,곳2' && s.eta === '{}' && /순서는 정한 그대로/.test(st), '★ 도착 예정 실패 → 순서 그대로 · 도착 예정 없음 · 안내', st);
     await p.__ctx.close();
   }

@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 412;
+const APP_VERSION = 413;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -9947,11 +9947,13 @@ async function routeFixOptimize(all, active, f){
     showStatus('✅ 맨 앞·맨 끝은 그대로 · 나머지는 T맵으로 최적화했어요','success');
     retLegAfterPlan();   /* ★ 91-R ⓑ */
   }catch(e){
-    console.error('고정 최적화 실패('+stage+'):', e && e.message);
-    if(stage === 'opt') optimizedOrder = (a ? [a] : []).concat(nearestNeighbor(mids), (endPt && endPt !== co) ? [endPt] : [], noGeo);
-    _etaPlan = null; etaPlanForget(); etaMap = {}; renderDrive();
-    showStatus(stage === 'opt' ? '⚠️ T맵 연결 실패 — 맨 앞·맨 끝은 그대로, 나머지는 직선거리로 임시 정렬했어요'
-                               : '⚠️ 도착 예정을 셈하지 못했어요 — 순서는 그대로예요','warn');
+    console.warn('고정 최적화 실패('+stage+'):', e && e.message);
+    /* ★ 91-T: 순서 셈(opt) 실패 — 있던 차례·예정이 있으면 그대로 · 없을 때만 직선 정렬 · 예정 셈(eta) 실패 — 새 차례는 이미 섰으니 그 차례로 그리고 옛 예정만 뺀다(옛 차례 예정이라 안 맞음) */
+    var _had = routeHadPlan();
+    if(stage === 'opt'){ if(!_had){ optimizedOrder = (a ? [a] : []).concat(nearestNeighbor(mids), (endPt && endPt !== co) ? [endPt] : [], noGeo); _etaPlan = null; etaPlanForget(); etaMap = {}; renderDrive(); } }
+    else { _etaPlan = null; etaPlanForget(); etaMap = {}; renderDrive(); }
+    routeFailShow(stage === 'opt' ? '⚠️ 순서를 셈하지 못했어요 — '+tmapFailWhy(e)+(_had ? ' · 지난 순서·도착 예정 그대로예요' : ' · 맨 앞·맨 끝은 그대로, 나머지는 직선거리로 임시 정렬했어요')
+                                   : '⚠️ 도착 예정을 셈하지 못했어요 — '+tmapFailWhy(e)+' · 순서는 셈한 그대로예요');
   }
   if(btn) btn.classList.remove('loading');
   optBtnLabel();
@@ -11251,9 +11253,10 @@ async function optimizeRoute(){
     showStatus('✅ T맵 실시간 교통 반영 최적화 완료!','success');
     retLegAfterPlan();   /* ★ 91-R ⓑ: 회사 = 업체 주소라 끝점이 빠졌으면 회사 구간 1번 */
   } catch(e){
-    console.error('T맵 최적화 실패 → 직선거리로 대체:', e);
-    optimizedOrder=nearestNeighbor(active); _etaPlan=null; etaPlanForget(); etaMap={}; renderDrive();   /* ★ 77-C: 직선 순서는 도착 예정 없음 */
-    showStatus('⚠️ T맵 연결 실패 — 직선거리로 임시 정렬했습니다 (실제 도로·교통 미반영)','warn');
+    console.warn('T맵 최적화 실패:', e && e.message);
+    var _had = routeHadPlan();   /* ★ 91-T: 있던 차례·도착 예정이 있으면 그대로(다시 그리기 0) */
+    if(!_had){ optimizedOrder=nearestNeighbor(active); _etaPlan=null; etaPlanForget(); etaMap={}; renderDrive(); }   /* ★ 77-C: 계획이 없을 때만 직선 순서(도착 예정 없음) */
+    routeFailShow('⚠️ 순서를 셈하지 못했어요 — '+tmapFailWhy(e)+(_had ? ' · 지난 순서·도착 예정 그대로예요' : ' · 직선거리로 임시 정렬했어요(실제 도로·교통 미반영)'));
   }
   btn.textContent='🔀 최적화';btn.classList.remove('loading');
 }
@@ -11292,9 +11295,8 @@ async function routeSeqEta(all, active){
     showStatus('✅ 정한 순서대로 도착 예정을 셈했어요 (T맵 실시간 교통 반영)','success');
     retLegAfterPlan();   /* ★ 91-R ⓑ */
   }catch(e){
-    console.error('정한 순서 도착 예정 실패:', e && e.message);
-    optimizedOrder=null; _etaPlan=null; etaPlanForget(); etaMap={}; renderDrive();
-    showStatus('⚠️ 도착 예정을 셈하지 못했어요 — 순서는 정한 그대로예요','warn');
+    console.warn('정한 순서 도착 예정 실패:', e && e.message);   /* ★ 91-T: 차례·있던 예정 그대로(지우지 않고 다시 그리지 않음) */
+    routeFailShow('⚠️ 도착 예정을 셈하지 못했어요 — '+tmapFailWhy(e)+' · 순서는 정한 그대로예요');
   }
   if(btn) btn.classList.remove('loading');
   optBtnLabel();
@@ -11308,6 +11310,20 @@ function nearestNeighbor(students){
 }
 function dist(a,b){return Math.sqrt((a.lat-b.lat)**2+(a.lon-b.lon)**2);}
 
+/* ══ ★★ 91-T(운영 v412 · 사장님 「셈 누르면 새로고침」): 경로 셈이 실패해도 **화면을 다시 그리지 않는다** ══
+   조사: 실패 길 넷이 `optimizedOrder=null; _etaPlan=null; etaPlanForget(); etaMap={}; renderDrive();` 뒤에 `showStatus` 를 불렀다 →
+   있던 차례·도착 예정이 지워지며 화면 전체가 다시 그려지고, 안내는 `#app-content` **맨 위**에 5초만 들어가 아래를 보던 사람 눈에 안 보였다 = 「새로고침」으로 보임(v408 도 같음).
+   · 실패 = 있던 차례·계획·도착 예정·도로 선 **그대로**(다시 그리기 0) · 계획이 아예 없던 🔀 최적화만 종전 직선 정렬(그때는 그릴 것이 바뀐다)
+   · 안내 = 스크롤과 무관하게 보이는 토스트 `routeFailShow` · 까닭 한 줄 `tmapFailWhy`(티맵 거절 = 「T맵이 요청을 거절했어요(코드)」 · 망 = 「서버에 연결하지 못했어요」)
+   · 길 넷 한 벌: 🔀 최적화 · 정한 순서 셈 · 앞끝 고정 · 지금 기준 셈 · ★ 로그아웃 짝 0(토스트 한 조각 · 7초 뒤 걷힘) */
+function tmapFailWhy(e){
+  var m = String((e && e.message) || '');
+  var t = /T맵 오류 \((\d+)\)\s*(\S*)/.exec(m); if(t) return 'T맵이 요청을 거절했어요(' + (t[2] || t[1]) + ')';
+  if(/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return '서버에 연결하지 못했어요 — 인터넷을 확인해 주세요';
+  return m || 'T맵 응답이 없어요';
+}
+function routeFailShow(msg){ try{ showToast(msg, { id:'route-fail', ms:7000 }); }catch(e){} }
+function routeHadPlan(){ try{ return !!(optimizedOrder || (_etaPlan && etaPlanOk())); }catch(e){ return false; } }
 function showStatus(msg,type){
   document.querySelectorAll('.status-box').forEach(e=>e.remove());
   const el=document.createElement('div');el.className=`status-box status-${type}`;el.textContent=msg;
@@ -11955,7 +11971,7 @@ async function etaCalcNow(all, active){
     showStatus('✅ '+(from.src==='gps' ? '지금 위치' : '마지막으로 끝낸 곳('+escapeMasterHtml(from.name||'')+')')+'에서 '+etaHM(base)+' 기준으로 도착 예정을 셈했어요','success');
   }catch(e){
     console.warn('지금 기준 도착 예정 실패:', e && e.message);   /* 화면에 안내(토스트)가 뜬다 — 망 끊김은 오류가 아니다 */
-    showStatus('⚠️ 도착 예정을 셈하지 못했어요 — 잠시 뒤 다시 눌러 주세요','warn');
+    routeFailShow('⚠️ 도착 예정을 셈하지 못했어요 — '+tmapFailWhy(e)+' · 지난 도착 예정 그대로예요');   /* ★ 91-T: 계획은 건드리지 않았다 · 토스트 */
   }
   if(btn) btn.classList.remove('loading');
   try{ optBtnLabel(); }catch(e){}
