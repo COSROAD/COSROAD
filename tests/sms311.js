@@ -312,7 +312,9 @@ const smsBodyOf = (p) => {
     ck('  그 글에 그림 글자가 **그대로 있다**(알림톡은 나온다)',
       [...new Set(badChars(keep(NEW311, 'buildDropoffMessage')))].join(''), '👤⏰✅');
     ck('★ 카톡 붙여넣기 글(`showSharePanel`)도 그대로',
-      /const shareText=`\[\$\{orgSettings\.name\}\] 🚐 /.test(NEW_SRC), true);
+      /const shareText=`\[\$\{orgSettings\.name\}\] 🚐 /.test(NEW311), true);   /* ★ 91-X: 그 회차의 약속 — 그 커밋의 글로(91-X 가 그 글을 departShareText 로 옮겼다 · 🚐 머리 그대로) */
+    ck('  지금도 창 글 머리 🚐 그대로(91-X departShareText)',
+      /return `\[\$\{orgSettings\.name\}\] 🚐 /.test(NEW_SRC), true);
     ck('  알림톡 템플릿 코드 목록 그대로',
       (NEW311.match(/BIZ_(DROPOFF_)?TEMPLATE_CODES\s*=\s*\{[^}]*\}/g) || []).join('')
         === (OLD_SRC.match(/BIZ_(DROPOFF_)?TEMPLATE_CODES\s*=\s*\{[^}]*\}/g) || []).join(''), true);

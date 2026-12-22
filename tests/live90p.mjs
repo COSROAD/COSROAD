@@ -220,7 +220,7 @@ console.log(NL + '════ ⑦ 앱 · 소스 약속');
   const toasts = []; new Function('_mById', 'vs', 'showToast', 'fmtNum', 'DEPART_AUTO_MIN', fn('liveAutoToast') + '; liveAutoToast(["2"]); liveAutoToast([]); liveAutoToast(undefined);')((id) => ({ name: '나' + id }), (x) => x, (t) => toasts.push(t), String, 5);
   ck('  토스트 「📩 ○○ 도착 5분 전 — 출발 알림을 보냈어요」 · 빈 목록 0', toasts.join('|'), '📩 나2 도착 5분 전 — 출발 알림을 보냈어요');
   const SA = LF(fs.readFileSync(COS_ROOT + '/api/send-alimtalk.js', 'utf8')), DCS = LF(fs.readFileSync(COS_ROOT + '/lib/depart-core.js', 'utf8'));
-  ck('★ 보내기 한 벌 — 위치 판 알림톡 만드는 줄은 lib/depart-core.js 하나(앱 단추·서버 자동이 같이 부름)', (SA.match(/tplLiveFor\(biz, leg\)/g) || []).length + ' ' + (DCS.match(/tplLiveFor\(biz, leg\)/g) || []).length + ' ' + /departSendCore\(A, org, carId, leg, ids, now, info\)/.test(SA), '0 1 true');
+  ck('★ 보내기 한 벌 — 위치 판 알림톡 만드는 줄은 lib/depart-core.js 하나(앱 단추·서버 자동이 같이 부름)', (SA.match(/tplLiveFor\(biz, leg\)/g) || []).length + ' ' + (DCS.match(/tplLiveFor\(biz, leg\)/g) || []).length + ' ' + /departSendCore\(A, org, carId, leg, ids, now, info(, shownAt)?\)/.test(SA), '0 1 true');
   /* ★ 90-V2 부터 share/view.js 가 바뀌므로 그 회차 커밋(THIS_REF)으로 잰다 */
   ck('  규칙 0줄 · 보기 화면 0줄 · api 14', READ('firestore.rules') === gshow('87410a4', 'firestore.rules') && READ('share/view.js') === gshow('87410a4', 'share/view.js') && fs.readdirSync(COS_ROOT + '/api').filter((f) => /\.js$/.test(f)).length === 14, true);
   ck('  APP_VERSION = version.json = 381', ((/const APP_VERSION = (\d+);/.exec(APP) || [])[1]) + '/' + JSON.parse(READ('version.json')).version, '381/381');

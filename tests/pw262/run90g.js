@@ -94,10 +94,10 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
         });
         if (logi) {
           say(/^— 도착$/.test(r.arr0.trim()) && /^10:34 도착$/.test(r.arr1.trim()), tag + ' ★ 요약 도착 — 최적화 전 「—」 → 마지막 곳 10:34', r.arr0 + ' → ' + r.arr1);
-          say(!/오전반|도착예정: 00:30|00:30/.test(r.txt) && /2곳/.test(r.txt) && /마지막 곳 도착 예정: 10:34/.test(r.txt) && (biz === 'delivery' || /10:00 출발/.test(r.txt)), tag + ' ★ 안내 글 — 반 이름·00:30 0 · 2곳 · 출발 · 마지막 곳 10:34', r.txt.split('\n').slice(0, 3).join(' / '));
+          say(!/오전반|도착예정: 00:30|00:30/.test(r.txt) && /2곳/.test(r.txt) && /마지막 곳 도착 예정: 10:34/.test(r.txt) && / \d\d:\d\d 출발/.test(r.txt) && !/10:00 출발/.test(r.txt), tag + ' ★ 안내 글 — 반 이름·00:30 0 · 2곳 · 출발(91-X 연 때 · 코스 10:00 아님) · 마지막 곳 10:34', r.txt.split('\n').slice(0, 3).join(' / '));
         } else {
           say(/^00:30 도착$/.test(r.arr1.trim()), tag + '   학원·공공 요약 도착 = 코스 도착 그대로', r.arr1);
-          say(/오전반 \(10:00 출발\)/.test(r.txt) && /도착예정: 00:30/.test(r.txt), tag + '   학원·공공 안내 글 그대로', r.txt.split('\n').slice(0, 3).join(' / '));
+          say(/오전반 \(\d\d:\d\d 출발\)/.test(r.txt) && !/오전반 \(10:00 출발\)/.test(r.txt) && /도착예정: 00:30/.test(r.txt), tag + '   학원·공공 안내 글 — 출발 = 연 때(91-X) · 도착 = 코스 그대로(계획 업체 칸 없음)', r.txt.split('\n').slice(0, 3).join(' / '));
         }
         const test = /_test$/.test(org);
         say(r.on === test && (test ? r.send : r.wait), tag + ' ★ ' + (test ? '시험 업체 → 위치 켜짐 · 출발 알림 보내기' : '정식 업체 → 꺼짐 · 「위치가 켜지면」'), 'on=' + r.on + ' send=' + r.send + ' wait=' + r.wait);

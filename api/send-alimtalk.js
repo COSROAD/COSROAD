@@ -60,6 +60,13 @@ async function memberOwnsRcv(A, org, memberId, rcv) {
   } catch (e) { return null; }
 }
 
+/* ★ 91-X: 출발 시각 받기 — 숫자 · now-30분 ~ now+1분 · KST 같은 날만(그 밖은 0 = 종전 보내는 때) */
+function departAtOk(v, now) {
+  const t = Number(v);
+  if (!(t > 0) || !isFinite(t) || t < now - 30 * 60 * 1000 || t > now + 60 * 1000) return 0;
+  const d = (ms) => new Date(ms + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  return d(t) === d(now) ? t : 0;
+}
 /* ══ ★★ 77-D: 출발 알림 일괄 발송 (`mode:'depart'`) ═════════════════════════════════════════════
    설계: 결과_77B0 E-3 · 지시문 77-D A. 앱이 보내는 것은 **{ org, leg, carId(관리자만), ids:[«회원»id…] }** 뿐 —
    번호·본문·템플릿은 **서버가 정한다**(번호를 모아 보내지 않는다).
@@ -105,7 +112,9 @@ async function departBulk(A, req, res, b) {
   if (!ids.length) return fail(res, 400, '보낼 사람이 없어요.');
   if (ids.length > 50) return fail(res, 400, '한 번에 50명까지 보낼 수 있어요.');
   /* ★★ 90-P: 보내는 일은 `lib/depart-core.js` 한 벌(위치 서버 「도착 5분 전 자동」과 같이 쓴다) */
-  const out = await departSendCore(A, org, carId, leg, ids, now, info);
+  /* ★★ 91-X: 앱이 보낸 「보내기 누른 때」(departAt) — 글에 보이는 시각만 · 지금보다 30분 넘게 앞이거나 1분 넘게 뒤 · KST 다른 날이면 버리고 종전(now) */
+  const shownAt = departAtOk(b.departAt, now);
+  const out = await departSendCore(A, org, carId, leg, ids, now, info, shownAt);
   if (out.code) return fail(res, out.code, out.message);
   return res.status(200).json(out);
 }
