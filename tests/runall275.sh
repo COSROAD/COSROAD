@@ -180,5 +180,6 @@ run live91r.mjs   node live91r.mjs
 run rcq91s.mjs    node rcq91s.mjs
 run veh91u.mjs    node veh91u.mjs
 run dep91x.js     node dep91x.js
+run auto91z.mjs   node auto91z.mjs
 echo "────────────────────────────────────────"
-echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 164 · 164 · 0)"
+echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 165 · 165 · 0)"

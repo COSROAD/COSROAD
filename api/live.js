@@ -24,7 +24,7 @@ import { admin, whoIsCalling, callerCarScope, canSendFor, ALLOWED } from '../lib
 import { rlGuard } from '../lib/rate-limit.js';
 import * as LV from '../lib/live-core.js';
 import * as RR from '../lib/live-reroute.js';
-import { departSendCore, autoDue, AUTO_BIZ } from '../lib/depart-core.js';   /* ★ 90-P: 학원·공공 도착 5분 전 자동 출발 알림 */   /* ★ 90-O: 도로 선 다시 받기(출발 알림 때 · 길 벗어나면) */
+import { departSendCore, autoDue, AUTO_BIZ, autoAtOk } from '../lib/depart-core.js';   /* ★ 90-P: 학원·공공 도착 5분 전 자동 출발 알림 */   /* ★ 90-O: 도로 선 다시 받기(출발 알림 때 · 길 벗어나면) */
 
 const OFF_MSG = '실시간 위치는 아직 준비 중이에요.';
 
@@ -301,7 +301,8 @@ async function autoSend(A, run, ids, now) {
   if (!todo.length) return [];
   const info = await LV.orgInfo(A, org, now);
   if (!info.alive || AUTO_BIZ.indexOf(info.biz) < 0) return [];
-  const out = await departSendCore(A, org, carId, leg, todo, now, info);
+  const shownAt = autoAtOk(run.adep && run.adep.at, now);   /* ★★ 91-Z: 「⏰ 출발/귀가」 = 그날 처음 누른 때 · 범위 밖이면 0(종전 보내는 때) */
+  const out = await departSendCore(A, org, carId, leg, todo, now, info, shownAt);
   return (out && Array.isArray(out.sentIds)) ? out.sentIds.slice() : [];
 }
 
@@ -317,7 +318,10 @@ async function doAutoDep(A, res, b, now) {
   const out = await A.db.runTransaction(async (tx) => {
     const r = checkRun(await tx.get(ref), b.key, now);
     if (!r.c) return r;
-    tx.set(ref, Object.assign({}, r.c, { adep: { day: LV.kstDateStr(now), ids: ids }, asent: sent }));
+    /* ★ 91-Z: 처음 누른 때(앱 _departAt) — 받은 값이 범위 안이면 그것 · 없으면 같은 날 앞서 둔 값 그대로(「이미 갔어요」·새로고침 뒤 다시 누름) */
+    const day = LV.kstDateStr(now), prev = (r.c.adep && r.c.adep.day === day) ? (Number(r.c.adep.at) || 0) : 0;
+    const at = autoAtOk(b.at, now) || autoAtOk(prev, now);
+    tx.set(ref, Object.assign({}, r.c, { adep: Object.assign({ day: day, ids: ids }, at ? { at: at } : {}), asent: sent }));
     return { ok: true };
   });
   if (!out.ok) return no(res, out.code, out.why, out.message);
