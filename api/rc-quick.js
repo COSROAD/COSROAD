@@ -13,7 +13,7 @@ const TMAP = (process.env.RC_TMAP_KEY || process.env.TMAP_KEY || '').trim();
    창구를 지운 것과 **같은 꼴**). 숫자·까닭은 `lib/rate-limit.js` 에 모아 두었다.
    ★ **CORS `'*'` 는 그대로 둔다** — 바로 아래 쪽지대로 카톡 인앱 브라우저 때문이다. */
 import { rlGuard } from '../lib/rate-limit.js';
-import { tmapStartTime, tmapRouteFetch, tmapParse, tmapSize } from '../lib/tmap-route.js';
+import { tmapStartTime, tmapRouteFetchSafe, tmapParse, tmapSize } from '../lib/tmap-route.js';   /* ★ 91-U: 화물 거절 → 승용 한 번 다시(한 벌) */
 import { vehBody } from '../lib/route-veh.js';   /* ★ 91-S 정정3: 거절 기록에 실제로 보낸 차종 칸(searchOption·carType 등)을 남기려고 — 계산만 · 보내는 본문은 tmapRouteFetch 그대로 */   /* ★ 90-O: 최적화·다중 경유지 한 벌(보내기·읽기 · 90-L 도로 선 포함) — 위치 서버 다시 받기와 같이 쓴다 */
 
 export default async function handler(req, res) {
@@ -140,7 +140,15 @@ export default async function handler(req, res) {
       }
       /* ★ 90-O: 보내기·읽기는 `lib/tmap-route.js` 한 벌(상품 크기·startTime·본문·Point·도착 예정·LineString) — 응답 바이트 그대로 */
       const startTime = tmapStartTime(Date.now());
-      const { r, raw, j } = await tmapRouteFetch(TMAP, seq, { sx: sx, sy: sy, sname: sname, ex: ex, ey: ey, ename: ename, vias: vias, veh: req.body.veh }, startTime);   /* ★ 91-J: 차량 경로 차종(없으면 종전 본문 · 로드잡은 안 보냄) */
+      const { r, raw, j, fellBack, first } = await tmapRouteFetchSafe(TMAP, seq, { sx: sx, sy: sy, sname: sname, ex: ex, ey: ey, ename: ename, vias: vias, veh: req.body.veh }, startTime);
+      /* ★ 91-U: 화물 거절로 승용 다시 셈이 일어났으면 첫 거절을 남긴다(원인 칸 찾기 · 키 0) */
+      if (fellBack && first) {
+        try {
+          console.error('[TMAP_REJECT] ' + JSON.stringify({ action: action, sname: String(sname || ''), ename: String(ename || ''), veh: req.body.veh === undefined ? null : req.body.veh,
+            nVias: vias.length, sent: vehBody(req.body.veh), product: (seq ? 'routeSequential' : 'routeOptimization') + tmapSize(seq, vias.length), startTime: startTime,
+            code: (first.j && first.j.error && (first.j.error.code || first.j.error.id)) || '', status: first.r.status, retried: 'car', retryOk: !!(r.ok && !j.error) }).slice(0, 640));
+        } catch (e) {}
+      }   /* ★ 91-J: 차량 경로 차종(없으면 종전 본문 · 로드잡은 안 보냄) */
       if (!r.ok || j.error) {
         /* 거절 사유 전문을 서버 기록에 남긴다 — 지점 이름·좌표는 개인정보가 아님 */
         console.error('최적화 T맵 거절 (' + r.status + '):', raw.replace(/\s+/g, ' ').slice(0, 400));
@@ -149,8 +157,8 @@ export default async function handler(req, res) {
         /* ★ 91-S 정정3(운영 1100 원인 찾기): 같은 거절에 무엇을 보냈는지 더 남긴다 — action·이름·앱이 보낸 veh·경유 수·**티맵에 실제로 간 차종 칸**·상품·startTime · 키 값 0 */
         try {
           console.error('[TMAP_REJECT] ' + JSON.stringify({ action: action, sname: String(sname || ''), ename: String(ename || ''), veh: req.body.veh === undefined ? null : req.body.veh,
-            nVias: vias.length, sent: vehBody(req.body.veh), product: (seq ? 'routeSequential' : 'routeOptimization') + tmapSize(seq, vias.length), startTime: startTime,
-            code: (j.error && (j.error.code || j.error.id)) || '', status: r.status }).slice(0, 600));
+            nVias: vias.length, sent: vehBody(fellBack ? { k: 'car' } : req.body.veh), product: (seq ? 'routeSequential' : 'routeOptimization') + tmapSize(seq, vias.length), startTime: startTime,
+            code: (j.error && (j.error.code || j.error.id)) || '', status: r.status, retried: fellBack ? 'car' : '' }).slice(0, 640));
         } catch (e) {}
         return res.status(200).json({
           ok: false,
@@ -170,6 +178,7 @@ export default async function handler(req, res) {
         endSec: endSec                          // ★ 77-C 더함: 도착지까지 주행 초(없으면 null)
       };
       if (geo.length) body.geo = geo;           // ★ 90-L 더함: 구간별 도로 선(없으면 칸 0 — 로드잡이 받는 칸 그대로)
+      if (fellBack) body.vehFallback = 'car';   // ★ 91-U 더함: 화물 거절 → 승용으로 다시 셈한 답(앱 「(승용 기준 셈)」 · 그 밖엔 칸 0 — 바이트 그대로)
       return res.status(200).json(body);
     }
 

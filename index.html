@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 413;
+const APP_VERSION = 414;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -9934,12 +9934,12 @@ async function routeFixOptimize(all, active, f){
     routeLastSet(); try{ saveCarState(); }catch(e){}      /* ★ 90-K */
     stage = 'eta';
     if(optData && !a && (!co || endPt === co)){
-      etaPlanFromOptimize(optData, mids, endPt);            /* 업체에서 출발한 최적화라 그 시각이 곧 전 구간 */
+      etaPlanFromOptimize(optData, mids, endPt); vehFbMark(optData);   /* 업체에서 출발한 최적화라 그 시각이 곧 전 구간 · ★ 91-U */
     } else {
       var last = co || seq[seq.length-1], vias = co ? seq.slice() : seq.slice(0, -1);   /* ★ 91-Q ① */
       var sd = await post({ action:'sequential', veh: routeVehNow(), sx: orgSettings.destLon, sy: orgSettings.destLat, sname: orgSettings.destName+'(출발)',
         ex: last.lon, ey: last.lat, ename: last.name, vias: vias.map(function(s){ return { name:s.name, lat:s.lat, lon:s.lon }; }) });
-      etaPlanFromOptimize(sd, vias, last);
+      etaPlanFromOptimize(sd, vias, last); vehFbMark({ vehFallback: (sd && sd.vehFallback) || (optData && optData.vehFallback) || '' });   /* ★ 91-U: 순서 셈이나 예정 셈 어느 쪽이 승용으로 셈했어도 */
       routeGeoTake(sd, vias, last); routeLastSet(); try{ saveCarState(); }catch(e){}   /* ★ 90-L: 업체 출발 다중 경유지 선 */
     }
     etaRecalc();
@@ -11247,7 +11247,7 @@ async function optimizeRoute(){
     /* ★★ 77-C: 도착 예정은 **지점별 T맵 시간**(서버 `stops`·`endSec`)으로 — v336 까지는 총 시간을
        고르게 나눠(`(i+1)*totalSec/n`) 첫 집이 멀면 수십 분 틀렸다(77-B0 알려 둘 것 ①).
        서버가 그 칸을 안 주면(배포 틈의 옛 서버) **고르게 나누지 않고 비운다** → 「도착 예정 정보 없음」. */
-    etaPlanFromOptimize(data, mids, far);
+    etaPlanFromOptimize(data, mids, far); vehFbMark(data);   /* ★ 91-U */
     etaRecalc();
     renderDrive();
     showStatus('✅ T맵 실시간 교통 반영 최적화 완료!','success');
@@ -11288,7 +11288,7 @@ async function routeSeqEta(all, active){
     const data = await res.json();
     if(!data || !data.ok) throw new Error((data && data.message) || 'T맵 응답 없음');
     optimizedOrder = all.slice();          /* 정한 차례 그대로(위치 없는 곳도 제자리에 · 도착 예정만 없음) */
-    etaPlanFromOptimize(data, mids, far);
+    etaPlanFromOptimize(data, mids, far); vehFbMark(data);   /* ★ 91-U */
     _routeGeo = {}; routeGeoTake(data, mids, far); routeLastSet(); try{ saveCarState(); }catch(e){}   /* ★ 90-L: 정한 순서의 도로 선 */
     etaRecalc();
     renderDrive();
@@ -11580,7 +11580,7 @@ function etaPlanStore(){
     if(!_etaPlan || !_etaPlan.slot || _etaPlan.day!==todayStr()) return;
     var all=etaPlanLoadAll(), ids=(optimizedOrder||[]).map(function(x){ return String(x.id); });
     var dep=(_departAt && localDateStr(new Date(_departAt))===todayStr()) ? _departAt : 0;   /* 출발 알림 누른 때(물류·택배는 코스 출발이 없어 이것이 기준) */
-    all[_etaPlan.slot]={ day:_etaPlan.day, sec:_etaPlan.sec, ids:ids.slice(0,200), dep:dep, base:Number(_etaPlan.base)||0, cf:_etaPlan.coFail?1:0 }; etaPlanSaveAll(all);   /* ★ 91-O 보정: 지금 기준 셈 시각도 */
+    all[_etaPlan.slot]={ day:_etaPlan.day, sec:_etaPlan.sec, ids:ids.slice(0,200), dep:dep, base:Number(_etaPlan.base)||0, cf:_etaPlan.coFail?1:0, vf:_etaPlan.vehFb?1:0 };   /* ★ 91-U vf */ etaPlanSaveAll(all);   /* ★ 91-O 보정: 지금 기준 셈 시각도 */
   }catch(e){}
 }
 function etaPlanForget(slot){ try{ var all=etaPlanLoadAll(), k=slot||etaSlotNow(); if(all[k]){ delete all[k]; etaPlanSaveAll(all); } }catch(e){} }
@@ -11595,7 +11595,7 @@ function etaPlanRestore(){
     }
     _etaRestored[slot]=1;
     if(!(_departAt && localDateStr(new Date(_departAt))===todayStr()) && Number(r.dep)>0 && localDateStr(new Date(Number(r.dep)))===todayStr()) _departAt=Number(r.dep);
-    _etaPlan={ order: optimizedOrder, sec: r.sec, slot: slot, day: r.day, base: Number(r.base)||0 }; if(r.cf) _etaPlan.coFail = 1;   /* ★ 91-R */
+    _etaPlan={ order: optimizedOrder, sec: r.sec, slot: slot, day: r.day, base: Number(r.base)||0 }; if(r.cf) _etaPlan.coFail = 1; if(r.vf) _etaPlan.vehFb = 1;   /* ★ 91-R · ★ 91-U */
     etaRecalc();
     return true;
   }catch(e){ return false; }
@@ -11768,7 +11768,18 @@ async function srvEtaPoll(){
 }
 var _srvEtaTimer = null; try{ _srvEtaTimer = setInterval(srvEtaPoll, SRV_ETA_MS); }catch(e){}
 /* ★ 91-O 보정: 꼬리 글 한 벌 — 계획 = 「(계획)」 · 공유 없이 지금 기준으로 셈한 값 = 「(HH:MM 셈)」 · 운행 중 서버 값 = 꼬리 0 */
-function etaTagText(){ if(_etaSrc === 'calc' && _etaCalcAt > 0) return '('+etaHM(_etaCalcAt)+' 셈)'; return _etaSrc === 'plan' ? '(계획)' : ''; }
+/* ★★ 91-U(사장님 12-22 15:25): 「경로 차종」이 화물이면 다중 경유 셈을 티맵이 1100 으로 거절했다 → 서버(rc-quick·위치 서버 한 벌 `tmapRouteFetchSafe`)가 승용 꼴로 한 번만 다시 셈하고
+   응답에 `vehFallback:'car'` 를 붙인다 → 이 계획은 「(승용 기준 셈)」을 작게 붙이고(계획 칸 `vf` · 그날 기록) 한 번 알린다 · 셈 넷이 같은 한 벌 `vehFbMark`
+   ★ 로그아웃 짝: 새 칸 0(계획 칸 tkd_eta_plan 의 vf — logout 이 이미 지움) */
+function vehFbMark(d){
+  try{
+    if(!_etaPlan) return;
+    if(d && d.vehFallback === 'car'){ _etaPlan.vehFb = 1; showToast('🚚 화물 차종으로는 T맵이 셈을 받지 않아 승용 기준으로 셈했어요', { id:'veh-fb', ms:6000 }); }
+    else delete _etaPlan.vehFb;
+    etaPlanStore();
+  }catch(e){}
+}
+function etaTagText(){ var t = (_etaSrc === 'calc' && _etaCalcAt > 0) ? '('+etaHM(_etaCalcAt)+' 셈)' : (_etaSrc === 'plan' ? '(계획)' : ''); if(t && _etaPlan && _etaPlan.vehFb && etaPlanOk()) t += ' (승용 기준 셈)'; return t; }   /* ★ 91-U */
 function etaTag(){ var t = etaTagText(); return t ? ' <span class="eta-plan">'+t+'</span>' : ''; }
 /* 1분마다(보일 때 · ★ 91-B: 5분 → 1분) 다시 셈 — 오늘·계획 있음·입력 중 아님일 때만 · 값이 바뀌었으면 운행 화면만 다시 그린다 */
 var ETA_TICK_MS = 60*1000, _etaTimer = null;   /* ★ 91-B: 5분 → 1분 — 값은 늦을 때만 바뀌고(90-V3) 서버로는 바뀌었을 때만 보낸다(liveEta) */
@@ -11964,7 +11975,7 @@ async function etaCalcNow(all, active){
     if(!data || !data.ok) throw new Error((data && data.message) || 'T맵 응답 없음');
     if(seq) optimizedOrder = all.slice();                    /* 지금 차례 그대로 · 도착 예정만 */
     else { var od = data.order || []; optimizedOrder = (od.length ? od.map(function(i){ return mids[i]; }) : mids).concat(co ? [] : [far]); }   /* 셈 칸 i 는 보낸 mids 차례 그대로 */
-    etaPlanFromOptimize(data, mids, far);
+    etaPlanFromOptimize(data, mids, far); vehFbMark(data);   /* ★ 91-U */
     if(_etaPlan){ _etaPlan.base = base; etaPlanStore(); }
     if(!co && retOn()) await retLegAfterPlan();   /* ★ 91-R ⓑ: 지금 자리가 회사(100m 안)라 끝점이 빠졌으면 회사 구간 1번 — 차량 기록에 넣기 전에 */
     etaRecalc(); etaCalcPut(base); renderDrive();   /* ★ 91-P: 셈 결과를 차량 기록에도 — 관리자·다른 기기 같은 값 */
