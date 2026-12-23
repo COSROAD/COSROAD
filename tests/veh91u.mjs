@@ -47,8 +47,10 @@ cp.execSync('git -C ' + COS_ROOT + ' archive f21f8cc api lib | tar -x -C "' + OL
 const TR = await import(pathToFileURL(COS_ROOT + '/lib/tmap-route.js').href);
 /* ★ 92-A: 「화물 5xx → 다시 셈 0」 은 91-U(v414) 판의 약속이었다 → 그 줄만 624ed6a 판 lib 로 잰다(지금은 5xx 도 다시 셈 — live92a) */
 const OLD414 = fs.mkdtempSync(os.tmpdir().replace(/\\/g, '/') + '/c91u414-').replace(/\\/g, '/');
-cp.execSync('git -C ' + COS_ROOT + ' archive 624ed6a lib | tar -x -C "' + OLD414 + '"');
+cp.execSync('git -C ' + COS_ROOT + ' archive 624ed6a api lib | tar -x -C "' + OLD414 + '"');
 const TR414 = await import(pathToFileURL(OLD414 + '/lib/tmap-route.js').href);
+/* ★ 92-C: 화물 거절 뒤 사다리(꼴 1·2)가 생겨 부름 수가 늘었다 → ①② (91-U 약속: 화물 거절 → 승용 한 번 · 부름 2)는 624ed6a 판 lib·api 로 잰다 · ③④ 는 지금 판 */
+const call414 = mkCall((await import(pathToFileURL(OLD414 + '/api/rc-quick.js').href)).default);
 const call = mkCall((await import(pathToFileURL(COS_ROOT + '/api/rc-quick.js').href)).default);
 const call0 = mkCall((await import(pathToFileURL(OLDR + '/api/rc-quick.js').href)).default);
 /* 운영 06:20 거절과 같은 꼴(경유 2 · sequential · t1) */
@@ -66,7 +68,7 @@ console.log('════ ⓪ 재현 — f21f8cc 서버 · t1 sequential');
 console.log('\n════ ① 한 벌 tmapRouteFetchSafe');
 {
   const st = TR.tmapStartTime(Date.now());
-  const run = async (veh, mt, mc, M) => { MODE.truck = mt; MODE.car = mc; SENT.length = 0; const x = await (M || TR).tmapRouteFetchSafe(KEY, true, Object.assign({ veh }, Q), st); return { x, n: SENT.length, last: SENT[SENT.length - 1] && SENT[SENT.length - 1].q }; };
+  const run = async (veh, mt, mc, M) => { MODE.truck = mt; MODE.car = mc; SENT.length = 0; const x = await (M || TR414).tmapRouteFetchSafe(KEY, true, Object.assign({ veh }, Q), st); return { x, n: SENT.length, last: SENT[SENT.length - 1] && SENT[SENT.length - 1].q }; };
   let a = await run(T1, 400, 'ok');
   ck('★ 화물 4xx → 승용 한 번 다시 · 부름 2 · 둘째 = searchOption 0·carType 1·화물 칸 0 · fellBack', [a.n, a.last.searchOption, a.last.carType, 'truckType' in a.last, a.x.fellBack, a.x.r.ok, a.x.first.r.status].join(' '), '2 0 1 false true true 400');
   for (const k of ['t25', 't5']) { a = await run({ k }, 400, 'ok'); ck('  ' + k + ' 도 같은 길(부름 2 · fellBack)', a.n + ' ' + a.x.fellBack, '2 true'); }
@@ -80,17 +82,17 @@ console.log('\n════ ① 한 벌 tmapRouteFetchSafe');
 console.log('\n════ ② rc-quick');
 {
   MODE.truck = 400; MODE.car = 'ok'; SENT.length = 0; LOG.length = 0;
-  let r = await call(Object.assign({ action: 'sequential', veh: T1 }, Q));
+  let r = await call414(Object.assign({ action: 'sequential', veh: T1 }, Q));
   const rl = LOG.find((l) => l.indexOf('[TMAP_REJECT] ') >= 0); const x = rl ? JSON.parse(rl.slice(rl.indexOf('[TMAP_REJECT] ') + 14)) : null;
   ck('★ t1 → 승용으로 다시 셈 성공 · 응답 ok + vehFallback car · 부름 2', r.body.ok + ' ' + r.body.vehFallback + ' ' + SENT.length, 'true car 2');
   ck('★ [TMAP_REJECT] — 첫 거절(화물 칸 · 1100 · 400) · retried car · retryOk', x && [x.veh.k, x.sent.searchOption, x.sent.truckType, x.code, x.status, x.retried, x.retryOk].join(' '), 't1 17 1 1100 400 car true');
   ck('  키 값 기록 0', LOG.some((l) => l.indexOf(KEY) >= 0 || l.indexOf('SECRETVALUE') >= 0), false);
   MODE.truck = 400; MODE.car = 400; SENT.length = 0; LOG.length = 0;
-  r = await call(Object.assign({ action: 'optimize', veh: T1 }, Q));
+  r = await call414(Object.assign({ action: 'optimize', veh: T1 }, Q));
   const rl2 = LOG.filter((l) => l.indexOf('[TMAP_REJECT] ') >= 0);
   ck('  optimize · 둘 다 거절 → ok:false(종전 꼴) · 기록 둘(첫 거절 + 마지막)', r.body.ok + ' ' + r.body.message + ' ' + rl2.length, 'false T맵 오류 (400) 400 2');
   MODE.truck = 'ok'; MODE.car = 'ok'; SENT.length = 0;
-  r = await call(Object.assign({ action: 'sequential', veh: T1 }, Q));
+  r = await call414(Object.assign({ action: 'sequential', veh: T1 }, Q));
   ck('  화물 성공 → vehFallback 칸 0 · 부름 1', ('vehFallback' in r.body) + ' ' + SENT.length, 'false 1');
 }
 

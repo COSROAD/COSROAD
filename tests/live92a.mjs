@@ -52,6 +52,11 @@ const TR = await import(pathToFileURL(COS_ROOT + '/lib/tmap-route.js').href);
 const TR0 = await import(pathToFileURL(OLDR + '/lib/tmap-route.js').href);
 const call = mkCall((await import(pathToFileURL(COS_ROOT + '/api/rc-quick.js').href)).default);
 const call0 = mkCall((await import(pathToFileURL(OLDR + '/api/rc-quick.js').href)).default);
+/* ★ 92-C: 화물 거절 뒤 사다리(꼴 1·2)가 생겨 부름 수가 늘었다 → ①②(92-A 약속: 5xx 도 승용 한 번 · 부름 2)는 6a198ad 판 lib·api 로 잰다 · ③④⑤ 는 지금 판 */
+const OLD92A = fs.mkdtempSync(os.tmpdir().replace(/\\/g, '/') + '/c92a2-').replace(/\\/g, '/');
+cp.execSync('git -C ' + COS_ROOT + ' archive 6a198ad api lib | tar -x -C "' + OLD92A + '"');
+const TR92A = await import(pathToFileURL(OLD92A + '/lib/tmap-route.js').href);
+const call92a = mkCall((await import(pathToFileURL(OLD92A + '/api/rc-quick.js').href)).default);
 /* 운영 12-23 00:28:45 UTC 꼴 — sequential · 지금 위치 → 쿠팡 인천센터 · 경유 5 · t1 */
 const Q = { sx: 126.6788865, sy: 37.4204971, sname: '지금 위치', ex: 126.61695212921977, ey: 37.4396186745083, ename: '쿠팡 인천센터',
   vias: [{ name: '(주) 트라고', lat: 37.3666557816038, lon: 126.64843206299 }, { name: '컬리 평택센터', lat: 37.0516949264385, lon: 126.933986410377 },
@@ -74,30 +79,30 @@ console.log('════ ⓪ 재현 — 69fc421 lib · 화물 500/1005');
 
 console.log('\n════ ① 한 벌 tmapRouteFetchSafe');
 {
-  let a = await run(TR, T1, 500, 'ok');
+  let a = await run(TR92A, T1, 500, 'ok');
   ck('★ 화물 500/1005 → 승용 한 번 다시 · 부름 2 · 둘째 searchOption 0·carType 1·화물 칸 0', [a.n, a.last.searchOption, a.last.carType, 'truckType' in a.last, a.x.fellBack, a.x.r.ok, a.x.first.r.status, a.x.first.j.error.code].join(' '), '2 0 1 false true true 500 1005');
-  a = await run(TR, T1, 400, 'ok'); ck('★ 화물 400/1100 → 그대로 다시(91-U 길 · 부름 2)', [a.n, a.x.fellBack, a.x.first.r.status].join(' '), '2 true 400');
-  a = await run(TR, T1, 'body', 'ok'); ck('  화물 200 + 본문 error → 다시(부름 2)', a.n + ' ' + a.x.fellBack, '2 true');
-  for (const k of ['t25', 't5']) { a = await run(TR, { k }, 500, 'ok'); ck('  ' + k + ' 500 도 같은 길(부름 2)', a.n + ' ' + a.x.fellBack, '2 true'); }
-  a = await run(TR, T1, 'ok', 'ok'); ck('  화물 성공 → 부름 1 · fellBack 0', a.n + ' ' + a.x.fellBack, '1 false');
-  a = await run(TR, { k: 'car' }, 'ok', 500); ck('★ 승용 5xx → 다시 0(부름 1 · 결과 500)', [a.n, a.x.fellBack, a.x.r.status].join(' '), '1 false 500');
-  a = await run(TR, { k: 'van' }, 'ok', 500); ck('  승합 5xx → 다시 0(부름 1)', a.n + ' ' + a.x.fellBack, '1 false');
-  a = await run(TR, null, 500, 500); ck('★ veh 없음(로드잡) 5xx → 다시 0(부름 1)', a.n + ' ' + a.x.fellBack, '1 false');
-  a = await run(TR, T1, 'throw', 'ok'); ck('★ 망 오류·시간 초과(던짐) → 다시 0 · 부르는 쪽이 받음', a.n + ' ' + (a.x === null) + ' ' + a.thrown, '1 true fetch failed');
-  a = await run(TR, T1, 500, 500); ck('  다시도 5xx → 2번에서 끝(fellBack · 결과 500)', [a.n, a.x.fellBack, a.x.r.status].join(' '), '2 true 500');
+  a = await run(TR92A, T1, 400, 'ok'); ck('★ 화물 400/1100 → 그대로 다시(91-U 길 · 부름 2)', [a.n, a.x.fellBack, a.x.first.r.status].join(' '), '2 true 400');
+  a = await run(TR92A, T1, 'body', 'ok'); ck('  화물 200 + 본문 error → 다시(부름 2)', a.n + ' ' + a.x.fellBack, '2 true');
+  for (const k of ['t25', 't5']) { a = await run(TR92A, { k }, 500, 'ok'); ck('  ' + k + ' 500 도 같은 길(부름 2)', a.n + ' ' + a.x.fellBack, '2 true'); }
+  a = await run(TR92A, T1, 'ok', 'ok'); ck('  화물 성공 → 부름 1 · fellBack 0', a.n + ' ' + a.x.fellBack, '1 false');
+  a = await run(TR92A, { k: 'car' }, 'ok', 500); ck('★ 승용 5xx → 다시 0(부름 1 · 결과 500)', [a.n, a.x.fellBack, a.x.r.status].join(' '), '1 false 500');
+  a = await run(TR92A, { k: 'van' }, 'ok', 500); ck('  승합 5xx → 다시 0(부름 1)', a.n + ' ' + a.x.fellBack, '1 false');
+  a = await run(TR92A, null, 500, 500); ck('★ veh 없음(로드잡) 5xx → 다시 0(부름 1)', a.n + ' ' + a.x.fellBack, '1 false');
+  a = await run(TR92A, T1, 'throw', 'ok'); ck('★ 망 오류·시간 초과(던짐) → 다시 0 · 부르는 쪽이 받음', a.n + ' ' + (a.x === null) + ' ' + a.thrown, '1 true fetch failed');
+  a = await run(TR92A, T1, 500, 500); ck('  다시도 5xx → 2번에서 끝(fellBack · 결과 500)', [a.n, a.x.fellBack, a.x.r.status].join(' '), '2 true 500');
 }
 
 console.log('\n════ ② rc-quick — 운영 00:28 꼴');
 {
   MODE.truck = 500; MODE.car = 'ok'; SENT.length = 0; LOG.length = 0;
-  const r = await call(Object.assign({ action: 'sequential', veh: T1 }, Q));
+  const r = await call92a(Object.assign({ action: 'sequential', veh: T1 }, Q));
   const rl = LOG.filter((l) => l.indexOf('[TMAP_REJECT] ') >= 0);
   const x = rl[0] ? JSON.parse(rl[0].slice(rl[0].indexOf('[TMAP_REJECT] ') + 14)) : null;
   ck('★ 승용으로 다시 셈 성공 · 응답 ok + vehFallback car · 부름 2', [r.body.ok, r.body.vehFallback, SENT.length].join(' '), 'true car 2');
   ck('★ [TMAP_REJECT] 첫 거절 한 줄 — t1 · 17 · 1005 · 500 · retried car · retryOk · 경유 5', x && [rl.length, x.veh.k, x.sent.searchOption, x.code, x.status, x.retried, x.retryOk, x.nVias].join(' '), '1 t1 17 1005 500 car true 5');
   ck('  키 값 기록 0', LOG.some((l) => l.indexOf(KEY) >= 0 || l.indexOf('SECRETVALUE') >= 0), false);
   MODE.truck = 500; MODE.car = 500; SENT.length = 0; LOG.length = 0;
-  const r2 = await call(Object.assign({ action: 'optimize', veh: T1 }, Q));
+  const r2 = await call92a(Object.assign({ action: 'optimize', veh: T1 }, Q));
   ck('  둘 다 5xx → ok:false(종전 꼴) · 기록 둘(첫 거절 + 마지막 retried car)', [r2.body.ok, r2.body.message, LOG.filter((l) => l.indexOf('[TMAP_REJECT] ') >= 0).length].join(' | '), 'false | T맵 오류 (500) 500 | 2');
 }
 
@@ -136,7 +141,7 @@ console.log('\n════ ⑤ 빈 요일 — 서버 판정');
     }
   }
 }
-fs.rmSync(OLDR, { recursive: true, force: true });
+fs.rmSync(OLDR, { recursive: true, force: true }); fs.rmSync(OLD92A, { recursive: true, force: true });
 console.log('────────────────────────────────────────');
 console.log(fail ? '  ✘ ' + pass + '/' + (pass + fail) + ' 실패 ' + fail : '  ✔ ' + pass + '/' + pass + ' 전부 통과');
 process.exit(fail ? 1 : 0);
