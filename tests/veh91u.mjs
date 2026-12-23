@@ -45,6 +45,10 @@ const mkCall = (RC) => async (body) => { const r = { code: 200, body: null }; r.
 const OLDR = fs.mkdtempSync(os.tmpdir().replace(/\\/g, '/') + '/c91u-').replace(/\\/g, '/');
 cp.execSync('git -C ' + COS_ROOT + ' archive f21f8cc api lib | tar -x -C "' + OLDR + '"');
 const TR = await import(pathToFileURL(COS_ROOT + '/lib/tmap-route.js').href);
+/* ★ 92-A: 「화물 5xx → 다시 셈 0」 은 91-U(v414) 판의 약속이었다 → 그 줄만 624ed6a 판 lib 로 잰다(지금은 5xx 도 다시 셈 — live92a) */
+const OLD414 = fs.mkdtempSync(os.tmpdir().replace(/\\/g, '/') + '/c91u414-').replace(/\\/g, '/');
+cp.execSync('git -C ' + COS_ROOT + ' archive 624ed6a lib | tar -x -C "' + OLD414 + '"');
+const TR414 = await import(pathToFileURL(OLD414 + '/lib/tmap-route.js').href);
 const call = mkCall((await import(pathToFileURL(COS_ROOT + '/api/rc-quick.js').href)).default);
 const call0 = mkCall((await import(pathToFileURL(OLDR + '/api/rc-quick.js').href)).default);
 /* 운영 06:20 거절과 같은 꼴(경유 2 · sequential · t1) */
@@ -62,13 +66,13 @@ console.log('════ ⓪ 재현 — f21f8cc 서버 · t1 sequential');
 console.log('\n════ ① 한 벌 tmapRouteFetchSafe');
 {
   const st = TR.tmapStartTime(Date.now());
-  const run = async (veh, mt, mc) => { MODE.truck = mt; MODE.car = mc; SENT.length = 0; const x = await TR.tmapRouteFetchSafe(KEY, true, Object.assign({ veh }, Q), st); return { x, n: SENT.length, last: SENT[SENT.length - 1] && SENT[SENT.length - 1].q }; };
+  const run = async (veh, mt, mc, M) => { MODE.truck = mt; MODE.car = mc; SENT.length = 0; const x = await (M || TR).tmapRouteFetchSafe(KEY, true, Object.assign({ veh }, Q), st); return { x, n: SENT.length, last: SENT[SENT.length - 1] && SENT[SENT.length - 1].q }; };
   let a = await run(T1, 400, 'ok');
   ck('★ 화물 4xx → 승용 한 번 다시 · 부름 2 · 둘째 = searchOption 0·carType 1·화물 칸 0 · fellBack', [a.n, a.last.searchOption, a.last.carType, 'truckType' in a.last, a.x.fellBack, a.x.r.ok, a.x.first.r.status].join(' '), '2 0 1 false true true 400');
   for (const k of ['t25', 't5']) { a = await run({ k }, 400, 'ok'); ck('  ' + k + ' 도 같은 길(부름 2 · fellBack)', a.n + ' ' + a.x.fellBack, '2 true'); }
   a = await run(T1, 'ok', 'ok'); ck('  화물 성공 → 부름 1 · fellBack 0', a.n + ' ' + a.x.fellBack, '1 false');
   a = await run({ k: 'car' }, 'ok', 400); ck('  승용 거절 → 다시 셈 0(부름 1)', a.n + ' ' + a.x.fellBack + ' ' + a.x.r.status, '1 false 400');
-  a = await run(T1, 500, 'ok'); ck('  화물 5xx(시스템 오류) → 다시 셈 0', a.n + ' ' + a.x.fellBack, '1 false');
+  a = await run(T1, 500, 'ok', TR414); ck('  화물 5xx(시스템 오류) → 다시 셈 0 (v414 판)',a.n + ' ' + a.x.fellBack, '1 false');
   a = await run(T1, 400, 400); ck('  다시 셈도 거절 → 2번에서 끝(fellBack · 결과 거절)', a.n + ' ' + a.x.fellBack + ' ' + a.x.r.status, '2 true 400');
   a = await run(null, 400, 'ok'); ck('  veh 없음(로드잡) → 화물 아님 · 부름 1', a.n + ' ' + a.x.fellBack, '1 false');
 }
@@ -106,7 +110,7 @@ console.log('\n════ ④ 위치 서버 다시 받기');
   const RQ = LF(fs.readFileSync(COS_ROOT + '/api/rc-quick.js', 'utf8'));
   ck('  rc-quick 도 한 벌 · 옛 직접 부름 0', /await tmapRouteFetchSafe\(TMAP, seq,/.test(RQ) && !/await tmapRouteFetch\(/.test(RQ), true);
 }
-fs.rmSync(OLDR, { recursive: true, force: true });
+fs.rmSync(OLDR, { recursive: true, force: true }); fs.rmSync(OLD414, { recursive: true, force: true });
 console.log('────────────────────────────────────────');
 console.log(fail ? '  ✘ ' + pass + '/' + (pass + fail) + ' 실패 ' + fail : '  ✔ ' + pass + '/' + pass + ' 전부 통과');
 process.exit(fail ? 1 : 0);
