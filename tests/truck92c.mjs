@@ -58,9 +58,12 @@ const mkCall = (RC) => async (body) => { const r = { code: 200, body: null }; r.
   await quiet(() => RC({ method: 'POST', headers: { origin: 'https://cosroad.com', 'x-forwarded-for': '9.8.5.' + (SENT.length % 200) }, body }, r)); return r; };
 const OLDR = fs.mkdtempSync(os.tmpdir().replace(/\\/g, '/') + '/c92c-').replace(/\\/g, '/');
 cp.execSync('git -C ' + COS_ROOT + ' archive 89b9948 api lib | tar -x -C "' + OLDR + '"');
-const TR = await import(pathToFileURL(COS_ROOT + '/lib/tmap-route.js').href);
+/* ★ 92-D: 사다리를 걷어 냈다 → 이 묶음(92-C 약속)은 ffe1d59 판 lib·api 로 잰다 */
+const C92 = fs.mkdtempSync(os.tmpdir().replace(/\\/g, '/') + '/c92cK-').replace(/\\/g, '/');
+cp.execSync('git -C ' + COS_ROOT + ' archive ffe1d59 api lib vercel.json | tar -x -C "' + C92 + '"');
+const TR = await import(pathToFileURL(C92 + '/lib/tmap-route.js').href);
 const TR0 = await import(pathToFileURL(OLDR + '/lib/tmap-route.js').href);
-const call = mkCall((await import(pathToFileURL(COS_ROOT + '/api/rc-quick.js').href)).default);
+const call = mkCall((await import(pathToFileURL(C92 + '/api/rc-quick.js').href)).default);
 const call0 = mkCall((await import(pathToFileURL(OLDR + '/api/rc-quick.js').href)).default);
 const Q = { sx: 126.6788865, sy: 37.4204971, sname: '지금 위치', ex: 126.61695212921977, ey: 37.4396186745083, ename: '쿠팡 인천센터',
   vias: [{ name: '(주) 트라고', lat: 37.3666557816038, lon: 126.64843206299 }, { name: '컬리 평택센터', lat: 37.0516949264385, lon: 126.933986410377 },
@@ -134,20 +137,20 @@ console.log('\n════ ⑤ 시간 상한(9초)');
 {
   const a = await run(TR, T1, { f0: 500, f1: 500, f2: 'ok', stepMs: 5000 });
   ck('★ 꼴 1 뒤 10초 → 꼴 2 건너뜀 → 승용(부름 3)', [a.n, a.forms, a.x.used, /"n":2,"skip":"time"/.test(a.log)].join(' '), '3 f0,f1,car car true');
-  ck('  상수 — 9초 · 꼴 둘(1·2) · 함수 상한 15초 안', [TR.LADDER_BUDGET_MS, TR.TRUCK_LADDER.map((f) => f.n).join(''), JSON.parse(fs.readFileSync(COS_ROOT + '/vercel.json', 'utf8')).functions['api/*.js'].maxDuration].join(' '), '9000 12 15');
+  ck('  상수 — 9초 · 꼴 둘(1·2) · 함수 상한 15초 안', [TR.LADDER_BUDGET_MS, TR.TRUCK_LADDER.map((f) => f.n).join(''), JSON.parse(fs.readFileSync(C92 + '/vercel.json', 'utf8')).functions['api/*.js'].maxDuration].join(' '), '9000 12 15');
 }
 
 console.log('\n════ ⑥ 위치 서버 · 한 자리');
 {
-  const LR = LF(fs.readFileSync(COS_ROOT + '/lib/live-reroute.js', 'utf8'));
-  const TS = LF(fs.readFileSync(COS_ROOT + '/lib/tmap-route.js', 'utf8'));
-  const RQ = LF(fs.readFileSync(COS_ROOT + '/api/rc-quick.js', 'utf8'));
+  const LR = LF(fs.readFileSync(C92 + '/lib/live-reroute.js', 'utf8'));
+  const TS = LF(fs.readFileSync(C92 + '/lib/tmap-route.js', 'utf8'));
+  const RQ = LF(fs.readFileSync(C92 + '/api/rc-quick.js', 'utf8'));
   ck('★ live-reroute 가 같은 한 벌(tmapRouteFetchSafe) → 같은 기록 줄', /await tmapRouteFetchSafe\(key, true,/.test(LR), true);
   ck('  [TMAP_TRUCK_TRY] 는 tmap-route 한 자리 · rc-quick·live-reroute 0', [TS.split("console.log('[TMAP_TRUCK_TRY]").length - 1, RQ.indexOf('TMAP_TRUCK_TRY') < 0, LR.indexOf('TMAP_TRUCK_TRY') < 0].join(' '), '1 true true');
   ck('  임시 표시 주석(걷어 낼 것)', /92-C 가리기\(임시/.test(TS) && /걷어 낸다/.test(TS), true);
 }
 Date.now = _now;
-fs.rmSync(OLDR, { recursive: true, force: true });
+fs.rmSync(OLDR, { recursive: true, force: true }); fs.rmSync(C92, { recursive: true, force: true });
 console.log('────────────────────────────────────────');
 console.log(fail ? '  ✘ ' + pass + '/' + (pass + fail) + ' 실패 ' + fail : '  ✔ ' + pass + '/' + pass + ' 전부 통과');
 process.exit(fail ? 1 : 0);
