@@ -281,7 +281,8 @@ console.log(NL + '════ ⑤ 앱 — 카드 단추 · 출발 알림 단추
   ck('★ 「곧도착」·「곧 도착+문자」 — 학원·공공 0(`!_acadPub`) · 물류·택배는 77-D 그대로', /\$\{s\.phone&&!_done&&!_acadPub&&!LIVE_APP_ON\?`<span onclick="event\.stopPropagation\(\);\$\{_drop\?'sendDropoffSoon':'sendArrivalSoon'\}/.test(card), true);
   ck('★ 하원 💬(하차완료 짝) — 뺐다(85-A 보완 · 하원 카드는 학원·공공에만 있다)', /sendDropoffDone\(\$\{s\.id\}\)" style="[^"]*">💬</.test(card), false);
   ck('  하원 「🏠 하차완료」는 남았다', /sendDropoffDone\(\$\{s\.id\}\)" style="[^"]*">🏠 하차완료</.test(card), true);
-  ck('  물류·택배 💬 는 77-D 그대로(`LIVE_APP_ON?`)', /\$\{LIVE_APP_ON\?'':`<span onclick="event\.stopPropagation\(\);sendDeliveryDone/.test(card), true);
+  /* ★ 92-G: 💬 는 위치 꺼짐 + 연락처 있음일 때만 — `(LIVE_APP_ON||!memberHasContact(s))?` 도 같은 뜻으로 받는다 */
+  ck('  물류·택배 💬 는 77-D 그대로(`LIVE_APP_ON?`)', /\$\{\(?LIVE_APP_ON(\|\|!memberHasContact\(s\)\))?\?'':`<span onclick="event\.stopPropagation\(\);sendDeliveryDone/.test(card), true);
   ck('  `_acadPub` = 학원·공공', /const _acadPub=\(getBizType\(\)==='academy'\|\|getBizType\(\)==='public'\);/.test(card), true);
   ck('  `sendDropoffSoon` — 카드에서 부르는 길은 학원·공공(하원)뿐이라 이제 0 · 함수는 남김(묶음 다섯이 그 본문을 지킨다)',
     /function sendDropoffSoon\(/.test(CODE), true);

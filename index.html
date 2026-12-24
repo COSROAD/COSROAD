@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 423;
+const APP_VERSION = 424;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -10192,18 +10192,20 @@ function sendDropoffNotify(member, timeStr){
 /* ══ ★★ 85-B(사장님 12-04 02:22 「네」 · A·B·C): 하차완료 잊음 막기 — **학원·공공 하원만** · 기사 화면 새 단추 0 ══
    왜 — 85-A 뒤 차량 타는 «회원» 의 보호자 소식은 「🏠 귀가 출발 알림」 또는 「🏠 하차완료」뿐이다. 둘 다 안 누르면 그날 소식 0.
    · 판정 한 벌 `dropPendingToday(carId)` — 오늘(`todayDay()`) 그 차 하원을 타는 «회원»(`ridesDropToday` · 85-A 한 벌)
-     가운데 **하차완료 기록 없음**. 연락처(`phone`)가 없는 «회원» 은 뺀다 — 카드에 「🏠 하차완료」 단추가 없어 끝낼 길이 없다.
+     가운데 **하차완료 기록 없음**. ★ 92-G: 연락처가 없는 «회원» 도 넣는다 — 카드 「🏠 하차완료」가 연락처와 상관없이 나온다(알림만 안 간다).
      🚶 혼자 하차는 **넣는다**(기사가 내려 준 것은 같다) · 오늘 뺀 «회원»·그날 안 다니는 요일은 **뺀다**(안 탄다).
    · A 끝낼 때 확인 창(`dropPendGate`) · B 운행 화면 빨간 띠(`dropPendBandHtml`) · C 관리자 대시보드(`dropPendDashHtml`) — 셋 다 이 한 벌만 부른다.
    ★ 로그아웃 짝: 기기 저장 칸 `tkd_dropwatch_<업체>`(업체 자료 · 꼬리 = 로그인한 업체 · **오늘 것만** 남기고 날이 바뀌면 버린다) ·
      메모리 전역 `_dropPendTimer`(띠를 다시 그릴 타이머 · 그릴 때마다 지우고 새로 건다 · 로그아웃은 화면을 새로 받는다) ·
      `_dropPendGo`(확인 창이 기다리는 일 · 창을 닫으면 비운다) — Firestore·규칙 0. */
 var DROP_PEND_MIN = 30;                 /* 띠 기준 — 귀가 출발 알림(없으면 첫 하차완료) 뒤 30분 */
+/* ★ 92-G: 연락처(phone·phone2) 있음 한 벌 — 완료 알림을 보낼 번호가 있는가(완료 단추·기록과는 상관없다) */
+function memberHasContact(m){ return !!(m && (vs(m.phone) || vs(m.phone2))); }
 function dropPendingToday(carId){
   var b=getBizType(); if(b!=='academy' && b!=='public') return [];
   var day=todayDay();
   return (members||[]).filter(function(m){
-    if(!m || !vs(m.phone)) return false;
+    if(!m) return false;   /* ★ 92-G: 연락처가 없어도 넣는다 — 이제 카드에 「🏠 하차완료」가 있어 끝낼 수 있다 */
     if(!ridesDropToday(m, day)) return false;
     if(carId && dayCarOf(m, day, 'drop')!==String(carId)) return false;
     return !isDropoffDoneToday(m.id);
@@ -10324,7 +10326,7 @@ function dashDropDone(id){
   showConfirmModal(function(){
     sendDropoffDone(m.id);
     setTimeout(function(){ try{ if(currentAdminTab==='dashboard') renderAdminTab('dashboard'); }catch(e){} }, 300);
-  }, m.name+' 하차완료로 기록하고 하차 알림을 보낼까요?', '하차완료');
+  }, memberHasContact(m) ? m.name+' 하차완료로 기록하고 하차 알림을 보낼까요?' : m.name+' 하차완료로 기록할까요? (연락처가 없어 알림은 안 가요)', '하차완료');   /* ★ 92-G */
 }
 /* ══ ★★ 86-C(사장님 메모 12-04 ③ · 12-06 「앱에도」): 날씨 — 관리자 대시보드 한 줄(+며칠) ══
    ★ 86-C3(v354): 중기를 안 쓴다 — 날씨는 **단기에서 받은 날만**(보통 4~5일) · 글은 「N일 날씨」(N = 받은 날 수) · 칸 수 = 받은 날 수 · 「—」 칸 0
@@ -10568,7 +10570,8 @@ function wxDashHtml(){
 function sendDropoffDone(memberId){
   if(notTodayBlocked()) return;                /* ★ v326(79-C · 보완 D) — 기록도 알림도 막는다 */
   var m=members.find(function(x){return x.id===memberId;}); if(!m){ return; }
-  if(!m.phone && !m.phone2){ showToast('⚠ 등록된 연락처가 없습니다.'); return; }
+  /* ★★ 92-G(사장님 12-24 16:14 「네」): 연락처가 없어도 완료는 된다 — 기록·시각·다음 곳 출발 알림·위치 구간·다시 그리기·T맵은 같은 차례 · 그 사람 완료 알림만 0 */
+  var _nc = !memberHasContact(m);
   if(isDropoffDoneToday(memberId)){ showToast('이미 오늘 하차 처리했습니다.'); return; }
   var now=new Date();
   var timeStr=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
@@ -10578,9 +10581,9 @@ function sendDropoffDone(memberId){
   if(!_re) departChainNext(memberId, 'drop');                 /* ★ 90-M: 다음 곳 출발 알림 */
   liveLegOn(memberId, 'drop');                                /* ★ 91-O 보정: 그 구간 위치 공유 다시 30분 */
   optimizedOrder=null; etaMap={}; etaRecalc();   /* ★ 90-V */
-  showToast('✅ '+m.name+' 하차 완료!'+(_re?' (완료 알림은 이미 갔어요)':''));
+  showToast('✅ '+m.name+' 하차 완료!'+(_re?' (완료 알림은 이미 갔어요)':(_nc?' (연락처가 없어 알림은 안 갔어요)':'')));
   renderDrive();
-  if(!_re){ loadAligoSettings(); sendDropoffNotify(m, timeStr); }
+  if(!_re && !_nc){ loadAligoSettings(); sendDropoffNotify(m, timeStr); }
   tmapAfterDone();                              /* ★ 90-U: 다음 곳 T맵(기사 화면만 · 알림 발송과 무관) */
 }
 
@@ -11012,11 +11015,11 @@ function renderDrive(){
         ${s.phone2&&(_acadPub||!LIVE_APP_ON)?`<a href="tel:${s.phone2}" style="font-size:14px;color:var(--success);text-decoration:none;" onclick="event.stopPropagation()">📞²</a>`:''}
         ${s.phone&&!_done&&!_acadPub&&!LIVE_APP_ON?`<span onclick="event.stopPropagation();${_drop?'sendDropoffSoon':'sendArrivalSoon'}(${s.id})" style="font-size:12px;${_offDim}${_drop?'color:#fff;background:#EA580C;border:none;':'color:#7C3AED;background:#F4EBFF;border:1px solid #D9C7FB;'}border-radius:8px;padding:5px 8px;cursor:pointer;font-weight:700;">🚐 ${_drop?'곧 도착+문자':'곧도착'}</span>`:''}
         <span style="flex:1;"></span>
-        ${(_logiDrive||getBizType()==='delivery')&&s.phone?`${_done
+        ${(_logiDrive||getBizType()==='delivery')?`${_done
             ?`<span style="font-size:12px;color:#98A2B3;background:#F2F4F7;border:1px solid #EAECF0;border-radius:8px;padding:6px 9px;font-weight:700;">✔ ${getBizType()==='delivery'?'배송 완료됨':'납품 완료됨'}</span>`
-            :`${LIVE_APP_ON?'':`<span onclick="event.stopPropagation();sendDeliveryDone(${s.id})" style="display:inline-flex;align-items:center;justify-content:center;font-size:16px;${_offDim}background:var(--kakao);border:1px solid #F5DC00;border-radius:8px;padding:5px 7px;cursor:pointer;">💬</span>`}<span onclick="event.stopPropagation();sendDeliveryDone(${s.id})" style="font-size:12px;${_offDim}color:#7C3AED;background:#F4EBFF;border:1px solid #D9C7FB;border-radius:8px;padding:6px 9px;cursor:pointer;font-weight:700;">🚚 ${getBizType()==='delivery'?'배송완료':'납품완료'}</span>`
+            :`${(LIVE_APP_ON||!memberHasContact(s))?'':`<span onclick="event.stopPropagation();sendDeliveryDone(${s.id})" style="display:inline-flex;align-items:center;justify-content:center;font-size:16px;${_offDim}background:var(--kakao);border:1px solid #F5DC00;border-radius:8px;padding:5px 7px;cursor:pointer;">💬</span>`}<span onclick="event.stopPropagation();sendDeliveryDone(${s.id})" style="font-size:12px;${_offDim}color:#7C3AED;background:#F4EBFF;border:1px solid #D9C7FB;border-radius:8px;padding:6px 9px;cursor:pointer;font-weight:700;">🚚 ${getBizType()==='delivery'?'배송완료':'납품완료'}</span>`
           }`:''}
-        ${_drop&&s.phone?`${_done
+        ${_drop?`${_done
             ?`<span style="font-size:12px;color:#98A2B3;background:#F2F4F7;border:1px solid #EAECF0;border-radius:8px;padding:6px 9px;font-weight:700;">✔ 하차 완료됨</span>`
             :`<span onclick="event.stopPropagation();sendDropoffDone(${s.id})" style="font-size:12px;${_offDim}color:#fff;background:#12B76A;border:none;border-radius:8px;padding:6px 9px;cursor:pointer;font-weight:700;">🏠 하차완료</span>`
           }`:''}
@@ -11272,7 +11275,7 @@ function sendDeliveryDone(memberId){
   if(notTodayBlocked()) return;                /* ★ v326(79-C · 보완 D) — 물류·택배도 같다 */
   var m = members.find(function(x){ return x.id===memberId; });
   if(!m){ return; }
-  if(!m.phone){ showToast('⚠ 등록된 연락처가 없습니다.'); return; }
+  var _nc = !memberHasContact(m);   /* ★★ 92-G: 연락처가 없어도 완료 · 알림만 0(비상연락처만 있으면 sendKakaoAlimtalk 이 그 번호로 — 종전 길) */
   if(isDeliveryDoneToday(memberId)){ showToast('이미 오늘 발송했습니다.'); return; }
   var now = new Date();
   var timeStr = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
@@ -11283,10 +11286,10 @@ function sendDeliveryDone(memberId){
   liveLegOn(memberId, 'depart');                              /* ★ 91-O 보정: 그 구간 위치 공유 다시 30분 */
   /* ★ 80-E: 완료는 **기록**(`delivDone`)으로만 — 토글(오늘 넣음/뺌)은 건드리지 않는다 */
   optimizedOrder=null; etaMap={}; etaRecalc();   /* ★ 90-V */
-  showToast(_re ? '✅ '+m.name+' 완료! (완료 알림은 이미 갔어요)' : '✅ '+m.name+' 알림톡 발송!');
+  showToast(_re ? '✅ '+m.name+' 완료! (완료 알림은 이미 갔어요)' : _nc ? '✅ '+m.name+' '+(getBizType()==='delivery'?'배송':'납품')+' 완료! (연락처가 없어 알림은 안 갔어요)' : '✅ '+m.name+' 알림톡 발송!');
   renderDrive();
   // 2) 알림톡 발송 (비동기, 화면 막지 않음)
-  if(!_re){ loadAligoSettings(); sendKakaoAlimtalk(m, timeStr); }
+  if(!_re && !_nc){ loadAligoSettings(); sendKakaoAlimtalk(m, timeStr); }
   tmapAfterDone();                              /* ★ 90-U */
 }
 

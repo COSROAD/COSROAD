@@ -328,7 +328,8 @@ console.log(NL + '════ ⑨ 물류·택배 카드 — 위치 켜진 기�
   const rd = APP.slice(a, b);
   ck('★ 📞·📞² — 학원·공공이거나 위치 꺼짐일 때만(`_acadPub||!LIVE_APP_ON`)', /s\.phone&&\(_acadPub\|\|!LIVE_APP_ON\)/.test(rd) && /s\.phone2&&\(_acadPub\|\|!LIVE_APP_ON\)/.test(rd), true);
   ck('  곧도착 — 물류·택배도 위치 켜지면 0(`!LIVE_APP_ON`)', /s\.phone&&!_done&&!_acadPub&&!LIVE_APP_ON\?/.test(rd), true);
-  ck('  💬(납품·배송 완료 알림톡) — 위치 켜지면 0', /\$\{LIVE_APP_ON\?'':`<span onclick="event\.stopPropagation\(\);sendDeliveryDone/.test(rd), true);
+  /* ★ 92-G: 💬 는 위치 꺼짐 + 연락처 있음일 때만 — `(LIVE_APP_ON||!memberHasContact(s))?` 도 같은 뜻으로 받는다 */
+  ck('  💬(납품·배송 완료 알림톡) — 위치 켜지면 0', /\$\{\(?LIVE_APP_ON(\|\|!memberHasContact\(s\)\))?\?'':`<span onclick="event\.stopPropagation\(\);sendDeliveryDone/.test(rd), true);
 }
 
 console.log(NL + (fail ? '✘ 실패 ' + fail + '건 / 통과 ' + pass : '✔ ' + pass + '/' + pass + ' 전부 통과'));
