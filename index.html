@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 424;
+const APP_VERSION = 425;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8339,7 +8339,7 @@ var HELP_QA=[
    a:'1. 네, 됩니다 (v315) — <b>서로 다른 분·차량·직원·코스</b>를 같은 시간에 고치면 <b>둘 다 남아요</b>\n2. v314 까지는 명단을 <b>통째로</b> 올려서, 거의 같은 시간에 저장하면 <b>나중에 저장한 쪽이 앞사람 것을 지웠어요</b>\n3. 지금은 <b>바뀐 분(레코드)만</b> 올려요 — 내가 고친 분만 서버에 얹어요\n4. <b>같은 분을 둘이 고쳤으면 나중에 저장한 값이 남아요</b> (따로 알려 드리지는 않아요)\n5. <b>한쪽이 지운 분은 되살아나지 않아요</b> — 다른 쪽이 그 분을 고치던 중이었어도 지운 쪽을 따라가요\n6. 「복원」·「«회원» 전체 삭제」는 사람이 통째로 고른 자리라 <b>그대로 통째로</b> 바꿔요'},
   /* keys에 맨 '등록'·'추가'를 두면 「도장 등록」·「아이콘 추가」 같은 질문까지 끌어와서 뺐다 */
   {role:'admin', keys:['회원','거래처','회원등록','거래처등록','전체삭제','모두삭제'], t:'회원/거래처 등록',
-   a:'1. 관리 → «회원» 탭 → 「＋ 등록」\n2. 주소는 꼭 「📍 검색」을 눌러 결과를 선택하세요 (위치 확정 안 되면 저장이 막혀요)\n3. 동·호수는 「상세 주소」 칸에 — 명세서·기사 화면에 함께 표시돼요\n4. <b>금액·수량 칸은 천단위 쉼표가 저절로 붙어요</b> (v301) — 「1234567」을 치면 <b>1,234,567</b> 로 보이고, 저장되는 값은 숫자예요. 쉼표를 지우지 않아도 됩니다\n5. <b>번호 칸에는 쉼표가 안 붙어요</b> — 출석 PIN·전화번호·사업자번호·계좌번호·송장번호는 적은 그대로예요\n5-1. <b>칸의 보기 글도 업종에 맞게 나와요</b> (v309) — 물류는 「예) 한빛상사」, 공공은 「예) 김복순」처럼 이름·주소·특이사항 보기가 업종에 맞춰 바뀌어요 (전에는 네 업종 모두 「예) 홍길동」이었어요). 업체명·도착지 이름·코스 이름·«알림장» 검색 칸도 같아요\n6. <b>지울 때</b>는 출석 PIN 이 있는 사람이면 서버에서 그 PIN 을 먼저 지워요 (v303) — 못 지우면 <b>삭제를 멈추고</b> 알려 드려요\n6-1. 여러 명을 골라 지울 때는 <b>된 사람만</b> 지워지고, 안 된 사람은 <b>남겨 두고</b> 「N명은 서버 PIN 을 못 지워 남겨 두었어요」라고 알려 드려요 (고른 표시도 그 사람만 남아 다시 누르면 그 사람만 시도해요)\n6-2. <b>「전체 삭제」는 백업 파일을 먼저 받아 둬요</b> (v304) — 지우기 전에 지금 자료가 파일로 저장되고, 그 다음에 서버 출석 PIN 을 지우고 명단을 비워요. 백업이 안 되면 <b>아무것도 지우지 않아요</b>\n6-3. 지운 결과는 <b>서버에도 바로 올라가요</b> (v304) — 전에는 그 기기에서만 지워져 새로고침하면 되살아났어요\n6-4. 들어온 직후(자료를 불러오는 중)에 지우기를 누르면 <b>「잠시만요 — 자료를 불러오는 중이라 삭제한 내용은 저장하지 않았어요」</b>가 떠요. 몇 초 뒤 다시 누르시면 돼요 (앞서 쓰던 자료가 섞여 지워지지 않게 막는 거예요)\n7. <b>학원·공공</b>은 「하차 장소」 아래 <b>「▸ 요일마다 다른가요?」</b> 줄에서 요일별 반·차량·장소를, 그 아래 <b>☑ 🚶 혼자 하차</b>를 넣을 수 있어요 (자세한 건 「요일마다 장소·차량·반이 달라요」·「🚶 혼자 하차」 참고)'},
+   a:'1. 관리 → «회원» 탭 → 「＋ 등록」\n2. 주소는 꼭 「📍 검색」을 눌러 결과를 선택하세요 (위치 확정 안 되면 저장이 막혀요)\n3. 동·호수는 「상세 주소」 칸에 — 명세서·기사 화면에 함께 표시돼요\n4. <b>금액·수량 칸은 천단위 쉼표가 저절로 붙어요</b> (v301) — 「1234567」을 치면 <b>1,234,567</b> 로 보이고, 저장되는 값은 숫자예요. 쉼표를 지우지 않아도 됩니다\n5. <b>번호 칸에는 쉼표가 안 붙어요</b> — 출석 PIN·전화번호·사업자번호·계좌번호·송장번호는 적은 그대로예요\n5-1. <b>칸의 보기 글도 업종에 맞게 나와요</b> (v309) — 물류는 「예) 한빛상사」, 공공은 「예) 김복순」처럼 이름·주소·특이사항 보기가 업종에 맞춰 바뀌어요 (전에는 네 업종 모두 「예) 홍길동」이었어요). 업체명·도착지 이름·코스 이름·«알림장» 검색 칸도 같아요\n6. <b>지울 때</b>는 출석 PIN 이 있는 사람이면 서버에서 그 PIN 을 먼저 지워요 (v303) — 못 지우면 <b>삭제를 멈추고</b> 알려 드려요\n6-1. 여러 명을 골라 지울 때는 <b>된 사람만</b> 지워지고, 안 된 사람은 <b>남겨 두고</b> 「N명은 서버 PIN 을 못 지워 남겨 두었어요」라고 알려 드려요 (고른 표시도 그 사람만 남아 다시 누르면 그 사람만 시도해요)\n6-2. <b>「전체 삭제」는 백업 파일을 먼저 받아 둬요</b> (v304) — 지우기 전에 지금 자료가 파일로 저장되고, 그 다음에 서버 출석 PIN 을 지우고 명단을 비워요. 백업이 안 되면 <b>아무것도 지우지 않아요</b>\n6-3. 지운 결과는 <b>서버에도 바로 올라가요</b> (v304) — 전에는 그 기기에서만 지워져 새로고침하면 되살아났어요\n6-4. 들어온 직후(자료를 불러오는 중)에 지우기를 누르면 <b>「잠시만요 — 자료를 불러오는 중이라 삭제한 내용은 저장하지 않았어요」</b>가 떠요. 몇 초 뒤 다시 누르시면 돼요 (앞서 쓰던 자료가 섞여 지워지지 않게 막는 거예요)\n7. <b>학원·공공</b>은 「하차 장소」 아래 <b>「▸ 요일마다 다른가요?」</b> 줄에서 요일별 반·차량·장소를, 그 아래 <b>☑ 🚶 혼자 하차</b>를 넣을 수 있어요 (자세한 건 「요일마다 장소·차량·반이 달라요」·「🚶 혼자 하차」 참고)\n8. <b>연락처·비상연락처가 둘 다 비어도 저장은 돼요</b> — 다만 알림이 안 가요. 그런 곳은 대시보드 할 일 「⚠ 연락처 없는 ○명」·목록 이름 옆 「연락처 없음」·운행 카드 「⚠ 연락처 없음」·엑셀 올리기 결과에 표시돼요 — 눌러서 넣어 주세요 (92-H)'},
   {role:'all', keys:['천단위','쉼표','콤마','숫자','금액표시','사업자번호형식','사업자번호하이픈'], t:'숫자에 쉼표(천단위) · 사업자번호 「-」',
    a:'1. <b>금액·수량·km·인원·건수</b>처럼 「양」을 나타내는 숫자는 <b>어디서나 천단위 쉼표</b>로 보여요 (v301) — 화면·카드·표·인쇄·PDF·엑셀 모두요\n2. <b>입력할 때도</b> 쉼표가 저절로 붙어요 — 「1234567」을 치면 <b>1,234,567</b>. 저장되는 값은 숫자라 계산·합계가 그대로 돼요\n3. <b>번호에는 안 붙어요</b> — 출석 PIN·전화번호·사업자번호·계좌번호·차량번호·업체 번호·출석기기 코드·송장번호·연도·날짜는 쉼표 없이 적어요 (쉼표가 들어가면 뜻이 달라지니까요) — 대신 <b>사업자등록번호</b>는 숫자만 치면 <b>000-00-00000</b> 꼴로 「-」 가 저절로 붙어요\n4. <b>출퇴근 거리</b>·급여표 <b>시급</b>도 칠 때 쉼표가 붙어요 (거리는 12.5 처럼 소수도 돼요) · 주유 <b>리터</b>·보험 <b>요율</b>·급여표 <b>시간</b>은 소수점이 깨지지 않게 칠 때는 그대로 두고, 보여 줄 때 쉼표가 붙어요 (예: 1,234.5L)\n5. <b>엑셀</b>로 내보낸 숫자도 쉼표로 보이지만 <b>숫자 칸</b>이라 엑셀에서 합계·평균이 그대로 돼요'},
   {role:'admin', keys:['엑셀','업로드','일괄','양식','다운','내려받기'], t:'엑셀 일괄 업로드·데이터 다운',
@@ -10581,7 +10581,7 @@ function sendDropoffDone(memberId){
   if(!_re) departChainNext(memberId, 'drop');                 /* ★ 90-M: 다음 곳 출발 알림 */
   liveLegOn(memberId, 'drop');                                /* ★ 91-O 보정: 그 구간 위치 공유 다시 30분 */
   optimizedOrder=null; etaMap={}; etaRecalc();   /* ★ 90-V */
-  showToast('✅ '+m.name+' 하차 완료!'+(_re?' (완료 알림은 이미 갔어요)':(_nc?' (연락처가 없어 알림은 안 갔어요)':'')));
+  showToast('✅ '+m.name+' 하차 완료!'+(_nc?' (연락처가 없어 알림은 안 갔어요)':(_re?' (완료 알림은 이미 갔어요)':'')));   /* ★ 92-H: 연락처 없는 곳은 다시 완료여도 「안 갔어요」(보낸 적이 없다) · 발송 판정 _re 그대로 */
   renderDrive();
   if(!_re && !_nc){ loadAligoSettings(); sendDropoffNotify(m, timeStr); }
   tmapAfterDone();                              /* ★ 90-U: 다음 곳 T맵(기사 화면만 · 알림 발송과 무관) */
@@ -11026,7 +11026,7 @@ function renderDrive(){
         <button class="toggle-btn ${s.on?'on':'off'}" onclick="toggleStudent(${mIdx})"></button>
       </div>`}
       <div style="font-size:10px;color:var(--gray-400);margin-top:${_oneRow?'4':'6'}px;">${getBizType()==='logistics'?'거래처 주소':getBizType()==='delivery'?'배송지 주소':(_drop?'하차 장소':'픽업 장소')}</div>
-      <div class="card-location">${fullLoc(s)}${hasGeo(s)?'':`<span style="font-size:10px;font-weight:800;color:#B54708;background:#FFFAEB;border:1px solid #FEC84B;border-radius:6px;padding:1px 5px;margin-left:5px;white-space:nowrap;">⚠ 위치 확인 필요</span>`}</div>
+      <div class="card-location">${fullLoc(s)}${hasGeo(s)?'':`<span style="font-size:10px;font-weight:800;color:#B54708;background:#FFFAEB;border:1px solid #FEC84B;border-radius:6px;padding:1px 5px;margin-left:5px;white-space:nowrap;">⚠ 위치 확인 필요</span>`}${memberHasContact(s)?'':`<span class="card-no-contact" style="font-size:10px;font-weight:800;color:#B54708;background:#FFFAEB;border:1px solid #FEC84B;border-radius:6px;padding:1px 5px;margin-left:5px;white-space:nowrap;">⚠ 연락처 없음</span>`}</div>
       ${vs(s.note)?`<div class="card-note">※ ${escapeMasterHtml(s.note)}</div>`:''}
       ${etaMap[s.id]?`<div class="card-eta">⏱ ${etaMap[s.id]} 도착예정${etaTag()}</div>`:''}${(order===1&&_live)?driveNextLineHtml(s):''}
     </div>`;
@@ -11146,7 +11146,7 @@ function doneUndoHtml(list){
 function doneUndoAsk(id){
   var k = doneKindNow();
   if(!doneUndoLeft(k, id)){ showToast('5분이 지나 되돌릴 수 없어요'); try{ renderDrive(); }catch(e){} return; }
-  var msg = k === 'pick' ? '다음 곳 출발 알림은 이미 나갔어요. 완료만 되돌립니다.' : '완료 알림·다음 곳 출발 알림은 이미 나갔어요. 완료만 되돌립니다.';
+  var msg = (k === 'pick' || !memberHasContact(_mById(id))) ? '다음 곳 출발 알림은 이미 나갔어요. 완료만 되돌립니다.' : '완료 알림·다음 곳 출발 알림은 이미 나갔어요. 완료만 되돌립니다.';   /* ★ 92-H: 연락처 없는 곳은 완료 알림을 보낸 적이 없다 */
   showConfirmModal(function(){ doneUndo(id, k); }, msg, '↩ 완료 취소');
 }
 function doneUndo(id, k){
@@ -11286,7 +11286,7 @@ function sendDeliveryDone(memberId){
   liveLegOn(memberId, 'depart');                              /* ★ 91-O 보정: 그 구간 위치 공유 다시 30분 */
   /* ★ 80-E: 완료는 **기록**(`delivDone`)으로만 — 토글(오늘 넣음/뺌)은 건드리지 않는다 */
   optimizedOrder=null; etaMap={}; etaRecalc();   /* ★ 90-V */
-  showToast(_re ? '✅ '+m.name+' 완료! (완료 알림은 이미 갔어요)' : _nc ? '✅ '+m.name+' '+(getBizType()==='delivery'?'배송':'납품')+' 완료! (연락처가 없어 알림은 안 갔어요)' : '✅ '+m.name+' 알림톡 발송!');
+  showToast((_re && !_nc) ? '✅ '+m.name+' 완료! (완료 알림은 이미 갔어요)' : _nc ? '✅ '+m.name+' '+(getBizType()==='delivery'?'배송':'납품')+' 완료! (연락처가 없어 알림은 안 갔어요)' : '✅ '+m.name+' 알림톡 발송!');
   renderDrive();
   // 2) 알림톡 발송 (비동기, 화면 막지 않음)
   if(!_re && !_nc){ loadAligoSettings(); sendKakaoAlimtalk(m, timeStr); }
@@ -13727,6 +13727,10 @@ function renderDashboard(){
   try{ var _npc = cars.filter(function(c){ return carPhoneMissing(c); });
     if(_npc.length) _carPhoneTodo = '<div onclick="currentAdminTab=\'cars\';switchTab(\'admin\');" style="margin:0 16px 10px;padding:9px 12px;background:#FFFAEB;border:1px solid #FEC84B;border-radius:10px;font-size:12.5px;font-weight:700;color:#B54708;cursor:pointer;">⚠ 기사 휴대폰 없는 차량 '+fmtNum(_npc.length)+'대 ('+_npc.map(function(c){ return escapeMasterHtml(c.name); }).join(' · ')+') — 차량관리에서 넣어 주세요 ↗</div>';
   }catch(e){}
+  /* ★★ 92-H(사장님 12-24 22:03 「빠진 곳이 있으면 알림을 주는 걸로」): 할 일 — 연락처(연락처·비상연락처 둘 다) 없는 «회원» · 이름 3개까지 · 없으면 빈 글(화면 바이트 그대로) */
+  try{ var _nct = (members||[]).filter(function(m){ return m && !memberHasContact(m); });
+    if(_nct.length) _carPhoneTodo += '<div onclick="currentAdminTab=\'members\';switchTab(\'admin\');" style="margin:0 16px 10px;padding:9px 12px;background:#FFFAEB;border:1px solid #FEC84B;border-radius:10px;font-size:12.5px;font-weight:700;color:#B54708;cursor:pointer;">⚠ 연락처 없는 '+escapeMasterHtml(T('회원'))+' '+fmtNum(_nct.length)+escapeMasterHtml(TUnit())+' ('+_nct.slice(0,3).map(function(m){ return escapeMasterHtml(m.name); }).join(' · ')+(_nct.length>3?' 외 '+fmtNum(_nct.length-3):'')+') — 눌러서 넣어 주세요 ↗</div>';
+  }catch(e){}
   try{
     var _cu = window._auth && window._auth.currentUser;
     if(_cu && _cu.email){
@@ -13856,7 +13860,7 @@ function renderAdminMembers(){
     for(var d=0;d<DAYS.length;d++){
       dayDots+='<div class="day-dot '+(m.days.indexOf(DAYS[d])>=0?'on':'')+'">'+ DAYS[d]+'</div>';
     }
-    dayDots+=noDaysTag(m);   /* ★ 92-A: 요일 0개면 「요일 없음」(있으면 빈 글 — 바이트 그대로) */
+    dayDots+=noDaysTag(m)+noContactTag(m);   /* ★ 92-A: 요일 0개면 「요일 없음」(있으면 빈 글 — 바이트 그대로) · ★ 92-H: 연락처 없음 */
     /* ★ v296(60-B4a): PIN **원문을 보여 주지 않는다**(서버 해시로 옮겼다) */
     var pin=memberHasPin(m)?'PIN 설정됨':'PIN 미설정';
     html+='<div class="member-card" style="margin:0 0 8px;">'
@@ -13911,7 +13915,7 @@ function filterAdminMembers(q){
     for(var d=0;d<DAYS.length;d++){
       dayDots+='<div class="day-dot '+(m.days.indexOf(DAYS[d])>=0?'on':'')+'">'+ DAYS[d]+'</div>';
     }
-    dayDots+=noDaysTag(m);   /* ★ 92-A: 요일 0개면 「요일 없음」(있으면 빈 글 — 바이트 그대로) */
+    dayDots+=noDaysTag(m)+noContactTag(m);   /* ★ 92-A: 요일 0개면 「요일 없음」(있으면 빈 글 — 바이트 그대로) · ★ 92-H: 연락처 없음 */
     /* ★ v296(60-B4a): PIN **원문을 보여 주지 않는다**(서버 해시로 옮겼다) */
     var pin=memberHasPin(m)?'PIN 설정됨':'PIN 미설정';
     html+='<div class="member-card" style="margin:0 0 8px;">'
@@ -14254,7 +14258,10 @@ function handleExcelFile(file){
             }).catch(function(){});
         }
         var msg='✅ 업로드 완료! '+fmtNum(added)+'명 등록, '+fmtNum(skipped)+'명 건너뜀 (중복 또는 필수값 누락)';
-        if(좌표실패.length) msg+='\n⚠️ 주소를 못 찾아 기관 좌표로 임시 등록: '+좌표실패.join(', ')+' — 수정에서 「주소 검색」으로 다시 등록해 주세요.';
+        if(좌표실패.length) msg+='\n⚠️ 주소 위치를 못 찾음: '+좌표실패.join(', ')+' — 수정에서 「📍 검색」으로 잡아 주세요.';   /* ★ 92-H: v329 부터 기관 좌표를 안 넣고 비워 둔다(옛 글 「기관 좌표로 임시 등록」은 틀린 글) */
+        /* ★★ 92-H: 새로 등록된 줄 가운데 연락처(연락처·비상연락처 둘 다) 빈 이름 — 앞 5개 + 「외 ○」 · 저장은 그대로(막지 않음) */
+        var _noCt = pending.filter(function(m){ return !memberHasContact(m); }).map(function(m){ return m.name; });
+        if(_noCt.length) msg+='\n⚠️ 연락처 없음 '+fmtNum(_noCt.length)+'건: '+_noCt.slice(0,5).join(', ')+(_noCt.length>5?' 외 '+fmtNum(_noCt.length-5):'')+' — 알림이 안 가요 · 수정에서 넣어 주세요';
         if(지역단위.length) msg+='\n⚠️ 주소가 동/지역 단위라 위치가 부정확: '+지역단위.join(', ')+' — 건물 주소로 다시 등록을 권장해요.';
         /* ★★ v325(79-B): 「요일별설정」 때문에 **안 올린** 줄 — 까닭을 그대로 보여 준다
            (모르는 차량·코스 이름 / 요일별 장소 위치 못 찾음) */
@@ -14262,7 +14269,7 @@ function handleExcelFile(file){
           + _bdBad.join('\n   · ') + '\n   → 그 줄만 고쳐서 다시 올려 주세요 (차량·코스는 설정된 이름 그대로, 장소는 건물명·도로명까지)';
         upRes.style.whiteSpace='pre-line';
         upRes.textContent=msg;
-        setTimeout(()=>liveApply('excelDone', function(){ renderAdminTab('members'); }), (좌표실패.length||지역단위.length||_bdBad.length) ? 10000 : 1500);   /* ★ 80-C: 입력 중이면 미룬다 */
+        setTimeout(()=>liveApply('excelDone', function(){ renderAdminTab('members'); }), (좌표실패.length||지역단위.length||_bdBad.length||_noCt.length) ? 10000 : 1500);   /* ★ 80-C: 입력 중이면 미룬다 */
       }
       if(pending.length===0){ finishUpload(); } else { geocodeNext(); }
     } catch(err){alert('파일을 읽는 중 오류가 발생했습니다.\n파일 형식을 확인해주세요.');}
@@ -15254,7 +15261,7 @@ function renderMembers(){
         <div class="info-row"><span class="info-label">연락처</span><span class="info-val">${escapeMasterHtml(fmtPhone(m.phone)||'–')}</span></div>
         ${m.phone2?`<div class="info-row"><span class="info-label">연락처2</span><span class="info-val">${escapeMasterHtml(fmtPhone(m.phone2))}</span></div>`:''}
       </div>
-      <div class="days-row">${DAYS.map(d=>`<div class="day-dot ${m.days.includes(d)?'on':''}">${d}</div>`).join('')}${noDaysTag(m)}</div>
+      <div class="days-row">${DAYS.map(d=>`<div class="day-dot ${m.days.includes(d)?'on':''}">${d}</div>`).join('')}${noDaysTag(m)}${noContactTag(m)}</div>
       <span class="car-badge">🚐 ${car?.name||'미배정'}</span>
       ${vs(m.note)?`<div class="member-note">※ ${escapeMasterHtml(m.note)}</div>`:''}
     </div>`;
@@ -15562,6 +15569,11 @@ function noDaysTag(m){
   return (m && Array.isArray(m.days) && m.days.length===0)
     ? '<span class="no-days-tag" style="font-size:11px;color:#98A2B3;margin-left:6px;align-self:center;white-space:nowrap;">요일 없음</span>' : '';
 }
+/* ★ 92-H: 연락처(연락처·비상연락처 둘 다) 없는 «회원» 목록 표시 한 벌 — 판정은 92-G memberHasContact · 있으면 빈 글(바이트 그대로) */
+function noContactTag(m){
+  return (m && !memberHasContact(m))
+    ? '<span class="no-contact-tag" style="font-size:11px;color:#B54708;margin-left:6px;align-self:center;white-space:nowrap;">연락처 없음</span>' : '';
+}
 async function saveMember(){
   const name=document.getElementById('m-name').value.trim();
   const location=document.getElementById('m-location').value.trim();
@@ -15687,7 +15699,8 @@ async function saveMember(){
   }
   if(editId){const idx=members.findIndex(m=>m.id===parseInt(editId));members[idx]={...members[idx],...obj};}
   else members.push({id:nextId++,...obj,on:true});
-  saveMembers();closeModal('member-modal');showToast(_noDays ? '✅ 저장됐어요 — '+_dayWord+' 요일을 고르지 않아 운행에는 안 들어가요 · 나중에 고칠 수 있어요' : '✅ 저장됐어요!');
+  var _noCt = !memberHasContact(obj);   /* ★ 92-H: 저장은 그대로 · 안내만(요일 없음과 한 토스트에) */
+  saveMembers();closeModal('member-modal');showToast((_noDays||_noCt) ? '✅ 저장됐어요 — '+[_noDays?_dayWord+' 요일을 고르지 않아 운행에는 안 들어가요':'', _noCt?'연락처가 없어 알림은 안 가요':''].filter(Boolean).join(' · ')+' · 나중에 고칠 수 있어요' : '✅ 저장됐어요!');
   if(currentTab==='member')renderMembers();else renderAdminTab('members');
 }
 
@@ -18917,7 +18930,7 @@ function filterDriverMembers(q){
     for(var d=0;d<DAYS.length;d++){
       dayDots+='<div class="day-dot '+(m.days.indexOf(DAYS[d])>=0?'on':'')+'">'+ DAYS[d]+'</div>';
     }
-    dayDots+=noDaysTag(m);   /* ★ 92-A: 요일 0개면 「요일 없음」(있으면 빈 글 — 바이트 그대로) */
+    dayDots+=noDaysTag(m)+noContactTag(m);   /* ★ 92-A: 요일 0개면 「요일 없음」(있으면 빈 글 — 바이트 그대로) · ★ 92-H: 연락처 없음 */
     html+='<div class="member-card">'
       +'<div class="member-header">'+photoEl
       +'<div><div class="member-name">'+escapeMasterHtml(m.name)+'</div><div class="member-class">'+(escapeMasterHtml(courseNameOf(m))||'–')+'</div></div>'
