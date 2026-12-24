@@ -273,7 +273,7 @@ const HDR = [['코드', '품명', '규격', '단위', '과세구분', '메모', 
     ck('  코드 없는 겹침도 건너뛰었다', (after.match(/무코드품목/g) || []).length, 1);
     ck('  그 값도 그대로(200)', /-\/무코드품목\/100g\/200/.test(after), true);
     ck('★ 새 둘은 들어갔다', /SM-002/.test(after) && /무코드새것/.test(after), true);
-    ck('★ 안내에 건너뛴 수', /2건은 이미 있어 건너뛰었어요/.test(p.L.alerts.join(' ')), true);
+    ck('★ 안내에 건너뛴 수', /2건은 이미 있어 건너뛰었어요|이미 있어 건너뜀 2건/.test(p.L.alerts.join(' ')), true);
     ck('  더한 수도 적는다', /품목 2개를 추가했어요/.test(p.L.alerts.join(' ')), true);
     ck('  기존 값은 그대로라고 적는다', /기존 값은 그대로예요/.test(p.L.alerts.join(' ')), true);
 
@@ -287,7 +287,7 @@ const HDR = [['코드', '품명', '규격', '단위', '과세구분', '메모', 
     ]));
     ck('★ 같은 엑셀 안의 겹침도 걸러진다(4줄 → 2개)', after2.split(' | ').length, 2);
     ck('  먼저 나온 줄이 남는다', /A-1\/가\/1\/2/.test(after2), true);
-    ck('  안내', /2건은 이미 있어 건너뛰었어요/.test(q.L.alerts.join(' ')), true);
+    ck('  안내', /2건은 이미 있어 건너뛰었어요|이미 있어 건너뜀 2건/.test(q.L.alerts.join(' ')), true);
 
     /* 하나도 안 겹치면 그 줄이 안 뜬다 */
     const r2 = app({ products: [] });

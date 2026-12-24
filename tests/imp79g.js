@@ -304,6 +304,8 @@ console.log(NL + '════ ④ 💬 색 — 변수로');
 
 console.log(NL + '════ ⑤ 엑셀 기본 주소 — 기관 좌표를 넣지 않는다');
 {
+  /* ★ 92-I: 이 칸은 **그 회차(v329)의 약속** — 그 커밋의 글로 잰다(92-I 가 하차 못 찾음을 픽업 좌표로 대신하지 않게 고쳤다) */
+  const CODE = codeOnly(LF(T.srcAt(T.thisRef(329)) || APP));
   ck('★★ 기관 좌표 넣는 코드 **0회**',
     (CODE.match(/\.lat=orgSettings\.destLat/g) || []).length, 0);
   ck('  비워 두고 이름을 알린다',

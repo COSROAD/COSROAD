@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 425;
+const APP_VERSION = 426;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8343,7 +8343,7 @@ var HELP_QA=[
   {role:'all', keys:['천단위','쉼표','콤마','숫자','금액표시','사업자번호형식','사업자번호하이픈'], t:'숫자에 쉼표(천단위) · 사업자번호 「-」',
    a:'1. <b>금액·수량·km·인원·건수</b>처럼 「양」을 나타내는 숫자는 <b>어디서나 천단위 쉼표</b>로 보여요 (v301) — 화면·카드·표·인쇄·PDF·엑셀 모두요\n2. <b>입력할 때도</b> 쉼표가 저절로 붙어요 — 「1234567」을 치면 <b>1,234,567</b>. 저장되는 값은 숫자라 계산·합계가 그대로 돼요\n3. <b>번호에는 안 붙어요</b> — 출석 PIN·전화번호·사업자번호·계좌번호·차량번호·업체 번호·출석기기 코드·송장번호·연도·날짜는 쉼표 없이 적어요 (쉼표가 들어가면 뜻이 달라지니까요) — 대신 <b>사업자등록번호</b>는 숫자만 치면 <b>000-00-00000</b> 꼴로 「-」 가 저절로 붙어요\n4. <b>출퇴근 거리</b>·급여표 <b>시급</b>도 칠 때 쉼표가 붙어요 (거리는 12.5 처럼 소수도 돼요) · 주유 <b>리터</b>·보험 <b>요율</b>·급여표 <b>시간</b>은 소수점이 깨지지 않게 칠 때는 그대로 두고, 보여 줄 때 쉼표가 붙어요 (예: 1,234.5L)\n5. <b>엑셀</b>로 내보낸 숫자도 쉼표로 보이지만 <b>숫자 칸</b>이라 엑셀에서 합계·평균이 그대로 돼요'},
   {role:'admin', keys:['엑셀','업로드','일괄','양식','다운','내려받기'], t:'엑셀 일괄 업로드·데이터 다운',
-   a:'1. 관리 → «회원» 탭 → 「📊 엑셀 업로드」\n2. 「📥 샘플 양식 다운로드」로 양식을 받아 작성\n3. 업로드하면 주소가 자동으로 좌표로 바뀌어요\n4. 주소를 못 찾은 이름이 경고로 나오면 → 수정에서 「주소 검색」으로 다시 등록\n4-1. 못 찾은 분은 <b>줄은 올라가고 위치만 비어요</b> (v329) — 운행 카드에 <b>「⚠ 위치 확인 필요」</b>로 보이고 「🔀 최적화」·T맵에서 빠져요. 전에는 <b>학원·센터 좌표를 대신 넣어</b> 지도가 멀쩡해 보였는데, 그러면 기사가 엉뚱한 곳으로 갔어요\n5. 「⬇ 데이터 다운」은 지금 «회원» 목록을 샘플 양식과 같은 칸으로 내려받아요 — 고쳐서 그대로 다시 업로드할 수 있어요\n6. 학원·공공 양식에 <b>「하원 차량」</b> 칸이 생겼어요 — 비우면 「등원과 같음」이에요. <b>옛 엑셀(그 칸이 없는 파일)도 그대로 올라가요</b>\n7. 학원·공공 양식 <b>맨 끝</b>에 <b>「요일별설정」</b> 칸이 있어요 (v325) — 보기: <b>화&gt;코스:5~6시반|등원차:2호차|하차:행복아파트 101동 ; 목&gt;하차:할머니집</b>\n7-1. 요일은 세미콜론(;) 으로, 항목은 세로줄(|) 로 나눠요 · 항목은 <b>코스·등원차·하원차·픽업·하차</b> 다섯이고 <b>안 적은 항목은 기본과 같음</b>이에요\n7-2. 차량·코스는 <b>이름</b>으로 적어요 (「2호차」·「5~6시반」) — <b>없는 이름</b>이거나 <b>장소 위치를 못 찾으면</b> 그 줄은 <b>올리지 않고</b> 까닭을 알려 드려요 (조용히 기본으로 넘기지 않아요)\n7-3. 「⬇ 데이터 다운」에도 같은 칸으로 내려가요 — 내려받아 고쳐 그대로 다시 올릴 수 있어요. <b>「하차장소」 칸도 함께 내려가요</b> (v325 전에는 빠져 있어서 다시 올리면 하차 장소가 사라졌어요)'},
+   a:'1. 관리 → «회원» 탭 → 「📊 엑셀 업로드」\n2. 「📥 샘플 양식 다운로드」로 양식을 받아 작성\n3. 업로드하면 주소가 자동으로 좌표로 바뀌어요\n4. 주소를 못 찾은 이름이 경고로 나오면 → 수정에서 「주소 검색」으로 다시 등록\n4-1. 못 찾은 분은 <b>줄은 올라가고 위치만 비어요</b> (v329) — 운행 카드에 <b>「⚠ 위치 확인 필요」</b>로 보이고 「🔀 최적화」·T맵에서 빠져요. 전에는 <b>학원·센터 좌표를 대신 넣어</b> 지도가 멀쩡해 보였는데, 그러면 기사가 엉뚱한 곳으로 갔어요\n5. 「⬇ 데이터 다운」은 지금 «회원» 목록을 샘플 양식과 같은 칸으로 내려받아요 — 다른 업체로 옮기거나 보관할 때 써요. <b>이미 있는 이름(택배는 같은 주문번호)은 올려도 건너뛰어요</b> — 있는 분의 값을 엑셀로 덮어쓰지 않아요(고칠 때는 «회원» 수정에서)\n5-1. 칸은 <b>머리글 이름</b>으로 찾아요 — 칸 순서를 바꿔도 맞게 들어가요. 이름·주소 칸이 없는 파일(다른 업종 양식·품목 양식)은 <b>하나도 올리지 않고</b> 알려 드려요\n5-2. 올린 뒤 결과에 <b>건너뛴 줄마다 엑셀 줄 번호 · 이름 · 까닭</b>이 나와요 (없는 차량 이름 · 읽지 못한 요일·금액 · 이미 있음 · PIN 겹침) — 안내가 있으면 「확인」을 눌러야 목록으로 넘어가요\n6. 학원·공공 양식에 <b>「하원 차량」</b> 칸이 생겼어요 — 비우면 「등원과 같음」이에요. <b>옛 엑셀(그 칸이 없는 파일)도 그대로 올라가요</b>\n7. 학원·공공 양식 <b>맨 끝</b>에 <b>「요일별설정」</b> 칸이 있어요 (v325) — 보기: <b>화&gt;코스:5~6시반|등원차:2호차|하차:행복아파트 101동 ; 목&gt;하차:할머니집</b>\n7-1. 요일은 세미콜론(;) 으로, 항목은 세로줄(|) 로 나눠요 · 항목은 <b>코스·등원차·하원차·픽업·하차</b> 다섯이고 <b>안 적은 항목은 기본과 같음</b>이에요\n7-2. 차량·코스는 <b>이름</b>으로 적어요 (「2호차」·「5~6시반」) — <b>없는 이름</b>이거나 <b>장소 위치를 못 찾으면</b> 그 줄은 <b>올리지 않고</b> 까닭을 알려 드려요 (조용히 기본으로 넘기지 않아요)\n7-3. 「⬇ 데이터 다운」에도 같은 칸으로 내려가요 — 빈 업체에 다시 올리면 같은 값으로 들어가요. <b>「하차장소」 칸도 함께 내려가요</b> (v325 전에는 빠져 있어서 다시 올리면 하차 장소가 사라졌어요)\n8. 양식 <b>맨 끝</b>에 <b>「상세주소」</b>(4업종)와 <b>「혼자하차」</b>(학원·공공 · 「예」 / 빈칸) 칸이 있어요 — 내려받기도 주소 칸에는 기본 주소만, 동·호수는 상세주소 칸에 나가요\n9. 요일은 <b>월,수,금 · 월수금 · 월·수 · 월요일,수요일</b> 모두 돼요 · <b>매일</b>(이레) · <b>평일</b>(월~금) · <b>없음</b>(요일 0개) · 비우면 월~금 · 모르는 글자가 섞이면 그 줄은 올리지 않아요\n10. 금액은 50,000 · 50,000원처럼 써도 돼요 · PIN 은 엑셀이 0123 을 123 으로 바꿔도 0123 으로 읽어요 (4자리 숫자가 아니면 PIN 없이 올리고 알려 드려요) · 하차장소 위치를 못 찾으면 <b>픽업 위치로 대신하지 않고</b> 비워 두고 알려 드려요\n11. 택배사는 「CJ」·「대한통운」·「한진」·「롯데」·「우체국」·「로젠」처럼 줄여 써도 돼요 — 그 밖의 이름은 비워 두고 알려 드려요'},
   {role:'admin', keys:['주소','검색','좌표','위치'], t:'주소 검색 요령',
    a:'1. 건물명 또는 도로명+번지까지 입력하세요 (예: 유원아파트 5동)\n2. 기관에서 가까운 곳이 먼저 나와요\n3. 카카오 지도에 없는 곳은 네이버 결과로 보조 검색돼요'},
   {role:'all', keys:['최적화','코스','경로','순서','순서정하기','경유지','순서빼기','오늘빼기','다시넣기'], t:'코스 최적화',
@@ -13977,54 +13977,61 @@ function downloadSampleExcel(){
   var data, note, fname;
   if(biz==='logistics'){
     data=[
-      ['거래처명','배정차량','거래처주소','거래처전화','배송요일','사업자등록번호','대표자','업태','종목','계산서이메일','특이사항'],
-      ['(주)한빛유통','1호차','인천 연수구 용담로 111','032-111-2222','월,수,금','123-45-67890','김한빛','도소매','식품','tax@hanbit.com','정문 하차'],
-      ['대한상사','2호차','인천 남동구 만수동','032-333-4444','화,목','222-33-44444','이대한','제조','부품','daehan@mail.com','지하 주차장'],
+      /* ★ 92-I: 새 칸은 **맨 끝**에(「상세주소」) — 옛 파일·옛 순서가 그대로 올라간다 */
+      ['거래처명','배정차량','거래처주소','거래처전화','배송요일','사업자등록번호','대표자','업태','종목','계산서이메일','특이사항','상세주소'],
+      ['(주)한빛유통','1호차','인천 연수구 용담로 111','032-111-2222','월,수,금','123-45-67890','김한빛','도소매','식품','tax@hanbit.com','정문 하차','2층'],
+      ['대한상사','2호차','인천 남동구 만수동','032-333-4444','화,목','222-33-44444','이대한','제조','부품','daehan@mail.com','지하 주차장',''],
     ];
     note=[
       ['항목','작성 방법','예시'],
       ['거래처명','거래처 상호','(주)한빛유통'],
-      ['배정차량','1호차~5호차','1호차'],
+      ['배정차량','차량관리에 있는 이름 그대로 (비우면 1호차 · 없는 이름이면 그 줄은 안 올라가요)','1호차'],
       ['거래처주소','건물명 또는 도로명+번지까지 입력 (동 이름만 쓰면 위치가 부정확해요)','인천 연수구 용담로 111'],
       ['거래처전화','숫자만 써도 「-」 가 붙어요','032-111-2222'],
-      ['배송요일','쉼표로 구분','월,수,금'],
+      ['배송요일','월,수,금 · 월수금 · 월·수 모두 돼요 · 매일 / 평일 / 없음 · 비우면 월~금','월,수,금'],
       ['사업자등록번호','세금계산서용(없으면 빈칸)','123-45-67890'],
       ['대표자','대표자명(없으면 빈칸)','김한빛'],
       ['업태','세금계산서용(없으면 빈칸)','도소매'],
       ['종목','세금계산서용(없으면 빈칸)','식품'],
       ['계산서이메일','계산서 받을 이메일(없으면 빈칸)','tax@hanbit.com'],
       ['특이사항','메모(없으면 빈칸)','정문 하차'],
+      ['상세주소','동·호수·층 (주소 찾기에는 안 써요 · 없으면 빈칸)','2층'],
+      ['같은 이름','이미 있는 거래처명과 같으면 그 줄은 건너뛰어요(기존 값은 그대로)',''],
     ];
-    fname='거래처명단_샘플양식.xlsx';
+    fname=T('회원')+'명단_샘플양식.xlsx';
   } else if(biz==='delivery'){
     data=[
-      ['배정차량','주문번호','받는분','받는분연락처','배송지주소','배송요일','택배사','송장번호','보내는사람','보내는전화','배송메세지'],
-      ['1호차','ORD-001','홍길동','010-1234-5678','인천 연수구 용담로 111','월,수,금','CJ대한통운','1234567890','프리존','010-1111-2222','부재시 문앞'],
-      ['2호차','ORD-002','김영희','010-2222-3333','인천 남동구 만수동','화,목','한진택배','9876543210','프리존','010-1111-2222',''],
+      /* ★ 92-I: 새 칸은 **맨 끝**에(「상세주소」) */
+      ['배정차량','주문번호','받는분','받는분연락처','배송지주소','배송요일','택배사','송장번호','보내는사람','보내는전화','배송메세지','상세주소'],
+      ['1호차','ORD-001','홍길동','010-1234-5678','인천 연수구 용담로 111','월,수,금','CJ대한통운','1234567890','프리존','010-1111-2222','부재시 문앞','101동 202호'],
+      ['2호차','ORD-002','김영희','010-2222-3333','인천 남동구 만수동','화,목','한진택배','9876543210','프리존','010-1111-2222','',''],
     ];
     note=[
       ['항목','작성 방법','예시'],
-      ['배정차량','1호차~5호차','1호차'],
+      ['배정차량','차량관리에 있는 이름 그대로 (비우면 1호차 · 없는 이름이면 그 줄은 안 올라가요)','1호차'],
       ['주문번호','주문 식별번호','ORD-001'],
       ['받는분','수령인 이름','홍길동'],
       ['받는분연락처','숫자만 써도 「-」 가 붙어요','010-1234-5678'],
       ['배송지주소','건물명 또는 도로명+번지까지 입력 (동 이름만 쓰면 위치가 부정확해요)','인천 연수구 용담로 111'],
-      ['배송요일','쉼표로 구분','월,수,금'],
-      ['택배사','택배사명','CJ대한통운, 한진택배, 롯데택배, 우체국택배, 로젠택배'],
+      ['배송요일','월,수,금 · 월수금 · 월·수 모두 돼요 · 매일 / 평일 / 없음 · 비우면 월~금','월,수,금'],
+      ['택배사','다섯 가지 — 「CJ」·「대한통운」·「한진」처럼 줄여 써도 돼요 (그 밖의 이름은 비워 두고 알려 드려요)','CJ대한통운, 한진택배, 롯데택배, 우체국택배, 로젠택배'],
       ['송장번호','운송장번호','1234567890'],
       ['보내는사람','발송인','프리존'],
       ['보내는전화','발송인 연락처','010-1111-2222'],
       ['배송메세지','배송 메모','부재시 문앞'],
+      ['상세주소','동·호수 (주소 찾기에는 안 써요 · 없으면 빈칸)','101동 202호'],
+      ['겹침','주문번호가 같으면 건너뛰어요 · 주문번호가 없으면 받는분·주소·연락처가 모두 같을 때만 건너뛰어요',''],
     ];
-    fname='배송지명단_샘플양식.xlsx';
+    fname=T('회원')+'명단_샘플양식.xlsx';
   } else {
     // 학원·공공 (기본)
     data=[
       /* ★ v325(79-B): **맨 끝**에 「요일별설정」 한 칸(사장님 판단 ⑤ — 옛 파일·옛 순서가 그대로 올라간다) */
-      ['이름','코스(수업반)','차량','하원 차량','픽업장소','보호자연락처1','보호자연락처2','등원요일','등록비','월정액','PIN','특이사항','하차장소','요일별설정'],
-      ['홍길동','3시30분반','1호차','','용현초 정문','010-1234-5678','010-9876-5432','월,화,수,목,금',50000,100000,'1234','정문 우측 대기','행복아파트 101동',''],
-      ['김영희','5~6시반','2호차','1호차','행복유치원','010-2222-3333','','월,수,금',0,80000,'5678','','','화>코스:5~6시반|등원차:2호차|하차:행복아파트 101동 ; 목>하차:할머니집'],
-      ['이철수','3시30분반','1호차','','행복아파트 101동','010-4444-5555','','월,화,수,목,금',50000,100000,'9012','경비실 앞','',''],
+      /* ★ 92-I: 새 칸은 **맨 끝**에(「상세주소」·「혼자하차」) · 공공은 등록 화면 말 그대로 「이용요일」(올리기는 두 이름 다 받는다) */
+      ['이름','코스(수업반)','차량','하원 차량','픽업장소','보호자연락처1','보호자연락처2',(biz==='public'?'이용요일':'등원요일'),'등록비','월정액','PIN','특이사항','하차장소','요일별설정','상세주소','혼자하차'],
+      ['홍길동','3시30분반','1호차','','용현초 정문','010-1234-5678','010-9876-5432','월,화,수,목,금',50000,100000,'1234','정문 우측 대기','행복아파트 101동','','',''],
+      ['김영희','5~6시반','2호차','1호차','행복유치원','010-2222-3333','','월,수,금',0,80000,'5678','','','화>코스:5~6시반|등원차:2호차|하차:행복아파트 101동 ; 목>하차:할머니집','','예'],
+      ['이철수','3시30분반','1호차','','행복아파트 101동','010-4444-5555','','월,화,수,목,금',50000,100000,'9012','경비실 앞','','','101동 1502호',''],
     ];
     note=[
       ['항목','작성 방법','예시'],
@@ -14032,17 +14039,23 @@ function downloadSampleExcel(){
       ['코스(수업반)','설정된 코스 이름과 동일하게','3시30분반, 5~6시반'],
       ['픽업장소','건물명 또는 도로명+번지까지 입력 (동 이름만 쓰면 위치가 부정확해요)','유원아파트 5동, 새말로 91'],
       ['하차장소','하원 시 내려줄 위치 (비우면 픽업장소와 동일)','행복아파트 101동'],
-      ['보호자연락처','숫자만 써도 「-」 가 붙어요','010-1234-5678'],
-      ['등원요일','쉼표(,)로 구분','월,화,수,목,금'],
-      ['차량','1호차~5호차 중','1호차, 2호차'],
+      ['보호자연락처1','숫자만 써도 「-」 가 붙어요 (알림이 가는 번호)','010-1234-5678'],
+      ['보호자연락처2','두 번째 번호 (없으면 빈칸)','010-9876-5432'],
+      [(biz==='public'?'이용요일':'등원요일'),'월,수,금 · 월수금 · 월·수 · 월요일,수요일 모두 돼요 · 매일 / 평일 / 없음(요일 0개) · 비우면 월~금','월,화,수,목,금'],
+      ['등록비','숫자만 (50000 · 50,000 · 50,000원 모두 돼요 · 없으면 0)','50000'],
+      ['월정액','숫자만 (100,000원처럼 써도 돼요 · 없으면 0)','100000'],
+      ['차량','차량관리에 있는 이름 그대로 (비우면 1호차 · 없는 이름이면 그 줄은 안 올라가요)','1호차, 2호차'],
       ['하원 차량','하원만 다른 차량일 때 그 차량 이름 (비우면 등원과 같음)','2호차'],
-      ['PIN','출석 4자리','1234'],
+      ['PIN','출석 4자리 숫자 · 엑셀이 0123 을 123 으로 바꿔도 0123 으로 읽어요 (올린 PIN 은 서버에만 보관 — 「⬇ 데이터 다운」에는 안 나와요)','1234'],
       ['특이사항','메모 (없으면 빈칸)','정문 우측 대기'],
       /* ★ v325(79-B): 요일별 설정 — 적는 법을 보기와 함께 한 줄 */
       ['요일별설정','요일마다 코스·차량·장소가 다를 때만 적어요 (비우면 모든 요일이 기본)\n요일은 ; 로, 항목은 | 로 구분해요. 차량·코스는 설정된 이름 그대로 적어요\n빈 항목은 기본과 같아요',
        '화>코스:5~6시반|등원차:2호차|하차:행복아파트 101동 ; 목>하차:할머니집'],
+      ['상세주소','동·호수 (주소 찾기에는 안 써요 · 없으면 빈칸)','101동 1502호'],
+      ['혼자하차','혼자 내리는 사람이면 「예」 (아니면 빈칸)','예'],
+      ['같은 이름','이미 있는 이름과 같으면 그 줄은 건너뛰어요(기존 값은 그대로)',''],
     ];
-    fname='회원명단_샘플양식.xlsx';
+    fname=T('회원')+'명단_샘플양식.xlsx';
   }
   const ws=xlsxNumFmt(XLSX.utils.aoa_to_sheet(data));
   XLSX.utils.book_append_sheet(wb,ws,'명단');
@@ -14050,6 +14063,106 @@ function downloadSampleExcel(){
   ws2['!cols']=[{wch:16},{wch:40},{wch:30}];
   XLSX.utils.book_append_sheet(wb,ws2,'작성안내');
   XLSX.writeFile(wb,fname);
+}
+
+/* ══ ★★ 92-I: 엑셀 읽기 한 벌 (4업종 + 품목) — 칸은 **머리글로** 찾는다 ══════════════════════
+   전에는 칸 **자리**(r[0]·r[3+_sh]…)로 읽어 순서를 바꾸면 값이 엉뚱한 칸에 들어갔고(차량 이름으로 코스가 생김),
+   다른 양식을 올려도 「업로드 완료」였다. 이제 머리글을 빈칸·괄호를 떼고 맞대어 칸을 정한다 —
+   옛 머리글(「코스」·「연락처1」 …)도 받는다 · 꼭 있어야 할 칸(이름·주소 / 품명)이 없으면 **하나도 안 올린다**.
+   ★ 금액·요일·PIN·택배사·차량 이름을 읽는 것도 이 한 벌이다(올리기 두 곳이 같이 쓴다). */
+function xlNormH(h){ return String(h==null?'':h).replace(/[\s()（）\[\]]/g,'').toLowerCase(); }
+var XL_COLS = {
+  member:    { name:['이름','성명'], course:['코스수업반','코스','수업반'], car:['차량','등원차량'], dropCar:['하원차량'],
+               location:['픽업장소','픽업주소','주소'], phone:['보호자연락처1','연락처1','보호자연락처','연락처'], phone2:['보호자연락처2','연락처2','비상연락처'],
+               days:['등원요일','이용요일','요일'], regfee:['등록비'], monthly:['월정액'], pin:['pin','출석pin'], note:['특이사항','메모'],
+               dropLoc:['하차장소'], byDay:['요일별설정'], addrDetail:['상세주소'], alone:['혼자하차'] },
+  logistics: { name:['거래처명'], car:['배정차량','차량'], location:['거래처주소','주소'], phone:['거래처전화','연락처','전화'], days:['배송요일','요일'],
+               bizNo:['사업자등록번호'], ceo:['대표자'], bizCat:['업태'], bizItem:['종목'], bizEmail:['계산서이메일'], note:['특이사항','메모'], addrDetail:['상세주소'] },
+  delivery:  { car:['배정차량','차량'], ordNo:['주문번호'], name:['받는분'], phone:['받는분연락처','연락처'], location:['배송지주소','주소'], days:['배송요일','요일'],
+               courier:['택배사'], invoice:['송장번호'], sender:['보내는사람'], senderPhone:['보내는전화'], note:['배송메세지','배송메시지','특이사항'], addrDetail:['상세주소'] },
+  product:   { code:['코드'], name:['품명'], spec:['규격'], unit:['단위'], tax:['과세구분'], memo:['메모'], inPrice:['입고가','매입가'], price:['단가','출고가_a','출고가','판매가'] }
+};
+function xlColMap(row, table){
+  var map={};
+  (row||[]).forEach(function(h, j){
+    var nh=xlNormH(h); if(!nh) return;
+    Object.keys(table).forEach(function(k){ if(map[k]==null && table[k].indexOf(nh)>=0) map[k]=j; });
+  });
+  return map;
+}
+/* 머리글 줄 찾기 — 맨 위 다섯 줄 안에서 꼭 있어야 할 칸이 다 있는 첫 줄 · 없으면 -1 */
+function xlFindHeader(rows, table, need){
+  for(var i=0;i<Math.min(5,(rows||[]).length);i++){
+    var map=xlColMap(rows[i], table);
+    if(need.every(function(k){ return map[k]!=null; })) return { at:i, map:map };
+  }
+  return null;
+}
+function xlStr(v){ return String(v==null?'':v).trim(); }
+function xlRowEmpty(r){ return !(r||[]).some(function(c){ return xlStr(c)!==''; }); }
+/* 금액 — 쉼표·「원」·₩·빈칸을 떼고 읽는다 · 못 읽으면 ok:false(0 으로 넣지 않는다) */
+function xlMoney(v){
+  if(v==null || v==='') return { ok:true, v:0 };
+  if(typeof v==='number') return isFinite(v) ? { ok:true, v:Math.trunc(v) } : { ok:false };
+  var s=String(v).replace(/[,\s원₩￦]/g,'');
+  if(!s) return { ok:true, v:0 };
+  if(!/^-?\d+(\.\d+)?$/.test(s)) return { ok:false };
+  return { ok:true, v:Math.trunc(numOf(s)) };
+}
+/* 요일 — 쉼표·빈칸·「·」·「/」·「、」·붙여 쓰기·「요일」 글자 · 매일 = 이레 · 평일 = 월~금 · 없음 = 0개 · 빈 칸 = 월~금(종전) */
+var XL_WEEKDAYS=['월','화','수','목','금'];
+function xlDays(v){
+  var s=xlStr(v);
+  if(!s) return { ok:true, days:XL_WEEKDAYS.slice() };
+  var w=s.replace(/\s/g,'');
+  if(w==='매일') return { ok:true, days:DAYS.slice() };
+  if(w==='평일') return { ok:true, days:XL_WEEKDAYS.slice() };
+  if(w==='없음') return { ok:true, days:[] };
+  var got={}, bad=[];
+  s.replace(/요일/g,' ').split(/[,\s·ㆍ・\/、，;|]+/).forEach(function(x){
+    if(!x) return;
+    if(x.split('').every(function(ch){ return DAYS.indexOf(ch)>=0; })) x.split('').forEach(function(ch){ got[ch]=1; });
+    else bad.push(x);
+  });
+  var days=DAYS.filter(function(d){ return got[d]; });
+  if(bad.length || !days.length) return { ok:false, why:'요일 「'+s+'」 을(를) 읽지 못했어요 (월·화… / 매일 / 평일 / 없음)' };
+  return { ok:true, days:days };
+}
+/* 차량 이름 — 앞뒤·사이 빈칸은 같은 이름으로 본다(「1 호차」 = 「1호차」) */
+function xlCarFind(name){
+  var k=String(name||'').replace(/\s/g,'');
+  return (cars||[]).find(function(c){ return String(c.name||'').replace(/\s/g,'')===k; })||null;
+}
+/* PIN — 숫자 칸이 4자리보다 짧으면 앞에 0(엑셀이 0123 을 123 으로 바꾼다) · 4자리 숫자가 아니면 PIN 없이(bad) */
+function xlPin(v){
+  if(v==null || v==='') return { pin:'' };
+  if(typeof v==='number'){
+    if(Math.floor(v)===v && v>=0 && v<10000) return { pin:String(v).padStart(4,'0') };
+    return { pin:'', bad:true };
+  }
+  var s=xlStr(v);
+  if(!s) return { pin:'' };
+  if(/^\d{4}$/.test(s)) return { pin:s };
+  return { pin:'', bad:true };
+}
+/* 택배사 — 흔한 줄임말(택배사는 다섯 그대로 · 서버 표·승인 글과 이어져 늘리지 않는다) */
+var XL_COURIER={'cj대한통운':'04','cj':'04','씨제이':'04','씨제이대한통운':'04','대한통운':'04','한진':'05','롯데':'08','롯데글로벌로지스':'08','우체국':'01','로젠':'06'};
+function xlCourier(v){
+  var s=xlStr(v); if(!s) return { code:'' };
+  var k=s.replace(/\s/g,'').replace(/\(주\)|㈜/g,'').toLowerCase().replace(/택배$/,'');
+  var c=XL_COURIER[k];
+  return c ? { code:c } : { code:'', bad:true };
+}
+function xlYes(v){ return /^(예|네|o|y|yes|true|1|v|✓|✔|○)$/i.test(xlStr(v)); }
+/* 결과 글 줄 목록 — 앞 20줄 + 「외 ○」 */
+function xlListLines(list){
+  var out=list.slice(0,20).map(function(x){ return '   · '+x; });
+  if(list.length>20) out.push('   · 외 '+fmtNum(list.length-20)+'줄');
+  return out.join('\n');
+}
+function excelDoneOk(){
+  var el=document.getElementById('upload-result'); if(el){ el.innerHTML=''; el.style.display='none'; }
+  liveApply('excelDone', function(){ renderAdminTab('members'); });
 }
 
 function handleExcelFile(file){
@@ -14061,60 +14174,62 @@ function handleExcelFile(file){
       const wb=XLSX.read(e.target.result,{type:'binary'});
       const ws=wb.Sheets[wb.SheetNames[0]];
       const rows=XLSX.utils.sheet_to_json(ws,{header:1});
-      const dataRows=rows.slice(1).filter(r=>r[0]);
       let added=0,skipped=0;
       var biz=getBizType();
-      var courierMap={'CJ대한통운':'04','한진택배':'05','롯데택배':'08','우체국택배':'01','로젠택배':'06'};
+      var upRes=document.getElementById('upload-result');
+      /* ★★ 92-I: 칸은 머리글로 — 꼭 있어야 할 칸이 없으면 다른 양식이다 → 하나도 안 올린다 */
+      var _tbl = (biz==='logistics') ? XL_COLS.logistics : (biz==='delivery') ? XL_COLS.delivery : XL_COLS.member;
+      var _hd = xlFindHeader(rows, _tbl, ['name','location']);
+      if(!_hd){
+        if(upRes){ upRes.style.display='block'; upRes.style.whiteSpace='pre-line';
+          upRes.textContent='⛔ 이 업종 양식이 아니에요 — 「📥 샘플 양식」으로 받아 주세요.\n(「'+_tbl.name[0]+'」·「'+_tbl.location[0]+'」 칸을 찾지 못해 하나도 올리지 않았어요)'; }
+        return;
+      }
+      var _cm=_hd.map;
+      var xc=function(r,k){ return _cm[k]!=null ? r[_cm[k]] : undefined; };
+      var dataRows=[];
+      rows.forEach(function(r, i){ if(i<=_hd.at || xlRowEmpty(r)) return; r.__row=i+1; dataRows.push(r); });   /* ★ 빈 줄 = 모든 칸이 빌 때만 */
+      var _skip=[], _pinBad=[], _courierBad=[], 하차실패=[];
       var pending=[];          /* ★ v325(79-B): 좌표 못 찾은 줄을 걸러내므로 `let` 처럼 다시 담는다 */
       /* v255: 기사 PIN 은 앱 자료에 없다(서버 해시) → 들어온 PIN 종류를 한 번에 서버에 묻는다.
-         PIN 칸은 학원·공공 양식에만 있다(물류·택배 양식에는 없음 — 위 분기에서 pin='') */
-      /* v273: 학원·공공 양식에 **「하원 차량」 칸이 생겼다**(「차량」 바로 뒤).
-         옛 엑셀에는 없으므로 **머리글을 보고** 칸 위치를 정한다 — 없으면 옛 자리 그대로 읽고
-         하원은 빈 값(= 등원과 같음)이 된다. 그래서 옛 파일이 그대로 들어온다. */
-      var _hdr=(rows[0]||[]).map(function(h){ return String(h||'').replace(/\s/g,''); });
-      var _hasDropCar=(biz!=='logistics'&&biz!=='delivery') && _hdr.indexOf('하원차량')>=0;
-      var _sh=_hasDropCar?1:0;          /* 「하원 차량」 뒤쪽 칸들이 한 칸 밀린다 */
-      /* ★ v325(79-B): 「요일별설정」은 **머리글로 찾는다**(맨 끝이지만 자리를 세지 않는다) —
-         옛 엑셀에는 그 칸이 없으므로 `-1` 이 되어 **종전 그대로** 들어온다. */
-      var _bdCol=(biz==='academy'||biz==='public') ? _hdr.indexOf('요일별설정') : -1;
-      var _bdBad=[];                    /* 이름을 못 찾아 **안 올린** 줄(사람에게 알린다) */
-      var _pinCol=(biz==='logistics'||biz==='delivery')?-1:(9+_sh);
-      var _drvTaken=(_pinCol<0)?{}:await drvPinTakenSet(dataRows.map(function(r){ return r[_pinCol]; }));
+         PIN 칸은 학원·공공 양식에만 있다(물류·택배 양식에는 없음 — 아래 분기에서 pin='')
+         ★ 92-I: 칸 자리를 세지 않는다(v273 「하원 차량」 밀림 셈 · v325 「요일별설정」 찾기 모두 머리글 지도 `_cm` 하나로).
+           옛 양식(하원 차량·요일별설정·상세주소·혼자하차 칸 없음)은 그 칸이 없으므로 **종전 그대로** 들어온다. */
+      var _isMem=(biz!=='logistics'&&biz!=='delivery');
+      var _bdCol=(biz==='academy'||biz==='public') && _cm.byDay!=null;
+      var _drvTaken=(!_isMem || _cm.pin==null)?{}:await drvPinTakenSet(dataRows.map(function(r){ return xlPin(xc(r,'pin')).pin; }));
       dataRows.forEach(r=>{
-        var name,courseName,carName,location,phone,phone2,daysRaw,regfee,monthly,pin,note,dropCarName;
+        var rowNo=r.__row;
+        var name,courseName,carName,location,phone,phone2,daysRaw,regfee=0,monthly=0,pin='',note,dropCarName='';
         var dropLocation='';
         var courier='',invoice='',ordNo='',sender='',senderPhone='';
         var bizNo='',ceo='',bizCat='',bizItem='',bizEmail='';
+        name=xlStr(xc(r,'name')); location=xlStr(xc(r,'location'));
+        var skip=function(why){ _skip.push(rowNo+'줄 '+(name||'(이름 없음)')+' — '+why); skipped++; };
+        if(!name||!location){ skip(!name ? (biz==='logistics'?'거래처명':biz==='delivery'?'받는분':'이름')+' 칸이 비었어요' : '주소 칸이 비었어요'); return; }
+        carName=xlStr(xc(r,'car')); phone=fmtPhoneCell(xc(r,'phone')); daysRaw=xc(r,'days'); note=xlStr(xc(r,'note'));
+        courseName=''; phone2='';
         if(biz==='logistics'){
-          // 거래처명/배정차량/거래처주소/거래처전화/배송요일/사업자등록번호/대표자/업태/종목/계산서이메일/특이사항
-          name=String(r[0]||'').trim(); carName=String(r[1]||'1호차').trim();
-          location=String(r[2]||'').trim(); phone=fmtPhoneCell(r[3]);
-          daysRaw=String(r[4]||'월,화,수,목,금').trim();
-          bizNo=fmtBizNoView(String(r[5]||'').trim()); ceo=String(r[6]||'').trim();
-          bizCat=String(r[7]||'').trim(); bizItem=String(r[8]||'').trim(); bizEmail=String(r[9]||'').trim();
-          note=String(r[10]||'').trim();
-          courseName=''; phone2=''; regfee=0; monthly=0; pin='';
+          bizNo=fmtBizNoView(xlStr(xc(r,'bizNo'))); ceo=xlStr(xc(r,'ceo'));
+          bizCat=xlStr(xc(r,'bizCat')); bizItem=xlStr(xc(r,'bizItem')); bizEmail=xlStr(xc(r,'bizEmail'));
         } else if(biz==='delivery'){
-          // 배정차량/주문번호/받는분/받는분연락처/배송지주소/배송요일/택배사/송장번호/보내는사람/보내는전화/배송메세지
-          carName=String(r[0]||'1호차').trim(); ordNo=String(r[1]||'').trim();
-          name=String(r[2]||'').trim(); phone=fmtPhoneCell(r[3]);
-          location=String(r[4]||'').trim(); daysRaw=String(r[5]||'월,화,수,목,금').trim();
-          var courierName=String(r[6]||'').trim(); courier=courierMap[courierName]||'';
-          invoice=String(r[7]||'').trim(); sender=String(r[8]||'').trim();
-          senderPhone=fmtPhoneCell(r[9]); note=String(r[10]||'').trim();
-          courseName=''; phone2=''; regfee=0; monthly=0; pin='';
+          ordNo=xlStr(xc(r,'ordNo'));
+          var _cr=xlCourier(xc(r,'courier')); courier=_cr.code; if(_cr.bad) _courierBad.push(name+'(「'+xlStr(xc(r,'courier'))+'」)');
+          invoice=xlStr(xc(r,'invoice')); sender=xlStr(xc(r,'sender'));
+          senderPhone=fmtPhoneCell(xc(r,'senderPhone'));
         } else {
-          // 학원·공공: 이름/코스/차량/픽업장소/연락처1/연락처2/등원요일/등록비/월정액/PIN/특이사항
-          name=String(r[0]||'').trim(); courseName=String(r[1]||'').trim();
-          carName=String(r[2]||'1호차').trim();
-          dropCarName=_hasDropCar?String(r[3]||'').trim():'';          /* v273 */
-          location=String(r[3+_sh]||'').trim();
-          phone=fmtPhoneCell(r[4+_sh]); phone2=fmtPhoneCell(r[5+_sh]);
-          daysRaw=String(r[6+_sh]||'월,화,수,목,금').trim(); regfee=parseInt(r[7+_sh])||0;
-          monthly=parseInt(r[8+_sh])||0; pin=String(r[9+_sh]||'').trim(); note=String(r[10+_sh]||'').trim();
-          dropLocation=String(r[11+_sh]||'').trim();
+          courseName=xlStr(xc(r,'course'));
+          dropCarName=xlStr(xc(r,'dropCar'));                         /* v273 */
+          phone2=fmtPhoneCell(xc(r,'phone2'));
+          var _rf=xlMoney(xc(r,'regfee')), _mo=xlMoney(xc(r,'monthly'));
+          if(!_rf.ok){ skip('등록비 「'+xlStr(xc(r,'regfee'))+'」 을(를) 숫자로 읽지 못했어요'); return; }
+          if(!_mo.ok){ skip('월정액 「'+xlStr(xc(r,'monthly'))+'」 을(를) 숫자로 읽지 못했어요'); return; }
+          regfee=_rf.v; monthly=_mo.v;
+          var _pn=xlPin(xc(r,'pin')); pin=_pn.pin; if(_pn.bad) _pinBad.push(name);
+          dropLocation=xlStr(xc(r,'dropLoc'));
         }
-        if(!name||!location){skipped++;return;}
+        var _dy=xlDays(daysRaw);
+        if(!_dy.ok){ skip(_dy.why); return; }
         var course=courses.find(c=>c.name===courseName);
         // 학원·공공: 코스명이 있는데 없는 코스면 자동 생성
         if(!course && courseName && (biz==='academy'||biz==='public'||!biz)){
@@ -14122,25 +14237,42 @@ function handleExcelFile(file){
           courses.push(course);
         }
         if(!course) course=courses[0];
-        const car=cars.find(c=>c.name===carName)||cars[0];
+        /* ★★ 92-I: 빈 칸 = 종전(「1호차」 → 없으면 첫 차량) · 적힌 이름이 없으면 그 줄을 안 올린다(말없이 첫 차량으로 가지 않게) */
+        var car;
+        if(!carName) car=xlCarFind('1호차')||cars[0];
+        else { car=xlCarFind(carName); if(!car){ skip('「'+carName+'」 라는 차량이 없어요 — 차량관리에 있는 이름 그대로 적어 주세요'); return; } }
         /* v273: 하원 차량 — 이름으로 찾는다. 비었거나 「등원과 같음」이면 빈 값(= 등원과 같음). */
         var _dropCar=null;
-        if(dropCarName && dropCarName!=='등원과 같음'){ _dropCar=cars.find(function(c){return c.name===dropCarName;})||null; }
+        if(dropCarName && dropCarName.replace(/\s/g,'')!=='등원과같음'){
+          _dropCar=xlCarFind(dropCarName);
+          if(!_dropCar){ skip('하원 차량 「'+dropCarName+'」 라는 차량이 없어요'); return; }
+        }
         var _carIdDrop=(_dropCar && _dropCar.id!==(car&&car.id)) ? _dropCar.id : '';
-        const days=daysRaw.split(',').map(d=>d.trim()).filter(d=>DAYS.includes(d));
-        if(members.find(m=>m.name===name) || pending.find(m=>m.name===name)){skipped++;return;}
-        if(pin && (members.find(m=>m.pin===pin) || pending.find(m=>m.pin===pin) || _drvTaken[pin] || activeStaff().find(s=>s.pin===pin))){skipped++;return;}
-        var obj={id:nextId++,name,courseId:course?.id||'c1',carId:car?.id||'car1',location,lat:null,lon:null,dropLocation:(dropLocation||location),dropLat:null,dropLon:null,phone,phone2,days:days.length?days:DAYS,regfee:regfee,monthly:monthly,pin:pin,note,on:true};
+        const days=_dy.days;
+        /* ★★ 92-I: 겹침 — 택배는 주문번호(있으면) · 없으면 이름+주소+연락처가 모두 같을 때만 · 다른 업종은 이름(종전) */
+        var _same;
+        if(biz==='delivery'){
+          var _dg=function(x){ return String(x||'').replace(/[^0-9]/g,''); };
+          _same=function(m){
+            if(ordNo) return String(m.ordNo||'').trim()===ordNo;
+            return !String(m.ordNo||'').trim() && m.name===name && String(m.location||'').trim()===location && _dg(m.phone)===_dg(phone);
+          };
+        } else _same=function(m){ return m.name===name; };
+        if(members.find(_same) || pending.find(_same)){ skip('이미 있어 그대로 둠'); return; }
+        if(pin && (members.find(m=>m.pin===pin) || pending.find(m=>m.pin===pin) || _drvTaken[pin] || activeStaff().find(s=>s.pin===pin))){ skip('PIN '+pin+' 이(가) 이미 쓰이고 있어요'); return; }
+        var obj={id:nextId++,name,courseId:course?.id||'c1',carId:car?.id||'car1',location,lat:null,lon:null,dropLocation:(dropLocation||location),dropLat:null,dropLon:null,phone,phone2,days:days,regfee:regfee,monthly:monthly,pin:pin,note,on:true};
+        if(_cm.addrDetail!=null) obj.addrDetail=xlStr(xc(r,'addrDetail'));   /* ★ 92-I: 상세주소 칸 — 주소 찾기에는 안 쓴다(기본 주소만) */
         if(biz==='delivery'){ obj.courier=courier; obj.invoice=invoice; obj.ordNo=ordNo; obj.sender=sender; obj.senderPhone=senderPhone; }
         if(biz==='logistics'){ obj.bizNo=bizNo; obj.ceo=ceo; obj.bizCat=bizCat; obj.bizItem=bizItem; obj.bizEmail=bizEmail; }
-        if(biz==='academy'||biz==='public'){ obj.carIdDrop=_carIdDrop; }   /* v273 */
+        if(biz==='academy'||biz==='public'){ obj.carIdDrop=_carIdDrop; if(_cm.alone!=null) obj.aloneDrop=xlYes(xc(r,'alone')); }   /* v273 · ★ 92-I 혼자하차 */
         /* ★★ v325(79-B): 요일별 설정 — **이름으로** 읽는다. 모르는 이름이면 **그 줄을 안 올린다**
            (조용히 기본으로 넘기면 사장님이 잘못 들어간 것을 모른다 · v273 태도 · 보완 E 와 같은 뜻). */
-        if(_bdCol>=0){
-          var _bdRes=byDayParseText(r[_bdCol], cars, courses);
-          if(!_bdRes.ok){ _bdBad.push(name+' — '+_bdRes.why); skipped++; return; }
+        if(_bdCol){
+          var _bdRes=byDayParseText(xc(r,'byDay'), cars, courses);
+          if(!_bdRes.ok){ skip('요일별설정: '+_bdRes.why); return; }
           obj.byDay=_bdRes.byDay;
         }
+        Object.defineProperty(obj,'_row',{value:rowNo,enumerable:false,configurable:true});   /* 결과 글용 — 저장에는 안 실린다 */
         pending.push(obj);
       });
       /* ── 주소 → 좌표 변환 (2026-07-22 근본수정) ──
@@ -14217,13 +14349,14 @@ function handleExcelFile(file){
           if(m.dropLocation && m.dropLocation!==m.location){
             return geocodeOne(m.dropLocation).then(function(g2){
               if(g2){ m.dropLat=g2.lat; m.dropLon=g2.lon; }
-              else { m.dropLat=m.lat; m.dropLon=m.lon; }
+              /* ★★ 92-I: 하차장소를 못 찾으면 **픽업 좌표를 넣지 않는다** — 비워 두면 하원 카드에 「⚠ 위치 확인 필요」 · 결과 글에 이름 */
+              else { m.dropLat=null; m.dropLon=null; 하차실패.push(m.name); }
             });
           }
           m.dropLat=m.lat; m.dropLon=m.lon;
         }).then(function(){
           return geocodeByDay(m).then(function(why){
-            if(why){ _bdBad.push(why); m._drop79=true; }      /* 이 줄은 올리지 않는다 */
+            if(why){ _skip.push((m._row||'?')+'줄 '+why); m._drop79=true; }      /* 이 줄은 올리지 않는다 */
           });
         }).then(function(){ gi++; geocodeNext(); });
       }
@@ -14257,19 +14390,23 @@ function handleExcelFile(file){
               saveMembers();
             }).catch(function(){});
         }
-        var msg='✅ 업로드 완료! '+fmtNum(added)+'명 등록, '+fmtNum(skipped)+'명 건너뜀 (중복 또는 필수값 누락)';
+        var msg='✅ 업로드 완료! '+fmtNum(added)+'명 등록, '+fmtNum(skipped)+'명 건너뜀';
+        /* ★★ 92-I: 건너뛴 줄마다 **엑셀 줄 번호 · 이름 · 까닭**(앞 20줄 + 「외 ○」) — 「이미 있어 그대로 둠」도 적는다 */
+        if(_skip.length) msg+='\n⛔ 등록하지 않은 줄 '+fmtNum(_skip.length)+'건:\n'+xlListLines(_skip)+'\n   → 그 줄만 고쳐서 다시 올려 주세요 (차량·코스는 설정된 이름 그대로, 장소는 건물명·도로명까지)';
         if(좌표실패.length) msg+='\n⚠️ 주소 위치를 못 찾음: '+좌표실패.join(', ')+' — 수정에서 「📍 검색」으로 잡아 주세요.';   /* ★ 92-H: v329 부터 기관 좌표를 안 넣고 비워 둔다(옛 글 「기관 좌표로 임시 등록」은 틀린 글) */
+        if(하차실패.length) msg+='\n⚠️ 하차장소 위치를 못 찾음: '+하차실패.join(', ')+' — 수정에서 하차 장소 「📍 검색」으로 잡아 주세요.';   /* ★ 92-I: 픽업 좌표로 대신 넣지 않는다 */
         /* ★★ 92-H: 새로 등록된 줄 가운데 연락처(연락처·비상연락처 둘 다) 빈 이름 — 앞 5개 + 「외 ○」 · 저장은 그대로(막지 않음) */
         var _noCt = pending.filter(function(m){ return !memberHasContact(m); }).map(function(m){ return m.name; });
         if(_noCt.length) msg+='\n⚠️ 연락처 없음 '+fmtNum(_noCt.length)+'건: '+_noCt.slice(0,5).join(', ')+(_noCt.length>5?' 외 '+fmtNum(_noCt.length-5):'')+' — 알림이 안 가요 · 수정에서 넣어 주세요';
         if(지역단위.length) msg+='\n⚠️ 주소가 동/지역 단위라 위치가 부정확: '+지역단위.join(', ')+' — 건물 주소로 다시 등록을 권장해요.';
-        /* ★★ v325(79-B): 「요일별설정」 때문에 **안 올린** 줄 — 까닭을 그대로 보여 준다
-           (모르는 차량·코스 이름 / 요일별 장소 위치 못 찾음) */
-        if(_bdBad.length) msg+='\n⛔ 요일별설정 때문에 등록하지 않은 줄 '+fmtNum(_bdBad.length)+'건:\n   · '
-          + _bdBad.join('\n   · ') + '\n   → 그 줄만 고쳐서 다시 올려 주세요 (차량·코스는 설정된 이름 그대로, 장소는 건물명·도로명까지)';
-        upRes.style.whiteSpace='pre-line';
-        upRes.textContent=msg;
-        setTimeout(()=>liveApply('excelDone', function(){ renderAdminTab('members'); }), (좌표실패.length||지역단위.length||_bdBad.length||_noCt.length) ? 10000 : 1500);   /* ★ 80-C: 입력 중이면 미룬다 */
+        if(_pinBad.length) msg+='\n⚠️ PIN 이 4자리 숫자가 아니라 PIN 없이 올림: '+_pinBad.join(', ')+' — 수정에서 4자리로 넣어 주세요.';
+        if(_courierBad.length) msg+='\n⚠️ 모르는 택배사라 비워 둠: '+_courierBad.join(', ')+' — CJ대한통운·한진·롯데·우체국·로젠 중에서 수정에서 골라 주세요.';
+        /* ★★ 92-I: 안내가 있으면 저절로 넘어가지 않는다 — 「확인」을 눌러야 목록으로(전에는 10초 뒤 사라졌다) */
+        var _hasNote=(_skip.length||좌표실패.length||하차실패.length||지역단위.length||_noCt.length||_pinBad.length||_courierBad.length);
+        upRes.style.whiteSpace='';
+        upRes.innerHTML='<div style="white-space:pre-line;">'+escapeMasterHtml(msg)+'\n</div>'
+          + (_hasNote ? '<button type="button" onclick="excelDoneOk()" style="margin-top:8px;width:100%;padding:10px;border:none;border-radius:8px;background:var(--success);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">확인</button>' : '');
+        if(!_hasNote) setTimeout(()=>liveApply('excelDone', function(){ renderAdminTab('members'); }), 1500);   /* ★ 80-C: 입력 중이면 미룬다 */
       }
       if(pending.length===0){ finishUpload(); } else { geocodeNext(); }
     } catch(err){alert('파일을 읽는 중 오류가 발생했습니다.\n파일 형식을 확인해주세요.');}
@@ -19933,6 +20070,11 @@ function openProductManager(){
           +'<input id="ped-inprice-'+idx+'" type="text" inputmode="numeric" placeholder="입고가" value="'+(Number(p.inPrice)||0).toLocaleString()+'" oninput="fmtAmountInput(this)" style="flex:1;padding:8px;border:1px solid #EAECF0;border-radius:7px;font-size:13px;min-width:0;"/>'
           +'<input id="ped-price-'+idx+'" type="text" inputmode="numeric" placeholder="출고가" value="'+(Number(p.price)||0).toLocaleString()+'" oninput="fmtAmountInput(this)" style="flex:1;padding:8px;border:1px solid #EAECF0;border-radius:7px;font-size:13px;min-width:0;"/>'
           +'</div>'
+          /* ★ 92-I: 코드(바코드가 찾는 칸)·메모 — 엑셀로만 들어가고 화면에 안 보이던 칸 */
+          +'<div style="display:flex;gap:5px;margin-bottom:5px;">'
+          +'<input id="ped-code-'+idx+'" type="text" placeholder="코드(바코드)" value="'+escapeMasterHtml(vs(p.code))+'" style="flex:1;padding:8px;border:1px solid #EAECF0;border-radius:7px;font-size:13px;min-width:0;"/>'
+          +'<input id="ped-memo-'+idx+'" type="text" placeholder="메모" value="'+escapeMasterHtml(vs(p.memo))+'" style="flex:2;padding:8px;border:1px solid #EAECF0;border-radius:7px;font-size:13px;min-width:0;"/>'
+          +'</div>'
           +'<div style="display:flex;gap:5px;">'
           +'<button onclick="saveProductEdit('+idx+')" style="flex:1;padding:8px 14px;background:#7C3AED;color:white;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;">수정</button>'
           +'<button onclick="prodEditIdx=null;openProductManager();" style="flex:1;padding:8px 10px;background:#F2F4F7;color:#667085;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">취소</button>'
@@ -19941,7 +20083,7 @@ function openProductManager(){
         // 읽기 모드: 클릭하면 편집 펼침
         html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #EAECF0;border-radius:8px;margin-bottom:5px;">'
           +'<div onclick="prodEditIdx='+idx+';openProductManager();" title="수정하려면 클릭하세요" style="min-width:0;flex:1;cursor:pointer;"><div style="font-size:13px;font-weight:700;color:#1D2939;">'+escapeMasterHtml(p.name)+' <span style="font-size:11px;color:#B0B7C3;font-weight:500;white-space:nowrap;">✏️ 클릭해 수정</span></div>'
-          +'<div style="font-size:11px;color:#98A2B3;">'+(specUnit?escapeMasterHtml(specUnit)+' · ':'')+'출고 <b style="color:#1570EF;">'+(Number(p.price)||0).toLocaleString()+'</b> / 입고 <b style="color:#F04438;">'+(Number(p.inPrice)||0).toLocaleString()+'</b>원</div></div>'
+          +'<div style="font-size:11px;color:#98A2B3;">'+(vs(p.code)?escapeMasterHtml(p.code)+' · ':'')+(specUnit?escapeMasterHtml(specUnit)+' · ':'')+'출고 <b style="color:#1570EF;">'+(Number(p.price)||0).toLocaleString()+'</b> / 입고 <b style="color:#F04438;">'+(Number(p.inPrice)||0).toLocaleString()+'</b>원</div></div>'
           +'<button onclick="removeProduct('+idx+')" style="font-size:11px;color:#F04438;background:#FEF3F2;border:1px solid #FECDCA;border-radius:6px;padding:5px 9px;cursor:pointer;font-weight:700;flex-shrink:0;margin-left:6px;">삭제</button>'
           +'</div>';
       }
@@ -19982,6 +20124,9 @@ function saveProductEdit(idx){
   list[idx].unit = (document.getElementById('ped-unit-'+idx).value||'').trim();
   list[idx].price = Number((document.getElementById('ped-price-'+idx).value||'').replace(/[^0-9]/g,''))||0;
   list[idx].inPrice = Number((document.getElementById('ped-inprice-'+idx).value||'').replace(/[^0-9]/g,''))||0;
+  var _pc=document.getElementById('ped-code-'+idx), _pm=document.getElementById('ped-memo-'+idx);   /* ★ 92-I */
+  if(_pc) list[idx].code = _pc.value.trim();
+  if(_pm){ var _mv=_pm.value.trim(); if(_mv) list[idx].memo=_mv; else delete list[idx].memo; }
   saveProducts(list);
   prodEditIdx=null;
   openProductManager();
@@ -20036,16 +20181,32 @@ function uploadProductExcel(ev){
       var rows=XLSX.utils.sheet_to_json(ws, {header:1});
       var list=loadProducts();
       var added=0, skipped=0;
+      /* ★★ 92-I: 칸은 머리글로(「품명」이 없으면 품목 양식이 아니다 → 하나도 안 올린다) ·
+         머리글이 두 줄(단가 아래 입고가·출고가_A)이면 아래 줄이 그 칸을 정한다 */
+      var _hd=xlFindHeader(rows, XL_COLS.product, ['name']);
+      if(!_hd){ alert('⛔ 품목 양식이 아니에요 — 「📋 엑셀 양식」으로 받아 주세요.\n(「품명」 칸을 찾지 못해 하나도 올리지 않았어요)'); return; }
+      var _cm=_hd.map, _start=_hd.at+1;
+      var _sub=xlColMap(rows[_hd.at+1], { inPrice:XL_COLS.product.inPrice, price:XL_COLS.product.price.filter(function(x){ return x!=='단가'; }) });
+      if(_sub.inPrice!=null || _sub.price!=null){
+        if(_sub.inPrice!=null) _cm.inPrice=_sub.inPrice;
+        if(_sub.price!=null) _cm.price=_sub.price; else if(_cm.price===_cm.inPrice) delete _cm.price;
+        _start=_hd.at+2;
+      }
+      var xc=function(r,k){ return _cm[k]!=null ? r[_cm[k]] : undefined; };
+      var _skip=[], _dupNames=[];
       rows.forEach(function(r, i){
-        if(i<2) return;
-        var code=String(r[0]||'').trim();
-        var name=String(r[1]||'').trim();
-        if(!name) return;
-        var spec=String(r[2]||'').trim();
-        var unit=String(r[3]||'').trim();
-        var tax=String(r[4]||'').trim();
-        var inPrice=Number(r[6])||0;
-        var outPrice=Number(r[7])||0;
+        if(i<_start || xlRowEmpty(r)) return;
+        var code=xlStr(xc(r,'code'));
+        var name=xlStr(xc(r,'name'));
+        if(!name){ _skip.push((i+1)+'줄 — 품명 칸이 비었어요'); skipped++; return; }
+        var spec=xlStr(xc(r,'spec'));
+        var unit=xlStr(xc(r,'unit'));
+        var tax=xlStr(xc(r,'tax'));
+        var memo=xlStr(xc(r,'memo'));
+        var _ip=xlMoney(xc(r,'inPrice')), _op=xlMoney(xc(r,'price'));
+        if(!_ip.ok || !_op.ok){ _skip.push((i+1)+'줄 '+name+' — 단가 「'+xlStr(!_ip.ok?xc(r,'inPrice'):xc(r,'price'))+'」 을(를) 숫자로 읽지 못했어요'); skipped++; return; }
+        var inPrice=_ip.v;
+        var outPrice=_op.v;
         var price=outPrice||inPrice;
         /* ★★ v307(코스로드66): **겹치면 건너뛴다** — v306 까지는 겹침 검사가 없어
            같은 엑셀을 두 번 올리면 품목이 **그대로 두 벌**이 됐다(스텁 실측).
@@ -20054,13 +20215,17 @@ function uploadProductExcel(ev){
              코드가 없으면 **이름+규격**(코드 없는 품목은 명세서에서 그 둘로 고른다).
            ★ **기존 값은 덮지 않는다** — «회원» 엑셀(`handleExcelFile`)과 **같은 태도**로
              건너뛰고 끝에 수만 알린다(덮으면 손으로 고쳐 둔 단가가 사라진다). */
-        if(prodSameExists(list, code, name, spec)){ skipped++; return; }
-        list.push({code:code, name:name, spec:spec, unit:unit, tax:tax, inPrice:inPrice, price:price});
+        if(prodSameExists(list, code, name, spec)){ _dupNames.push(name+(spec?' ('+spec+')':'')); skipped++; return; }
+        var _np={code:code, name:name, spec:spec, unit:unit, tax:tax, inPrice:inPrice, price:price};
+        if(memo) _np.memo=memo;                    /* ★ 92-I: 메모도 저장(전에는 읽지 않고 버렸다) · 품목 수정에서 보이고 고친다 */
+        list.push(_np);
         added++;
       });
       saveProducts(list);
-      alert('✅ 품목 '+fmtNum(added)+'개를 추가했어요.'
-        + (skipped ? '\n('+fmtNum(skipped)+'건은 이미 있어 건너뛰었어요 — 기존 값은 그대로예요)' : ''));
+      var _lines=[];
+      if(_dupNames.length) _lines.push('이미 있어 건너뜀 '+fmtNum(_dupNames.length)+'건(기존 값은 그대로예요):\n'+xlListLines(_dupNames));
+      if(_skip.length) _lines.push('올리지 않은 줄 '+fmtNum(_skip.length)+'건:\n'+xlListLines(_skip));
+      alert('✅ 품목 '+fmtNum(added)+'개를 추가했어요.' + (_lines.length ? '\n'+_lines.join('\n') : ''));
       openProductManager();
     }catch(err){ alert('엑셀 읽기 실패: '+err.message); }
   };
@@ -25407,35 +25572,39 @@ function downloadMembersExcel(){
     if(d===String(m.carId||'')) return '등원과 같음';
     var c=cars.find(function(x){return x.id===d;}); return c?c.name:'';
   };
+  /* ★★ 92-I: 주소 칸에는 **기본 주소만**(전에는 fullLoc 로 상세주소를 합쳐 다시 올리면 상세 칸이 비고 합친 글로 주소를 찾았다) ·
+     상세주소는 맨 끝 새 칸 · 요일 0개는 「없음」(빈 칸은 올리면 월~금이 된다) · 글자 칸(주문·송장)은 글자로 */
+  var baseLoc=function(m){ return vs(m.location); };
+  var daysCell=function(m){ var d=m.days||[]; return d.length ? d.join(',') : '없음'; };
   if(biz==='logistics'){
-    rows=[['거래처명','배정차량','거래처주소','거래처전화','배송요일','사업자등록번호','대표자','업태','종목','계산서이메일','특이사항']];
+    rows=[['거래처명','배정차량','거래처주소','거래처전화','배송요일','사업자등록번호','대표자','업태','종목','계산서이메일','특이사항','상세주소']];
     members.forEach(function(m){
-      rows.push([m.name,carName(m),fullLoc(m),m.phone||'',(m.days||[]).join(','),fmtBizNoView(m.bizNo||''),m.ceo||'',m.bizCat||'',m.bizItem||'',m.bizEmail||'',vs(m.note)]);
+      rows.push([m.name,carName(m),baseLoc(m),m.phone||'',daysCell(m),fmtBizNoView(m.bizNo||''),m.ceo||'',m.bizCat||'',m.bizItem||'',m.bizEmail||'',vs(m.note),vs(m.addrDetail)]);
     });
-    cols=[{wch:16},{wch:8},{wch:24},{wch:14},{wch:12},{wch:16},{wch:10},{wch:10},{wch:10},{wch:20},{wch:20}];
-    sheetName='거래처명단'; fileWord='거래처명단';
+    cols=[{wch:16},{wch:8},{wch:24},{wch:14},{wch:12},{wch:16},{wch:10},{wch:10},{wch:10},{wch:20},{wch:20},{wch:14}];
+    sheetName=T('회원')+'명단'; fileWord=T('회원')+'명단';
   } else if(biz==='delivery'){
     /* 택배사는 코드로 저장돼 있어 이름으로 되돌려 내보냄 (buildAlimtalkMessage의 courierNames와 같은 표) */
     var courierNames={'04':'CJ대한통운','05':'한진택배','08':'롯데택배','01':'우체국택배','06':'로젠택배'};
-    rows=[['배정차량','주문번호','받는분','받는분연락처','배송지주소','배송요일','택배사','송장번호','보내는사람','보내는전화','배송메세지']];
+    rows=[['배정차량','주문번호','받는분','받는분연락처','배송지주소','배송요일','택배사','송장번호','보내는사람','보내는전화','배송메세지','상세주소']];
     members.forEach(function(m){
-      rows.push([carName(m),m.ordNo||'',m.name,m.phone||'',fullLoc(m),(m.days||[]).join(','),courierNames[m.courier]||'',m.invoice||'',m.sender||'',m.senderPhone||'',vs(m.note)]);
+      rows.push([carName(m),vs(m.ordNo),m.name,m.phone||'',baseLoc(m),daysCell(m),courierNames[m.courier]||'',vs(m.invoice),m.sender||'',m.senderPhone||'',vs(m.note),vs(m.addrDetail)]);
     });
-    cols=[{wch:8},{wch:12},{wch:12},{wch:16},{wch:24},{wch:12},{wch:12},{wch:14},{wch:12},{wch:14},{wch:20}];
-    sheetName='배송지명단'; fileWord='배송지명단';
+    cols=[{wch:8},{wch:12},{wch:12},{wch:16},{wch:24},{wch:12},{wch:12},{wch:14},{wch:12},{wch:14},{wch:20},{wch:14}];
+    sheetName=T('회원')+'명단'; fileWord=T('회원')+'명단';
   } else {
     /* ★★ v325(79-B): **양식과 같은 칸**으로 내려준다 — 「하차장소」(전에 빠져 있었다)와
        「요일별설정」을 더했다. 그래서 내려받아 고쳐 **그대로 다시 올릴 수 있다**(왕복).
        ★ 전에는 내보내기에 「하차장소」가 없어 내려받아 다시 올리면 **하차 장소가 사라졌다.** */
-    rows=[['이름','코스(수업반)','차량','하원 차량','픽업장소','보호자연락처1','보호자연락처2','등원요일','등록비','월정액','PIN','특이사항','하차장소','요일별설정']];
+    rows=[['이름','코스(수업반)','차량','하원 차량','픽업장소','보호자연락처1','보호자연락처2',(biz==='public'?'이용요일':'등원요일'),'등록비','월정액','PIN','특이사항','하차장소','요일별설정','상세주소','혼자하차']];
     members.forEach(function(m){
       var course=courses.find(function(c){return c.id===m.courseId;});
       /* 하차장소는 **기본과 다를 때만** 적는다(가져오기가 「비우면 픽업과 같음」으로 읽는다) */
       var _dl=String(m.dropLocation||'');
       if(_dl===String(m.location||'')) _dl='';
-      rows.push([m.name,course?course.name:'',carName(m),dropCarName(m),fullLoc(m),m.phone||'',m.phone2||'',(m.days||[]).join(','),m.regfee||0,m.monthly||0,m.pin||'',vs(m.note),_dl,byDayToText(m)]);   /* ★ 81-A: 옛 "undefined" 메모는 빈 칸 */
+      rows.push([m.name,course?course.name:'',carName(m),dropCarName(m),baseLoc(m),m.phone||'',m.phone2||'',daysCell(m),m.regfee||0,m.monthly||0,m.pin||'',vs(m.note),_dl,byDayToText(m),vs(m.addrDetail),(m.aloneDrop===true?'예':'')]);   /* ★ 81-A: 옛 "undefined" 메모는 빈 칸 */
     });
-    cols=[{wch:12},{wch:12},{wch:8},{wch:10},{wch:20},{wch:16},{wch:16},{wch:16},{wch:10},{wch:10},{wch:8},{wch:20},{wch:20},{wch:44}];
+    cols=[{wch:12},{wch:12},{wch:8},{wch:10},{wch:20},{wch:16},{wch:16},{wch:16},{wch:10},{wch:10},{wch:8},{wch:20},{wch:20},{wch:44},{wch:14},{wch:8}];
     sheetName=T('회원')+'명단'; fileWord=T('회원')+'명단';
   }
   var wb=XLSX.utils.book_new(); var ws=xlsxNumFmt(XLSX.utils.aoa_to_sheet(rows));
