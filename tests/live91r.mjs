@@ -44,8 +44,10 @@ console.log('\n════ ① 약관 날짜 — 공고 2026-12-22 · 시행 20
 
 console.log('\n════ ② ⓑ 회사 구간 경로 셈');
 {
-  const R = fnOf(APP, 'retLegAfterPlan');
-  ck('★ 부르는 곳 넷(최적화·정한 순서 셈·앞끝 고정·지금 기준 셈) · 1분 다시 셈·다시 그리기에는 0', (APP.match(/retLegAfterPlan\(\);   \/\* ★ 91-R ⓑ/g) || []).length + ' ' + /if\(!co && retOn\(\)\) await retLegAfterPlan\(\);/.test(fnOf(APP, 'etaCalcNow')) + ' ' + /retLegAfterPlan/.test(fnOf(APP, 'etaRecalc') + fnOf(APP, 'etaTick') + fnOf(APP, 'renderDrive')), '4 true false');
+  /* ★ 92-F: 등원도 회사(업체 주소) 구간을 셈하게 판단을 routeEnd 한 벌로 바꿨다 → 아래 두 줄(91-R 의 글 약속)은 이 회차 커밋 8eacbf3 글로 잰다 */
+  const APP412 = at('8eacbf3', 'index.html');
+  const R = fnOf(APP412, 'retLegAfterPlan');
+  ck('★ 부르는 곳 넷(최적화·정한 순서 셈·앞끝 고정·지금 기준 셈) · 1분 다시 셈·다시 그리기에는 0', (APP412.match(/retLegAfterPlan\(\);   \/\* ★ 91-R ⓑ/g) || []).length + ' ' + /if\(!co && retOn\(\)\) await retLegAfterPlan\(\);/.test(fnOf(APP412, 'etaCalcNow')) + ' ' + /retLegAfterPlan/.test(fnOf(APP, 'etaRecalc') + fnOf(APP, 'etaTick') + fnOf(APP, 'renderDrive')), '4 true false');
   ck('  회사로 끔·계획 없음·이미 끝점으로 셈 → 0', /if\(!retOn\(\) \|\| !P \|\| !P\.sec \|\| P\.sec\[ETA_DEST_ID\] != null\) return false;/.test(R), true);
   ck('  rc-quick route(경로 셈 · 최적화 아님) · 끝 = 회사 · 마지막 곳 = 계획 초 가장 큰 곳', /action:'route', sx: st\.lon, sy: st\.lat, ex: co\.lon, ey: co\.lat/.test(R) && /Number\(P\.sec\[b\]\) > Number\(P\.sec\[a\]\)/.test(R), true);
   ck('  회사 도착 = 마지막 곳 초 + 머묾 + 경로 초 · 옛 계획엔 안 얹음', /P\.sec\[ETA_DEST_ID\] = Number\(P\.sec\[lastId\]\) \+ ETA_STOP_SEC \+ Number\(d\.timeSec\);/.test(R) && /if\(_etaPlan !== P\) return false;/.test(R), true);

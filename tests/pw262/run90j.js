@@ -135,7 +135,9 @@ const fixRows = (p) => p.evaluate(() => Array.from(document.querySelectorAll('.r
       await p.evaluate(async () => { _departAt = Date.now(); await optimizeRoute(); });
       s = await state(p);
       const rq = p.__rq.map((r) => r.action + ' ' + (r.sname || '').replace('시험업체(출발)', '업체') + '→' + r.ename + ' [' + (r.vias || []).map((v) => v.name).join(',') + ']').join(' | ');
-      say(rq === 'optimize 곳3→곳1 [곳2,곳4] | sequential 업체→곳1 [곳3,곳4,곳2]', tag + ' ★ 🔀 최적화 — optimize 곳3→곳1 [가운데] + sequential 업체 출발(호출 2)', rq);
+      /* ★ 92-F: 학원·공공 등원은 끝(곳1) 뒤 「마지막 집 → 학원」 경로 셈 1번이 더 붙는다(사장님 12-24 13:15) */
+      const _rq92f = (biz === 'academy' || biz === 'public') ? ' | route →undefined []' : '';
+      say(rq === 'optimize 곳3→곳1 [곳2,곳4] | sequential 업체→곳1 [곳3,곳4,곳2]' + _rq92f, tag + ' ★ 🔀 최적화 — optimize 곳3→곳1 [가운데] + sequential 업체 출발(호출 2' + (_rq92f ? ' + 등원 학원 도착 route 1 · 92-F' : '') + ')', rq);
       say(ids(s) === '곳3,곳4,곳2,곳1' && s.cards.join() === '곳3,곳4,곳2,곳1' && Object.keys(JSON.parse(s.eta)).length === 4, tag + ' ★ 결과 — 곳3 · (T맵 가운데 곳4·곳2) · 곳1 · 도착 예정 넷', ids(s) + ' ' + s.eta);
       const tm = await p.evaluate(() => { window.__tn = []; window.tmapNavigate = function (h) { window.__tn.push(h); }; _tmapLastUrl = ''; openTmap(); const f = window.__tn.filter((x) => /^tmap:/.test(x)).pop() || '';   /* ★ 90-Y2: iframe 대신 주소 이동 한 자리 */ return decodeURIComponent(f); });
       say(/via1name=곳3/.test(tm) && /via2name=곳4/.test(tm) && /via3name=곳2/.test(tm) && /goalname=곳1/.test(tm), tag + ' ★ T맵 넘김 — 곳3→곳4→곳2→곳1', tm.slice(0, 80));
@@ -215,7 +217,7 @@ const fixRows = (p) => p.evaluate(() => Array.from(document.querySelectorAll('.r
     await p.evaluate(() => { const st = loadRideState(); st[2] = { on: false, offDay: todayStr() }; st[4] = { on: false, offDay: todayStr() }; st[3] = { on: true }; localStorage.setItem('tkd_ridestate', JSON.stringify(st)); members = applyRideState(members); optimizedOrder = null; renderDrive(); });
     p.__rq.length = 0; await p.evaluate(async () => { await optimizeRoute(); });
     s = await state(p);
-    say(p.__rq.map((r) => r.action).join(',') === 'sequential' && ids(s) === '곳3,곳1', '★ 남은 곳 = 고정 둘(곳3·곳1)뿐 → 최적화 없이 sequential 1번', p.__rq.map((r) => r.action).join(',') + ' ' + ids(s));
+    say(p.__rq.map((r) => r.action).join(',') === 'sequential,route' && ids(s) === '곳3,곳1', '★ 남은 곳 = 고정 둘(곳3·곳1)뿐 → 최적화 없이 sequential 1번 + 등원 학원 도착 route 1(92-F)', p.__rq.map((r) => r.action).join(',') + ' ' + ids(s));
     await p.__ctx.close();
   }
 

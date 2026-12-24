@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 422;
+const APP_VERSION = 423;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8349,7 +8349,7 @@ var HELP_QA=[
   {role:'all', keys:['최적화','코스','경로','순서','순서정하기','경유지','순서빼기','오늘빼기','다시넣기'], t:'코스 최적화',
    a:'1. 운행 화면 → 「🔀 최적화」\n2. T맵 실시간 교통을 반영해 최적 순서로 정렬돼요\n3. <b>위치(좌표)가 없는 지점</b>은 카드에 <b>「⚠ 위치 확인 필요」</b>로 보여요 (v326) — 그분은 최적화·T맵 안내에서 <b>빠지고</b> 「위치가 없는 N명은 빼고 계산해요」라고 알려 드려요\n4. 그 지점은 «회원» 수정 → 주소 「📍 검색」으로 위치를 잡아 주세요. <b>기관 좌표로 대신 넣지 않아요</b> — 엉뚱한 곳으로 안내되면 더 위험하니까요\n5. 요일별 장소를 쓰는 분은 <b>그 요일 장소의 위치</b>를 봐요 (고른 요일 기준)\n6. <b>순서를 직접 정할 수도 있어요</b> (90-I) — 순서 목록 머리의 「✏ 순서 정하기」 → 줄마다 ▲▼ 로 옮기고 「저장」 · 관리자·기사·동승 도우미 모두 같은 단추예요 · <b>오늘 안 갈 곳은 줄 끝 「⏸ 빼기」</b>, 아래 「⏸ 오늘 뺀 곳」에서 <b>「↩ 넣기」</b>(남은 곳 맨 끝으로 · ▲▼ 로 옮김) — 카드의 오늘 빼기·「↩ 다시 넣기」와 같은 값이고, 「저장」해야 반영 · 「취소」면 그대로 · 오늘만(내일 저절로 돌아옴) · 앞·끝 고정에서도 같아요 (91-K)\n7. 저장하면 「📌 직접 정한 순서」가 붙고 카드·T맵 길안내도 그 순서를 따라요 · 차량·코스·요일·픽업/하차마다 따로 저장되고 <b>지울 때까지 그대로</b>예요 (날이 바뀌어도)\n8. 정한 순서가 있으면 아래 단추가 「🔀 도착 예정 셈」으로 바뀌어요 — 순서는 그대로 두고 T맵으로 도착 예정만 셈해요\n9. 그날 빠진 곳은 건너뛰고, 새로 생긴 곳은 끝에 붙어요 · 다시 자동으로 하려면 「↺ 자동 순서로」\n10. <b>맨 앞·맨 끝만 고정할 수도 있어요</b> (90-J) — 「✏ 순서 정하기」 위 고르기에서 「앞·끝만 고정」 → 줄마다 [맨 앞] [맨 끝] 을 눌러 고르고 「저장」 · 「🔀 최적화」가 맨 앞 → (나머지 자동) → 맨 끝 순서로 정해요\n11. 고정과 직접 순서는 함께 쓰지 않아요 — 하나를 저장하면 다른 하나는 지워져요 · 그날 고정한 곳이 빠졌거나 끝났으면 그 고정만 건너뛰어요\n12. 정한 순서·고정이 있으면 «학부모» 위치 화면의 번호도 그 차례를 따라요'},
   {role:'all', keys:['최종도착','최종 도착','회사로','차고','회사 도착'], t:'운행 끝에 회사(최종 도착지)로',
-   a:'1. <b>하원(학원·공공)·물류·택배</b> 운행은 순서 목록·카드 맨 끝에 <b>「🏢 ○○ (최종 도착)」</b> 줄이 붙어요 — 남은·완료 수에는 안 세고 완료 단추도 없어요\n2. 「🔀 최적화」·「도착 예정 셈」·위치 공유 길 다시 받기의 <b>끝점이 회사</b>라 남은 곳을 모두 들른 뒤 회사로 가는 차례·「회사 도착 예정 HH:MM」이 나와요(위 「도착」 칸도 회사 도착 · 회사가 업체 주소와 같아도 처음 최적화부터 나와요 — 티맵은 출발지와 도착지가 같은 길을 받지 않아서, 그때는 최적화 뒤 「마지막 곳 → 회사」 길을 한 번 더 셈해요 · 셈하지 못하면 회사 줄에 「예정 못 셈」 · 91-R)\n3. 마지막 곳을 완료하면 T맵이 <b>회사로</b> 열려요\n4. 오늘 회사로 안 돌아가면 그 줄의 <b>「끄기」</b> — 마지막 곳에서 끝나요(같은 자리 「켜기」로 되돌림 · 그날만)\n5. 회사 주소는 설정 → 사용자 정보 <b>「🏢 최종 도착지」</b>(비우면 도착지 주소) · 등원(학원·공공)은 종전대로 학원·기관 도착이에요 (91-Q)'},
+   a:'1. <b>하원(학원·공공)·물류·택배</b> 운행은 순서 목록·카드 맨 끝에 <b>「🏢 ○○ (최종 도착)」</b> 줄이 붙어요 — 남은·완료 수에는 안 세고 완료 단추도 없어요\n2. 「🔀 최적화」·「도착 예정 셈」·위치 공유 길 다시 받기의 <b>끝점이 회사</b>라 남은 곳을 모두 들른 뒤 회사로 가는 차례·「회사 도착 예정 HH:MM」이 나와요(위 「도착」 칸도 회사 도착 · 회사가 업체 주소와 같아도 처음 최적화부터 나와요 — 티맵은 출발지와 도착지가 같은 길을 받지 않아서, 그때는 최적화 뒤 「마지막 곳 → 회사」 길을 한 번 더 셈해요 · 셈하지 못하면 회사 줄에 「예정 못 셈」 · 91-R)\n3. 마지막 곳을 완료하면 T맵이 <b>회사로</b> 열려요\n4. 오늘 회사로 안 돌아가면 그 줄의 <b>「끄기」</b> — 마지막 곳에서 끝나요(같은 자리 「켜기」로 되돌림 · 그날만)\n5. 회사 주소는 설정 → 사용자 정보 <b>「🏢 최종 도착지」</b>(비우면 도착지 주소) · 등원(학원·공공)은 <b>학원·기관(도착지 주소) 도착</b>이에요(최종 도착지는 안 써요) — 학원 앞에서 셈해도 「마지막 집 → 학원」 길을 한 번 더 셈해 위 「도착」 칸에 나오고, 셈하지 못하면 「–」·「예정 못 셈」 (91-Q · 92-F)'},
   {role:'all', keys:['티맵','tmap','5곳','출발','내비'], t:'T맵 5곳씩 이어가기',
    a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n3-3. 운행 카드는 <b>셋으로</b> 나뉘어요 — 남은 곳(번호 1부터 · 위 순서 목록과 같은 차례) · <b>✅ 완료 n곳</b>(접힘 · 누르면 펼침 · 완료 시각) · <b>⏸ 오늘 뺀 곳 n곳</b>(토글 끔·결석 · 접힘 · 완료 단추 없이 「↩ 다시 넣기」만 · 91-B) — 차량 칸 머리에 「남은 · 완료 · 뺀」 수가 보여요 (91-A)\n3-4. 크롬·카톡 등 <b>브라우저로 쓰는 기사님</b>께는 운행 화면 위에 「📲 코스로드 앱을 쓰면 T맵을 열어도 위치 공유가 계속돼요」 띠가 하루 한 번 떠요(✕ 로 닫으면 그날은 안 떠요 · 앱 설치는 관리자에게 문의 · 91-B) · 도착 예정은 <b>위치 공유 중이면 T맵 길 위 지금 위치에서 「지금 + 남은 시간」</b>으로 15초마다 바뀌고(받는 분 화면·관리자 화면과 같은 값 · 막히면 그만큼 늦어져요), 운행 중 「🔀 도착 예정 셈」은 지금 위치에서 길을 다시 받아요 (91-L) · 「🔀 최적화」·「🔀 도착 예정 셈」(직접 정한 순서 · 앞·끝 고정 포함)은 <b>언제나 그 차의 지금 위치에서</b> 셈해요 — 출발 전이든 운행 중이든 기사님 폰 위치를 한 번 받아 「지금 + 남은 시간」(직접 정한 순서면 그 차례 그대로 · 아니면 남은 곳을 그 자리에서 다시 최적화) · 셈한 시각은 따로 적지 않고 도착 예정만 보여요 · 가장 나중에 셈한 값이 <b>관리자 화면에도 같은 값</b>으로 보여요(91-V) · 위치를 못 받으면 마지막으로 끝낸 곳 → 그것도 없으면 업체 주소 기준이고 순서 목록 위에 그 까닭이 작게 보여요 · <b>「(계획)」은 업체 주소로 셈했을 때만</b> 붙어요 · <b>관리자 화면</b>에서 누르면 관리자 기기 위치가 아니라 <b>그 차의 위치</b>로 셈해요 — 그 차가 위치 공유 중이면 차 위치 기준 도착 예정을 그대로 보여 주고, 아니면 「차 위치가 없어 업체 주소 기준」이에요 (운행 중 하루 10번 · 91-Y) · 학원·공공 <b>등원</b>은 위 「도착」(학원·기관 도착)도 T맵 길로 「지금 + 남은 시간」이에요 (91-N)\n3-5. <b>완료를 잘못 눌렀으면 5분 안에 되돌릴 수 있어요</b> — 완료 직후 「✅ 완료 n곳」 위에 「✅ ○○ 하차 완료 HH:MM [↩ 완료 취소(5분)]」 줄이 보여요 · 누르면 「완료 알림·다음 곳 출발 알림은 이미 나갔어요. 완료만 되돌립니다.」 확인 뒤 그곳이 다시 남은 곳으로 와요(순서 그대로 · «학부모» 위치 화면도 다시 보여요) · <b>이미 나간 알림은 되돌리지 않고</b>, 다시 완료해도 알림을 또 보내지 않아요 · 완료 시각에서 5분이 지나면 단추가 사라져요 (픽업완료·하차완료·납품완료·배송완료 · 91-N)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
   {role:'all', keys:['공유','위치공유','카톡공유','출발알림','픽업출발','귀가출발','납품출발','배송출발'], t:'출발 알림 보내기 (옛 「📍 공유」)',
@@ -10964,7 +10964,7 @@ function renderDrive(){
     if(!_logiDrive && !(_drop && retDest())){   /* ★ 91-Q ①: 하원은 아래 회사 줄(끄기·켜기)이 대신한다 */
       html+=`<div class="route-stop"><div class="stop-dot dest"></div>
         <div class="stop-name" style="color:var(--danger);font-weight:700;">${getBizType()==='public'?'🏢':'🏫'} ${orgSettings.destName} ${_drop?'복귀':'도착'}</div>
-        <div style="font-size:11px;color:var(--gray-400);">${_drop?'하차 완료 후 복귀':etaSummaryArr(course)}</div></div>`;
+        <div style="font-size:11px;color:var(--gray-400);">${_drop?'하차 완료 후 복귀':(etaArrFailPick()?'<span class="ret-fail" style="font-size:11px;color:#98A2B3;font-weight:700;">예정 못 셈</span>':etaSummaryArr(course))}</div></div>`;
     }
     if(!_roEdit) html+=retRowHtml(false);   /* ★ 91-Q ①: 🏢 회사(최종 도착) — 하원·물류·택배 · 남은/완료 수 0 */
     if(_rgDone.length) html+=`<div class="route-stop route-grp" data-grp="done"><div class="stop-dot" style="background:#D0D5DD;"></div><div class="stop-name" style="color:#98A2B3;">✅ 완료 ${fmtNum(_rgDone.length)}곳 <span style="font-size:11px;">— ${_rgDone.map(s=>escapeMasterHtml(s.name)+(cardDoneHm(s.id)?' '+cardDoneHm(s.id):'')).join(' · ')}</span></div></div>`;
@@ -11805,8 +11805,10 @@ function etaArrCo(){
 async function retLegAfterPlan(){
   var P = _etaPlan;
   try{
-    if(!retOn() || !P || !P.sec || P.sec[ETA_DEST_ID] != null) return false;
-    var co = retDest(); if(!co) return false;
+    /* ★★ 92-F(사장님 12-24 13:15 「네」): 켜짐·끝점은 `routeEnd()` 한 벌 — 등원(학원·공공) = **업체 주소**(최종 도착지 아님) · 하원·물류·택배 = 종전(회사 · 끔이면 0) ·
+       전에는 `retOn()`(물류·택배·하원만)이라 등원은 학원 앞(100m 안)에서 셈하면 「마지막 집 → 학원」을 안 셈해 「도착」이 코스에 적어 둔 시각으로 떨어졌다 */
+    if(!P || !P.sec || P.sec[ETA_DEST_ID] != null) return false;
+    var co = routeEnd(); if(!co || !(Number(co.lat) && Number(co.lon))) return false;
     var ids = Object.keys(P.sec).filter(function(id){ return id !== ETA_DEST_ID && isFinite(Number(P.sec[id])); }); if(!ids.length) return false;
     var lastId = ids.reduce(function(a, b){ return Number(P.sec[b]) > Number(P.sec[a]) ? b : a; });
     var m = (members||[]).find(function(x){ return String(x.id) === String(lastId); }), st = m ? legView(m) : null;
@@ -11991,9 +11993,11 @@ try{ _etaTimer = setInterval(etaTick, ETA_TICK_MS); }catch(e){}
 function etaSummaryDep(course){ if(viewingToday() && _departAt && localDateStr(new Date(_departAt)) === todayStr()) return etaHM(_departAt); return (course && course.depart) || ''; }
 /* ★ 91-L: 밀린 만큼 더하던 셈(90-V3) 없앰 · ★★ 91-N: 학원·공공 **등원** 운행 중이면 서버가 T맵으로 셈한 「업체 주소 도착」(reta[ETA_DEST_ID] = 지금 + 남은 시간) ·
    그 밖(하원·운행 전·공유 끔·업체 좌표 없음)은 코스 도착(계획) 그대로 */
+/* ★★ 92-F: 등원(학원·공공 · 업체 주소 도착) 셈을 눌렀는데 「마지막 집 → 학원」 구간을 못 셈(coFail) — 셈 전에는 거짓 */
+function etaArrFailPick(){ try{ return !isLogiBiz() && driveLeg === 'pickup' && !!(_etaPlan && _etaPlan.coFail && etaPlanOk()) && !(etaMap && etaMap[ETA_DEST_ID]); }catch(e){ return false; } }
 function etaSummaryArr(course){
   try{ if(driveLeg === 'pickup' && !isLogiBiz() && etaSrvOk()){ var t = Number(_srvEta.reta[ETA_DEST_ID]); if(t > 0) return etaHM(Math.max(t, Date.now())); } }catch(e){}
-  try{ if(routeEnd()){ var c = etaArrCo(); if(c) return c; if(retOn()) return ''; } }catch(e){}   /* ★ 91-R: 회사로 켬인데 회사 예정이 없으면 「–」(코스 도착 시각으로 바꾸지 않음) */   /* ★ 91-Q ①: 끝점(학원 도착·회사) 도착 예정 — 계획에도 */
+  try{ if(routeEnd()){ var c = etaArrCo(); if(c) return c; if(retOn()) return ''; if(etaArrFailPick()) return ''; } }catch(e){}   /* ★ 92-F: 등원 셈 실패 = 「–」(코스 시각을 셈한 값처럼 안 보임) · 셈 전이면 종전 코스 도착 */   /* ★ 91-R: 회사로 켬인데 회사 예정이 없으면 「–」(코스 도착 시각으로 바꾸지 않음) */   /* ★ 91-Q ①: 끝점(학원 도착·회사) 도착 예정 — 계획에도 */
   return String((course && course.arrive) || '');
 }
 
@@ -12194,7 +12198,7 @@ async function etaCalcNow(all, active, given){
     else { var od = data.order || []; optimizedOrder = (od.length ? od.map(function(i){ return mids[i]; }) : mids).concat(co ? [] : [far]); }   /* 셈 칸 i 는 보낸 mids 차례 그대로 */
     etaPlanFromOptimize(data, mids, far); vehFbMark(data);   /* ★ 91-U */
     if(_etaPlan){ _etaPlan.base = base; _etaPlan.calcAt = base; etaPlanStore(); }   /* ★ 91-V: 지금 기준 셈의 셈 시각 = 위치를 받은 때(base) */
-    if(!co && retOn()) await retLegAfterPlan();   /* ★ 91-R ⓑ: 지금 자리가 회사(100m 안)라 끝점이 빠졌으면 회사 구간 1번 — 차량 기록에 넣기 전에 */
+    if(!co && routeEnd()) await retLegAfterPlan();   /* ★ 92-F: 등원도(업체 주소) · 판단은 routeEnd 한 벌 */   /* ★ 91-R ⓑ: 지금 자리가 회사(100m 안)라 끝점이 빠졌으면 회사 구간 1번 — 차량 기록에 넣기 전에 */
     etaRecalc(); etaCalcPut(base); renderDrive();   /* ★ 91-P: 셈 결과를 차량 기록에도 — 관리자·다른 기기 같은 값 */
     showStatus('✅ '+(from.src==='gps' ? '지금 위치' : '마지막으로 끝낸 곳('+escapeMasterHtml(from.name||'')+')')+'에서 '+etaHM(base)+' 기준으로 도착 예정을 셈했어요','success');
   }catch(e){

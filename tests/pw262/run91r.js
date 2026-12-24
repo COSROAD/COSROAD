@@ -82,7 +82,8 @@ const hm = (s) => (String(s).match(/(\d\d:\d\d)/) || [])[1] || '';
       if (biz === 'public') {
         await p.evaluate(() => optimizeRoute()); await wait(200);
         const L = await p.evaluate(() => window.__look());
-        say(L.row === '' && L.routeN === 0, tag + '등원 — 회사 줄 0 · 경로 셈 0(91-N 종전)', JSON.stringify(L));
+        /* ★ 92-F(사장님 12-24 13:15): 등원도 「마지막 집 → 학원(업체 주소)」 경로 셈 1번 → 위 「도착」 = 그 값 · 회사 줄은 그대로 0(91-N 종전은 셈 0) */
+        say(L.row === '' && L.routeN === 1 && /^\d\d:\d\d$/.test(L.top), tag + '등원 — 회사 줄 0 · 학원 도착 경로 셈 1번 · 「도착」 셈 값(92-F)', JSON.stringify(L));
         say(!p.__errs.length, tag + '오류 0', p.__errs.join(' | ')); await ctx.close(); continue;
       }
       /* ① 회사 = 업체 주소 · 처음 최적화 */
