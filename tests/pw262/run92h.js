@@ -124,7 +124,7 @@ const cardTags = (p) => p.evaluate(() => { switchTab('drive'); return document.q
         const Orig = window.FileReader; window.FileReader = function () { const fr = this; fr.readAsBinaryString = function () { setTimeout(() => fr.onload({ target: { result: '' } }), 0); }; };
         if (!document.getElementById('upload-result')) { const d = document.createElement('div'); d.id = 'upload-result'; document.body.appendChild(d); }
         handleExcelFile({ name: 'm.xlsx' });
-        for (let t = 0; t < 60; t++) { await new Promise((r) => setTimeout(r, 100)); const el = document.getElementById('upload-result'); if (el && /업로드 완료/.test(el.textContent)) break; }
+        for (let t = 0; t < 60; t++) { await new Promise((r) => setTimeout(r, 100)); const sv = document.getElementById('xp-save'); if (sv) sv.click(); /* ★ 92-J: 미리보기 → 「이대로 저장」 */ const el = document.getElementById('upload-result'); if (el && /업로드 완료/.test(el.textContent)) break; }
         window.FileReader = Orig;
         return (document.getElementById('upload-result') || {}).textContent || '';
       }, k);

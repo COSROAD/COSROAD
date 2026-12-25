@@ -247,6 +247,8 @@ const restore = async (p, dumpObj) => {
     };
     p.R.ev('window.XLSX=XLSX; handleExcelFile({name:"x.xlsx"});');
     await wait(120);
+    p.R.ev('if(typeof xlPreviewSave==="function" && window._xlPend) xlPreviewSave();');   /* ★ 92-J: 미리보기 → 「이대로 저장」 (있는 사람은 체크가 없어 안 고침) */
+    await wait(120);
     const n1 = p.R.ev('members.length');
     ck('★ 돌려 보니 명단이 **늘어났다**(지워진 사람 0)', n0 + '→' + n1, '3→4');
     ck('  겹친 이름은 안 들어갔다',

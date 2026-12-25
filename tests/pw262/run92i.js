@@ -62,7 +62,7 @@ async function openPage(b, file, biz, opt) {
       const el = document.getElementById('upload-result'); el.textContent = '';
       const Orig = window.FileReader; window.FileReader = function () { const fr = this; fr.readAsBinaryString = function () { setTimeout(() => fr.onload({ target: { result: bin } }), 0); }; };
       handleExcelFile({ name: 'm.xlsx' });
-      for (let t = 0; t < 600; t++) { await new Promise((r) => setTimeout(r, 50)); if (/업로드 완료|⛔ 이 업종/.test(el.textContent)) break; }
+      for (let t = 0; t < 600; t++) { await new Promise((r) => setTimeout(r, 50)); const sv = document.getElementById('xp-save'); if (sv) sv.click(); /* ★ 92-J: 미리보기 → 「이대로 저장」 */ if (/업로드 완료|⛔ 이 업종/.test(el.textContent)) break; }
       window.FileReader = Orig;
       await new Promise((r) => setTimeout(r, 30));
       return el.textContent;
@@ -286,7 +286,7 @@ const up = (X, aoa, bt) => X.p.evaluate(async ({ aoa, bt }) => { const t = await
       ck('  안내 없음 — 저절로 넘어감 · 단추 0', s3.auto + ' ' + s3.btn, '1 false');
       await X.p.evaluate(() => { members = [{ id: 1, name: '있음', days: ['월'], location: 'x' }]; });
       r = await up(X, [MH, mrow({ name: '있음' }), mrow({ name: '겹핀', pin: '7777' }), mrow({ name: '돈', reg: '오만원' }), mrow({ name: '요일', days: '월,화요,x' })]);
-      ck('  까닭 — 이미 있음 · PIN 겹침 · 금액 · 요일', [/2줄 있음 — 이미 있어 그대로 둠/, /3줄 겹핀 — PIN 7777 이\(가\) 이미 쓰이고 있어요/, /4줄 돈 — 등록비 「오만원」/, /5줄 요일 — 요일 「월,화요,x」/].map((re) => re.test(r.t)).join(' '), 'true true true true');
+      ck('  까닭 — (92-J: 있는 사람은 고침) · PIN 겹침 · 금액 · 요일', [/✅ 업로드 완료! 0명 등록, 1명 고침/, /3줄 겹핀 — PIN 7777 이\(가\) 이미 쓰이고 있어요/, /4줄 돈 — 등록비 「오만원」/, /5줄 요일 — 요일 「월,화요,x」/].map((re) => re.test(r.t)).join(' '), 'true true true true');
       ck('  페이지 오류 0', X.st.errs.join(' | '), '');
       await X.ctx.close();
     }
