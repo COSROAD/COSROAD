@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 428;
+const APP_VERSION = 429;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -17956,6 +17956,48 @@ function renderPayment(){
   cont.innerHTML = h;
 }
 
+/* ══ ★★ 92-L A: 수납 한 벌 ═══════════════════════════════════════════════════════════════
+   ① 납부액 `payPaidAmt` — 물류는 종전(collected 가 있으면 그 값 · 부분수금) · **물류가 아니면 paid 면 청구액**
+      (전에는 「납부처리」 단추가 물류 전용 금액 칸을 읽어 학원·공공·택배에도 collected:0 을 적었고, 정산·증명서가 그 0 을 납부액으로 읽어 「미납」이 됐다.
+       이미 저장된 collected:0 도 이 셈으로 바로 바르게 보인다 — 저장된 자료는 고치지 않는다)
+   ② 세무 수입 줄 고르기 `payTaxRowIsMember` — link(linkMemberId·linkYear·linkMonth)가 있으면 그것으로만 ·
+      없는 옛 줄은 이름이 **맨 앞부터** 「이름 수강료」로 맞고 그 이름의 «회원» 이 **한 명**일 때만 · 못 가리면 지우지 않는다
+      (전에는 `indexOf(이름+' 수강료')<0` 이라 「가나」를 내면 같은 달 「김가나 수강료」 줄이 지워졌다) · 물류 「결제 대금」 줄은 대상 아님(종전)
+   ③ 납부 `payMarkPaid` — 「납부처리」(confirmPayment · 물류 아님)와 「방법 고르기」(selectPayMethod)가 같은 한 벌 · 그 사람 그 달 줄을 지우고 하나만 적는다(두 번 눌러도 하나) */
+function payPaidAmt(pd, charge, logi){
+  pd = pd || {};
+  if(logi) return pd.collected!=null ? (Number(pd.collected)||0) : (pd.paid ? (Number(charge)||0) : 0);
+  return pd.paid ? (Number(charge)||0) : 0;
+}
+function payTaxRowIsMember(r, m, y, mo){
+  if(!r || !m || r.category==='결제 대금') return false;
+  if(r.linkMemberId!=null && r.linkMemberId!==''){
+    return String(r.linkMemberId)===String(m.id) && Number(r.linkYear)===Number(y) && Number(r.linkMonth)===Number(mo);
+  }
+  var nm=String(r.name||''), fee=T('수강료');
+  if(!(nm.indexOf(m.name+' '+fee)===0 || nm.indexOf(m.name+' 수강료')===0)) return false;
+  return (members||[]).filter(function(x){ return x.name===m.name; }).length===1;
+}
+function payMarkPaid(memberId, method, payDate){
+  var data = loadPayments();
+  var key = getPaymentKey(memberId, payViewYear, payViewMonth);
+  data[key] = {paid:true, method:method, date:payDate, memo:''};   /* ★ 물류가 아니면 collected·amount 를 적지 않는다 */
+  var m = members.find(function(x){ return String(x.id)===String(memberId); });
+  if(m){
+    var feeWord = T('수강료');
+    var taxData = loadTaxData();
+    var taxKey = payViewYear+'_'+String(payViewMonth).padStart(2,'0');
+    if(taxData[taxKey] && taxData[taxKey].income){
+      taxData[taxKey].income = taxData[taxKey].income.filter(function(r){ return !payTaxRowIsMember(r, m, payViewYear, payViewMonth); });
+    }
+    if(Number(m.monthly)>0){
+      taxMonth(taxData, taxKey).income.push({name:m.name+' '+feeWord+'('+method+')', amount:Number(m.monthly), category:feeWord, date:payDate, taxType:'과세',
+        source:'payment', linkMemberId:m.id, linkYear:payViewYear, linkMonth:payViewMonth});
+    }
+    saveTaxData(taxData);
+  }
+  savePayments(data);   /* 90-A: 세무 먼저 → 납부 */
+}
 function togglePayment(memberId){
   var data = loadPayments();
   var key = getPaymentKey(memberId, payViewYear, payViewMonth);
@@ -17971,9 +18013,9 @@ function togglePayment(memberId){
           var taxData2 = loadTaxData();
           var taxKey2 = parts[1]+'_'+parts[2];
           if(taxData2[taxKey2] && taxData2[taxKey2].income){
+            /* ★ 92-L: 그 사람 그 달 줄만(link → 없으면 맨 앞 이름 + 그 이름 한 명) — 「김가나」 줄은 남는다 */
             taxData2[taxKey2].income = taxData2[taxKey2].income.filter(function(r){
-              // 업종 용어 표기 + 예전 '수강료' 표기 둘 다 지움 (selectPayMethod의 이중 처리와 짝)
-              return r.name.indexOf(m2.name+' '+T('수강료')) < 0 && r.name.indexOf(m2.name+' 수강료') < 0;
+              return !payTaxRowIsMember(r, m2, parts[1], parts[2]);
             });
             saveTaxData(taxData2);
           }
@@ -18003,7 +18045,7 @@ function buildPayReportData(ym){
     var charge=Number(m.monthly)||0;
     var key=getPaymentKey(m.id, y, mo);
     var pd=data[key]||{};
-    var paidAmt = pd.collected!=null ? (Number(pd.collected)||0) : (pd.paid ? charge : 0);
+    var paidAmt = payPaidAmt(pd, charge, getBizType()==='logistics');   /* ★ 92-L: 물류 아니면 paid = 청구액(옛 collected:0 도) */
     if(!charge && !paidAmt) return;   /* 월정액도 납부도 없는 회원 제외 */
     var unpaid=Math.max(0, charge-paidAmt);
     var course=courses.find(function(c){ return c.id===m.courseId; });
@@ -18114,6 +18156,12 @@ function confirmPayment(memberId){
   var payDate = (date && date.value) ? date.value : todayStr();
   if(payDate > todayStr()){
     if(!confirm('납부일이 미래예요. 그대로 기록할까요?')) return;
+  }
+  /* ★ 92-L: 물류가 아니면 「방법 고르기」와 같은 한 벌(collected·amount 0 을 적지 않음 · 세무 줄 하나) · 물류는 아래 종전 그대로 */
+  if(getBizType()!=='logistics'){
+    try{ payMarkPaid(memberId, method?method.value:'현금', payDate); }
+    catch(e){ alert('저장하지 못했어요 — 새로고침 후 다시 해 주세요.\n(오류: '+((e&&e.message)||e)+')'); return; }
+    renderPayment(); return;
   }
   data[key] = {
     paid: true,
@@ -18279,7 +18327,7 @@ function taxGapCheck(){
     checked++;
     var mv = tax[y+'_'+String(mo).padStart(2,'0')], inc = (mv && Array.isArray(mv.income)) ? mv.income : [];
     var hit = inc.some(function(r){ return (String(r.linkMemberId) === String(m.id) && Number(r.linkYear) === y && Number(r.linkMonth) === mo)
-      || String(r.name||'').indexOf(m.name+' '+fee) === 0 || String(r.name||'').indexOf(m.name+' 수강료') === 0 || (logi && String(r.name||'').indexOf(m.name+' ') === 0 && r.category === '결제 대금'); });
+      || payTaxRowIsMember(r, m, y, mo) || (logi && String(r.name||'').indexOf(m.name+' ') === 0 && r.category === '결제 대금'); });   /* ★ 92-L: 옛 줄도 같은 판정 */
     if(!hit) gaps++;
   });
   try{ console.log('[taxGapCheck] 납부 '+fmtNum(checked)+'건 중 세무 수입 줄 없음 '+fmtNum(gaps)+'건'); }catch(e){}
@@ -19058,9 +19106,9 @@ function revertPaymentFromTax(rec){
     if(pays[k] && pays[k].paid){ delete pays[k]; changed=true; }
   } else {
     // 과거 기록: 이름 기반으로 현재 보고 있는 달에서 같은 이름 회원을 찾아 되돌림
-    var nm = (rec.name||'').replace(' '+feeWord,'').replace(' 수강료','').trim();
-    if(nm){
-      var targets = members.filter(function(m){ return m.name===nm; });
+    /* ★ 92-L: 맨 앞부터 「이름 수강료」로 맞는 «회원» 이 **한 명**일 때만(같은 이름 둘·못 가리면 되돌리지 않음) */
+    var targets = members.filter(function(m){ return payTaxRowIsMember({name:rec.name, category:rec.category}, m, taxViewYear2, taxViewMonth2); });
+    if(targets.length===1){
       targets.forEach(function(m){
         var k2 = getPaymentKey(m.id, taxViewYear2, taxViewMonth2);
         if(pays[k2] && pays[k2].paid){ delete pays[k2]; changed=true; }
@@ -22684,7 +22732,7 @@ function _collectCertData(){
   var rows = [], total = 0;
   for(var mo=1; mo<=12; mo++){
     var p = pays[getPaymentKey(m.id, year, mo)];
-    if(p && p.paid){ var amt=Number(p.collected||p.amount||0); total+=amt; rows.push({month:mo,date:p.date||'',method:p.method||'',amount:amt}); }
+    if(p && p.paid){ var amt=(getBizType()==='logistics') ? Number(p.collected||p.amount||0) : payPaidAmt(p, Number(m.monthly)||0, false); total+=amt; rows.push({month:mo,date:p.date||'',method:p.method||'',amount:amt}); }   /* ★ 92-L: 학원·공공·택배는 paid = 청구액(전에는 collected·amount 가 0 이라 0원) */
   }
   var o = loadOrgSettings();
   var certNo = year+'-'+String(m.id)+'-'+Date.now().toString().slice(-5);
@@ -22836,7 +22884,7 @@ function reissueCertificate(certId){
   var rows=[], total=0;
   for(var mo=1; mo<=12; mo++){
     var p = pays[getPaymentKey(m.id, c.year, mo)];
-    if(p && p.paid){ var amt=Number(p.collected||p.amount||0); total+=amt; rows.push({month:mo,date:p.date||'',method:p.method||'',amount:amt}); }
+    if(p && p.paid){ var amt=(getBizType()==='logistics') ? Number(p.collected||p.amount||0) : payPaidAmt(p, Number(m.monthly)||0, false); total+=amt; rows.push({month:mo,date:p.date||'',method:p.method||'',amount:amt}); }   /* ★ 92-L: 학원·공공·택배는 paid = 청구액(전에는 collected·amount 가 0 이라 0원) */
   }
   var o = loadOrgSettings();
   var ct = _certLabels(c.biz || getBizType());
@@ -27781,27 +27829,9 @@ function selectPayMethod(method){
   if(payDate > todayStr()){
     if(!confirm('납부일이 미래예요. 그대로 기록할까요?')) return;
   }
-  data[key] = {paid:true, method:method, date:payDate, memo:''};
-  /* ★ 90-A: 세무 먼저 → 성공하면 납부 저장(confirmPayment 와 같은 순서) · 오류면 알리고 멈춘다 */
+  /* ★ 90-A: 세무 먼저 → 성공하면 납부 저장 · ★ 92-L: 「납부처리」와 같은 한 벌(`payMarkPaid`) — 세무 줄에 link 셋을 적는다 */
   try{
-  // 세무 데이터에도 자동 기록
-  var m = members.find(function(x){return x.id===parseInt(memberId);});
-  if(m){
-    var amount = m.monthly || 0;
-    var feeWord = T('수강료');
-    // 기존 중복 기록 제거 후 새로 저장
-    // 예전에 저장된 '수강료' 표기와 업종 용어 표기를 둘 다 지워야 중복이 안 쌓임 (revertPaymentFromTax와 같은 이중 처리)
-    var taxData = loadTaxData();
-    var taxKey = payViewYear+'_'+String(payViewMonth).padStart(2,'0');
-    if(taxData[taxKey] && taxData[taxKey].income){
-      taxData[taxKey].income = taxData[taxKey].income.filter(function(r){
-        return r.name.indexOf(m.name+' '+feeWord) < 0 && r.name.indexOf(m.name+' 수강료') < 0;
-      });
-    }
-    taxMonth(taxData, taxKey).income.push({name:m.name+' '+feeWord+'('+method+')',amount:amount,category:feeWord,date:payDate,taxType:'과세'});
-    saveTaxData(taxData);
-  }
-  savePayments(data);
+    payMarkPaid(memberId, method, payDate);
   }catch(e){ alert('저장하지 못했어요 — 새로고침 후 다시 해 주세요.\n(오류: '+((e&&e.message)||e)+')'); return; }
   showToast('✅ '+method+' 납부 처리됐어요!');
   renderPayment();

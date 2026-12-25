@@ -29,7 +29,7 @@ function fnSrc(s, name) { const a = s.indexOf('function ' + name + '('); if (a <
 function varLine(s, name) { const a = s.indexOf('var ' + name + ' '); return a < 0 ? '' : s.slice(a, s.indexOf(';', a) + 1); }   /* 여러 줄 문장(MAP_DEPTH)도 ; 까지 */
 /* 세무 한 벌 + 동기화 한 벌을 떠서 가짜 localStorage 로 돌린다 */
 function env(src, store) {
-  const names = ['taxMonth', 'loadTaxData', 'taxRow', 'taxAddRows', 'addIncomeRecord', 'addExpenseRecord', 'taxGapCheck',
+  const names = ['taxMonth', 'loadTaxData', 'taxRow', 'taxAddRows', 'addIncomeRecord', 'addExpenseRecord', 'taxGapCheck', 'payTaxRowIsMember',
     '_mapRows', '_rowsAllHaveId', 'ensureListIds', 'ensureTaxIds', 'mapFlat', 'mapDiff', 'mapPatchEmpty', 'mapApply', '_mpDepth', '_lsIdOf', '_csJson'];
   const body = ['MAP_KEYS', 'MAP_SEP', 'MAP_DEPTH', 'MAP_ROWS'].map((n) => varLine(src, n)).join(NL) + NL
     + names.map((n) => fnSrc(src, n)).join(NL) + NL;
@@ -115,10 +115,11 @@ console.log(NL + '════ ⑤ 같은 꼴 전수');
   ck('★ 수금 — 세무 줄 모아 먼저 쓰고 → 명세서 저장 · try/catch 알림', order(body('logiCollect'), 'try{ taxAddRows(_taxRows); saveInvoicesList(list); }', "catch(e){ alert('저장하지 못했어요") && !/addIncomeRecord|addExpenseRecord/.test(body('logiCollect')), true);
   ck('★ 납부 — 세무 먼저 → 납부 저장 · try/catch', /try\{ taxAddRows\(_rows\); savePayments\(data\); \}/.test(body('confirmPayment')) && /alert\('저장하지 못했어요/.test(body('confirmPayment')), true);
   ck('  앞 판 납부는 납부 저장이 먼저였다(반쪽 재현)', order(fnSrc(OLD, 'confirmPayment'), 'savePayments(data);', 'addIncomeRecord('), true);
-  ck('★ 결제수단 고르기 납부 — 세무 저장 뒤 납부 저장 · try/catch', order(body('selectPayMethod'), 'saveTaxData(taxData);', 'savePayments(data);') && /\}catch\(e\)\{ alert\('저장하지 못했어요/.test(body('selectPayMethod')), true);
+  ck('★ 결제수단 고르기 납부 — 세무 저장 뒤 납부 저장 · try/catch', order(body('payMarkPaid') || body('selectPayMethod'), 'saveTaxData(taxData);', 'savePayments(data);')   /* ★ 92-L: 두 납부 길이 payMarkPaid 한 벌 */ && /\}catch\(e\)\{ alert\('저장하지 못했어요/.test(body('selectPayMethod')), true);
   ck('  앞 판 결제수단 납부도 납부가 먼저였다', order(fnSrc(OLD, 'selectPayMethod'), 'savePayments(data);', 'saveTaxData(taxData);'), true);
   ck('★ 세무 직접 입력(수입·지출) — taxMonth · try/catch', /var mv = taxMonth\(data, key\);/.test(body('addTaxRecordUnified')) && /\}catch\(e\)\{ alert\('저장하지 못했어요/.test(body('addTaxRecordUnified')), true);
-  ck('  알림 글 — 「저장하지 못했어요 — 새로고침 후 다시 해 주세요.(오류: …)」', (APP.match(/'저장하지 못했어요 — 새로고침 후 다시 해 주세요\.\\n\(오류: '\+\(\(e&&e\.message\)\|\|e\)\+'\)'/g) || []).length, 4);
+  /* ★ 92-L: 이 칸은 그 회차(90-A)의 약속 — 그 커밋 글로 잰다(92-L 이 납부처리 한 벌 갈래에 같은 알림 하나를 더했다) */
+  ck('  알림 글 — 「저장하지 못했어요 — 새로고침 후 다시 해 주세요.(오류: …)」', ((THIS_REF ? LF(TR.srcAt(THIS_REF)) : APP).match(/'저장하지 못했어요 — 새로고침 후 다시 해 주세요\.\\n\(오류: '\+\(\(e&&e\.message\)\|\|e\)\+'\)'/g) || []).length, 4);
 }
 
 console.log(NL + '════ ⑥ taxGapCheck — 읽기만 · 건수만');
