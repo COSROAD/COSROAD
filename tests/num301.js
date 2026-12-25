@@ -244,7 +244,7 @@ const SRC301 = cp.execSync('git -C ' + COS_ROOT + ' show ' + THIS_REF + ':index.
     ck('  바꾼 칸의 `w` 는 지운다(공식 문서 안내)', o.w2, '없음');
     ck('  글자 칸은 안 건드린다', o.s, '없음');
     ck('★ 엑셀 시트 만드는 곳 **전수**가 이 함수를 지난다',
-      (NEW_SRC.match(/xlsxNumFmt\(XLSX\.utils\.aoa_to_sheet\(/g) || []).length, 15);
+      (NEW_SRC.match(/xlsxNumFmt\(XLSX\.utils\.aoa_to_sheet\(/g) || []).length, 16);   /* ★ 92-K: 품목 양식 「작성안내」 시트 하나 더(감싸서) */
     ck('  감싸지 않은 `aoa_to_sheet` 가 없다',
       (NEW_SRC.match(/(?<!xlsxNumFmt\()XLSX\.utils\.aoa_to_sheet\(/g) || []).length, 0);
   }

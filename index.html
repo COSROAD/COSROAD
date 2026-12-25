@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 427;
+const APP_VERSION = 428;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8344,7 +8344,7 @@ var HELP_QA=[
   {role:'all', keys:['천단위','쉼표','콤마','숫자','금액표시','사업자번호형식','사업자번호하이픈'], t:'숫자에 쉼표(천단위) · 사업자번호 「-」',
    a:'1. <b>금액·수량·km·인원·건수</b>처럼 「양」을 나타내는 숫자는 <b>어디서나 천단위 쉼표</b>로 보여요 (v301) — 화면·카드·표·인쇄·PDF·엑셀 모두요\n2. <b>입력할 때도</b> 쉼표가 저절로 붙어요 — 「1234567」을 치면 <b>1,234,567</b>. 저장되는 값은 숫자라 계산·합계가 그대로 돼요\n3. <b>번호에는 안 붙어요</b> — 출석 PIN·전화번호·사업자번호·계좌번호·차량번호·업체 번호·출석기기 코드·송장번호·연도·날짜는 쉼표 없이 적어요 (쉼표가 들어가면 뜻이 달라지니까요) — 대신 <b>사업자등록번호</b>는 숫자만 치면 <b>000-00-00000</b> 꼴로 「-」 가 저절로 붙어요\n4. <b>출퇴근 거리</b>·급여표 <b>시급</b>도 칠 때 쉼표가 붙어요 (거리는 12.5 처럼 소수도 돼요) · 주유 <b>리터</b>·보험 <b>요율</b>·급여표 <b>시간</b>은 소수점이 깨지지 않게 칠 때는 그대로 두고, 보여 줄 때 쉼표가 붙어요 (예: 1,234.5L)\n5. <b>엑셀</b>로 내보낸 숫자도 쉼표로 보이지만 <b>숫자 칸</b>이라 엑셀에서 합계·평균이 그대로 돼요'},
   {role:'admin', keys:['엑셀','업로드','일괄','양식','다운','내려받기'], t:'엑셀 일괄 업로드·데이터 다운',
-   a:'1. 관리 → «회원» 탭 → 「📊 엑셀 업로드」\n2. 「📥 샘플 양식 다운로드」로 양식을 받아 작성\n3. 업로드하면 주소가 자동으로 좌표로 바뀌어요\n4. 주소를 못 찾은 이름이 경고로 나오면 → 수정에서 「주소 검색」으로 다시 등록\n4-1. 못 찾은 분은 <b>줄은 올라가고 위치만 비어요</b> (v329) — 운행 카드에 <b>「⚠ 위치 확인 필요」</b>로 보이고 「🔀 최적화」·T맵에서 빠져요. 전에는 <b>학원·센터 좌표를 대신 넣어</b> 지도가 멀쩡해 보였는데, 그러면 기사가 엉뚱한 곳으로 갔어요\n5. 「⬇ 데이터 다운」은 지금 «회원» 목록을 샘플 양식과 같은 칸으로 내려받아요 — 맨 끝 <b>「번호(고치지 마세요)」</b> 칸까지 그대로 두고 고쳐서 다시 올리면 <b>이미 있는 분은 바뀐 칸만 고쳐요</b>\n5-0. 올리면 바로 저장하지 않고 <b>먼저 보여 드려요</b> — 「새로 ○명 · 바뀐 사람 ○명 · 그대로 ○명 · 못 올린 줄 ○」 · 바뀐 사람마다 「월정액 50,000 → 70,000」처럼 바뀐 칸만 · 체크를 끈 사람은 안 고쳐요 · <b>이름·연락처가 바뀌는 줄은 붉게</b>(알림이 다른 분께 갈 수 있어요) · 「취소」 하면 바뀌는 것 없어요\n5-00. <b>빈칸은 원래 값을 지우지 않아요</b>(숫자 0 은 값이에요) · 지우려면 요일·요일별설정 「없음」 · 하원 차량 「등원과 같음」 · 혼자하차 「아니오」 · 다른 칸 지우기는 «회원» 수정에서 · 주소·하차장소는 글이 바뀐 것만 다시 찾아요(못 찾으면 그 장소만 그대로) · 번호 칸이 없으면 이름으로 찾아요(같은 이름이 여럿이면 연락처로 · 그래도 못 가리면 안 고쳐요) · 번호는 맞는데 이름·연락처가 모두 다르면 다른 업체 파일로 보고 안 고쳐요\n5-1. 칸은 <b>머리글 이름</b>으로 찾아요 — 칸 순서를 바꿔도 맞게 들어가요. 이름·주소 칸이 없는 파일(다른 업종 양식·품목 양식)은 <b>하나도 올리지 않고</b> 알려 드려요\n5-2. 올린 뒤 결과에 <b>건너뛴 줄마다 엑셀 줄 번호 · 이름 · 까닭</b>이 나와요 (없는 차량 이름 · 읽지 못한 요일·금액 · 한 파일에 같은 사람 두 줄 · PIN 겹침) — 안내가 있으면 「확인」을 눌러야 목록으로 넘어가요\n6. 학원·공공 양식에 <b>「하원 차량」</b> 칸이 생겼어요 — 비우면 「등원과 같음」이에요. <b>옛 엑셀(그 칸이 없는 파일)도 그대로 올라가요</b>\n7. 학원·공공 양식 <b>맨 끝</b>에 <b>「요일별설정」</b> 칸이 있어요 (v325) — 보기: <b>화&gt;코스:5~6시반|등원차:2호차|하차:행복아파트 101동 ; 목&gt;하차:할머니집</b>\n7-1. 요일은 세미콜론(;) 으로, 항목은 세로줄(|) 로 나눠요 · 항목은 <b>코스·등원차·하원차·픽업·하차</b> 다섯이고 <b>안 적은 항목은 기본과 같음</b>이에요\n7-2. 차량·코스는 <b>이름</b>으로 적어요 (「2호차」·「5~6시반」) — <b>없는 이름</b>이거나 <b>장소 위치를 못 찾으면</b> 그 줄은 <b>올리지 않고</b> 까닭을 알려 드려요 (조용히 기본으로 넘기지 않아요)\n7-3. 「⬇ 데이터 다운」에도 같은 칸으로 내려가요 — 빈 업체에 다시 올리면 같은 값으로 들어가요. <b>「하차장소」 칸도 함께 내려가요</b> (v325 전에는 빠져 있어서 다시 올리면 하차 장소가 사라졌어요)\n8. 양식 <b>맨 끝</b>에 <b>「상세주소」</b>(4업종)와 <b>「혼자하차」</b>(학원·공공 · 「예」 / 빈칸) 칸이 있어요 — 내려받기도 주소 칸에는 기본 주소만, 동·호수는 상세주소 칸에 나가요\n9. 요일은 <b>월,수,금 · 월수금 · 월·수 · 월요일,수요일</b> 모두 돼요 · <b>매일</b>(이레) · <b>평일</b>(월~금) · <b>없음</b>(요일 0개) · 비우면 월~금 · 모르는 글자가 섞이면 그 줄은 올리지 않아요\n10. 금액은 50,000 · 50,000원처럼 써도 돼요 · PIN 은 엑셀이 0123 을 123 으로 바꿔도 0123 으로 읽어요 (4자리 숫자가 아니면 PIN 없이 올리고 알려 드려요) · 하차장소 위치를 못 찾으면 <b>픽업 위치로 대신하지 않고</b> 비워 두고 알려 드려요\n11. 택배사는 「CJ」·「대한통운」·「한진」·「롯데」·「우체국」·「로젠」처럼 줄여 써도 돼요 — 그 밖의 이름은 비워 두고 알려 드려요'},
+   a:'1. 관리 → «회원» 탭 → 「📊 엑셀 업로드」\n2. 「📥 샘플 양식 다운로드」로 양식을 받아 작성\n3. 업로드하면 주소가 자동으로 좌표로 바뀌어요\n4. 주소를 못 찾은 이름이 경고로 나오면 → 수정에서 「주소 검색」으로 다시 등록\n4-1. 못 찾은 분은 <b>줄은 올라가고 위치만 비어요</b> (v329) — 운행 카드에 <b>「⚠ 위치 확인 필요」</b>로 보이고 「🔀 최적화」·T맵에서 빠져요. 전에는 <b>학원·센터 좌표를 대신 넣어</b> 지도가 멀쩡해 보였는데, 그러면 기사가 엉뚱한 곳으로 갔어요\n5. 「⬇ 데이터 다운」은 지금 «회원» 목록을 샘플 양식과 같은 칸으로 내려받아요 — 맨 끝 <b>「번호(고치지 마세요)」</b> 칸까지 그대로 두고 고쳐서 다시 올리면 <b>이미 있는 분은 바뀐 칸만 고쳐요</b>\n5-0. 올리면 바로 저장하지 않고 <b>먼저 보여 드려요</b> — 「새로 ○명 · 바뀐 사람 ○명 · 그대로 ○명 · 못 올린 줄 ○」 · 바뀐 사람마다 「월정액 50,000 → 70,000」처럼 바뀐 칸만 · 체크를 끈 사람은 안 고쳐요 · <b>이름·연락처가 바뀌는 줄은 붉게</b>(알림이 다른 분께 갈 수 있어요) · 「취소」 하면 바뀌는 것 없어요\n5-000. 「⬇ 데이터 다운」의 <b>PIN 칸은 늘 빈 칸</b>이에요(PIN 은 서버에만 보관) — 새 PIN 을 적어 올리면 그 PIN 으로 바뀌고, 빈 칸이면 그대로예요\n5-00. <b>빈칸은 원래 값을 지우지 않아요</b>(숫자 0 은 값이에요) · 지우려면 요일·요일별설정 「없음」 · 하원 차량 「등원과 같음」 · 혼자하차 「아니오」 · 다른 칸 지우기는 «회원» 수정에서 · 주소·하차장소는 글이 바뀐 것만 다시 찾아요(못 찾으면 그 장소만 그대로) · 번호 칸이 없으면 이름으로 찾아요(같은 이름이 여럿이면 연락처로 · 그래도 못 가리면 안 고쳐요) · 번호는 맞는데 이름·연락처가 모두 다르면 다른 업체 파일로 보고 안 고쳐요\n5-1. 칸은 <b>머리글 이름</b>으로 찾아요 — 칸 순서를 바꿔도 맞게 들어가요. 이름·주소 칸이 없는 파일(다른 업종 양식·품목 양식)은 <b>하나도 올리지 않고</b> 알려 드려요\n5-2. 올린 뒤 결과에 <b>건너뛴 줄마다 엑셀 줄 번호 · 이름 · 까닭</b>이 나와요 (없는 차량 이름 · 읽지 못한 요일·금액 · 한 파일에 같은 사람 두 줄 · PIN 겹침) — 안내가 있으면 「확인」을 눌러야 목록으로 넘어가요\n6. 학원·공공 양식에 <b>「하원 차량」</b> 칸이 생겼어요 — 비우면 「등원과 같음」이에요. <b>옛 엑셀(그 칸이 없는 파일)도 그대로 올라가요</b>\n7. 학원·공공 양식 <b>맨 끝</b>에 <b>「요일별설정」</b> 칸이 있어요 (v325) — 보기: <b>화&gt;코스:5~6시반|등원차:2호차|하차:행복아파트 101동 ; 목&gt;하차:할머니집</b>\n7-1. 요일은 세미콜론(;) 으로, 항목은 세로줄(|) 로 나눠요 · 항목은 <b>코스·등원차·하원차·픽업·하차</b> 다섯이고 <b>안 적은 항목은 기본과 같음</b>이에요\n7-2. 차량·코스는 <b>이름</b>으로 적어요 (「2호차」·「5~6시반」) — <b>없는 이름</b>이거나 <b>장소 위치를 못 찾으면</b> 그 줄은 <b>올리지 않고</b> 까닭을 알려 드려요 (조용히 기본으로 넘기지 않아요)\n7-3. 「⬇ 데이터 다운」에도 같은 칸으로 내려가요 — 빈 업체에 다시 올리면 같은 값으로 들어가요. <b>「하차장소」 칸도 함께 내려가요</b> (v325 전에는 빠져 있어서 다시 올리면 하차 장소가 사라졌어요)\n8. 양식 <b>맨 끝</b>에 <b>「상세주소」</b>(4업종)와 <b>「혼자하차」</b>(학원·공공 · 「예」 / 빈칸) 칸이 있어요 — 내려받기도 주소 칸에는 기본 주소만, 동·호수는 상세주소 칸에 나가요\n9. 요일은 <b>월,수,금 · 월수금 · 월·수 · 월요일,수요일</b> 모두 돼요 · <b>매일</b>(이레) · <b>평일</b>(월~금) · <b>없음</b>(요일 0개) · 비우면 월~금 · 모르는 글자가 섞이면 그 줄은 올리지 않아요\n10. 금액은 50,000 · 50,000원처럼 써도 돼요 · PIN 은 엑셀이 0123 을 123 으로 바꿔도 0123 으로 읽어요 (4자리 숫자가 아니면 PIN 없이 올리고 알려 드려요) · 하차장소 위치를 못 찾으면 <b>픽업 위치로 대신하지 않고</b> 비워 두고 알려 드려요\n11. 택배사는 「CJ」·「대한통운」·「한진」·「롯데」·「우체국」·「로젠」처럼 줄여 써도 돼요 — 그 밖의 이름은 비워 두고 알려 드려요'},
   {role:'admin', keys:['주소','검색','좌표','위치'], t:'주소 검색 요령',
    a:'1. 건물명 또는 도로명+번지까지 입력하세요 (예: 유원아파트 5동)\n2. 기관에서 가까운 곳이 먼저 나와요\n3. 카카오 지도에 없는 곳은 네이버 결과로 보조 검색돼요'},
   {role:'all', keys:['최적화','코스','경로','순서','순서정하기','경유지','순서빼기','오늘빼기','다시넣기'], t:'코스 최적화',
@@ -8469,7 +8469,7 @@ var HELP_QA=[
   {role:'admin', keys:['전체총미수','총미수','업체필터','거래처만','누적미수'], biz:['logistics'], t:'업체 지정 — 목록 필터·전체 총 미수',
    a:'1. 거래명세서 탭의 「📄 거래처별 기간 거래내역」에서 거래처를 고르면, 아래 「📁 저장된 거래명세서」 목록도 그 거래처 것만 보여요\n2. 전체로 돌아가려면 목록 위의 「전체 거래처 보기 ↺」를 누르거나 거래처를 「— 거래처 선택 —」으로 바꾸세요\n3. 거래처를 고르면 「전체 총 미수」가 함께 나와요 — 매출 미수 / 매입 미지급 / 전체 순미수 세 줄이에요\n4. 「전체 총 미수」는 고른 기간과 무관하게 그 거래처의 전체 거래를 상계한 금액이에요 — 기간 거래내역 문서 아래쪽 기간 합계와는 다른 값이에요\n5. 전체 순미수가 음수(파란색)면 우리가 줄 돈이 더 많다는 뜻이에요'},
   {role:'admin', keys:['품목','상품','단가','입고가','출고가'], biz:['logistics'], t:'품목 관리 (물류)',
-   a:'1. 거래명세서 작성 화면의 「⚙ 품목 관리」\n2. 품명 · 규격 · 단위 · 입고가(매입) · 출고가(매출)를 넣고 「추가」\n3. 등록해 두면 명세서에서 골라 넣을 수 있고, 명세서 종류에 맞는 단가만 자동으로 들어와요\n4. 「📋 엑셀 양식」을 받아 채운 뒤 「📥 엑셀 업로드」로 한 번에 등록할 수 있어요\n5. 바코드는 품목의 「코드」 칸과 대조해요 — 따로 바코드 칸은 없어요\n6. <b>엑셀을 두 번 올려도 같은 품목이 두 벌로 쌓이지 않아요</b> (v307) — <b>코드가 있으면 코드</b>로, 코드가 없으면 <b>품명+규격</b>으로 견주어 이미 있는 것은 건너뛰고 「N건은 이미 있어 건너뛰었어요」라고 알려 드려요\n6-1. 건너뛴 품목의 <b>기존 값(단가 등)은 그대로예요</b> — 엑셀로 덮어쓰지 않아요. 값을 바꾸시려면 품목 관리에서 그 품목을 눌러 수정해 주세요\n6-2. 같은 코드가 두 벌로 있으면 <b>바코드 스캔이 먼저 것만</b> 찾아요 — 그래서 겹침을 막아 드려요'},
+   a:'1. 거래명세서 작성 화면의 「⚙ 품목 관리」\n2. 품명 · 규격 · 단위 · 입고가(매입) · 출고가(매출)를 넣고 「추가」\n3. 등록해 두면 명세서에서 골라 넣을 수 있고, 명세서 종류에 맞는 단가만 자동으로 들어와요\n4. 「📋 엑셀 양식」을 받아 채운 뒤 「📥 엑셀 업로드」로 한 번에 등록할 수 있어요\n5. 바코드는 품목의 「코드」 칸과 대조해요 — 따로 바코드 칸은 없어요\n6. <b>엑셀을 두 번 올려도 같은 품목이 두 벌로 쌓이지 않아요</b> (v307) — <b>코드가 있으면 코드</b>로, 코드가 없으면 <b>품명+규격</b>으로 견주어 이미 있는 것은 건너뛰고 「N건은 이미 있어 건너뛰었어요」라고 알려 드려요\n6-1. 건너뛴 품목의 <b>기존 값(단가 등)은 그대로예요</b> — 엑셀로 덮어쓰지 않아요. 값을 바꾸시려면 품목 관리에서 그 품목을 눌러 수정해 주세요\n6-2. 같은 코드가 두 벌로 있으면 <b>바코드 스캔이 먼저 것만</b> 찾아요 — 그래서 겹침을 막아 드려요\n7. <b>과세구분</b>(과세 별도 / 과세 포함 / 면세)을 품목마다 골라 두면 명세서에 그 품목을 넣을 때 그 줄의 과세가 그대로 들어가요 — 넣은 뒤에도 줄에서 손으로 바꿀 수 있어요 · <b>이미 만든 명세서와 작성 중인 줄은 안 바뀌어요</b> · 같은 품목을 다시 스캔해 수량만 늘 때도 줄의 과세는 그대로예요\n7-1. 엑셀 과세구분 칸에는 <b>별도 · 포함 · 면세</b>(비우면 별도)를 써요 — 모르는 글자는 저장은 하되 과세 별도로 셈하고 결과에 이름을 알려 드려요 · 품목 관리 목록에 과세가 작게 보여요\n8. 품목 추가 칸에도 <b>코드(바코드)·메모</b>를 넣을 수 있어요 — 코드가 이미 다른 품목에 있으면 막지 않고 한 번 되물어요'},
   {role:'admin', keys:['파트너','제휴','추천업체'], t:'파트너(제휴 업체) 탭',
    a:'1. 관리자 → 「🛒 파트너」 탭\n2. 우리 업종에 맞는 분야만 보여요 — 세무 · 차량 · IT는 공통이고, 물류·택배는 포장/화물, 학원은 스포츠/용품 같은 식이에요\n3. 카테고리를 눌러 업체를 고르고, 누르면 그 사이트가 새 창으로 열려요'},
   {role:'admin', keys:['이용안내','흐름','전체과정'], t:'이용안내 탭 (전체 흐름 보기)',
@@ -14336,6 +14336,9 @@ function xlPreviewOpen(P){
   if(P.skip.length){
     h+='<div style="font-size:13px;font-weight:800;color:#B42318;margin:10px 0 4px;">⛔ 못 올린 줄 '+fmtNum(P.skip.length)+'건</div><div style="font-size:12px;color:#475467;white-space:pre-line;">'+e(xlListLines(P.skip))+'</div>';
   }
+  if(P.notes && P.notes.length){
+    h+='<div class="xp-notes" style="font-size:13px;font-weight:800;color:#B54708;margin:10px 0 4px;">⚠️ 알림</div><div style="font-size:12px;color:#475467;white-space:pre-line;">'+e(P.notes.map(function(x){ return '· '+x; }).join('\n'))+'</div>';
+  }
   h+='<div style="font-size:11px;color:#98A2B3;margin:10px 0;">빈칸은 원래 값을 지우지 않아요 · 지우려면 요일·요일별설정 「없음」 · 하원 차량 「등원과 같음」 · 혼자하차 「아니오」</div>'
     +'<div style="display:flex;gap:6px;flex-wrap:wrap;">'
     +'<button type="button" onclick="downloadMembersExcel()" style="flex:1 1 100%;padding:10px;border-radius:10px;border:1px solid #B2DDFF;background:#EFF8FF;color:#1570EF;font-size:13px;font-weight:700;cursor:pointer;">⬇ 지금 명단 받아 두기</button>'
@@ -14651,6 +14654,7 @@ function handleExcelFile(file){
       }
       /* ★★ 92-J: 바로 저장하지 않고 **미리보기**를 띄운다 — 「이대로 저장」을 누르면 체크한 사람만 고치고 새 사람을 올린다 */
       xlPreviewOpen({ newNames: pending.map(function(m){ return m.name; }), chg:_chg, sameN:_sameN, skip:_skip.slice(),
+        notes: [].concat(_pinBad.length?['PIN 이 4자리 숫자가 아니라 PIN 없이 올려요: '+_pinBad.join(', ')]:[], _courierBad.length?['모르는 택배사라 비워 둬요: '+_courierBad.join(', ')]:[]),   /* ★ 92-K: 저장 전에도 보인다(저장 뒤 결과 글은 그대로) */
         run: async function(sel){
           try{ liveFlush(); }catch(e){}
           upRes.style.display='block'; upRes.textContent='💾 저장하는 중이에요...';
@@ -20070,6 +20074,30 @@ function invProdPrice(p){
   if(invoiceKind==='purchase') return Number(p.inPrice)||Number(p.price)||0;
   return Number(p.price)||Number(p.inPrice)||0;
 }
+/* ══ ★★ 92-K: 품목 과세구분(글자) → 명세서 줄 과세 값 한 벌 (사장님 12-25 10:30 「네」) ══
+   포함·과세포함·과세(포함) = inc · 별도·과세별도·과세(별도)·과세 = add · 면세·비과세 = free · 빈 값·모르는 글자 = add(종전 셈)
+   ★ 품목을 줄에 **넣을 때만** 쓴다 — 이미 있는 줄(수량 +1)·작성 중인 줄·저장된 명세서·수정으로 불러온 줄의 taxType 은 그대로 */
+var PROD_TAX_MAP={'포함':'inc','과세포함':'inc','inc':'inc','별도':'add','과세별도':'add','과세':'add','add':'add','면세':'free','비과세':'free','free':'free'};
+var PROD_TAX_WORD={add:'별도', inc:'포함', free:'면세'};
+var PROD_TAX_LABEL={add:'과세 별도', inc:'과세 포함', free:'면세'};
+function prodTaxNorm(t){ return String(t==null?'':t).replace(/[\s()（）]/g,'').toLowerCase(); }
+function prodTaxKnown(t){ var k=prodTaxNorm(t); return !k || !!PROD_TAX_MAP[k]; }
+function prodTaxType(p){ return PROD_TAX_MAP[prodTaxNorm(p && p.tax)] || 'add'; }
+function prodTaxSelectHtml(id, cur){
+  return '<select id="'+id+'" style="padding:8px;border:1px solid #EAECF0;border-radius:7px;font-size:12px;min-width:0;">'
+    + ['add','inc','free'].map(function(k){ return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+PROD_TAX_LABEL[k]+'</option>'; }).join('') + '</select>';
+}
+/* 코드가 이미 다른 품목에 있으면 되묻는다(막지 않음) — 바코드는 **먼저 등록한 품목만** 찾는다 */
+function prodCodeDupOk(list, code, exceptIdx){
+  var c=String(code||'').trim(); if(!c) return true;
+  for(var i=0;i<list.length;i++){
+    if(i===exceptIdx) continue;
+    if(String((list[i]||{}).code||'').trim()===c){
+      return confirm('코드 「'+c+'」 는 이미 「'+String(list[i].name||'')+'」 품목에 있어요.\n바코드는 먼저 등록한 품목만 찾아요. 그래도 저장할까요?');
+    }
+  }
+  return true;
+}
 function addInvoiceItemFromProduct(prodIdx){
   var p = loadProducts()[prodIdx];
   if(!p) return;
@@ -20077,8 +20105,9 @@ function addInvoiceItemFromProduct(prodIdx){
   var empty = invoiceItems.find(function(it){ return !(it.name||'').trim(); });
   if(empty){
     empty.name=p.name; empty.spec=p.spec||''; empty.unit=p.unit||''; empty.price=_pr; if(!empty.qty) empty.qty=1;
+    empty.taxType=prodTaxType(p);   /* ★ 92-K */
   } else {
-    invoiceItems.push({name:p.name, spec:p.spec||'', unit:p.unit||'', qty:1, price:_pr, taxType:'add'});
+    invoiceItems.push({name:p.name, spec:p.spec||'', unit:p.unit||'', qty:1, price:_pr, taxType:prodTaxType(p)});   /* ★ 92-K */
   }
   renderInvoice();
 }
@@ -20298,6 +20327,12 @@ function openProductManager(){
     +'<input id="prod-price" type="text" inputmode="numeric" placeholder="출고가(매출)" oninput="fmtAmountInput(this)" style="flex:1;padding:9px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;min-width:0;"/>'
     +'<button onclick="addProduct()" style="padding:9px 12px;background:#7C3AED;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;">추가</button>'
     +'</div>'
+    /* ★ 92-K: 추가 칸에도 코드(바코드)·메모·과세(처음 = 과세 별도 · 종전과 같은 셈) */
+    +'<div style="display:flex;gap:5px;margin-bottom:6px;">'
+    +'<input id="prod-code" type="text" placeholder="코드(바코드)" style="flex:1;padding:9px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;min-width:0;"/>'
+    +'<input id="prod-memo" type="text" placeholder="메모" style="flex:1;padding:9px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;min-width:0;"/>'
+    +prodTaxSelectHtml('prod-tax','add')
+    +'</div>'
     +'<div style="display:flex;gap:6px;margin-bottom:12px;">'
     +'<button onclick="downloadProductTemplate()" style="flex:1;padding:8px;background:#ECFDF3;color:#12B76A;border:1px solid #A6F4C5;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">📋 엑셀 양식</button>'
     +'<label style="flex:1;padding:8px;background:#EFF8FF;color:#1570EF;border:1px solid #B2DDFF;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;">📥 엑셀 업로드<input type="file" accept=".xlsx,.xls" onchange="uploadProductExcel(event)" style="display:none;"/></label>'
@@ -20323,7 +20358,9 @@ function openProductManager(){
           +'<div style="display:flex;gap:5px;margin-bottom:5px;">'
           +'<input id="ped-code-'+idx+'" type="text" placeholder="코드(바코드)" value="'+escapeMasterHtml(vs(p.code))+'" style="flex:1;padding:8px;border:1px solid #EAECF0;border-radius:7px;font-size:13px;min-width:0;"/>'
           +'<input id="ped-memo-'+idx+'" type="text" placeholder="메모" value="'+escapeMasterHtml(vs(p.memo))+'" style="flex:2;padding:8px;border:1px solid #EAECF0;border-radius:7px;font-size:13px;min-width:0;"/>'
+          +prodTaxSelectHtml('ped-tax-'+idx, prodTaxType(p))
           +'</div>'
+          +(prodTaxKnown(p.tax)?'':'<div style="font-size:11px;color:#B54708;margin-bottom:5px;">과세구분 「'+escapeMasterHtml(vs(p.tax))+'」 은(는) 몰라서 과세 별도로 셈해요 — 골라서 「수정」하면 바로잡혀요</div>')
           +'<div style="display:flex;gap:5px;">'
           +'<button onclick="saveProductEdit('+idx+')" style="flex:1;padding:8px 14px;background:#7C3AED;color:white;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;">수정</button>'
           +'<button onclick="prodEditIdx=null;openProductManager();" style="flex:1;padding:8px 10px;background:#F2F4F7;color:#667085;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">취소</button>'
@@ -20332,7 +20369,9 @@ function openProductManager(){
         // 읽기 모드: 클릭하면 편집 펼침
         html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #EAECF0;border-radius:8px;margin-bottom:5px;">'
           +'<div onclick="prodEditIdx='+idx+';openProductManager();" title="수정하려면 클릭하세요" style="min-width:0;flex:1;cursor:pointer;"><div style="font-size:13px;font-weight:700;color:#1D2939;">'+escapeMasterHtml(p.name)+' <span style="font-size:11px;color:#B0B7C3;font-weight:500;white-space:nowrap;">✏️ 클릭해 수정</span></div>'
-          +'<div style="font-size:11px;color:#98A2B3;">'+(vs(p.code)?escapeMasterHtml(p.code)+' · ':'')+(specUnit?escapeMasterHtml(specUnit)+' · ':'')+'출고 <b style="color:#1570EF;">'+(Number(p.price)||0).toLocaleString()+'</b> / 입고 <b style="color:#F04438;">'+(Number(p.inPrice)||0).toLocaleString()+'</b>원</div></div>'
+          +'<div style="font-size:11px;color:#98A2B3;">'+(vs(p.code)?escapeMasterHtml(p.code)+' · ':'')+(specUnit?escapeMasterHtml(specUnit)+' · ':'')
+          +'<span class="prod-tax-tag" style="color:'+(prodTaxType(p)==='add'?'#667085':'#B54708')+';font-weight:700;">'+PROD_TAX_LABEL[prodTaxType(p)]+(prodTaxKnown(p.tax)?'':'(「'+escapeMasterHtml(vs(p.tax))+'」)')+'</span> · '   /* ★ 92-K: 과세 보이기 */
+          +'출고 <b style="color:#1570EF;">'+(Number(p.price)||0).toLocaleString()+'</b> / 입고 <b style="color:#F04438;">'+(Number(p.inPrice)||0).toLocaleString()+'</b>원</div></div>'
           +'<button onclick="removeProduct('+idx+')" style="font-size:11px;color:#F04438;background:#FEF3F2;border:1px solid #FECDCA;border-radius:6px;padding:5px 9px;cursor:pointer;font-weight:700;flex-shrink:0;margin-left:6px;">삭제</button>'
           +'</div>';
       }
@@ -20352,7 +20391,14 @@ function addProduct(){
   var inPrice=Number((document.getElementById('prod-inprice').value||'').replace(/[^0-9]/g,''))||0;
   if(!name){ alert('품명을 입력해주세요.'); return; }
   var list=loadProducts();
-  list.push({name:name, spec:spec, unit:unit, price:price, inPrice:inPrice});
+  /* ★ 92-K: 코드·메모·과세 */
+  var _cEl=document.getElementById('prod-code'), _mEl=document.getElementById('prod-memo'), _tEl=document.getElementById('prod-tax');
+  var _code=_cEl?_cEl.value.trim():'', _memo=_mEl?_mEl.value.trim():'', _tax=PROD_TAX_WORD[_tEl?_tEl.value:'add']||'별도';
+  if(!prodCodeDupOk(list, _code, -1)) return;
+  var _np={name:name, spec:spec, unit:unit, price:price, inPrice:inPrice, tax:_tax};
+  if(_code) _np.code=_code;
+  if(_memo) _np.memo=_memo;
+  list.push(_np);
   saveProducts(list);
   openProductManager();
 }
@@ -20374,7 +20420,9 @@ function saveProductEdit(idx){
   list[idx].price = Number((document.getElementById('ped-price-'+idx).value||'').replace(/[^0-9]/g,''))||0;
   list[idx].inPrice = Number((document.getElementById('ped-inprice-'+idx).value||'').replace(/[^0-9]/g,''))||0;
   var _pc=document.getElementById('ped-code-'+idx), _pm=document.getElementById('ped-memo-'+idx);   /* ★ 92-I */
-  if(_pc) list[idx].code = _pc.value.trim();
+  if(_pc){ var _nc=_pc.value.trim(); if(_nc!==String(list[idx].code||'').trim() && !prodCodeDupOk(list, _nc, idx)) return; list[idx].code = _nc; }   /* ★ 92-K: 코드를 바꿀 때만 되묻는다 */
+  var _pt=document.getElementById('ped-tax-'+idx);   /* ★ 92-K: 과세 — 고르기 값 그대로(모르는 글자도 여기서 바로잡힌다) */
+  if(_pt) list[idx].tax = PROD_TAX_WORD[_pt.value]||'별도';
   if(_pm){ var _mv=_pm.value.trim(); if(_mv) list[idx].memo=_mv; else delete list[idx].memo; }
   saveProducts(list);
   prodEditIdx=null;
@@ -20388,6 +20436,7 @@ function pickProduct(idx, prodIdx){
     invoiceItems[idx].spec = p.spec||'';
     invoiceItems[idx].unit = p.unit||'';
     invoiceItems[idx].price = invProdPrice(p);
+    invoiceItems[idx].taxType = prodTaxType(p);   /* ★ 92-K */
     renderInvoice();
   }
 }
@@ -20417,6 +20466,16 @@ function downloadProductTemplate(){
   var ws=xlsxNumFmt(XLSX.utils.aoa_to_sheet(data));
   var wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, '품목');
+  /* ★ 92-K: 작성안내 — 과세구분에 쓰는 말 셋 · 빈 칸 = 별도 */
+  var ws2=xlsxNumFmt(XLSX.utils.aoa_to_sheet([
+    ['항목','작성 방법','예시'],
+    ['과세구분','별도(과세 별도 — 단가에 부가세를 더함) · 포함(과세 포함 — 단가 안에 부가세) · 면세 · 비우면 별도','별도'],
+    ['코드','바코드 숫자 또는 품목 코드 (같은 코드가 이미 있으면 건너뛰어요)','8801234567890'],
+    ['단가','입고가(매입) · 출고가_A(매출) — 1,500 · 1,500원처럼 써도 돼요','1500'],
+    ['메모','품목 관리 수정 칸에서 보고 고칠 수 있어요','냉장 보관']
+  ]));
+  ws2['!cols']=[{wch:10},{wch:56},{wch:16}];
+  XLSX.utils.book_append_sheet(wb, ws2, '작성안내');
   XLSX.writeFile(wb, '품목_업로드양식.xlsx');
 }
 function uploadProductExcel(ev){
@@ -20442,7 +20501,7 @@ function uploadProductExcel(ev){
         _start=_hd.at+2;
       }
       var xc=function(r,k){ return _cm[k]!=null ? r[_cm[k]] : undefined; };
-      var _skip=[], _dupNames=[];
+      var _skip=[], _dupNames=[], _taxBad=[];
       rows.forEach(function(r, i){
         if(i<_start || xlRowEmpty(r)) return;
         var code=xlStr(xc(r,'code'));
@@ -20465,6 +20524,7 @@ function uploadProductExcel(ev){
            ★ **기존 값은 덮지 않는다** — «회원» 엑셀(`handleExcelFile`)과 **같은 태도**로
              건너뛰고 끝에 수만 알린다(덮으면 손으로 고쳐 둔 단가가 사라진다). */
         if(prodSameExists(list, code, name, spec)){ _dupNames.push(name+(spec?' ('+spec+')':'')); skipped++; return; }
+        if(!prodTaxKnown(tax)) _taxBad.push(name+'(「'+tax+'」)');   /* ★ 92-K: 저장은 하고 알린다 */
         var _np={code:code, name:name, spec:spec, unit:unit, tax:tax, inPrice:inPrice, price:price};
         if(memo) _np.memo=memo;                    /* ★ 92-I: 메모도 저장(전에는 읽지 않고 버렸다) · 품목 수정에서 보이고 고친다 */
         list.push(_np);
@@ -20474,6 +20534,7 @@ function uploadProductExcel(ev){
       var _lines=[];
       if(_dupNames.length) _lines.push('이미 있어 건너뜀 '+fmtNum(_dupNames.length)+'건(기존 값은 그대로예요):\n'+xlListLines(_dupNames));
       if(_skip.length) _lines.push('올리지 않은 줄 '+fmtNum(_skip.length)+'건:\n'+xlListLines(_skip));
+      if(_taxBad.length) _lines.push('과세구분을 몰라 과세 별도로 셈해요 '+fmtNum(_taxBad.length)+'건(품목 관리에서 고를 수 있어요):\n'+xlListLines(_taxBad));
       alert('✅ 품목 '+fmtNum(added)+'개를 추가했어요.' + (_lines.length ? '\n'+_lines.join('\n') : ''));
       openProductManager();
     }catch(err){ alert('엑셀 읽기 실패: '+err.message); }
@@ -25827,6 +25888,7 @@ function downloadMembersExcel(){
   var daysCell=function(m){ var d=m.days||[]; return d.length ? d.join(',') : '없음'; };
   /* ★★ 92-J: 맨 끝 「번호(고치지 마세요)」 = «회원» 아이디 — 다시 올리면 그 사람을 찾아 **바뀐 칸만** 고친다(샘플 양식에는 없다) */
   var idCell=function(m){ return String(m.id==null?'':m.id); };
+  /* ★★ 92-K: PIN 칸은 **늘 빈 칸**(평문이 남은 사람도) — 칸은 둔다(새 PIN 을 적어 올릴 수 있게 · 빈칸 = 그대로) */
   if(biz==='logistics'){
     rows=[['거래처명','배정차량','거래처주소','거래처전화','배송요일','사업자등록번호','대표자','업태','종목','계산서이메일','특이사항','상세주소','번호(고치지 마세요)']];
     members.forEach(function(m){
@@ -25853,7 +25915,7 @@ function downloadMembersExcel(){
       /* 하차장소는 **기본과 다를 때만** 적는다(가져오기가 「비우면 픽업과 같음」으로 읽는다) */
       var _dl=String(m.dropLocation||'');
       if(_dl===String(m.location||'')) _dl='';
-      rows.push([m.name,course?course.name:'',carName(m),dropCarName(m),baseLoc(m),m.phone||'',m.phone2||'',daysCell(m),m.regfee||0,m.monthly||0,m.pin||'',vs(m.note),_dl,(byDayToText(m)||'없음'),vs(m.addrDetail),(m.aloneDrop===true?'예':'아니오'),idCell(m)]);   /* ★ 92-J: 지우는 말로 적어 왕복이 같게 */   /* ★ 81-A: 옛 "undefined" 메모는 빈 칸 */
+      rows.push([m.name,course?course.name:'',carName(m),dropCarName(m),baseLoc(m),m.phone||'',m.phone2||'',daysCell(m),m.regfee||0,m.monthly||0,'',vs(m.note),_dl,(byDayToText(m)||'없음'),vs(m.addrDetail),(m.aloneDrop===true?'예':'아니오'),idCell(m)]);   /* ★ 92-J: 지우는 말로 적어 왕복이 같게 */   /* ★ 81-A: 옛 "undefined" 메모는 빈 칸 */
     });
     cols=[{wch:12},{wch:12},{wch:8},{wch:10},{wch:20},{wch:16},{wch:16},{wch:16},{wch:10},{wch:10},{wch:8},{wch:20},{wch:20},{wch:44},{wch:14},{wch:8},{wch:10}];
     sheetName=T('회원')+'명단'; fileWord=T('회원')+'명단';
