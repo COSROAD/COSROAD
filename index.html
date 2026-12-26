@@ -757,7 +757,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 433;
+const APP_VERSION = 434;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8394,7 +8394,7 @@ var HELP_QA=[
   {role:'admin', keys:['지원사업','지원금','보조금','정부지원','바우처','정책자금','돈나오는','종목','업태'], t:'정부 지원사업 알림',
    a:'1. 관리자 → 대시보드 → 「💰 정부 지원사업」 카드 → 기업마당·보조금24 공고 가운데 <b>지원금·보조금 같은 돈 나오는 공고만</b> 골라 보여 줘요 — 업종을 <b>지원해 주는 기관</b>(학원 = 교육부·교육청·중소벤처기업부·소상공인시장진흥공단 / 공공 = 보건복지부·행정안전부 / 물류·택배 = 중소벤처기업부·소상공인시장진흥공단·중소벤처기업진흥공단·신용보증·기술보증·국토교통부)이나 업종 낱말(학원·요양·화물·소상공인 등)이 맞고, 지원금·보조금·바우처·장려금·인건비·정책자금 같은 <b>돈 말</b>이 있는 공고예요. 설명회·박람회·교육생 모집·공모전·채용 같은 공고는 빠져요(제목에 돈 말이 같이 있으면 남아요)\n1-1. 보조금24 는 <b>사업자·소상공인·기관·시설 대상</b>만 보여요 — 개인·가구 대상 혜택(출산·양육 등)은 빠져요\n1-2. 카드마다 무슨 돈인지 꼬리표가 붙어요 — 💵 지원금·보조금 · 🎫 바우처 · 👷 인건비·고용 · 🧾 감면·환급 · 🏦 융자·보증(<b>빌리는 돈</b> — 목록 맨 뒤) · 공고에 금액이 있으면 「최대 ○○만원」\n1-4. 설정 → 사용자 정보의 <b>업태·종목</b>(예: 교육서비스업 / 입시학원 · 운수업 / 화물운송)을 넣어 두면 그 종목에 맞는 공고가 <b>맨 위</b>에 「🎯 우리 종목」 꼬리표로 먼저 나와요 — 거르는 기준은 그대로이고 차례만 바뀌어요(업종으로는 빠졌어도 종목에 맞는 돈 공고는 살려서 보여 줘요) · 비어 있으면 목록 위에 넣으라는 안내가 떠요\n1-3. 위 검색 칸에 낱말을 넣어 찾으면 돈 공고만이 아니라 그 낱말이 든 공고를 다 보여 줘요(사람이 찾는 거라 거르지 않아요)\n2. 처음 보는 공고엔 「NEW」, 3일 안에 올라온 공고엔 「새」, 마감이 7일 안이면 붉은 「D-○」 배지가 붙어요\n3. 새 공고가 있으면 관리자 화면에 들어올 때 팝업으로 알려줘요 — 「📋 목록 보기」를 누르면 전체 목록이 열리고, 「닫기」를 누르면 다음 주기까지 다시 안 떠요\n3-1. 팝업 아래 「7일 동안 알림 팝업 보지 않기」에 체크하고 닫으면 일주일 동안 팝업이 쉬어요 (그 사이에도 대시보드 「💰 정부 지원사업」 카드로 들어가면 목록은 볼 수 있어요)\n4. 알림 설정은 목록 화면 위쪽 「⚙ 알림·지역 설정」을 눌러 펼쳐요 (설정 탭이 아니라 여기예요) — 확인 주기(매일/3일마다/매주/2주마다/끄기)와 마감 임박 기준(D-3/7/14)을 바꿔요. 팝업이 부담스러우면 「끄기」로 두세요\n5. 목록은 우리 지역 공고만 보여줘요 — 지역은 사업장 주소에서 찾고, 같은 ⚙ 안의 「우리 지역만 보기」에서 시도·시군구를 직접 바꾸거나 「끔」으로 전 지역을 볼 수 있어요. 바꾸면 목록이 바로 다시 불러와져요\n5-1. <b>지역을 정확히 잡는 가장 쉬운 길</b> (v299) — 설정 탭 「사업장 주소」 칸의 <b>「📍 검색」</b>으로 주소를 찾아 목록에서 고르세요. 그러면 표준 주소 검색이 알려 준 <b>시도·시군구가 그대로</b> 저장돼서 짐작하지 않아요 (설정 화면에 「지금: 인천광역시 미추홀구」처럼 보여요)\n5-2. 주소를 <b>손으로 고치면</b> 그 값이 비워져요 — 글자와 지역이 어긋나지 않게 하려는 거예요. 다시 「📍 검색」으로 고르면 채워져요\n5-3. 주소에 시도(인천광역시·경기도 …)가 없고 검색으로 고르지도 않았으면 못 찾아요 — 목록 위 「📍」 줄에 <b>「지역을 못 찾았어요 — ⚙ 에서 골라 주세요」</b>가 뜨고, 그동안은 전 지역이 보여요. ⚙ 에서 시도를 고르거나 설정 탭에서 「📍 검색」을 한 번 해 주세요\n6. 지역 표기가 없는 전국·정부 공고(교육부·중소벤처기업부 등)는 지역 설정과 상관없이 항상 보여요. 지금 적용된 지역은 목록 위 「📍」 줄에서 확인하세요\n7. 자격·신청 방법은 앱이 판단하지 않아요 — 반드시 「원문 보기」로 공고를 확인하세요'},
   {role:'admin', keys:['운행기록부','세무','증빙','방문지','계기판사진'], t:'운행기록부 내보내기',
-   a:'1. 기사 출근·퇴근 체크 때 계기판 km 입력이 쌓여야 해요 (관리자는 차계부 📏 계기판으로 보완)\n1-1. 「주행 전」은 그날 출근 때 넣은 값이 우선이고, 출근 입력이 없으면 직전 기록일의 값을 자동으로 써요 — 그래서 첫 사용일도 출근 값만 넣으면 빈칸 없이 채워져요\n2. 차량 관리 → 차계부 → 「📄 운행기록부 내보내기」 → 월 선택\n3. 차종·출퇴근 거리는 차량 정보에 입력해 두면 자동 반영\n4. 엑셀 없이 보고 싶으면 「📋 운행기록부 보기」 — 완성된 양식이 화면에 그대로 떠요. 과세기간 칸(▾)을 눌러 월을 바꿔요\n5. 회색 칸(부서·방문지)만 눌러 직접 입력하면 바로 저장되고, 맨 아래 칸에 월말 계기판 사진도 넣을 수 있어요 (엑셀·인쇄에 함께 나감)\n6. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n7. 인쇄물은 2쪽이에요 — 1쪽 운행기록, 2쪽 주유·정비 내역 + 계기판 사진(크게)'},
+   a:'1. 기사 출근·퇴근 체크 때 계기판 km 입력이 쌓여야 해요 (관리자는 차계부 📏 계기판으로 보완)\n1-1. 「주행 전」은 그날 출근 때 넣은 값이 우선이고, 출근 입력이 없으면 직전 기록일의 값을 자동으로 써요 — 그래서 첫 사용일도 출근 값만 넣으면 빈칸 없이 채워져요\n2. 차량 관리 → 차계부 → 「📄 운행기록부 내보내기」 → 월 선택\n3. 차종·출퇴근 거리는 차량 정보에 입력해 두면 자동 반영\n4. 엑셀 없이 보고 싶으면 「📋 운행기록부 보기」 — 완성된 양식이 화면에 그대로 떠요. 과세기간 칸(▾)을 눌러 월을 바꿔요\n5. 회색 칸(부서·방문지)만 눌러 직접 입력하면 바로 저장되고, 맨 아래 칸에 월말 계기판 사진도 넣을 수 있어요 (엑셀·인쇄에 함께 나감)\n6. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n7. 인쇄물은 2쪽이에요 — 1쪽 운행기록, 2쪽 주유·정비 내역 + 계기판 사진(크게)\n※ 업무용 사용거리 = <b>출·퇴근용 + 일반 업무용</b>(국세청 운행기록부 서식) · 업무사용비율 = 업무용 ÷ 총 주행거리 · 개인적으로 탄 거리는 그날 <b>「개인 사용(km)」 칸</b>을 눌러 적어요(안 적으면 모두 업무용) · 이 서식은 <b>업무용 승용차</b> 비용을 위한 것이라 화물차에는 보통 필요 없어요 · 신고 전에 세무사와 확인하세요'},
   {role:'admin', keys:['직원','직원근태','기사외','알바','휴게','휴게시간','직원출퇴근','직원급여'], t:'기사 말고 직원 출퇴근은?',
    a:'1. 직원은 차량과 별개예요 — 근태 화면의 「👤 직원 근태」에서 「＋ 직원 추가」로 등록해요\n2. 넣는 값: 이름(필수)·연락처·PIN 4자리·시급·식대·공제방식(3.3%/4대보험)·「휴게시간 자동 차감」\n3. <b>PIN 이 있는 직원은 자기 폰으로 찍어요</b> (v294) — 로그인 화면 「🚐 기사 로그인」에서 업체 번호 6자리 + 자기 PIN 4자리로 들어오면 「🌅 출근」·「🌆 퇴근」만 있는 화면이 나와요 (동승 차량 배정이 없어도 돼요)\n3-1. 폰이 없거나 고장일 때는 <b>관리자 기기에서</b> 찍어요 — 직원 카드의 「출근/퇴근」 단추를 관리자가 눌러도 되고, 「🔢 PIN 출퇴근 체크」 판에서 직원이 자기 PIN 4자리를 눌러도 돼요. 이 판은 <b>기사·직원 PIN 만</b> 받아요 (v293) — «회원» 출석 PIN 을 누르면 안내만 뜨고 기록되지 않아요\n3-2. 판으로 찍어도 <b>그 사람 폰에 바로 보여요</b> (v294) — 어느 쪽으로 찍든 같은 근태로 들어가요\n3-3. <b>출퇴근 시각이 틀렸으면</b> 근태 화면 그 사람 줄의 <b>「✏ 시각」</b> — 그날 출근·퇴근 시각과, 기본 근무시간보다 1시간 넘게 일찍·늦게 일한 쪽의 「초과 인정」만 고치는 작은 창이에요 (86-B · 90-F · 기사 줄에도 있어요). 이름·연락처·PIN·시급·식대·공제·휴게·기본 근무시간은 그 창 아래 <b>「👤 직원 정보 고치기 ›」</b>(등록 창)에서 고쳐요 · 기사 정보는 차량관리에서요\n   · PIN 은 <b>저장할 때 서버가 겹치는지 봐요</b> (v323) — «회원»·기사·직원 가운데 누가 쓰는 번호면 저장을 막고 알려 줘요. 그러니 겹칠 걱정 없이 정하시면 돼요\n4. 기사와는 방식이 달라요 — 기사는 자기 폰 운행 화면의 「🌅 출근」·「🌆 퇴근」 단추로 찍어요 (기사 화면에는 PIN 판이 없어요)\n4-1. <b>동승 도우미</b>(차량에 함께 타는 직원)는 거기에 더해 그 차량의 운행·«회원» 화면도 보여요 — 출퇴근은 위 3번과 같아요 (v294부터 <b>배정이 없는 직원도</b> 자기 폰으로 출퇴근만 할 수 있어요)\n5. 휴게시간 자동 차감(기본 켬): 출퇴근 차이가 8시간 이상이면 1시간, 4시간 이상이면 30분을 빼요. 4시간 미만은 안 빼요 — 직원마다 끌 수 있어요\n6. 기사는 휴게를 빼지 않아요 (종전 그대로)\n7. 근무시간 옆에 「(휴게 1시간 제외)」처럼 작게 적어 줘요\n8. 급여상세(화면·엑셀)에 기사 다음 순서로 직원도 함께 나와요 — 기본/잔업/특근 분류·시급·공제 계산은 기사와 같아요\n9. PIN은 기사·«회원»과 겹치면 안 돼요 — 겹치면 저장할 때 알려 줘요\n9-1. <b>PIN 은 서버에만 안전하게 보관돼요</b> — 직원이 잊었으면 직원 수정 창 「🔢 PIN 설정됨」 옆 <b>「👁 PIN 보기」</b>로 10초 볼 수 있어요 (90-H · 업체 관리자·마스터만). 「예전에 정한 PIN 이라 보이지 않아요」가 나오면 새 번호로 한 번 다시 정하시면 그다음부터 보여요\n9-2. 근태 화면 위에 <b>「🔢 옛 직원 PIN 옮기기」</b> 노란 칸이 보이면 한 번 눌러 주세요 (v313부터 네 업종 모두 <b>근태 화면</b>에서 보여요 — 물류·택배는 전에 차량관리 탭에 있었어요) — 예전에 업체 자료 안에 그대로 있던 PIN 을 서버로 옮깁니다 (PIN 판 출퇴근은 그대로 돼요)\n10. 직원을 지워도 출퇴근 기록은 남아요. 화면·급여상세에서만 빠져요\n10-1. PIN 이 있는 직원을 지울 때는 <b>서버에서 PIN 을 먼저 지워요</b> (v300) — 그래야 그 사람이 더는 로그인할 수 없어요. 인터넷이 끊겼거나 서버가 응답하지 않으면 <b>삭제를 멈추고</b> 「서버에서 이 직원의 PIN 을 지우지 못해 삭제를 멈췄어요」라고 알려 드려요. 그때는 명단에 그대로 남아 있으니 <b>잠시 뒤 다시</b> 지우시면 돼요\n10-2. 이용 기간이 끝난 업체는 직원 삭제도 막혀요 — 연장하시면 바로 됩니다\n10-3. <b>동승 도우미로 배정된 직원은 먼저 배정을 해제해 주세요</b> (v304) — 「○○님은 1호차 동승 도우미예요. 차량관리에서 동승 도우미 배정을 먼저 해제해 주세요」가 떠요. 전에는 말없이 배정을 비웠는데, 어느 차량인지 보이도록 바꿨어요 (출퇴근 기록은 그대로 남아요)'},
   {role:'admin', keys:['근태','출퇴근','달력'], t:'근태 달력으로 출근 현황 보기',
@@ -23421,10 +23421,12 @@ function driveLogManualGet(carId, ym){
   return {
     visit:(m.visit && typeof m.visit==='object') ? m.visit : {},
     dept:m.dept||'',
-    odoPhoto:m.odoPhoto||''
+    odoPhoto:m.odoPhoto||'',
+    personal:(m.personal && typeof m.personal==='object') ? m.personal : {}   /* ★ 92-P: 개인 사용(km) {일:km} */
   };
 }
-/* 차량+월 단위 저장 — kind: 'dept' | 'visit'(day 필요) | 'photo'. 빈 값이면 항목 제거 */
+/* 차량+월 단위 저장 — kind: 'dept' | 'visit'(day 필요) | 'personal'(day 필요 · 숫자) | 'photo'. 빈 값이면 항목 제거
+   ★ 92-P: 갈래를 이름으로 분명히 — 모르는 kind 는 **아무것도 안 바꾼다**(전에는 else 가 방문지로 떨어졌다) */
 function driveLogManualSet(carId, ym, kind, val, day){
   var d=loadDriveLogManual();
   if(!d[carId] || typeof d[carId]!=='object') d[carId]={};
@@ -23433,11 +23435,18 @@ function driveLogManualSet(carId, ym, kind, val, day){
   var s=String(val==null?'':val).trim();
   if(kind==='dept'){ if(s) t.dept=s; else delete t.dept; }
   else if(kind==='photo'){ if(s) t.odoPhoto=s; else delete t.odoPhoto; }
-  else {
+  else if(kind==='visit'){
     if(!t.visit || typeof t.visit!=='object') t.visit={};
     if(s) t.visit[String(day)]=s; else delete t.visit[String(day)];
     if(!Object.keys(t.visit).length) delete t.visit;
   }
+  else if(kind==='personal'){
+    if(!t.personal || typeof t.personal!=='object') t.personal={};
+    var _pv = s==='' ? NaN : Math.round(numOf(s)*10)/10;
+    if(isFinite(_pv) && _pv>0) t.personal[String(day)]=_pv; else delete t.personal[String(day)];
+    if(!Object.keys(t.personal).length) delete t.personal;
+  }
+  else return;
   if(!Object.keys(t).length) delete d[carId][ym];
   if(!Object.keys(d[carId]).length) delete d[carId];
   saveDriveLogManual(d);
@@ -23932,13 +23941,15 @@ function buildDriveLogData(carId, ym){
 
   var 요일=['일','월','화','수','목','금','토'];
   var body=[], totalKm=0, totalBiz=0, driveDays=[], dayDows=[], dayHol=[];
+  var totalPersonal=0, totalCommute=0, totalGeneral=0, clipped=[];   /* ★ 92-P */
   for(var d=1; d<=lastDay; d++){
     var ds=ym+'-'+String(d).padStart(2,'0');
     var dow=new Date(ds+'T00:00:00').getDay();
     dayDows.push(dow); dayHol.push(calHoliday(ds));   /* ★ 91-Q ③ */
     var after=endByDate[ds]||null;
     var start=startByDate[ds]||null;
-    var before=null, drive='', cm='', bizKm='';
+    var before=null, drive='', cm='', bizKm='', pp='';
+    var _pRaw=Number(man.personal[String(d)]);
     /* 주행 전: 그날 출근 실측값이 있으면 그것, 없으면 기존 방식(직전 기록일 값) */
     if(start!=null) before=start;
     else { for(var i=odoDates.length-1;i>=0;i--){ if(odoDates[i]<ds){ before=prevByDate[odoDates[i]]; break; } } }
@@ -23946,15 +23957,20 @@ function buildDriveLogData(carId, ym){
       if(before!=null && after>=before){
         drive=after-before;
         totalKm+=drive;
-        /* 출퇴근용은 주행거리를 넘지 않게, 업무용 = 주행 - 출퇴근 (합이 주행과 일치) */
-        cm = commute ? Math.min(commute, drive) : '';
-        bizKm = drive-(cm||0);
-        totalBiz+=bizKm;
-        driveDays.push({day:d, drive:drive, bizKm:bizKm});
+        /* ★★ 92-P: 국세청 운행기록부 서식 — 업무용 사용거리 = ⑧출·퇴근용 + ⑨일반 업무용 · 비율 = 업무용 ÷ 총 주행
+           개인(수기) = 그날 주행거리를 넘지 않게 · 출·퇴근용 = min(출퇴근 거리, 주행 − 개인) · 일반 업무용 = 주행 − 개인 − 출퇴근 */
+        var _p = (isFinite(_pRaw) && _pRaw>0) ? Math.round(_pRaw*10)/10 : 0;
+        if(_p>drive){ clipped.push(d); _p=drive; }
+        pp = _p ? _p : '';
+        cm = commute ? Math.min(commute, drive-_p) : '';
+        bizKm = Math.round((drive-_p-(cm||0))*10)/10;
+        totalBiz = Math.round((totalBiz + drive - _p)*10)/10;
+        totalPersonal = Math.round((totalPersonal + _p)*10)/10; totalCommute+=(cm||0); totalGeneral = Math.round((totalGeneral + bizKm)*10)/10;
+        driveDays.push({day:d, drive:drive, bizKm:bizKm, cm:cm, personal:_p});
       }
     }
     /* 주행 전은 그날 기록(출근·퇴근 중 하나라도)이 있는 날에만 채운다 — 출근만 있으면 후·주행거리는 빈칸 */
-    body.push([ds+' ('+요일[dow]+')', dept, car.driver||'', ((after||start!=null)&&before!=null)?before:'', after||'', drive, cm, bizKm, man.visit[String(d)]||'']);
+    body.push([ds+' ('+요일[dow]+')', dept, car.driver||'', ((after||start!=null)&&before!=null)?before:'', after||'', drive, cm, bizKm, pp, man.visit[String(d)]||'']);   /* ★ 92-P: 개인 사용(km) 칸 — 방문지는 한 칸 뒤 */
   }
   var monthRecs=all.filter(function(r){ return String(r.date||'').slice(0,7)===ym; });
   var fuelRecs=monthRecs.filter(function(r){ return r.type==='fuel'; });
@@ -23978,6 +23994,7 @@ function buildDriveLogData(carId, ym){
   expenseRows.sort(function(a,b){ return a.date<b.date?-1:1; });
   return { car:car, org:org, ym:ym, year:year, mon:mon, lastDay:lastDay, bizName:bizName, expenseRows:expenseRows,
     dept:dept, manual:man, dows:요일, body:body, dayDows:dayDows, dayHol:dayHol, driveDays:driveDays,
+    totalPersonal:totalPersonal, totalCommute:totalCommute, totalGeneral:totalGeneral, clipped:clipped, commute:commute,   /* ★ 92-P */
     totalKm:totalKm, totalBiz:totalBiz, fuelRecs:fuelRecs, repRecs:repRecs,
     totalL:totalL, fuelAmt:fuelAmt, repAmt:repAmt, eff:eff, avg:avg, pct:pct };
 }
@@ -24007,11 +24024,11 @@ function exportDriveLogbook(carId, ym){
     ['차종', '자동차등록번호', '', '운행기록(km)', '차량연비(km/L)', '주유평균(원/L)', '주유금액', '정비금액'],
     [car.model||car.name||'', car.plate||'', '', totalKm, eff, avg, fuelAmt, repAmt],
     [],
-    ['사용일자(요일)', '사용자', '', '운  행  내  역', '', '', '', '', '운행내역(방문지)'],
-    ['', '부서', '성명', '주행 전 계기판(km)', '주행 후 계기판(km)', '주행거리(km)', '출·퇴근용(km)', '업무용(km)', '']
+    ['사용일자(요일)', '사용자', '', '운  행  내  역', '', '', '', '', '', '운행내역(방문지)'],
+    ['', '부서', '성명', '주행 전 계기판(km)', '주행 후 계기판(km)', '주행거리(km)', '출·퇴근용(km)', '일반 업무용(km)', '개인 사용(km)', '']   /* ★ 92-P */
   ].concat(body).concat([
     [],
-    ['과세기간 총주행거리(km)', totalKm, '업무용 사용거리(km)', totalBiz, '업무용 사용비율', pct]
+    ['과세기간 총주행거리(km)', totalKm, '업무용 사용거리(km)', totalBiz, '업무용 사용비율', pct, '개인 사용(km)', D.totalPersonal]
   ]);
 
   /* 월말 계기판 사진: 있을 때만 라벨 행을 붙이고 바로 아래에 이미지를 앉힌다.
@@ -24043,11 +24060,14 @@ function exportDriveLogbook(carId, ym){
   driveDays.forEach(function(dd){
     var r=B0+dd.day-1;
     xlsF(ws1, r, 5, dd.drive, xlsCell(r,4)+'-'+xlsCell(r,3));
-    xlsF(ws1, r, 7, dd.bizKm, xlsCell(r,5)+'-SUM('+xlsCell(r,6)+')');
+    /* ★ 92-P: 개인 칸(I)을 고치면 출퇴근·일반 업무용이 따라 바뀐다 · 빈 칸은 N() 로(92-O) */
+    if(D.commute) xlsF(ws1, r, 6, dd.cm, 'MIN('+D.commute+','+xlsCell(r,5)+'-N('+xlsCell(r,8)+'))');
+    xlsF(ws1, r, 7, dd.bizKm, xlsCell(r,5)+'-N('+xlsCell(r,6)+')-N('+xlsCell(r,8)+')');
   });
-  var Frng='F'+(B0+1)+':F'+(BE+1), Hrng='H'+(B0+1)+':H'+(BE+1);
+  var Frng='F'+(B0+1)+':F'+(BE+1), Grng='G'+(B0+1)+':G'+(BE+1), Hrng='H'+(B0+1)+':H'+(BE+1), Irng='I'+(B0+1)+':I'+(BE+1);
   xlsF(ws1, BOT, 1, totalKm, 'SUM('+Frng+')');
-  xlsF(ws1, BOT, 3, totalBiz, 'SUM('+Hrng+')');
+  xlsF(ws1, BOT, 3, totalBiz, 'SUM('+Grng+')+SUM('+Hrng+')');   /* ★ 92-P: 업무용 = 출퇴근 + 일반 */
+  xlsF(ws1, BOT, 7, D.totalPersonal, 'SUM('+Irng+')');
   xlsF(ws1, BOT, 5, pct, 'IF('+xlsCell(BOT,1)+'=0,"",ROUND('+xlsCell(BOT,3)+'/'+xlsCell(BOT,1)+'*100,0)&"%")');
   var s2C='주유지출내역!'+xlsCell(T,2), s2E='주유지출내역!'+xlsCell(T,4), s2G='주유지출내역!'+xlsCell(T,6);
   xlsF(ws1, 5, 3, totalKm, 'SUM('+Frng+')');
@@ -24067,7 +24087,7 @@ function exportDriveLogbook(carId, ym){
   xlsF(ws2, ST, 1, eff, 'IF('+xlsCell(T,2)+'=0,"",ROUND(운행기록부!'+xlsCell(5,3)+'/'+xlsCell(T,2)+',1))');
   xlsF(ws2, ST, 3, avg, 'IF('+xlsCell(T,2)+'=0,"",ROUND('+xlsCell(T,4)+'/'+xlsCell(T,2)+',0))');
 
-  ws1['!cols']=[{wch:15},{wch:9},{wch:9},{wch:15},{wch:15},{wch:12},{wch:12},{wch:11},{wch:18}];
+  ws1['!cols']=[{wch:15},{wch:9},{wch:9},{wch:15},{wch:15},{wch:12},{wch:12},{wch:12},{wch:11},{wch:18}];
   XLSX.utils.book_append_sheet(wb, ws1, '운행기록부');
   ws2['!cols']=[{wch:12},{wch:12},{wch:10},{wch:10},{wch:11},{wch:16},{wch:11}];
   XLSX.utils.book_append_sheet(wb, ws2, '주유지출내역');
@@ -24081,21 +24101,22 @@ function exportDriveLogbook(carId, ym){
   /* 사진은 URL fetch → base64 변환 후 ExcelJS addImage. 실패하면 사진 없이 내보내고 안내 */
   function doExport(img){
     var sheet1={ name:'운행기록부', ws:ws1, st:{ titleRow:null, headerRows:[3,4,7,8], bodyFrom:B0, bodyTo:BE,
-        sumRows:[BOT], borderRows:[5], moneyCols:[3,4,5,6,7], cellFonts:dateFonts, fmtCells:[{r:5,c:4,fmt:'0.0'}],   /* ★ 92-O: 연비 */
+        sumRows:[BOT], borderRows:[5], moneyCols:[3,4,5,6,7,8], cellFonts:dateFonts, fmtCells:[{r:5,c:4,fmt:'0.0'}],   /* ★ 92-O: 연비 */
         merges:[ {r1:0,c1:3,r2:0,c2:5},              /* 제목 */
                  {r1:0,c1:1,r2:0,c2:2},              /* 과세기간 값 */
                  {r1:3,c1:0,r2:3,c2:1},              /* 기본정보 박스 제목 */
                  {r1:3,c1:3,r2:3,c2:7},              /* 주유및지출 박스 제목 */
                  {r1:7,c1:0,r2:8,c2:0},              /* 사용일자 세로 */
                  {r1:7,c1:1,r2:7,c2:2},              /* 사용자 */
-                 {r1:7,c1:3,r2:7,c2:7},              /* 운행내역 묶음 */
-                 {r1:7,c1:8,r2:8,c2:8} ],            /* 방문지 세로 */
+                 {r1:7,c1:3,r2:7,c2:8},              /* 운행내역 묶음 (★ 92-P 개인 칸까지) */
+                 {r1:7,c1:9,r2:8,c2:9} ],            /* 방문지 세로 */
         titleCells:[{r:0,c:3}],
-        /* 수기 칸만 열기: 부서(col1)·방문지(col8) — 나머지는 잠금+연회색 */
-        unlock:[ {r1:B0,c1:1,r2:BE,c2:1}, {r1:B0,c1:8,r2:BE,c2:8} ],
+        /* 수기 칸만 열기: 부서(col1)·개인 사용(col8)·방문지(col9) — 나머지는 잠금+연회색 */
+        unlock:[ {r1:B0,c1:1,r2:BE,c2:1}, {r1:B0,c1:8,r2:BE,c2:8}, {r1:B0,c1:9,r2:BE,c2:9} ],
         lockFill:true, protect:true,
         notes:[ {r:8, c:4, text:'계기판 값은 앱의 차계부 기록에서 자동으로 와요'},
-                {r:7, c:8, text:'직접 입력하는 칸이에요 (앱 화면에서 넣으면 함께 나와요)'} ] } };
+                {r:8, c:8, text:'개인적으로 탄 거리 — 고치면 출퇴근·일반 업무용·비율이 따라 바뀌어요'},
+                {r:7, c:9, text:'직접 입력하는 칸이에요 (앱 화면에서 넣으면 함께 나와요)'} ] } };
     if(img && photoRow>=0){
       sheet1.images=[{ base64:img.dataUrl, ext:img.ext,
         range:{ tl:{col:0, row:photoRow}, ext:{width:400, height:300} } }];
@@ -24228,32 +24249,32 @@ function dlvFormHtml(D, mode, photoSrc, part){
   var h='<div style="'+(scr?'min-width:900px;':'width:100%;')+'font-family:\'Malgun Gothic\',\'맑은 고딕\',sans-serif;">';
   if(part!=='page2'){
   h+='<table style="border-collapse:collapse;width:100%;table-layout:fixed;">';
-  h+='<colgroup>'+['14%','8%','8%','11%','11%','9%','9%','9%','21%'].map(function(w){ return '<col style="width:'+w+'"/>'; }).join('')+'</colgroup>';
+  h+='<colgroup>'+['13%','7%','7%','10%','10%','8%','8%','9%','8%','20%'].map(function(w){   /* ★ 92-P: 10칸 */ return '<col style="width:'+w+'"/>'; }).join('')+'</colgroup>';
   /* 상단: 과세기간 · 제목 · 상호명 · 사업자등록번호 */
   h+='<tr><td style="'+H+'">과세기간</td>'+periodCell
     +'<td colspan="3" style="'+C+'text-align:center;font-size:'+(scr?18:15)+'px;font-weight:800;">업무용 차량 운행기록부</td>'
-    +'<td style="border:none;"></td>'
+    +'<td colspan="2" style="border:none;"></td>'
     +'<td style="'+H+'">상호명</td><td style="'+C+'">'+esc(org.name||'')+'</td></tr>';
-  h+='<tr><td colspan="7" style="border:none;"></td>'
+  h+='<tr><td colspan="8" style="border:none;"></td>'
     +'<td style="'+H+'">사업자등록번호</td><td style="'+C+'">'+esc(fmtBizNoView(org.bizNo||''))+'</td></tr>';
-  h+='<tr><td colspan="9" style="'+NB+'"></td></tr>';
+  h+='<tr><td colspan="10" style="'+NB+'"></td></tr>';
   /* 기본정보 · 주유 및 지출내역 박스 */
   h+='<tr><td colspan="2" style="'+H+'">기본정보</td><td style="border:none;"></td>'
-    +'<td colspan="5" style="'+H+'">주유 및 지출내역</td><td style="border:none;"></td></tr>';
+    +'<td colspan="5" style="'+H+'">주유 및 지출내역</td><td colspan="2" style="border:none;"></td></tr>';
   h+='<tr><td style="'+H+'">차종</td><td style="'+H+'">자동차등록번호</td><td style="border:none;"></td>'
     +'<td style="'+H+'">운행기록(km)</td><td style="'+H+'">차량연비(km/L)</td><td style="'+H+'">주유평균(원/L)</td>'
-    +'<td style="'+H+'">주유금액</td><td style="'+H+'">정비금액</td><td style="border:none;"></td></tr>';
+    +'<td style="'+H+'">주유금액</td><td style="'+H+'">정비금액</td><td colspan="2" style="border:none;"></td></tr>';
   h+='<tr><td style="'+CT+'">'+esc(car.model||car.name||'')+'</td><td style="'+CT+'">'+esc(car.plate||'')+'</td><td style="border:none;"></td>'
     +'<td style="'+R+'">'+num(D.totalKm)+'</td><td style="'+R+'">'+num(D.eff)+'</td><td style="'+R+'">'+num(D.avg)+'</td>'
-    +'<td style="'+R+'">'+num(D.fuelAmt)+'</td><td style="'+R+'">'+num(D.repAmt)+'</td><td style="border:none;"></td></tr>';
-  h+='<tr><td colspan="9" style="'+NB+'"></td></tr>';
+    +'<td style="'+R+'">'+num(D.fuelAmt)+'</td><td style="'+R+'">'+num(D.repAmt)+'</td><td colspan="2" style="border:none;"></td></tr>';
+  h+='<tr><td colspan="10" style="'+NB+'"></td></tr>';
   /* 2단 헤더 */
   h+='<tr><td rowspan="2" style="'+H+'">사용일자(요일)</td><td colspan="2" style="'+H+'">사용자</td>'
-    +'<td colspan="5" style="'+H+'">운  행  내  역</td>'
+    +'<td colspan="6" style="'+H+'">운  행  내  역</td>'
     +'<td rowspan="2" style="'+H+'">운행내역(방문지)</td></tr>';
   h+='<tr><td style="'+H+'">부서</td><td style="'+H+'">성명</td>'
     +'<td style="'+H+'">주행 전 계기판(km)</td><td style="'+H+'">주행 후 계기판(km)</td><td style="'+H+'">주행거리(km)</td>'
-    +'<td style="'+H+'">출·퇴근용(km)</td><td style="'+H+'">업무용(km)</td></tr>';
+    +'<td style="'+H+'">출·퇴근용(km)</td><td style="'+H+'">일반 업무용(km)</td><td style="'+H+'">개인 사용(km)</td></tr>';
   /* 날짜별 본문 — 요일 색은 엑셀과 동일 (일=빨강, 토=파랑) */
   D.body.forEach(function(row, idx){
     var dow=D.dayDows[idx];
@@ -24263,17 +24284,23 @@ function dlvFormHtml(D, mode, photoSrc, part){
     h+='<td style="'+CT+'">'+esc(row[2]||'')+'</td>';
     h+='<td style="'+R+'">'+num(row[3])+'</td><td style="'+R+'">'+num(row[4])+'</td><td style="'+R+'">'+num(row[5])+'</td>'
       +'<td style="'+R+'">'+num(row[6])+'</td><td style="'+R+'">'+num(row[7])+'</td>';
-    h+=man('visit', idx+1, row[8]);
+    h+=dlvPersonalCell(idx+1, row[8], scr);   /* ★ 92-P */
+    h+=man('visit', idx+1, row[9]);
     h+='</tr>';
   });
-  h+='<tr><td colspan="9" style="'+NB+'"></td></tr>';
+  h+='<tr><td colspan="10" style="'+NB+'"></td></tr>';
   /* 하단 합계 */
   var SUM=C+'background:#FFF9E6;font-weight:800;';
   h+='<tr><td style="'+SUM+'">과세기간 총주행거리(km)</td><td style="'+SUM+'text-align:right;">'+num(D.totalKm)+'</td>'
     +'<td style="'+SUM+'">업무용 사용거리(km)</td><td style="'+SUM+'text-align:right;">'+num(D.totalBiz)+'</td>'
     +'<td style="'+SUM+'">업무용 사용비율</td><td style="'+SUM+'text-align:right;">'+esc(D.pct||'')+'</td>'
-    +'<td colspan="3" style="border:none;"></td></tr>';
+    +'<td style="'+SUM+'">개인 사용(km)</td><td style="'+SUM+'text-align:right;">'+num(D.totalPersonal||0)+'</td>'   /* ★ 92-P: 총 주행 = 업무용 + 개인 */
+    +'<td colspan="2" style="border:none;"></td></tr>';
   h+='</table>';
+  if(scr){
+    h+='<div id="dlv-personal-note" style="font-size:11px;color:#667085;margin-top:6px;">개인적으로 탄 거리가 있으면 그날 칸에 적어 주세요 — 안 적으면 모두 업무용으로 셈해요</div>';
+    if(D.clipped && D.clipped.length) h+='<div id="dlv-personal-clip" style="font-size:11px;font-weight:700;color:#B54708;margin-top:4px;">⚠ '+D.clipped.map(function(x){ return x+'일'; }).join('·')+' — 개인 사용이 그날 주행거리보다 커서 주행거리만큼만 셈했어요</div>';
+  }
   }
   if(part!=='page1'){
   /* 주유·정비 내역 (엑셀 둘째 시트와 같은 표) — 전부 자동 칸 */
@@ -24375,8 +24402,20 @@ function renderDriveLogView(){
   if(inp){ try{ inp.focus(); if(inp.type==='text' && inp.select) inp.select(); }catch(e){} }
 }
 /* 수기 칸·과세기간 칸 탭 → 인라인 입력 (자동 칸은 핸들러 자체가 없어 탭해도 반응 없음) */
+/* ★ 92-P: 개인 사용(km) 칸 — 방문지처럼 눌러서 넣는다(숫자·소수 한 자리) · 비면 빈칸 · 인쇄는 셈한 값(주행이 빈 날은 빈칸) */
+function dlvPersonalCell(day, shown, scr){
+  var esc=dlvEsc, C='border:1px solid #B0B7C3;padding:5px 7px;font-size:12px;color:#1D2939;text-align:right;';
+  if(!scr) return '<td style="'+C.replace('5px 7px','3px 4px').replace('12px','10px')+'">'+((shown===''||shown==null)?'':esc(fmtNum(shown, Number.isInteger(Number(shown))?0:1)))+'</td>';
+  var raw=(dlvCarId && dlvYm) ? driveLogManualGet(dlvCarId, dlvYm).personal[String(day)] : '';
+  if(dlvEditKey==='p'+day){
+    return '<td style="'+C+'padding:2px;"><input id="dlv-inp" type="text" inputmode="decimal" value="'+esc(raw==null?'':raw)+'" '
+      +'onblur="dlvSaveCell(&quot;personal&quot;,'+day+',this.value)" onkeydown="if(event.key===&quot;Enter&quot;){this.blur();}" '
+      +'style="width:100%;box-sizing:border-box;border:1.5px solid #7C3AED;border-radius:4px;padding:3px 4px;font-size:12px;text-align:right;"/></td>';
+  }
+  return '<td class="dlv-personal" style="'+C+'cursor:pointer;" onclick="dlvEditCell(&quot;personal&quot;,'+day+')">'+((raw===''||raw==null)?'':esc(fmtNum(Number(raw), Number.isInteger(Number(raw))?0:1)))+'</td>';
+}
 function dlvEditCell(kind, day){
-  dlvEditKey=(kind==='dept')?'dept':(kind==='ym'?'ym':('v'+day));
+  dlvEditKey=(kind==='dept')?'dept':(kind==='ym'?'ym':(kind==='personal'?('p'+day):('v'+day)));
   renderDriveLogView();
   if(dlvEditKey==='ym'){
     openDatePicker(document.getElementById('dlv-inp'));
@@ -24386,6 +24425,13 @@ function dlvEditCell(kind, day){
    그 탭(click)이 사라진 화면 대신 원래 칸에 정상적으로 떨어지도록 한다. */
 function dlvSaveCell(kind, day, val){
   dlvEditKey=null;
+  /* ★ 92-P: 개인 칸 — 숫자가 아니면 저장하지 않고 알린다 */
+  if(kind==='personal'){
+    var _sv=String(val==null?'':val).trim();
+    if(_sv!=='' && !/^\d+(\.\d*)?$/.test(_sv.replace(/,/g,''))){ showToast('⚠ 개인 사용은 숫자(km)로 적어 주세요'); setTimeout(renderDriveLogView, 0); return; }
+    driveLogManualSet(dlvCarId, dlvYm, 'personal', _sv, day);
+    setTimeout(renderDriveLogView, 0); return;
+  }
   driveLogManualSet(dlvCarId, dlvYm, (kind==='dept'?'dept':'visit'), val, day);
   setTimeout(renderDriveLogView, 0);
 }
