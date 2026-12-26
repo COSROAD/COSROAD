@@ -161,7 +161,7 @@ const H = ['이름', '픽업장소', '연락처', '월정액', '번호(고치지
       const n2 = await attJob(N, '2026-11'), o2 = await attJob(O, '2026-11');
       ck('★ 지난달(11월 · 월요일 다섯) — 여럿 보강 1회(4일 수) · 9일 월 출석 1/5', n2.mk + ' # ' + n2.rows, '보강 · 여럿 보강 1회 # 없음:0/0/0%/ ; 한번:0/0/0%/ ; 여럿:1/0/20%/1');
       ck('  11월 출석 수 · 출석률 = OLD', n2.big + ' = ' + o2.big, o2.big + ' = ' + o2.big);
-      ck('  공공 — 낱말 「보강」 그대로(업종 낱말표에 없음 · 보고)', await N.p.evaluate(() => { window._userBizType = 'public'; return T('보강'); }), '보강');
+      ck('  공공 — 낱말 「추가 이용」(92-S 판은 「보강」 · 92-S2 사장님 결정)', await N.p.evaluate(() => { window._userBizType = 'public'; return T('보강'); }), '추가 이용');
       await N.ctx.close(); await O.ctx.close();
     }
 
