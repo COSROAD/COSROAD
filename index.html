@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 429;
+const APP_VERSION = 430;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -14242,7 +14242,10 @@ function xlDiff(t, v, biz){
 }
 /* 한 사람 고치기 — 장소는 **글이 바뀐 것만** 다시 찾고, 못 찾으면 그 장소만 그대로(다른 칸은 고친다) ·
    PIN 은 등록 화면과 같은 길(`setMemberPin`) · 마지막에 **그 사람을 다시 찾아** 바뀐 칸만 얹는다 */
-async function xlApplyUpdate(c, biz, newCourses, notes){
+/* ★★ 92-M: 두 단계 — ① `xlBuildPatch`(주소 찾기·PIN 보내기를 기다리며 **바꿀 칸 묶음만** 모음 · members·courses 0) ② `xlApplyPatches`(기다림 없이 한 번에 얹고 바로 저장).
+   전에는 한 사람씩 기다리며 메모리 members 에 얹고 저장은 맨 끝이라, 그 사이 members 실시간 받기가 **저장본(loadMembers) 위에** 배열을 갈아 끼우면
+   앞사람 고친 값이 사라졌다(결과 글은 「2명 고침」 · 117fb19 재현). */
+async function xlBuildPatch(c, biz, newCourses, notes){
   var v=c.v, keys=c.ch.map(function(x){ return x.k; }), has=function(k){ return keys.indexOf(k)>=0; };
   var find=function(){ return (members||[]).find(function(m){ return String(m.id)===String(c.id); }); };
   var tag=c.row+'줄 '+c.name+' — ';
@@ -14253,14 +14256,11 @@ async function xlApplyUpdate(c, biz, newCourses, notes){
     .forEach(function(k){ if(has(k)) p[k]=v[k]; });
   if(has('days')) p.days=v.days.slice();
   if(has('carIdDrop')) p.carIdDrop=v.carIdDrop||'';
+  var courseName=null;
   if(has('courseId')){
     var cs=(courses||[]).find(function(x){ return x.name===v.courseName; });
-    if(!cs && (biz==='academy'||biz==='public')){
-      cs=newCourses[v.courseName] || { id:'c'+Date.now()+Math.floor(Math.random()*1000), name:v.courseName, depart:'15:00' };
-      newCourses[v.courseName]=cs;
-      if(!courses.find(function(x){ return x.id===cs.id; })) courses.push(cs);
-    }
     if(cs) p.courseId=cs.id;
+    else if(biz==='academy'||biz==='public'){ courseName=v.courseName; if(!newCourses[courseName]) newCourses[courseName]={ id:'c'+Date.now()+Math.floor(Math.random()*1000), name:courseName, depart:'15:00' }; }   /* 새 코스는 ②에서 */
   }
   if(has('location')){
     var g=await xlGeocode(v.location);
@@ -14300,13 +14300,28 @@ async function xlApplyUpdate(c, biz, newCourses, notes){
       else notes.push(tag+'PIN 은 그대로 뒀어요 — '+((rp && rp.message) || '서버가 받지 않았어요'));
     }
   }
-  var t=find();
-  if(!t){ notes.push(tag+'그 사이 지워진 사람이라 고치지 않았어요'); return false; }
-  if(!Object.keys(p).length && !delPin) return false;
-  Object.assign(t, p);
-  if(delPin) delete t.pin;
-  if(t.carIdDrop && t.carIdDrop===t.carId) t.carIdDrop='';
-  return true;
+  if(!Object.keys(p).length && !delPin && !courseName) return null;
+  return { c:c, p:p, delPin:delPin, courseName:courseName };
+}
+/* ② 한 번에 얹기 — **await 0** · 지금 members·courses 에서 다시 찾는다 · 지워진 사람은 안 되살림 · 돌려주는 값 = 실제로 얹은 수 */
+function xlApplyPatches(list, newCourses, notes){
+  var n=0;
+  (list||[]).forEach(function(b){
+    if(!b) return;
+    var t=(members||[]).find(function(m){ return String(m.id)===String(b.c.id); });
+    if(!t){ notes.push(b.c.row+'줄 '+b.c.name+' — 그 사이 지워진 사람이라 고치지 않았어요'+(b.delPin?' (PIN 은 이미 서버에 바뀌었어요 — 다시 등록하면 새 PIN 을 정해 주세요)':'')); return; }
+    var p=Object.assign({}, b.p);
+    if(b.courseName){
+      var cs=(courses||[]).find(function(x){ return x.name===b.courseName; });
+      if(!cs){ cs=newCourses[b.courseName]; if(!courses.find(function(x){ return x.id===cs.id; })) courses.push(cs); }
+      p.courseId=cs.id;
+    }
+    Object.assign(t, p);
+    if(b.delPin){ t.hasPin=true; delete t.pin; }
+    if(t.carIdDrop && t.carIdDrop===t.carId) t.carIdDrop='';
+    n++;
+  });
+  return n;
 }
 /* 미리보기 — 저장 전에 한 번 · 체크한 사람만 고친다 · 이름·연락처가 바뀌는 줄은 붉게 */
 function xlPreviewOpen(P){
@@ -14539,7 +14554,7 @@ function handleExcelFile(file){
          · 동/지역 단위로만 잡히면: 등록은 하되 정확하지 않다고 경고 */
       upRes.style.display='block';
       var 좌표실패=[], 지역단위=[];
-      var _updDone=0, _updNote=[];          /* ★ 92-J: 고친 사람 수 · 고치다 못 한 칸 */
+      var _updDone=0, _updNote=[], _patches=[];          /* ★ 92-J: 고친 사람 수 · 고치다 못 한 칸 · ★ 92-M: 모은 묶음 */
       function geocodeOne(addr){ return xlGeocode(addr); }   /* ★ 92-J: 한 벌로 옮김(고치기 길도 같이 쓴다) */
       var gi=0;
       /* ★★ v325(79-B · 보완 E): **요일별 장소도 좌표를 찾는다.**
@@ -14608,8 +14623,25 @@ function handleExcelFile(file){
           if(m._drop79){ skipped++; return false; }
           return true;
         });
-        /* ★ 92-J: 번호·새 코스는 **저장할 때** 정한다(미리보기 중 바뀐 것 0 · 취소하면 그대로) */
-        Object.keys(_newCourses).forEach(function(n){ var c=_newCourses[n]; if(!courses.find(function(x){ return x.id===c.id; }) && pending.some(function(m){ return m.courseId===c.id; })) courses.push(c); });
+        /* ★★ 92-M ②: 여기부터 저장까지 **await 0** — 고친 사람 얹기 · 새 코스 · 새 사람(번호) · 저장을 한 번에(그 사이 실시간 받기가 끼지 못한다) */
+        _updDone = xlApplyPatches(_patches, _newCourses, _updNote);
+        /* ★ 92-J: 번호·새 코스는 **저장할 때** 정한다(미리보기 중 바뀐 것 0 · 취소하면 그대로) · ★ 92-M: 그 사이 같은 이름 코스가 생겼으면 그것을 쓴다 */
+        Object.keys(_newCourses).forEach(function(n){
+          var c=_newCourses[n]; if(!pending.some(function(m){ return m.courseId===c.id; })) return;
+          var ex=courses.find(function(x){ return x.name===c.name; });
+          if(ex && ex.id!==c.id){ pending.forEach(function(m){ if(m.courseId===c.id) m.courseId=ex.id; }); return; }
+          if(!ex) courses.push(c);
+        });
+        /* ★ 92-M: 번호는 **지금 명단의 가장 큰 번호 다음**부터 · 그 사이 다른 기기가 같은 사람을 만들었으면 건너뜀 */
+        var _maxId=(members||[]).reduce(function(a,m){ var x=Number(m.id); return (isFinite(x)&&x>a)?x:a; }, 0);
+        if(!(nextId>_maxId)) nextId=_maxId+1;
+        var _sameNow = (biz==='delivery')
+          ? function(o){ return function(m){ var dg=function(x){ return String(x==null?'':x).replace(/[^0-9]/g,''); }; if(String(o.ordNo||'')) return String(m.ordNo||'').trim()===String(o.ordNo); return !String(m.ordNo||'').trim() && m.name===o.name && String(m.location||'').trim()===o.location && dg(m.phone)===dg(o.phone); }; }
+          : function(o){ return function(m){ return m.name===o.name; }; };
+        pending = pending.filter(function(m){
+          if((members||[]).find(_sameNow(m))){ _skip.push((m._row||'?')+'줄 '+m.name+' — 그 사이 다른 기기에서 등록돼 건너뜀'); skipped++; return false; }
+          return true;
+        });
         pending.forEach(function(m){ m.id=nextId++; members.push(m); added++; });
         if(added || _updDone){ saveCourses(courses); saveMembers(); }   /* ★ 92-J: 새로·고친 사람이 없으면 저장 0 */
         /* ★★ v296(60-B4a): 엑셀로 들어온 PIN 도 **서버 해시로 옮긴다**(평문을 남기지 않는다).
@@ -14658,7 +14690,7 @@ function handleExcelFile(file){
         run: async function(sel){
           try{ liveFlush(); }catch(e){}
           upRes.style.display='block'; upRes.textContent='💾 저장하는 중이에요...';
-          for(var i=0;i<sel.length;i++){ var c=_chg[sel[i]]; if(!c) continue; upRes.textContent='💾 고치는 중... ('+(i+1)+'/'+sel.length+') '+c.name; if(await xlApplyUpdate(c, biz, _newCourses, _updNote)) _updDone++; }
+          for(var i=0;i<sel.length;i++){ var c=_chg[sel[i]]; if(!c) continue; upRes.textContent='💾 고칠 값을 모으는 중... ('+(i+1)+'/'+sel.length+') '+c.name; var _b=await xlBuildPatch(c, biz, _newCourses, _updNote); if(_b) _patches.push(_b); }   /* ★ 92-M ① */
           if(pending.length===0){ finishUpload(); } else { geocodeNext(); }
         } });
       upRes.style.display='block'; upRes.textContent='📋 올리기 전에 확인 창을 봐 주세요';
