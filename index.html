@@ -748,7 +748,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 430;
+const APP_VERSION = 431;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -26143,6 +26143,18 @@ function deleteCurrentCar(){
      안 비우면 지운 차량 id 가 남아 dropCarOf 가 없는 차량을 가리킨다.
      ★ v304(63): 위 `carLinkBlock` 이 막으므로 여기는 **안전망**이다(배정이 있으면 못 온다).
        남겨 두는 까닭: 확인 창을 띄운 사이에 다른 관리자가 배정을 바꿀 수 있다. */
+  /* ★★ 92-N B: 기다린 뒤에는 **지금 cars 에서 car.id 로 다시 찾는다** — 차례 번호(currentCarTab)는 그 사이 다른 기기가
+     차량을 더하거나 지우면 **다른 차량**을 가리킨다(6e822cb 재현). 이미 없으면 지우지 않는다.
+     기다린 사이 배정된 «회원»·도우미가 생겼으면 차량은 지우지 않고 알린다(서버의 PIN·기기는 이미 지워졌음을 함께). */
+  var _ci = cars.findIndex(function(c){ return String(c.id)===String(car.id); });
+  if(_ci<0){ alert('「'+(car.name||'이 차량')+'」 차량은 이미 지워졌어요.'); currentCarTab = 0; renderAdminTab('cars'); return; }
+  var _lk2 = carLinkBlock(cars[_ci]);
+  if(_lk2){
+    var _srvDone = !(typeof isDemoMode==='function' && isDemoMode());
+    alert(_lk2 + '\n\n그 사이 배정이 생겨 차량은 지우지 않았어요.'
+      + (_srvDone ? '\n이 차량의 기사 PIN·묶인 기기는 이미 지워졌어요 — 차량을 계속 쓰려면 차량관리에서 기사 PIN 을 다시 정해 주세요.' : ''));
+    renderAdminTab('cars'); return;
+  }
   var assigned = members.filter(function(m){return m.carId===car.id || String(m.carIdDrop||'')===car.id;});
   if(assigned.length > 0){
     members.forEach(function(m){
@@ -26154,7 +26166,7 @@ function deleteCurrentCar(){
   /* ★ v326(79-C · 보완 B): **요일별 칸의 그 차량도** 비운다 — 안 비우면 `dayCarOf` 가
      없는 차량을 가리킨다(기본 칸을 비우는 위 줄과 **같은 까닭**). 수는 확인 창에 적었다. */
   byDayRefScan('car', car.id, true);
-  cars.splice(currentCarTab, 1);
+  cars.splice(_ci, 1);   /* ★ 92-N B: id 로 찾은 자리 */
   saveCars(cars);
   currentCarTab = 0;
   renderAdminTab('cars');
