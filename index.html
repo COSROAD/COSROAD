@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 444;
+const APP_VERSION = 445;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -6486,34 +6486,43 @@ function openWithdrawModal(){
   document.body.insertAdjacentHTML('beforeend', html);
 }
 
-function doWithdraw(){
+/* ★★ 93-B: 탈퇴는 **서버가 받는다**(api/admin-account withdrawSelf · 서버 시각 · 대상 = 토큰의 uid) —
+   단추는 답이 올 때까지 잠근다 · **서버가 성공이라고 한 뒤에만** 안내·로그아웃 · 실패·시간 초과면 로그인 그대로.
+   ★ 탈퇴 창·알림 글은 그대로(아직 지우지 않으므로 지금 글이 사실이다).
+   ★ 로그아웃 짝: 메모리 `_wdBusy`(답 기다리는 중) — 끝나면 거짓으로 돌린다 · 새 기기 칸·리스너·타이머 0 */
+var _wdBusy = false;
+var WD_TIMEOUT_MS = 20000;
+async function doWithdraw(){
   var e=document.getElementById('wd-err');
   function showErr(m){ if(e){ e.textContent=m; e.style.display='block'; } }
   var v=((document.getElementById('wd-confirm')||{}).value||'').trim();
   if(v!=='탈퇴'){ showErr('확인 칸에 «탈퇴» 두 글자를 적어주세요.'); return; }
+  if(_wdBusy) return;
   var u = window._auth && window._auth.currentUser;
-  if(!u || !window._db || !window._firestore){ showErr('잠시 후 다시 시도해주세요.'); return; }
-  /* ★★ v315(72-B): **그 두 칸만** 고친다(`updateDoc`).
-     전에는 읽기 → 고치기 → **전체 `setDoc`** 이었다. 그 사이 **서버가** 기간(`paidUntil`)이나
-     승인을 바꿨으면(`api/admin-account` 가 같은 문서를 쓴다) 보호 칸이 `affectedKeys()` 에
-     들어가 **쓰기 자체가 규칙에 거부되어 탈퇴가 실패했다**(에뮬레이터 `t72.mjs` ④ 로 실측).
-     이제는 바뀐 칸이 그 둘뿐이라 겹쳐도 통과한다 — 그리고 **서버 값을 안 건드린다**.
-     ★ 읽기(`getDoc`)는 그대로 둔다 — 「계정 정보를 찾지 못했습니다」 안내를 그대로 내기 위해서다. */
-  var d=window._firestore.doc, gd=window._firestore.getDoc, ud=window._firestore.updateDoc;
-  var ref=d(window._db, 'users', u.uid);
-  gd(ref)
-    .then(function(snap){
-      if(!snap.exists()) throw new Error('계정 정보를 찾지 못했습니다.');
-      return ud(ref, { withdrawn: true, withdrawnAt: Date.now() });
-    })
-    .then(function(){
-      var m=document.getElementById('wd-modal'); if(m) m.remove();
-      alert('탈퇴 처리했습니다.\n\n자료는 지우지 않고 보관합니다.\n다시 쓰시려면 cosroad@cosroad.com 으로 알려 주세요.');
-      try{ window._authFns.signOut(window._auth); }catch(e2){}
-      try{ logout(); }catch(e2){}
-      try{ location.reload(); }catch(e2){}
-    })
-    .catch(function(err){ showErr('탈퇴 실패: '+((err&&err.message)?err.message:'')); });
+  if(!u){ showErr('잠시 후 다시 시도해주세요.'); return; }
+  var btn=document.querySelector('#wd-modal button[onclick="doWithdraw()"]');
+  _wdBusy=true;
+  if(btn){ btn.disabled=true; btn.style.opacity='.6'; btn.textContent='확인하는 중…'; }
+  if(e) e.style.display='none';
+  var j=null, _tm=null;
+  try{
+    j=await Promise.race([
+      driverAcctApi({ action:'withdrawSelf', confirm:'탈퇴' }),
+      new Promise(function(r){ _tm=setTimeout(function(){ r({ ok:false, timeout:true }); }, WD_TIMEOUT_MS); })
+    ]);
+  }catch(x){ j=null; }
+  if(_tm) clearTimeout(_tm);
+  _wdBusy=false;
+  if(!(j && j.ok===true)){
+    if(btn){ btn.disabled=false; btn.style.opacity=''; btn.textContent='탈퇴하기'; }
+    showErr('탈퇴를 확인하지 못했어요. 잠시 뒤 다시 해 주세요.'+((j && !j.timeout && j.message) ? ' ('+j.message+')' : ''));
+    return;
+  }
+  var m=document.getElementById('wd-modal'); if(m) m.remove();
+  alert('탈퇴 처리했습니다.\n\n자료는 지우지 않고 보관합니다.\n다시 쓰시려면 cosroad@cosroad.com 으로 알려 주세요.');
+  try{ window._authFns.signOut(window._auth); }catch(e2){}
+  try{ logout(); }catch(e2){}
+  try{ location.reload(); }catch(e2){}
 }
 
 /* ══════════ 승인 대기 게이트 ══════════
@@ -8103,7 +8112,7 @@ async function masterBillingLog(uid, orgName){
     var rows=[];
     snap.forEach(function(d){ rows.push(d.data()); });
     rows.sort(function(a,b){ return (b.at||0)-(a.at||0); });
-    var label={approve:'승인', extend:'연장', set:'기간 정하기', unapprove:'승인 취소'};
+    var label={approve:'승인', extend:'연장', set:'기간 정하기', unapprove:'승인 취소', withdraw:'탈퇴', restore:'되살리기'};   /* ★ 93-B */
     var h='<div style="font-size:13px;color:#475467;margin-bottom:8px;">'+escapeMasterHtml(orgName||'')+'</div>';
     if(!rows.length){ h+='<div style="font-size:12px;color:#98A2B3;">기록이 없어요.</div>'; }
     rows.forEach(function(r){
@@ -8120,6 +8129,22 @@ async function masterBillingLog(uid, orgName){
   }catch(e){ alert('기록을 읽지 못했어요: '+((e&&e.message)||e)); }
 }
 
+/* ★★ 93-B: 탈퇴 표시 한 줄 — 「탈퇴 12-27」 · withdrawTerms 없는 옛 탈퇴는 「탈퇴(예전)」 · 탈퇴한 업체에만 「되살리기」(탈퇴 아니면 빈 글 — 바이트 그대로) */
+function masterWdLine(u){
+  if(!u || u.withdrawn!==true) return '';
+  var at=Number(u.withdrawnAt)||0, d=at ? new Date(at) : null;
+  var lab=u.withdrawTerms ? ('탈퇴'+(d ? ' '+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') : '')) : '탈퇴(예전)';
+  return '<div class="mst-wd" style="margin-top:3px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">'
+    +'<span style="font-size:11px;font-weight:800;color:#B42318;background:#FEF3F2;border:1px solid #FECDCA;border-radius:9px;padding:2px 8px;">'+escapeMasterHtml(lab)+'</span>'
+    +'<button onclick="masterRestoreAsk('+jsArg(u._uid)+','+jsArg(u.orgName||'')+','+jsArg(u.paidUntil ? periodDayStr(u.paidUntil) : '')+')" style="font-size:11px;color:#027A48;background:#ECFDF3;border:1px solid #A6F4C5;border-radius:6px;padding:4px 9px;cursor:pointer;font-weight:700;white-space:nowrap;">↩ 되살리기</button></div>';
+}
+async function masterRestoreAsk(uid, orgName, untilStr){
+  if(!window.confirm((orgName||'')+' 을(를) 다시 쓰게 할까요? 이용 기간은 그대로예요('+(untilStr ? untilStr+'까지' : '기간 없음')+')')) return;
+  var j=await driverAcctApi({ action:'restoreOrg', uid:uid });
+  if(!(j&&j.ok)){ alert((j&&j.message)||'되살리지 못했어요.'); return; }
+  alert(j.alive ? ('되살렸어요 — 이용 기간 '+(j.paidUntilStr||'')+'까지 쓸 수 있어요.') : '되살렸어요 — 이용 기간이 끝나 있거나 승인 전이라 들어오면 그 화면이 나와요(기간은 「연장」으로).');
+  await loadSignupUsers(); drawMasterPanel();
+}
 /* 남은 날 표시 — 승인된 업체 줄에 쓴다 */
 function masterPeriodLine(u){
   var until=(typeof u.paidUntil==='number') ? u.paidUntil : null;
@@ -8285,6 +8310,9 @@ function drawMasterPanel(){
   var orgUsers = signupUsers.filter(function(u){ return u && u.role !== 'driver' && u.role !== 'helper'; });
   var pending = orgUsers.filter(function(u){ return u.approved!==true; });
   var approvedList = orgUsers.filter(function(u){ return u.approved===true; });
+  /* ★★ 93-B: 탈퇴 업체 수 — 이미 읽은 가입자 목록으로 센다(새 읽기 0) · withdrawTerms 없는 옛 탈퇴는 「예전」 */
+  var _wdAll = orgUsers.filter(function(u){ return u.withdrawn===true; }), _wdOld = _wdAll.filter(function(u){ return !u.withdrawTerms; }).length;
+  if(_wdAll.length) h += '<div id="mst-wd-count" style="font-size:13px;font-weight:800;color:#B42318;margin:0 0 10px;">🚪 탈퇴 '+fmtNum(_wdAll.length)+'곳'+(_wdOld ? '(예전 '+fmtNum(_wdOld)+'곳)' : '')+'</div>';
   var bizLabel={academy:'🏫 학원',logistics:'📦 물류',public:'🏛️ 공공',delivery:'🚚 택배'};
   h += '<div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:14px;margin-bottom:16px;">';
   h += '<div style="font-size:14px;font-weight:800;color:#EA580C;margin-bottom:10px;">🔔 승인 대기 ('+pending.length+')</div>';
@@ -8297,6 +8325,7 @@ function drawMasterPanel(){
       h += '<div style="background:white;border:1px solid #FED7AA;border-radius:10px;padding:11px;margin-bottom:6px;">';
       h += '<div style="font-size:14px;font-weight:700;color:#1D2939;">'+escapeMasterHtml(u.orgName||'(이름없음)')+' <span style="font-size:11px;color:#98A2B3;font-weight:400;">'+(bizLabel[u.bizType]||u.bizType||'')+'</span></div>';
       // 입금 확인용 — 로그인 아이디·가입일·uid 끝 6자리 (v253 보정3: 같은 이름 구분)
+      h += masterWdLine(u);   /* ★ 93-B */
       h += '<div style="margin-top:3px;">'+masterIdLine(u, orgUsers)+'</div>';
       h += '<div style="font-size:12px;color:#344054;margin-top:2px;">📞 <b>'+escapeMasterHtml(u.contact||u.phone||'(연락처 없음)')+'</b></div>';
       h += masterBizLine(u, orgUsers);         /* v261 — 사업자번호·대표자·개업일·확인 시각 */
@@ -8334,6 +8363,7 @@ function drawMasterPanel(){
         +(u.orgId?' <span class="mst-orgid" style="font-size:10px;color:#98A2B3;">· 아이디 '+escapeMasterHtml(u.orgId)+'</span>':'')
         +(hasTA?' <span style="font-size:10px;color:#0E7090;background:#F0F9FF;border:1px solid #B9E6FE;border-radius:9px;padding:2px 7px;font-weight:800;">🧪 테스트 허용</span>':'')
         /* v253 보정3: 로그인 아이디·가입일·uid 끝 6자리 (🧪 배지 **아래** 줄 — 겹치지 않게) */
+        + masterWdLine(u)   /* ★ 93-B: 탈퇴 표시 · 되살리기 */
         +'<div style="margin-top:2px;">'+masterIdLine(u, orgUsers)+'</div>'
         + masterBizLine(u, orgUsers)          /* v261 — 사업자 정보 (승인된 업체 줄에도) */
         /* v263 — 남은 날 · 이용 끝 날짜 (10일 이내 노랑 · 지남 빨강) */

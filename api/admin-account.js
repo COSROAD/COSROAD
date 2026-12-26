@@ -953,6 +953,78 @@ export default async function handler(req, res) {
       });
     }
 
+    /* ══ ★★ 93-B: 탈퇴는 서버가 받는다 · 되살리기는 마스터만 ══
+       전에는 앱이 users/{uid} 에 withdrawn·withdrawnAt(폰 시계)을 **직접** 썼고, 규칙의 본인 막음 목록에 그 칸이 없어
+       탈퇴한 계정이 앱 밖에서 스스로 withdrawn:false 로 되돌리거나 날짜를 바꿀 수 있었다(에뮬레이터 t93b 재현).
+       · withdrawSelf — 대상은 **토큰의 uid 하나**(화면이 보낸 uid·org 는 안 씀) · 확인 글 「탈퇴」 · 서버 시각 ·
+         withdrawTerms = 탈퇴할 때 본 안내의 판('keep' = 「자료는 지우지 않아요」) — keep 인 업체는 30일 셈에 넣지 않는다(93-D 몫)
+         이미 탈퇴했으면 처음 시각 그대로 성공 · 저장 뒤 revokeRefreshTokens(실패해도 탈퇴는 성공 · 로그만)
+       · restoreOrg — 마스터만 · 세 칸만 지운다(트랜잭션 안에서 그 문서를 다시 읽어 세 칸 뺀 꼴로 씀) · 승인·기간·요금제 그대로
+       · 기록 = billingLog/{uid}/items (type withdraw·restore · 마스터 기록 화면은 모르는 type 도 그대로 글자로 보여 주고 합계를 내지 않는다)
+       ★ 이번에 지우는 것 0 — 지울 날짜 칸·예약 실행 0(지우기는 93-D) */
+    if (action === 'withdrawSelf') {
+      if (String(b.confirm || '').trim() !== '탈퇴') return fail(res, 400, '확인 칸에 「탈퇴」를 적어 주세요.');
+      if (isMaster) return fail(res, 403, '마스터 계정은 탈퇴할 수 없어요.');
+      const uref = A.db.collection('users').doc(callerUid);
+      let out;
+      try {
+        out = await A.db.runTransaction(async (tx) => {
+          const s = await tx.get(uref);
+          if (!s.exists) return { why: 'nouser' };
+          const u = s.data() || {};
+          if (u.role === 'driver' || u.role === 'helper') return { why: 'driver' };
+          if (u.withdrawn === true) return { already: true, at: Number(u.withdrawnAt) || 0 };   /* 두 번 눌러도 날짜가 밀리지 않게 */
+          const now = Date.now();
+          tx.update(uref, { withdrawn: true, withdrawnAt: now, withdrawTerms: 'keep' });
+          return { at: now };
+        });
+      } catch (e) {
+        console.log('[admin-account] 탈퇴 쓰기 실패');
+        return fail(res, 500, '탈퇴를 처리하지 못했어요. 잠시 뒤 다시 해 주세요.');
+      }
+      if (out.why === 'nouser') return fail(res, 404, '계정 정보를 찾지 못했어요.');
+      if (out.why === 'driver') return fail(res, 403, '기사·동승 도우미 계정은 여기서 탈퇴할 수 없어요 — 업체 관리자에게 말씀해 주세요.');
+      if (!out.already) {
+        try { await A.db.collection('billingLog').doc(callerUid).collection('items').add({ type: 'withdraw', at: out.at, by: callerUid, terms: 'keep' }); }
+        catch (e) { console.log('[admin-account] 기록 남기기 실패', action); }
+      }
+      try { await A.auth.revokeRefreshTokens(callerUid); }
+      catch (e) { console.log('[admin-account] 탈퇴 뒤 로그인 끊기 실패'); }
+      return res.status(200).json({ ok: true, withdrawnAt: out.at, already: !!out.already });
+    }
+    if (action === 'restoreOrg') {
+      if (!isMaster) return fail(res, 403, '마스터만 쓸 수 있어요.');
+      const targetUid = String(b.uid || b.targetUid || '').trim();
+      if (!targetUid) return fail(res, 400, '대상 계정이 빠졌어요.');
+      const uref = A.db.collection('users').doc(targetUid);
+      let out;
+      try {
+        out = await A.db.runTransaction(async (tx) => {
+          const s = await tx.get(uref);
+          if (!s.exists) return { why: 'nouser' };
+          const u = s.data() || {};
+          if (u.role === 'driver' || u.role === 'helper') return { why: 'notorg' };
+          if (u.withdrawn !== true) return { why: 'notwd' };
+          const next = Object.assign({}, u);
+          delete next.withdrawn; delete next.withdrawnAt; delete next.withdrawTerms;
+          tx.set(uref, next);                          /* 방금 읽은 문서에서 세 칸만 뺀 꼴 — 승인·기간·요금제는 그대로 */
+          return { u: next };
+        });
+      } catch (e) {
+        console.log('[admin-account] 되살리기 쓰기 실패');
+        return fail(res, 500, '되살리지 못했어요. 잠시 뒤 다시 해 주세요.');
+      }
+      if (out.why === 'nouser') return fail(res, 400, '그 계정을 찾을 수 없어요.');
+      if (out.why === 'notorg') return fail(res, 400, '업체 계정이 아니에요.');
+      if (out.why === 'notwd') return fail(res, 400, '탈퇴한 계정이 아니에요.');
+      const now = Date.now(), u = out.u;
+      try { await A.db.collection('billingLog').doc(targetUid).collection('items').add({ type: 'restore', at: now, by: callerUid }); }
+      catch (e) { console.log('[admin-account] 기록 남기기 실패', action); }
+      const until = Number(u.paidUntil) || 0;
+      return res.status(200).json({ ok: true, approved: u.approved === true, alive: isAliveUser(u, now),
+        paidUntil: until || null, paidUntilStr: until ? dateStr(until) : null });
+    }
+
     if (action === 'approveOrg' || action === 'extendOrg'
         || action === 'setPeriod' || action === 'unapproveOrg') {
       if (!isMaster) return fail(res, 403, '마스터만 쓸 수 있어요.');

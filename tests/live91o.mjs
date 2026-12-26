@@ -241,7 +241,7 @@ console.log('\n════ ⑥ 글 · 규칙');
   ck('  새 글(「그 구간 30분」) — 여섯 곳 모두', n30.length, 6);
   const LT = require('child_process').execSync('git -C ' + COS_ROOT + ' show 11cff7c:location-terms.html', { encoding: 'utf8' });   /* ★ 회차 기록 — 91-P 가 날짜를 넣었다 */
   ck('  약관 부칙·맨 아래 시행일 칸 비움(사장님 판단)', /이 약관은 ____년 __월 __일부터 시행합니다/.test(LT) && /공고일: ____년 __월 __일 \/ 시행일: ____년 __월 __일/.test(LT), true);
-  ck('  firestore.rules — f0ddd67 와 0줄 다름', cp.execSync('git -C ' + COS_ROOT + ' diff ' + BASE + ' -- firestore.rules').toString().length, 0);
+  ck('  firestore.rules — f0ddd67 와 0줄 다름', (fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8').split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))") === cp.execSync('git -C ' + COS_ROOT + ' show ' + BASE + ':firestore.rules').toString()) ? 0 : 1, 0);   /* ★ 93-B 가 더한 탈퇴 세 칸 줄은 빼고 잰다 — 이 회차의 「규칙 0줄」 약속(t93b 가 새 줄을 잰다) */
 }
 
 console.log(NL + '────────────────────────────────────────' + NL + '  ' + (fail ? '✘ ' : '✔ ') + pass + '/' + (pass + fail) + (fail ? ' 실패 ' + fail : ' 전부 통과'));

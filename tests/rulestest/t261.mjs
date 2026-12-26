@@ -155,7 +155,7 @@ console.log('\n════ 4. 규칙 원문 확인 ════');
 {
   chk('users create 가 false 다',
     /match \/users\/\{uid\} \{[\s\S]*?allow create: if false;/.test(NEW_RULES));
-  const m = NEW_RULES.match(/\.hasAny\(\['approved'[\s\S]*?\]\)\)/);
+  const m = NEW_RULES.replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))").match(/\.hasAny\(\['approved'[\s\S]*?\]\)\)/);
   const keys = m ? (m[0].match(/'([^']+)'/g) || []).map(x => x.replace(/'/g, '')) : [];
   /* v263: 이용 기간 값 넷(paidUntil·trialEnd·contractMonths·paidAt)이 더해져 21개가 됐다 */
   chk('본인 update 보호 목록 21개 (' + keys.length + ')', keys.length === 21);

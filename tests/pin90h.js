@@ -235,7 +235,7 @@ const spin = (S, i) => S.docs['staffPins/' + ORG + '_' + i];
     const envs = (s) => Array.from(new Set((s.match(/process\.env\.[A-Z_]+/g) || []))).sort().join(',');
     ck('★ 새 환경변수 0 (admin-account env 목록 같음)', envs(A) === envs(OLD_ADM), true);
     ck('  키 = OTP_SECRET 에서 HKDF-SHA256 · 용도 글자 pin-view', /hkdfSync\('sha256'/.test(A) && /'pin-view'/.test(A) && /aes-256-gcm/.test(A), true);
-    ck('  규칙(firestore.rules) ' + OLD_REF + ' 과 같음', LF(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8')) === gshow(OLD_REF, 'firestore.rules'), true);
+    ck('  규칙(firestore.rules) ' + OLD_REF + ' 과 같음', LF(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8')).replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))") === gshow(OLD_REF, 'firestore.rules'), true);   /* ★ 93-B 가 더한 탈퇴 세 칸 줄은 빼고 잰다 — 이 회차의 「규칙 0줄」 약속(t93b 가 새 줄을 잰다) */
     { const RU = fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8');
       ck('  규칙 — driverPins 는 if false · staffPins·pinSeal 글자 0(앱 접근 = 거부)',
          /match \/driverPins\/\{id\}\s+\{ allow read, write: if false; \}/.test(RU) && !/staffPins|pinSeal/.test(RU), true); }

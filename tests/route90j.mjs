@@ -201,7 +201,7 @@ console.log(NL + '════ ④ 서버 — 위치 화면 번호');
 
 console.log(NL + '════ ⑤ 소스 약속');
 {
-  ck('★ 규칙 ' + BASE + ' 과 같음', LF(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8')) === gshow(BASE, 'firestore.rules'), true);
+  ck('★ 규칙 ' + BASE + ' 과 같음', LF(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8')).replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))") === gshow(BASE, 'firestore.rules'), true);   /* ★ 93-B 가 더한 탈퇴 세 칸 줄은 빼고 잰다 — 이 회차의 「규칙 0줄」 약속(t93b 가 새 줄을 잰다) */
   /* ★ 90-L(v377): rc-quick 에 도로 선(geo)을 더했다 — 이 칸은 90-J 회차 약속이라 그 커밋 판으로 잰다 */
   ck('  rc-quick 0줄(sequential·optimize 그대로 씀)', (THIS_REF ? gshow(THIS_REF, 'api/rc-quick.js') : LF(fs.readFileSync(COS_ROOT + '/api/rc-quick.js', 'utf8'))) === gshow(BASE, 'api/rc-quick.js'), true);
   const envs = (s) => Array.from(new Set(s.match(/process\.env\.[A-Z_]+/g) || [])).sort().join(',');

@@ -146,7 +146,7 @@ console.log(NL + '════ ③ 차례 셈 — 그 칸(차량·코스·요일
 
 console.log(NL + '════ ④ 소스 약속');
 {
-  ck('★ 규칙(firestore.rules) 81117da 과 같음 — 기사는 자기 carState 에 이미 쓴다', LF(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8')) === gshow('81117da', 'firestore.rules'), true);
+  ck('★ 규칙(firestore.rules) 81117da 과 같음 — 기사는 자기 carState 에 이미 쓴다', LF(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8')).replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))") === gshow('81117da', 'firestore.rules'), true);   /* ★ 93-B 가 더한 탈퇴 세 칸 줄은 빼고 잰다 — 이 회차의 「규칙 0줄」 약속(t93b 가 새 줄을 잰다) */
   const envs = (s) => Array.from(new Set(s.match(/process\.env\.[A-Z_]+/g) || [])).sort().join(',');
   ck('  새 env 0 (rc-quick)', envs(LF(fs.readFileSync(COS_ROOT + '/api/rc-quick.js', 'utf8'))) === envs(gshow('81117da', 'api/rc-quick.js')), true);
   ck('  api 함수 수 그대로(새 파일 0)', fs.readdirSync(COS_ROOT + '/api').filter((f) => /\.js$/.test(f)).length, 14);

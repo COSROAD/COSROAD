@@ -116,7 +116,7 @@ const dpin = (S, org) => S.docs['driverPins/' + org + '_car1'];
   console.log('\n════ ④ 바뀌지 않은 것');
   {
     ck('★ 로그인(driver-auth.js) 60bd162 와 바이트 같음', LF(SRC.drv) === gshow(H_REF, 'api/driver-auth.js'), true);
-    ck('  규칙(firestore.rules) 60bd162 과 같음', LF(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8')) === gshow(H_REF, 'firestore.rules'), true);
+    ck('  규칙(firestore.rules) 60bd162 과 같음', LF(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8')).replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))") === gshow(H_REF, 'firestore.rules'), true);   /* ★ 93-B 가 더한 탈퇴 세 칸 줄은 빼고 잰다 — 이 회차의 「규칙 0줄」 약속(t93b 가 새 줄을 잰다) */
     const A = LF(SRC.admin);
     const rgx = (A.match(/async function isTestAccessFor\(org\) \{\n\s*if \(!org \|\| !(\/[^/]+\/)\.test\(org\)\)/) || [])[1];
     const lv = (LF(fs.readFileSync(COS_ROOT + '/lib/live-core.js', 'utf8')).match(/export function isLiveTestOrg\(org\) \{ return (\/[^/]+\/)\.test/) || [])[1];

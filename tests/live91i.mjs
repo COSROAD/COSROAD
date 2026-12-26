@@ -261,7 +261,7 @@ console.log(NL + '════ ⑧ 소스 약속');
   const LIVE = LF(fs.readFileSync(COS_ROOT + '/api/live.js', 'utf8')), VJ = LF(fs.readFileSync(COS_ROOT + '/share/view.js', 'utf8'));
   ck('  eta 가 rgeo·rgeoIds 를 null 로 지우는 줄 0', /upd\.rgeo\s*=\s*null|upd\.rgeoIds\s*=\s*null/.test(LIVE), false);
   ck('  view.js — 받은 실선 기억(roadKeep) · 끝이면 지움', /_tk\.roadKeep = roadPts/.test(VJ) && /_tk\.roadKeep = null/.test(VJ), true);
-  ck('  규칙 파일 0줄 바뀜', cp.execSync('git -C ' + COS_ROOT + ' diff eade8d3 -- firestore.rules').toString().length, 0);
+  ck('  규칙 파일 0줄 바뀜', (fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8').split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))") === cp.execSync('git -C ' + COS_ROOT + ' show ' + 'eade8d3' + ':firestore.rules').toString()) ? 0 : 1, 0);   /* ★ 93-B 가 더한 탈퇴 세 칸 줄은 빼고 잰다 — 이 회차의 「규칙 0줄」 약속(t93b 가 새 줄을 잰다) */
 }
 
 console.log(NL + '────────────────────────────────────────' + NL + '  ' + (fail ? '✘ ' : '✔ ') + pass + '/' + (pass + fail) + (fail ? ' 실패 ' + fail : ' 전부 통과'));

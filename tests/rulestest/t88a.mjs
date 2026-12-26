@@ -71,7 +71,7 @@ console.log('\n③ 대조 · 규칙 글');
 await t('소유자 → 자기 업체 data/members 읽기(다른 규칙 그대로)', 'allow', () => getDoc(doc(asOwner(), 'orgs', ORG, 'data', 'members')), 'contrast.ownerReadMembers');
 await t('기사 → 자기 배정 문서 읽기', 'allow', () => getDoc(doc(asDrv(), 'orgs', ORG, 'drivers', DRV)), 'contrast.drvReadOwn');
 ck('`match /sysHealth/{id}` 한 곳', (RULES.match(/match \/sysHealth\/\{id\}/g) || []).length, 1);
-ck('규칙 줄 수(632 + 8줄)', RULES.split(String.fromCharCode(10)).length, 641);
+ck('규칙 줄 수(632 + 8줄)', RULES.replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))").split(String.fromCharCode(10)).length, 641);
 
 fs.writeFileSync('t88a_table.json', JSON.stringify(table, null, 1));
 console.log('\n' + (fail ? '✘ 실패 ' + fail + '건 / 통과 ' + pass + '건' : '✔ ' + pass + '/' + pass + ' 전부 통과') + '  (표: t88a_table.json)');

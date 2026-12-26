@@ -271,7 +271,7 @@ console.log('\n════ ④ 날씨 「다시 보기」 · 대시보드 「�
   ck('★ 날씨 카드 닫은 날 = 같은 자리 「🌤 날씨 다시 보기」', /if\(wxDrvClosedToday\(\)\) return wxDrvReopenHtml\(\);/.test(APP) && /function wxDrvReopen\(\)\{\n  try\{ localStorage\.removeItem\('tkd_wxcard_off'\); \}catch\(e\)\{\}/.test(APP), true);
   ck('★ 대시보드 「❌ 미탑승」 「↩」 = 카드와 같은 함수(rideOffApply)', /function dashRideIn\(id, type\)\{[\s\S]*?rideOffApply\(m\);/.test(APP) && (APP.match(/h\+=dashOffRowHtml\(m, /g) || []).length === 2, true);
   ck('  「↩」은 학원·공공 · 오늘 뺀 «회원»(픽업완료 시각 없음)만', /if\(!isLogiBiz\(\) && m\.on === false && !pickAtToday\(m\.id\)\) back = /.test(APP), true);
-  ck('  firestore.rules — e4bdadc 와 0줄 다름', cp.execSync('git -C ' + COS_ROOT + ' diff ' + BASE + ' -- firestore.rules').toString().length, 0);
+  ck('  firestore.rules — e4bdadc 와 0줄 다름', (fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8').split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))") === cp.execSync('git -C ' + COS_ROOT + ' show ' + BASE + ':firestore.rules').toString()) ? 0 : 1, 0);   /* ★ 93-B 가 더한 탈퇴 세 칸 줄은 빼고 잰다 — 이 회차의 「규칙 0줄」 약속(t93b 가 새 줄을 잰다) */
 }
 
 console.log('\n────────────────────────────────────────');

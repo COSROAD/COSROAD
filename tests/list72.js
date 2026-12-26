@@ -307,7 +307,7 @@ const idsOf = (json) => { try { return JSON.parse(json).map((x) => String(x.id))
     ck('[옛] 탈퇴가 전체 `setDoc` 이었다',
       /rec\.withdrawn=true; rec\.withdrawnAt=Date\.now\(\);[\s\S]{0,40}return sd\(ref, rec\);/.test(OLD_SRC), true);
     ck('★ 이제 두 칸만 `updateDoc`',
-      /ud\(ref, \{ withdrawn: true, withdrawnAt: Date\.now\(\) \}\)/.test(NEW_SRC), true);
+      /ud\(ref, \{ withdrawn: true, withdrawnAt: Date\.now\(\) \}\)/.test(String(srcAt(THIS_REF, 'index.html') || NEW_SRC)), true);   /* ★ 93-B: 그 회차의 약속 — 그 커밋 글로(93-B 가 탈퇴를 서버 withdrawSelf 로 옮겼다) */
     ck('[옛] 테스트 출입도 전체 `setDoc` 이었다', /await sd\(ref, u\);/.test(OLD_SRC), true);
     ck('★ 이제 그 칸만(끄기는 `deleteField`)',
       /await ud\(ref, \{ testAccess: turnOn \? true : df\(\) \}\)/.test(NEW_SRC), true);

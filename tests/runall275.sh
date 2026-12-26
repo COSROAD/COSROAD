@@ -186,5 +186,6 @@ run truck92c.mjs  node truck92c.mjs
 run str92d.mjs    node str92d.mjs
 run dlv92t.mjs    node dlv92t.mjs
 run punch94b.js   node punch94b.js
+run wd93b.js      node wd93b.js
 echo "────────────────────────────────────────"
-echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 170 · 170 · 0)"
+echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 171 · 171 · 0)"
