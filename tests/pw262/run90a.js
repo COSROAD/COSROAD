@@ -118,7 +118,7 @@ const taxOf = (p) => p.evaluate(() => { const t = JSON.parse(localStorage.getIte
       });
       const t = await taxOf(p);
       say(r.drawn && t.inc === 1 && t.exp === 1 && r.alerts === 0 && p.__errs.length === 0, '390 ' + biz + ' ★ 세무 탭 그리기 · 직접 입력 수입 → 그 달 수입 1', JSON.stringify({ r, t, e: p.__errs }));
-      say(JSON.stringify(r.xlsx) === '[3,13,2]', '390 ' + biz + '   엑셀 — 그 달 3줄 · 한 해 요약 13줄 · 지출 없는 달 2줄(오류 0)', JSON.stringify(r.xlsx));
+      say(JSON.stringify(r.xlsx) === '[3,14,2]', '390 ' + biz + '   엑셀 — 그 달 3줄 · 한 해 요약 14줄(★ 92-O 맨 아래 합계 한 줄) · 지출 없는 달 2줄(오류 0)', JSON.stringify(r.xlsx));
       await p.__ctx.close();
     }
 

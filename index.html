@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 435;
+const APP_VERSION = 436;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -2451,7 +2451,8 @@ function csQueueReset(){
   _csBase = {}; _saBase = null;              /* 기준본 — 다음 업체에 얹히지 않게 */
   _csFlight = {}; _saFlight = null;          /* 「보낸 값」 — 앞 업체 쓰기의 메아리 기준 */
   try{ _xlPend = null; var _xpm=document.getElementById('excel-preview-modal'); if(_xpm) _xpm.remove(); }catch(e){}
-  try{ if(typeof accClose==='function') accClose(); }catch(e){}   /* ★ 92-Q: 사고 화면·위치 메모리 */   /* ★ 92-J: 엑셀 미리보기 한 건 — 다음 사람에게 남기지 않는다 */
+  try{ if(typeof accClose==='function') accClose(); }catch(e){}   /* ★ 92-Q: 사고 화면·위치 메모리 */
+  try{ if(typeof accRecClose==='function') accRecClose(); }catch(e){}   /* ★ 92-R: 사고 기록 작성 중 */   /* ★ 92-J: 엑셀 미리보기 한 건 — 다음 사람에게 남기지 않는다 */
   /* ★★ v315(72-B): **배열+id 기준본·줄·메아리도 여기서 버린다** (로그아웃 짝).
      안 버리면 앞 업체 기준본으로 다음 업체 서버값에 **그 변경을 얹는다** —
      v286 에서 겪은 것과 **같은 꼴**이다(차량 id·«회원» id 가 업체 사이에 겹친다). */
@@ -8400,7 +8401,7 @@ var HELP_QA=[
   {role:'admin', keys:['지원사업','지원금','보조금','정부지원','바우처','정책자금','돈나오는','종목','업태'], t:'정부 지원사업 알림',
    a:'1. 관리자 → 대시보드 → 「💰 정부 지원사업」 카드 → 기업마당·보조금24 공고 가운데 <b>지원금·보조금 같은 돈 나오는 공고만</b> 골라 보여 줘요 — 업종을 <b>지원해 주는 기관</b>(학원 = 교육부·교육청·중소벤처기업부·소상공인시장진흥공단 / 공공 = 보건복지부·행정안전부 / 물류·택배 = 중소벤처기업부·소상공인시장진흥공단·중소벤처기업진흥공단·신용보증·기술보증·국토교통부)이나 업종 낱말(학원·요양·화물·소상공인 등)이 맞고, 지원금·보조금·바우처·장려금·인건비·정책자금 같은 <b>돈 말</b>이 있는 공고예요. 설명회·박람회·교육생 모집·공모전·채용 같은 공고는 빠져요(제목에 돈 말이 같이 있으면 남아요)\n1-1. 보조금24 는 <b>사업자·소상공인·기관·시설 대상</b>만 보여요 — 개인·가구 대상 혜택(출산·양육 등)은 빠져요\n1-2. 카드마다 무슨 돈인지 꼬리표가 붙어요 — 💵 지원금·보조금 · 🎫 바우처 · 👷 인건비·고용 · 🧾 감면·환급 · 🏦 융자·보증(<b>빌리는 돈</b> — 목록 맨 뒤) · 공고에 금액이 있으면 「최대 ○○만원」\n1-4. 설정 → 사용자 정보의 <b>업태·종목</b>(예: 교육서비스업 / 입시학원 · 운수업 / 화물운송)을 넣어 두면 그 종목에 맞는 공고가 <b>맨 위</b>에 「🎯 우리 종목」 꼬리표로 먼저 나와요 — 거르는 기준은 그대로이고 차례만 바뀌어요(업종으로는 빠졌어도 종목에 맞는 돈 공고는 살려서 보여 줘요) · 비어 있으면 목록 위에 넣으라는 안내가 떠요\n1-3. 위 검색 칸에 낱말을 넣어 찾으면 돈 공고만이 아니라 그 낱말이 든 공고를 다 보여 줘요(사람이 찾는 거라 거르지 않아요)\n2. 처음 보는 공고엔 「NEW」, 3일 안에 올라온 공고엔 「새」, 마감이 7일 안이면 붉은 「D-○」 배지가 붙어요\n3. 새 공고가 있으면 관리자 화면에 들어올 때 팝업으로 알려줘요 — 「📋 목록 보기」를 누르면 전체 목록이 열리고, 「닫기」를 누르면 다음 주기까지 다시 안 떠요\n3-1. 팝업 아래 「7일 동안 알림 팝업 보지 않기」에 체크하고 닫으면 일주일 동안 팝업이 쉬어요 (그 사이에도 대시보드 「💰 정부 지원사업」 카드로 들어가면 목록은 볼 수 있어요)\n4. 알림 설정은 목록 화면 위쪽 「⚙ 알림·지역 설정」을 눌러 펼쳐요 (설정 탭이 아니라 여기예요) — 확인 주기(매일/3일마다/매주/2주마다/끄기)와 마감 임박 기준(D-3/7/14)을 바꿔요. 팝업이 부담스러우면 「끄기」로 두세요\n5. 목록은 우리 지역 공고만 보여줘요 — 지역은 사업장 주소에서 찾고, 같은 ⚙ 안의 「우리 지역만 보기」에서 시도·시군구를 직접 바꾸거나 「끔」으로 전 지역을 볼 수 있어요. 바꾸면 목록이 바로 다시 불러와져요\n5-1. <b>지역을 정확히 잡는 가장 쉬운 길</b> (v299) — 설정 탭 「사업장 주소」 칸의 <b>「📍 검색」</b>으로 주소를 찾아 목록에서 고르세요. 그러면 표준 주소 검색이 알려 준 <b>시도·시군구가 그대로</b> 저장돼서 짐작하지 않아요 (설정 화면에 「지금: 인천광역시 미추홀구」처럼 보여요)\n5-2. 주소를 <b>손으로 고치면</b> 그 값이 비워져요 — 글자와 지역이 어긋나지 않게 하려는 거예요. 다시 「📍 검색」으로 고르면 채워져요\n5-3. 주소에 시도(인천광역시·경기도 …)가 없고 검색으로 고르지도 않았으면 못 찾아요 — 목록 위 「📍」 줄에 <b>「지역을 못 찾았어요 — ⚙ 에서 골라 주세요」</b>가 뜨고, 그동안은 전 지역이 보여요. ⚙ 에서 시도를 고르거나 설정 탭에서 「📍 검색」을 한 번 해 주세요\n6. 지역 표기가 없는 전국·정부 공고(교육부·중소벤처기업부 등)는 지역 설정과 상관없이 항상 보여요. 지금 적용된 지역은 목록 위 「📍」 줄에서 확인하세요\n7. 자격·신청 방법은 앱이 판단하지 않아요 — 반드시 「원문 보기」로 공고를 확인하세요'},
   {role:'all', keys:['사고','교통사고','접촉사고','사고났','보험사','사고담당','사고 담당','119'], t:'사고 났어요 (🚨 사고 단추)',
-   a:'1. 운행 화면 <b>요일 탭 줄 오른쪽 끝</b>의 빨간 「🚨 사고」를 누르면 사고 화면이 열려요(기사·동승 도우미·관리자 운행 화면)\n2. <b>먼저 몸부터 피하세요</b> — 비상등을 켜고 도로 밖에서 전화하세요\n3. 「119 · 다친 사람·불」 · 「112 · 경찰 신고」 · 「내 보험사」 · 「한국도로공사 1588-2504」 — 누르면 <b>폰의 전화 앱이 번호가 찍힌 채 열려요</b>. 앱이 스스로 걸거나 신고하지 않아요(<b>119 자동 신고가 아니에요</b>)\n4. 「사고 담당에게 위치 문자 보내기」 — <b>내 폰의 문자창</b>이 위치 지도 주소가 들어간 채 열려요. 확인하고 보내세요 · 위치는 우리 서버로 가지 않아요\n5. 사고 담당(이름·전화)은 관리자 <b>설정 → 업체 정보</b> · 보험사·사고 접수 전화는 <b>차량관리 → 차량 카드 「🚨 보험사 · 사고 접수 전화」</b>에 넣어요\n6. 학원·공공은 「지금 탄 ○○」에 기록으로 센 인원이 보여요 — 틀릴 수 있으니 차 안을 직접 세어 119에 알려 주세요'},
+   a:'1. 운행 화면 <b>요일 탭 줄 오른쪽 끝</b>의 빨간 「🚨 사고」를 누르면 사고 화면이 열려요(기사·동승 도우미·관리자 운행 화면)\n2. <b>먼저 몸부터 피하세요</b> — 비상등을 켜고 도로 밖에서 전화하세요\n3. 「119 · 다친 사람·불」 · 「112 · 경찰 신고」 · 「내 보험사」 · 「한국도로공사 1588-2504」 — 누르면 <b>폰의 전화 앱이 번호가 찍힌 채 열려요</b>. 앱이 스스로 걸거나 신고하지 않아요(<b>119 자동 신고가 아니에요</b>)\n4. 「사고 담당에게 위치 문자 보내기」 — <b>내 폰의 문자창</b>이 위치 지도 주소가 들어간 채 열려요. 확인하고 보내세요 · 위치는 우리 서버로 가지 않아요\n5. 사고 담당(이름·전화)은 관리자 <b>설정 → 업체 정보</b> · 보험사·사고 접수 전화는 <b>차량관리 → 차량 카드 「🚨 보험사 · 사고 접수 전화」</b>에 넣어요\n6. 학원·공공은 「지금 탄 ○○」에 기록으로 센 인원이 보여요 — 틀릴 수 있으니 차 안을 직접 세어 119에 알려 주세요\n7. 급하지 않을 때 「📸 사진 찍고 기록 남기기」 — 사고 난 곳(직접 적기 · 위치 좌표는 안 남아요) · 상대 차 번호·연락처 · 보험 접수번호 · 메모 · 사진 네 칸(멀리서 전체 · 부딪힌 곳 · 상대 차 번호판 · 도로·신호등) · 차계부에 「🚨 사고」로 남아요(관리자도 봐요) · 지우기는 관리자만 · 동승 도우미는 전화·문자까지만'},
   {role:'admin', keys:['운행기록부','세무','증빙','방문지','계기판사진'], t:'운행기록부 내보내기',
    a:'1. 기사 출근·퇴근 체크 때 계기판 km 입력이 쌓여야 해요 (관리자는 차계부 📏 계기판으로 보완)\n1-1. 「주행 전」은 그날 출근 때 넣은 값이 우선이고, 출근 입력이 없으면 직전 기록일의 값을 자동으로 써요 — 그래서 첫 사용일도 출근 값만 넣으면 빈칸 없이 채워져요\n2. 차량 관리 → 차계부 → 「📄 운행기록부 내보내기」 → 월 선택\n3. 차종·출퇴근 거리는 차량 정보에 입력해 두면 자동 반영\n4. 엑셀 없이 보고 싶으면 「📋 운행기록부 보기」 — 완성된 양식이 화면에 그대로 떠요. 과세기간 칸(▾)을 눌러 월을 바꿔요\n5. 회색 칸(부서·방문지)만 눌러 직접 입력하면 바로 저장되고, 맨 아래 칸에 월말 계기판 사진도 넣을 수 있어요 (엑셀·인쇄에 함께 나감)\n6. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n7. 인쇄물은 2쪽이에요 — 1쪽 운행기록, 2쪽 주유·정비 내역 + 계기판 사진(크게)\n※ 업무용 사용거리 = <b>출·퇴근용 + 일반 업무용</b>(국세청 운행기록부 서식) · 업무사용비율 = 업무용 ÷ 총 주행거리 · 개인적으로 탄 거리는 그날 <b>「개인 사용(km)」 칸</b>을 눌러 적어요(안 적으면 모두 업무용) · 이 서식은 <b>업무용 승용차</b> 비용을 위한 것이라 화물차에는 보통 필요 없어요 · 신고 전에 세무사와 확인하세요'},
   {role:'admin', keys:['직원','직원근태','기사외','알바','휴게','휴게시간','직원출퇴근','직원급여'], t:'기사 말고 직원 출퇴근은?',
@@ -9290,8 +9291,124 @@ function accOpen(){
   document.body.insertAdjacentHTML('beforeend', h);
   if(accPosBlocked()){ _accPosSt=''; accPosPaint(); } else accPosGet();
 }
-/* 92-R 자리 — Q 만 있을 때는 그리지 않는다 */
-function accRecordBtnHtml(){ return ''; }
+/* ★ 92-R: 「사진 찍고 기록 남기기」 — 기사·관리자 · 동승 도우미는 전화·문자까지만(단추 0) */
+function accRecordBtnHtml(){
+  if(typeof isHelperAcct==='function' && isHelperAcct()) return '';
+  return '<div style="border-top:1px solid #EAECF0;margin-top:14px;padding-top:12px;"><button type="button" id="acc-rec" onclick="accRecOpen()" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;font-size:15px;font-weight:800;border:1.5px solid #1D2939;background:#fff;color:#1D2939;cursor:pointer;">📸 사진 찍고 기록 남기기</button>'
+    +'<div style="font-size:12px;color:#667085;margin-top:6px;">급하지 않을 때 해요 — 차계부에 「🚨 사고」로 남아요</div></div>';
+}
+/* ══ ★★ 92-R: 사고 기록 — 차계부 `tkd_carlog.records` 의 `type:'acc'`(차량별 문서로 이미 갈려 저장 · 규칙 0줄) ══
+   칸: carId·date·time(사고 화면을 연 때)·place(기사가 적는 글 · **좌표 0**)·plate·otel·claim·memo·photos[{k,url}]·drv(그때 기사)·by
+   · 사진 `orgs/{업체}/drivelog-photos/`(이미 규칙이 있는 자리) · 1600px · 칸마다 여러 장 · 못 올린 사진은 그 칸을 알리고 글은 지우지 않는다
+   · 고치기 = 기사·관리자 · 지우기 = 관리자만(확인 창) · 다른 셈(월 합계·연비·최대 계기판·배지·출결·운행기록부)에는 안 섞인다(금액·계기판 칸이 없고 갈래에서 뺐다)
+   ★ 로그아웃 짝: 메모리 `_accRec`(작성 중 한 건 · 올리기 전 사진 dataURL) — 닫기·저장 끝·csQueueReset 이 비움 */
+var _accRec=null;
+var ACC_PHOTO_KINDS=[['whole','멀리서 전체'],['hit','부딪힌 곳'],['plate','상대 차 번호판'],['road','도로·신호등']];
+function accRecOpen(id, after){
+  var rec = id ? (loadCarlog().records.find(function(r){ return r.id===id && r.type==='acc'; }) || null) : null;
+  if(id && !rec){ showToast('이 사고 기록은 이미 지워졌어요'); return; }
+  var car = rec ? ((cars||[]).find(function(c){ return String(c.id)===String(rec.carId); })||null) : accCar();
+  var at = new Date(_accAt || Date.now());
+  _accRec = { id: rec ? rec.id : '', carId: rec ? String(rec.carId||'') : String((car&&car.id)||''),
+    date: rec ? String(rec.date||'') : localDateStr(at), time: rec ? String(rec.time||'') : (String(at.getHours()).padStart(2,'0')+':'+String(at.getMinutes()).padStart(2,'0')),
+    photos: rec ? (Array.isArray(rec.photos)?rec.photos.slice():[]) : [], pend:{}, drv: rec ? String(rec.drv||'') : String((car&&car.driver)||''), by: rec ? (rec.by||'') : (currentMode==='driver'?'driver':'admin'), after: (typeof after==='function' ? after : null) };
+  accRecRender(rec || {});
+}
+function accRecRender(v){
+  var e=escapeMasterHtml, R=_accRec; if(!R) return;
+  var IN='width:100%;box-sizing:border-box;padding:10px;border:1px solid #D0D5DD;border-radius:10px;font-size:14px;margin-bottom:8px;';
+  var h='<div id="accrec-modal" style="position:fixed;inset:0;background:#fff;z-index:10060;overflow-y:auto;-webkit-overflow-scrolling:touch;"><div style="max-width:520px;margin:0 auto;padding:14px 16px 28px;box-sizing:border-box;">'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div style="font-size:17px;font-weight:800;color:#1D2939;flex:1;">🚨 사고 기록'+(R.id?'':' 남기기')+'</div>'
+    +'<button type="button" onclick="accRecClose()" style="padding:8px 14px;border:1px solid #D0D5DD;border-radius:10px;background:#fff;font-size:13px;font-weight:700;cursor:pointer;">닫기</button></div>'
+    +'<div style="font-size:12px;color:#667085;margin-bottom:10px;">적은 내용은 관리자도 봐요</div>'
+    +'<div style="display:flex;gap:6px;"><input id="ar-date" type="date" value="'+e(R.date)+'" style="'+IN+'flex:1;"/><input id="ar-time" type="time" value="'+e(R.time)+'" style="'+IN+'flex:1;"/></div>'
+    +'<label style="font-size:12px;font-weight:700;color:#344054;">사고 난 곳</label><input id="ar-place" value="'+e(v.place||'')+'" placeholder="예) 경부고속도로 안성휴게소 근처" style="'+IN+'"/>'
+    +'<label style="font-size:12px;font-weight:700;color:#344054;">상대 차 번호</label><input id="ar-plate" value="'+e(v.plate||'')+'" placeholder="예) 12가3456" style="'+IN+'"/>'
+    +'<label style="font-size:12px;font-weight:700;color:#344054;">상대 연락처</label><input id="ar-otel" data-phone="1" type="tel" value="'+e(fmtPhone(v.otel||''))+'" placeholder="010-0000-0000" style="'+IN+'"/>'
+    +'<label style="font-size:12px;font-weight:700;color:#344054;">보험 접수번호</label><input id="ar-claim" value="'+e(v.claim||'')+'" placeholder="받았으면 적어 두세요" style="'+IN+'"/>'
+    +'<label style="font-size:12px;font-weight:700;color:#344054;">메모</label><textarea id="ar-memo" rows="3" placeholder="어떻게 났는지 · 다친 사람 · 경찰 출동 여부" style="'+IN+'">'+e(v.memo||'')+'</textarea>';
+  ACC_PHOTO_KINDS.forEach(function(kk){
+    var k=kk[0], have=R.photos.filter(function(p){ return p && p.k===k; }), pend=(R.pend[k]||[]);
+    h+='<div style="border:1px solid #EAECF0;border-radius:12px;padding:10px;margin-bottom:8px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><b style="font-size:13px;color:#1D2939;flex:1;">📷 '+e(kk[1])+'</b>'
+      +'<label style="padding:6px 12px;border-radius:8px;background:#1570EF;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">＋ 사진<input type="file" accept="image/*" multiple onchange="accRecPick(\''+k+'\', this)" style="display:none;"/></label></div>'
+      +'<div id="ar-ph-'+k+'" style="display:flex;flex-wrap:wrap;gap:6px;">'
+      +have.map(function(p){ return '<a href="'+e(p.url)+'" target="_blank" rel="noopener"><img src="'+e(p.url)+'" style="width:64px;height:64px;object-fit:cover;border-radius:8px;"/></a>'; }).join('')
+      +pend.map(function(d, i){ return '<div style="position:relative;"><img src="'+d+'" style="width:64px;height:64px;object-fit:cover;border-radius:8px;opacity:.7;"/><span style="position:absolute;left:2px;bottom:2px;font-size:9px;background:#fff;border-radius:4px;padding:0 3px;">올리기 전</span>'
+        +'<button type="button" onclick="accRecUnpick(\''+k+'\','+i+')" aria-label="빼기" style="position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;border:none;background:#F04438;color:#fff;font-size:11px;cursor:pointer;">✕</button></div>'; }).join('')
+      +((!have.length && !pend.length)?'<span style="font-size:11.5px;color:#98A2B3;">아직 없어요 — 카메라·사진첩 모두 돼요</span>':'')
+      +'</div></div>';
+  });
+  h+='<div id="ar-msg" style="font-size:12.5px;font-weight:700;margin:6px 0;"></div>'
+    +'<button type="button" id="ar-save" onclick="accRecSave()" style="width:100%;min-height:52px;border:none;border-radius:14px;background:#12B76A;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">저장</button>'
+    +((R.id && currentMode==='admin') ? '<button type="button" id="ar-del" onclick="accRecDelete()" style="width:100%;min-height:44px;margin-top:8px;border:1.5px solid #F04438;border-radius:12px;background:#fff;color:#F04438;font-size:14px;font-weight:800;cursor:pointer;">🗑 이 사고 기록 지우기</button>' : '')
+    +'</div></div>';
+  var ex=document.getElementById('accrec-modal'); if(ex) ex.remove();
+  document.body.insertAdjacentHTML('beforeend', h);
+}
+function accRecFormVals(){
+  var g=function(id){ var el=document.getElementById(id); return el ? String(el.value||'').trim() : ''; };
+  return { date:g('ar-date'), time:g('ar-time'), place:g('ar-place'), plate:g('ar-plate'), otel:g('ar-otel'), claim:g('ar-claim'), memo:g('ar-memo') };
+}
+function accRecPick(k, input){
+  var files=[].slice.call((input && input.files)||[]); if(input) input.value='';
+  if(!_accRec || !files.length) return;
+  var keep=accRecFormVals(), left=files.length;
+  files.forEach(function(file){
+    compressNoticeImage(file, function(d){
+      if(d){ (_accRec.pend[k]=_accRec.pend[k]||[]).push(d); }
+      if(--left===0){ accRecRender(keep); }
+    }, 1600);
+  });
+}
+function accRecUnpick(k, i){ if(!_accRec || !_accRec.pend[k]) return; var keep=accRecFormVals(); _accRec.pend[k].splice(i,1); accRecRender(keep); }
+function accRecUpload(d){ return new Promise(function(res){ try{ uploadDriveLogPhoto(d, function(url, why){ res(url ? {url:url} : {fail:true, why:why||''}); }); }catch(e){ res({fail:true}); } }); }
+async function accRecSave(){
+  var R=_accRec; if(!R) return;
+  var v=accRecFormVals(), msg=document.getElementById('ar-msg'), btn=document.getElementById('ar-save');
+  if(typeof isDemoMode==='function' && isDemoMode()){ showToast('둘러보기에서는 저장되지 않아요'); return; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v.date)){ if(msg){ msg.style.color='#B42318'; msg.textContent='⚠ 날짜를 골라 주세요'; } return; }
+  if(btn){ btn.disabled=true; btn.textContent='저장하는 중이에요…'; }
+  /* 사진 — 칸마다 차례로 · 못 올린 것은 그 칸에 남겨 다시 「저장」하면 다시 올린다 */
+  var failKinds=[], blocked=false;
+  for(var i=0;i<ACC_PHOTO_KINDS.length;i++){
+    var k=ACC_PHOTO_KINDS[i][0], list=R.pend[k]||[], keep=[];
+    for(var j=0;j<list.length;j++){
+      var u=await accRecUpload(list[j]);
+      if(u.url) R.photos.push({k:k, url:u.url}); else { keep.push(list[j]); if(u.why==='blocked') blocked=true; }
+    }
+    R.pend[k]=keep; if(keep.length) failKinds.push(ACC_PHOTO_KINDS[i][1]+' '+fmtNum(keep.length)+'장');
+  }
+  var fields={ carId:R.carId, type:'acc', date:v.date, time:v.time, place:v.place, plate:v.plate, otel:v.otel, claim:v.claim, memo:v.memo, photos:R.photos.slice(), drv:R.drv, by:R.by };
+  var d=loadCarlog(), ex=R.id ? d.records.find(function(r){ return r.id===R.id; }) : null;
+  if(ex) Object.assign(ex, fields);
+  else { fields.id='cl'+Date.now()+Math.floor(Math.random()*1000); d.records.push(fields); R.id=fields.id; }
+  localStorage.setItem('tkd_carlog', JSON.stringify(d));
+  var ok=false; try{ ok = await saveCarState(); }catch(e){ ok=false; }
+  accRecRender(v);
+  msg=document.getElementById('ar-msg');
+  var lines=[];
+  lines.push(ok ? '✅ 사고 기록을 저장했어요' : '📱 이 폰에는 저장했어요 — 서버에는 아직 못 올렸어요(인터넷이 되면 다시 「저장」을 눌러 주세요)');
+  if(failKinds.length) lines.push('⚠ 사진을 못 올린 칸: '+failKinds.join(' · ')+(blocked?'':' — 적은 글은 그대로예요. 다시 「저장」하면 다시 올려요'));
+  if(msg){ msg.style.color = (ok && !failKinds.length) ? '#027A48' : '#B54708'; msg.innerHTML=lines.map(escapeMasterHtml).join('<br>'); }
+  try{ var _af=_accRec&&_accRec.after; if(_af && document.getElementById('carlog-modal')) _af(); }catch(e){}
+}
+function accRecDelete(){
+  var R=_accRec; if(!R || !R.id || currentMode!=='admin') return;
+  var _af=R.after;
+  carlogDeleteRecord(R.id, function(){ accRecClose(); try{ if(_af && document.getElementById('carlog-modal')) _af(); }catch(e){} });
+}
+function accRecClose(){ var el=document.getElementById('accrec-modal'); if(el) el.remove(); _accRec=null; }
+/* 목록 한 줄 — 관리자·기사 차계부 */
+/* ★ 92-R: 누르면 부를 함수(openFn)와 끝 칸(tail · 관리자 「삭제」)은 부르는 화면이 정한다 —
+   관리자 차계부 새로 그리기(renderCarlogModal)가 기사 길에 섞이지 않게(reach257) */
+function accRecRowHtml(r, openFn, tail){
+  var e=escapeMasterHtml, n=(Array.isArray(r.photos)?r.photos.length:0);
+  return '<div class="acc-row" onclick="'+openFn+'(\''+r.id+'\')" style="display:flex;justify-content:space-between;align-items:center;border:1.5px solid #FDA29B;background:#FEF3F2;border-radius:8px;padding:8px 10px;margin-bottom:5px;cursor:pointer;">'
+    +'<div style="min-width:0;flex:1;"><div style="font-size:12px;font-weight:800;color:#B42318;">🚨 사고 · '+e(r.place||'(장소 안 적음)')+'</div>'
+    +'<div style="font-size:10px;color:#98A2B3;">'+e(r.date||'')+(r.time?' '+e(r.time):'')+(r.drv?' · '+e(r.drv):'')+(n?' · 사진 '+fmtNum(n)+'장':'')+'</div></div>'
+    +'<div style="flex-shrink:0;margin-left:6px;font-size:10px;font-weight:700;"><span style="color:#7C3AED;">보기</span>'
+    +(tail||'')+'</div></div>';
+}
 function accClose(){ var el=document.getElementById('acc-modal'); if(el) el.remove(); _accPos=null; _accPosSt=''; _accAt=0; }
 function updateTabs(){document.querySelectorAll('.day-tab').forEach((b,i)=>{if(b)b.classList.toggle('active',DAYS[i]===currentDay);});dayTabReveal();}
 /* ★ 91-Q ②: 좁은 폰에서 고른(처음엔 오늘) 요일 탭이 오른쪽 밖이면 보이게 — 탭 줄 **자기 가로 스크롤만** 옮긴다(scrollIntoView 는 화면 위아래도 움직일 수 있어 안 씀) · 탭 가운데로 · 줄이 안 넘치면 0 */
@@ -13377,12 +13494,12 @@ function handleNoticeImages(ev){
 }
 
 // 이미지 리사이즈+압축 (최대 가로/세로 800px, JPEG 0.6)
-function compressNoticeImage(file, cb){
+function compressNoticeImage(file, cb, maxPx){
   var reader = new FileReader();
   reader.onload = function(e){
     var img = new Image();
     img.onload = function(){
-      var maxDim = 800;
+      var maxDim = (Number(maxPx) > 0) ? Number(maxPx) : 800;   /* ★ 92-R: 사고 사진만 1600 */
       var w = img.width, hgt = img.height;
       if(w > hgt && w > maxDim){ hgt = Math.round(hgt*maxDim/w); w = maxDim; }
       else if(hgt >= w && hgt > maxDim){ w = Math.round(w*maxDim/hgt); hgt = maxDim; }
@@ -23681,6 +23798,7 @@ function renderCarlogModal(){
   recs.forEach(function(r){
     var mo=String(r.date||'').slice(0,7);
     if(!byMonth[mo]) byMonth[mo]={fuel:0,repair:0,etc:0};
+    if(r.type==='acc' || r.type==='odo') return;   /* ★ 92-R: 사고 기록은 지출이 아니다 */
     byMonth[mo][r.type]=(byMonth[mo][r.type]||0)+(Number(r.amount)||0);
   });
   if(recs.length===0){ h+='<div style="font-size:12px;color:#98A2B3;text-align:center;padding:12px;">기록이 없습니다. 첫 기록을 입력해 보세요.</div>'; }
@@ -23694,6 +23812,7 @@ function renderCarlogModal(){
         +'<span style="font-size:12px;font-weight:800;color:#344054;">'+mo+'</span>'
         +'<span style="font-size:10px;color:#475467;font-weight:700;">⛽'+s.fuel.toLocaleString()+' · 🔧'+s.repair.toLocaleString()+' · 💳'+s.etc.toLocaleString()+'원</span></div>';
     }
+    if(r.type==='acc'){ h+=accRecRowHtml(r, 'editCarlogEntry', currentMode==='admin' ? ' <span onclick="event.stopPropagation();carlogDeleteRecord(\''+r.id+'\', renderCarlogModal)" style="color:#F04438;cursor:pointer;">삭제</span>' : ''); return; }   /* ★ 92-R */
     if(r.type==='odo'){
       /* 계기판 기록 — 지출 아님(합계 미포함), 작은 줄로만 표시.
          출근(odoStart)·퇴근(odo) 둘 다 있으면 나란히, 하나만 있으면 그것만 */
@@ -23806,6 +23925,7 @@ function saveCarlogEntry(){
 function editCarlogEntry(id){
   var r=loadCarlog().records.find(function(x){ return x.id===id; });
   if(!r) return;
+  if(r.type==='acc'){ accRecOpen(id, renderCarlogModal); return; }   /* ★ 92-R: 사고 기록은 그 화면으로 · 저장·삭제 뒤 관리자 차계부를 다시 그림 */
   carlogEditId=id; carlogType=r.type; carlogSelCar=r.carId;
   /* 계기판 기록: 출근값만 있는 기록이면 출근 시로 열어 준다 (그 외는 기존대로 퇴근 시) */
   if(r.type==='odo') carlogOdoWhen=(Number(r.odoStart)>0 && !(Number(r.odo)>0))?'start':'end';
@@ -25167,9 +25287,10 @@ function renderDriverCarlog(){
   h+='<button onclick="saveDriverCarlogEntry()" style="padding:8px 14px;background:#0E7090;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;">저장</button>';
   h+='</div></div>';
   }
-  var recs=carlogRecords(car.id).slice(0,20);
+  var recs=carlogRecords(car.id).filter(function(r){ return r.type!=='acc' || String(r.drv||'')===String(car.driver||''); }).slice(0,20);   /* ★ 92-R: 사고 기록은 그때 기사가 지금 기사와 같을 때만 */
   if(recs.length===0){ h+='<div style="font-size:12px;color:#98A2B3;text-align:center;padding:12px;">기록이 없습니다.</div>'; }
   recs.forEach(function(r){
+    if(r.type==='acc'){ h+=accRecRowHtml(r, 'accRecOpen', ''); return; }   /* ★ 92-R: 기사는 보기·고치기만 */
     if(r.type==='odo'){
       /* 계기판 표기는 관리자 차계부 목록(v209)과 같은 규칙 —
          출근(odoStart)·퇴근(odo) 둘 다 있으면 나란히, 하나만 있으면 그것만 */
@@ -28565,6 +28686,7 @@ function showAddrResults(results, targetInput, targetResult, addrOnly){
     'install-guide-modal', 'helper-modal', 'drop-pend-modal', 'att-time-modal',
     'drv-set-modal',   /* ★ 77-G2: 기사 ⚙ 설정(위치 잠시 멈춤·동의 철회) */
     'acc-modal',   /* ★ 92-Q: 🚨 사고 났어요(닫기 = 위치 메모리 비움) */
+    'accrec-modal',   /* ★ 92-R: 사고 기록(닫기 = 작성 중 메모리 비움) */
     'excel-preview-modal',   /* ★ 92-J: 엑셀 올리기 미리보기(취소 = 바뀐 것 0) */
     'live-consent-modal',   /* ★ 90-Z: 위치 동의 한 페이지(뒤로 = 나중에) */
     'legal-notice-modal'   /* ★ 91-H: 약관 변경 공고 전문 */

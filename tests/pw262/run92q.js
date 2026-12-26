@@ -12,7 +12,9 @@ const fs = require('fs');
 let pass = 0, fail = 0;
 const ck = (label, got, want) => { const ok = String(got) === String(want); if (ok) pass++; else fail++; console.log('  ' + (ok ? '✔' : '✘') + ' ' + String(label).padEnd(66) + String(got).slice(0, 190) + (ok ? '' : '   (기대 ' + want + ')')); };
 const fileNew = COS_ROOT + '/_run92q_new.html';
-fs.writeFileSync(fileNew, fs.readFileSync(COS_ROOT + '/index.html'));
+/* ★ 92-R: 이 묶음은 그 회차(92-Q)의 약속 — 그 커밋의 글로 잰다(92-R 이 「사진 찍고 기록 남기기」 단추를 더했다) */
+const REF = process.env.COS_RUN92Q_REF || '44d2e19';
+fs.writeFileSync(fileNew, require('child_process').execSync('git -C ' + COS_ROOT + ' show ' + REF + ':index.html', { maxBuffer: 64 << 20 }));
 const BIZ = ['academy', 'public', 'logistics', 'delivery'];
 
 async function openPage(b, opt) {

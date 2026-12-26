@@ -13,7 +13,9 @@ const ck = (label, got, want) => { const ok = String(got) === String(want); if (
 const OLD = process.env.COS_RUN92NA_OLD || '6e822cb';
 const XLSX_JS = fs.readFileSync(COS_ROOT + '/tests/fixtures/vendor/xlsx-0.18.5.full.min.js');
 const fileNew = COS_ROOT + '/_run92na_new.html', fileOld = COS_ROOT + '/_run92na_old.html';
-fs.writeFileSync(fileNew, fs.readFileSync(COS_ROOT + '/index.html'));
+/* ★ 92-O 뒤: 이 묶음은 그 회차(92-N A)의 약속 — 그 커밋의 글로 잰다(92-O 가 수납 엑셀에 「납부액」 칸을 더했다) */
+const REF = process.env.COS_RUN92NA_REF || '05078f0';
+fs.writeFileSync(fileNew, cp.execSync('git -C ' + COS_ROOT + ' show ' + REF + ':index.html', { maxBuffer: 64 << 20 }));
 fs.writeFileSync(fileOld, cp.execSync('git -C ' + COS_ROOT + ' show ' + OLD + ':index.html', { maxBuffer: 64 << 20 }));
 
 async function openPage(b, file, biz) {
