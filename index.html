@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 442;
+const APP_VERSION = 443;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -1453,7 +1453,15 @@ function _csAttDiff(base, now){
   var put = {}, drop = [];
   Object.keys(now).forEach(function(d){
     var b = base[d] || {}, n = now[d] || {};
-    ['in','out'].forEach(function(f){
+    /* ★★ 94-A: 자동 퇴근 — 기준본에 퇴근이 없을 때만 「조건부」로 보낸다(트랜잭션 안에서 서버에 퇴근이 생겼으면 그만둔다) ·
+       기준본에 다른 퇴근이 있으면 보내지 않는다(서버가 이긴다 — 늦게 온 자동 값이 사람 값을 덮지 않게) */
+    var _skip = {};
+    if(n.outAuto === true && n.out){
+      if(b.out === undefined){ (put[d] = put[d] || {}).out = n.out; put[d].outAuto = true; put[d]._auto = 1; _skip.out = _skip.outAuto = 1; }
+      else if(b.out !== n.out){ _skip.out = _skip.outAuto = 1; }
+    }
+    ['in','out','outAuto','noAuto'].forEach(function(f){
+      if(_skip[f]) return;
       if(n[f] === b[f]) return;
       if(n[f] === undefined) drop.push(d + '.' + f);
       else { (put[d] = put[d] || {})[f] = n[f]; }
@@ -1465,8 +1473,15 @@ function _csAttDiff(base, now){
 function _csAttApply(srv, p){
   srv = (srv && typeof srv==='object' && !Array.isArray(srv)) ? srv : {};
   Object.keys(p.put||{}).forEach(function(d){
+    var pd = p.put[d];
+    if(pd && pd._auto){   /* ★★ 94-A: 자동 퇴근 — 지금 서버에 출근이 있고 퇴근이 없고 「다시 채우지 않음」이 아닐 때만 */
+      var sd = srv[d];
+      if(!sd || typeof sd!=='object' || !sd.in || sd.out || sd.noAuto) return;
+      Object.keys(pd).forEach(function(f){ if(f !== '_auto') sd[f] = pd[f]; });
+      return;
+    }
     if(!srv[d] || typeof srv[d]!=='object') srv[d] = {};
-    Object.keys(p.put[d]).forEach(function(f){ srv[d][f] = p.put[d][f]; });
+    Object.keys(pd).forEach(function(f){ srv[d][f] = pd[f]; });
   });
   (p.drop||[]).forEach(function(x){
     var i = String(x).indexOf('.');
@@ -3391,7 +3406,7 @@ function buildPayrollData(ym){
   var att=loadDriverAtt();
   var year=Number(ym.slice(0,4)), mon=Number(ym.slice(5,7));
   var lastDay=new Date(year, mon, 0).getDate();
-  var rates=getInsRates();
+  var rates=insRatesFor(ym);   /* ★★ 94-A: 그 급여 달에 맞는 요율(화면·엑셀·인쇄·카톡이 이 한 벌) */
   var 요일=['일','월','화','수','목','금','토'];
   var holidays=payrollHolidays(ym);
   var holSet={}; holidays.forEach(function(x){ holSet[x]=1; });
@@ -3420,6 +3435,7 @@ function buildPayrollData(ym){
     var hours={};
     PAY_ROWS.forEach(function(k){ hours[k]=[]; for(var i=0;i<lastDay;i++) hours[k].push(''); });
     var adjList=[], adjDays={};          /* ★ 86-B: 기본 근무시간으로 바뀐 날 */
+    var missOut=[], autoOut=[];          /* ★★ 94-A: 퇴근 미체크 날 · 자동 퇴근 날 */
     for(var d=1; d<=lastDay; d++){
       var ds=ym+'-'+String(d).padStart(2,'0');
       var rec=att[attKey(car.id, ds)]||{};
@@ -3427,6 +3443,7 @@ function buildPayrollData(ym){
          ★ 86-B: 근무분은 `calcPayMinutes` 한 벌(기본 근무시간 · 초과 인정) — 기본 칸이 비면 종전 함수 그대로 */
       var _pp=car._staff ? car._staffRef : car;
       var mins=calcPayMinutes(rec, _pp, ds, !!car._staff);   /* 퇴근 없으면 null → 빈칸 */
+      if(rec.outAuto && rec.out) autoOut.push(ds); else if(attMissOut(rec, _pp, ds)) missOut.push(ds);   /* ★★ 94-A */
       var _adj=payAdjText(rec, _pp, ds);
       if(_adj){ adjList.push(mon+'/'+d+' '+_adj); adjDays[d-1]=true; }
       if(mins!=null){
@@ -3475,7 +3492,7 @@ function buildPayrollData(ym){
     } else {
       ded=Math.round(total*0.033);
     }
-    return { no:ci+1, car:car, wage:wage, meal:meal, mode:mode, wages:wages, ym:ym, adj:adjList, adjDays:adjDays,
+    return { no:ci+1, car:car, wage:wage, meal:meal, mode:mode, wages:wages, ym:ym, adj:adjList, adjDays:adjDays, missOut:missOut, autoOut:autoOut,
       hours:hours, hsum:hsums, pay:pay, total:total, ded:ded, dedDetail:dedDetail,
       after:total-ded, net:(total-ded)+meal };
   });
@@ -3521,6 +3538,7 @@ function exportPayrollDetail(ym){
         +P.dedDetail.np.toLocaleString()+' · 건강 '+P.dedDetail.hi.toLocaleString()
         +' · 장기요양 '+P.dedDetail.ltc.toLocaleString()+' · 고용 '+P.dedDetail.ei.toLocaleString()+')']);
     }
+    if(attPayNoteText(P)) aoa.push(['', '', '', '', attPayNoteText(P)]);   /* ★★ 94-A: 퇴근 미체크 · 자동 퇴근 */
     aoa.push([]);
   });
   /* 원본 양식 하단: 4대보험 요율표 + 임시공휴일 날짜 칸 */
@@ -3725,6 +3743,7 @@ function pvFormHtml(D, mode, opts){
       h+='<tr><td colspan="'+(5+D.lastDay+6)+'" style="'+C+'font-size:'+(FS-1)+'px;color:#7C3AED;white-space:normal;">'
         +'↺ 기본 근무시간으로 계산한 날 — '+esc(P.adj.join(' / '))+'</td></tr>';
     }
+    if(attPayNoteText(P)) h+='<tr><td colspan="'+(5+D.lastDay+6)+'" class="pv-att-note" style="'+C+'font-size:'+(FS-1)+'px;color:#B42318;white-space:normal;">'+esc(attPayNoteText(P))+'</td></tr>';   /* ★★ 94-A */
     if(P.dedDetail){
       h+='<tr><td colspan="'+(5+D.lastDay+6)+'" style="'+C+'font-size:'+(FS-1)+'px;color:#667085;white-space:normal;">'
         +'※ 4대보험은 요율 기준 참고 계산 — 실제 고지액과 다를 수 있음 (국민연금 '+P.dedDetail.np.toLocaleString()
@@ -3743,6 +3762,7 @@ function pvFormHtml(D, mode, opts){
     +'<td style="'+H+'">건강보험</td><td style="'+CT+'">'+D.rates.hi+'%</td>'
     +'<td style="'+H+'">장기요양</td><td style="'+CT+'">'+D.rates.ltc+'% <span style="color:#667085;">(건강보험료의 '+D.rates.ltc+'%)</span></td>'
     +'<td style="'+H+'">고용보험</td><td style="'+CT+'">'+D.rates.ei+'%</td></tr></table>';
+  if(scr && insOldNoteOn(D)) h+='<div id="pv-ins-old" style="font-size:'+(FS-1)+'px;color:#B54708;margin-top:4px;">11월분까지는 장기요양 12.95%로 계산됐어요</div>';   /* ★★ 94-A */
   h+='</div>';
   /* 하단: 임시공휴일 */
   h+='<div style="margin-top:14px;">';
@@ -3959,6 +3979,7 @@ function pvPrintHtml(D, cars, footer){
         +P.dedDetail.np.toLocaleString()+' · 건강 '+P.dedDetail.hi.toLocaleString()
         +' · 장기요양 '+P.dedDetail.ltc.toLocaleString()+' · 고용 '+P.dedDetail.ei.toLocaleString()+')</div>';
     }
+    if(attPayNoteText(P)) h+='<div class="pv-att-note" style="font-size:'+(FS-2)+'px;color:#B42318;padding:3px 2px;">'+esc(attPayNoteText(P))+'</div>';   /* ★★ 94-A */
     h+='</div>';
   });
 
@@ -4129,14 +4150,15 @@ function buildDriverAttHtml(){
   var _pyn=new Date(); var _pyy=_pyn.getFullYear(), _pym=_pyn.getMonth();
   if(_pym===0){ _pyy--; _pym=12; }
   h += '<div style="display:flex;gap:5px;margin-bottom:12px;">'
-    +'<input id="pay-export-ym" type="month" value="'+_pyy+'-'+String(_pym).padStart(2,'0')+'" style="flex:1;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:12px;min-width:0;"/>'
+    +'<input id="pay-export-ym" type="month" value="'+insPanelYm()+'" onchange="payYmPick(this.value)" style="flex:1;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:12px;min-width:0;"/>'
     +'<button onclick="openPayrollView((document.getElementById(\'pay-export-ym\')||{}).value)" style="padding:8px 12px;background:#7C3AED;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">📋 급여상세 보기</button>'
     +'<button onclick="exportPayrollDetail((document.getElementById(\'pay-export-ym\')||{}).value)" style="padding:8px 12px;background:#12B76A;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">📄 급여상세 내보내기</button></div>';
   /* 4대보험 근로자 부담 요율 — 급여 계산에 쓰이는 값이라 급여상세 버튼 바로 아래에 둔다.
      저장은 기존과 동일하게 orgSettings.insRates (saveInsRates) */
-  var _ir=getInsRates();
+  var _iym=insPanelYm(), _ir=insRatesFor(_iym);   /* ★★ 94-A: 고른 급여 달의 요율 */
   h += '<div style="border:1px solid #EAECF0;border-radius:10px;padding:10px;margin-bottom:12px;background:#F9FAFB;">';
   h += '<div style="font-size:12px;font-weight:800;color:#344054;margin-bottom:6px;">💼 4대보험 근로자 부담 요율 (%)</div>';
+  h += '<div id="ins-ym-note" style="font-size:11px;font-weight:700;color:#3538CD;margin-bottom:6px;">'+insYmLabel(_iym)+' 급여에 쓰는 요율</div>';
   h += '<div style="display:flex;gap:6px;flex-wrap:wrap;">';
   [['ins-np','국민연금',_ir.np],['ins-hi','건강보험',_ir.hi],['ins-ltc','장기요양(건보료 대비)',_ir.ltc],['ins-ei','고용보험',_ir.ei]].forEach(function(f){
     h += '<div style="flex:1;min-width:100px;"><label style="font-size:11px;color:#667085;">'+f[1]+'</label>'
@@ -4144,7 +4166,8 @@ function buildDriverAttHtml(){
   });
   h += '</div>';
   h += '<div style="font-size:11px;color:#98A2B3;margin-top:6px;">요율은 매년 변경됩니다. 연초에 확인 후 수정하세요. (산재는 사업주 전액 — 공제 없음)</div>';
-  h += '<button onclick="saveInsRates()" style="width:100%;padding:9px;background:#344054;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px;">요율 저장</button>';
+  if(_iym>='2026-12') h += '<div id="ins-ei-note" style="font-size:11px;color:#B54708;margin-top:4px;">고용보험은 바뀔 수 있어요 — 1월 급여 전에 확인</div>';
+  h += '<button onclick="saveInsRates()" style="width:100%;padding:9px;background:#344054;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px;">'+insYmLabel(_iym)+' 급여부터 저장</button>';
   h += '</div>';
 
   // 날짜 이동
@@ -4164,14 +4187,12 @@ function buildDriverAttHtml(){
       var _pp = payPersonOfCar(car);                                      /* ★ 86-B */
       var mins = calcPayMinutes(rec, _pp, driverAttViewDate, false);
       var statusLine;
-      if(rec.in && rec.out){ statusLine = '<span style="color:#12B76A;">출근 '+rec.in+' · 퇴근 '+rec.out+' · <b>'+fmtWorkMinutes(mins)+'</b>'+payNoteHtml(rec, _pp, driverAttViewDate, false)+'</span>'; }
-      else if(rec.in){ statusLine = '<span style="color:#F79009;">출근 '+rec.in+' · <b>근무중</b></span>'; }
-      else { statusLine = '<span style="color:#98A2B3;">기록 없음</span>'; }
+      statusLine = attStatusHtml(rec, _pp, driverAttViewDate, false, car.id, mins);   /* ★★ 94-A: 지난 날 퇴근 없음 = 퇴근 미체크 · 자동 퇴근 표시 */
 
       h += '<div style="background:#F9FAFB;border:1px solid #EAECF0;border-radius:10px;padding:11px;margin-bottom:8px;">';
       h += '<div style="display:flex;justify-content:space-between;align-items:center;">';
       h += '<div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:700;color:#344054;">'+escapeMasterHtml(car.driver)+' <span style="font-size:11px;color:#98A2B3;font-weight:400;">'+escapeMasterHtml(car.name)+'</span></div>';
-      h += '<div style="font-size:11px;margin-top:3px;">'+statusLine+'</div></div>';
+      h += '<div style="font-size:11px;margin-top:3px;">'+statusLine+'</div>'+attOdoMissHtml(car.id, driverAttViewDate, rec)+'</div>';
       h += '<div style="display:flex;gap:5px;flex-shrink:0;">';
       var inOn = rec.in ? 'background:#ECFDF3;color:#12B76A;border:1px solid #6CE9A6;' : 'background:#F2F4F7;color:#98A2B3;border:1px solid #EAECF0;';
       var outOn = rec.out ? 'background:#FEF3F2;color:#F04438;border:1px solid #FDA29B;' : 'background:#F2F4F7;color:#98A2B3;border:1px solid #EAECF0;';
@@ -4197,9 +4218,7 @@ function buildDriverAttHtml(){
       var rec = att[k] || {};
       var mins = calcPayMinutes(rec, st, driverAttViewDate, true);   /* ★ 86-B */
       var statusLine;
-      if(rec.in && rec.out){ statusLine = '<span style="color:#12B76A;">출근 '+rec.in+' · 퇴근 '+rec.out+' · <b>'+fmtWorkMinutes(mins)+'</b>'+payNoteHtml(rec, st, driverAttViewDate, true)+'</span>'; }
-      else if(rec.in){ statusLine = '<span style="color:#F79009;">출근 '+rec.in+' · <b>근무중</b></span>'; }
-      else { statusLine = '<span style="color:#98A2B3;">기록 없음</span>'; }
+      statusLine = attStatusHtml(rec, st, driverAttViewDate, true, st.id, mins);   /* ★★ 94-A */
 
       h += '<div style="background:#F9FAFB;border:1px solid #EAECF0;border-radius:10px;padding:11px;margin-bottom:8px;">';
       h += '<div style="display:flex;justify-content:space-between;align-items:center;">';
@@ -4221,24 +4240,26 @@ function buildDriverAttHtml(){
   h += '<div style="background:#EFF4FF;border-radius:10px;padding:12px;margin-top:12px;">';
   h += '<div style="font-size:12px;font-weight:700;color:#3538CD;margin-bottom:8px;">📊 '+ym.replace('-','년 ')+'월 근무 집계</div>';
   driverCars.forEach(function(car){
-    var days=0, totalMin=0;
+    var days=0, totalMin=0, miss=[], auto=[];
     Object.keys(att).forEach(function(key){
       if(key.indexOf(car.id+'_'+ym)===0){
         var r=att[key];
-        if(r.in){ days++; var mm=calcPayMinutes(r, payPersonOfCar(car), key.slice(-10), false); if(mm!=null) totalMin+=mm; }   /* ★ 86-B */
+        if(r.in){ days++; var mm=calcPayMinutes(r, payPersonOfCar(car), key.slice(-10), false); if(mm!=null) totalMin+=mm;   /* ★ 86-B */
+          if(r.outAuto && r.out) auto.push(key.slice(-10)); else if(attMissOut(r, payPersonOfCar(car), key.slice(-10))) miss.push(key.slice(-10)); }   /* ★★ 94-A */
       }
     });
-    h += '<div style="font-size:11px;color:#475467;line-height:1.8;">'+escapeMasterHtml(car.driver)+': '+days+'일 · 총 '+fmtWorkMinutes(totalMin)+'</div>';
+    h += '<div style="font-size:11px;color:#475467;line-height:1.8;">'+escapeMasterHtml(car.driver)+': '+days+'일 · 총 '+fmtWorkMinutes(totalMin)+attMonthExtraHtml(miss, auto)+'</div>';
   });
   staffList.forEach(function(st){
-    var days=0, totalMin=0;
+    var days=0, totalMin=0, miss=[], auto=[];
     Object.keys(att).forEach(function(key){
       if(key.indexOf(st.id+'_'+ym)===0){
         var r=att[key];
-        if(r.in){ days++; var mm=calcPayMinutes(r, st, key.slice(-10), true); if(mm!=null) totalMin+=mm; }   /* ★ 86-B */
+        if(r.in){ days++; var mm=calcPayMinutes(r, st, key.slice(-10), true); if(mm!=null) totalMin+=mm;   /* ★ 86-B */
+          if(r.outAuto && r.out) auto.push(key.slice(-10)); else if(attMissOut(r, st, key.slice(-10))) miss.push(key.slice(-10)); }   /* ★★ 94-A */
       }
     });
-    h += '<div style="font-size:11px;color:#475467;line-height:1.8;">'+escapeMasterHtml(st.name)+' <span style="color:#98A2B3;">직원</span>: '+days+'일 · 총 '+fmtWorkMinutes(totalMin)+(st.breakAuto===false?'':' <span style="font-size:10px;color:#98A2B3;">(휴게 제외)</span>')+'</div>';
+    h += '<div style="font-size:11px;color:#475467;line-height:1.8;">'+escapeMasterHtml(st.name)+' <span style="color:#98A2B3;">직원</span>: '+days+'일 · 총 '+fmtWorkMinutes(totalMin)+(st.breakAuto===false?'':' <span style="font-size:10px;color:#98A2B3;">(휴게 제외)</span>')+attMonthExtraHtml(miss, auto)+'</div>';
   });
   if(driverCars.length===0 && staffList.length===0){
     h += '<div style="font-size:11px;color:#98A2B3;">기사·직원을 등록하면 여기에 집계가 나와요.</div>';
@@ -4403,6 +4424,7 @@ async function saveStaffEdit(id, _okd){
   saveStaff(list);
   _pinCleared=false;
   closeStaffEdit();
+  try{ attAutoFill(); }catch(e){}   /* ★★ 94-A: 기본 퇴근을 넣으면 12-01 부터의 빈 퇴근이 채워진다 */
   /* ★ v323(78-C): PIN 을 **바꿨으면** 기기가 풀린 것을 함께 알린다(기사 토스트와 같은 뜻) */
   showToast(pin && _had0 ? '✅ PIN 을 바꿨어요 — 묶인 기기가 풀렸어요. 새 PIN 으로 다시 로그인해야 해요'
                          : (id?'✅ 직원 정보를 수정했어요':'✅ 직원을 추가했어요'));
@@ -4626,20 +4648,22 @@ function attCalStats(y, mo){
   var out={};
   for(var d=1; d<=days; d++){
     var ds=y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    var cnt=0, warn=false;
+    var cnt=0, warn=false, auto=false;
     driverCars.forEach(function(c){
       var r=att[attKey(c.id, ds)];
       if(!r || !r.in) return;
       cnt++;
-      if(!r.out) warn=true;            /* 출근은 있는데 퇴근 체크가 없음 */
+      if(!r.out && attMissOut(r, payPersonOfCar(c), ds)) warn=true;   /* 출근은 있는데 퇴근 체크가 없음 — ★★ 94-A: 채우지 못한 지난 날만(오늘 근무중·자동 퇴근 날은 아님) */
+      if(r.outAuto && r.out) auto=true;
     });
     staffList.forEach(function(s){
       var r=att[attKey(s.id, ds)];
       if(!r || !r.in) return;
       cnt++;
-      if(!r.out) warn=true;
+      if(!r.out && attMissOut(r, s, ds)) warn=true;
+      if(r.outAuto && r.out) auto=true;
     });
-    if(cnt>0) out[ds]={count:cnt, warn:warn};
+    if(cnt>0) out[ds]={count:cnt, warn:warn, auto:auto};
   }
   return out;
 }
@@ -4669,6 +4693,7 @@ function renderAttCalendar(y, mo){
     if(st){
       c+='<div style="font-size:11px;font-weight:800;color:'+(isSel?'#D1FADF':'#12B76A')+';line-height:1.3;">'+fmtNum(st.count)+'명</div>';
       if(st.warn) c+='<div style="font-size:10px;font-weight:800;color:'+(isSel?'#FEDF89':'#F79009')+';line-height:1.2;">⚠</div>';
+      if(st.auto) c+='<div class="att-cal-auto" style="font-size:9px;font-weight:800;color:'+(isSel?'#E9D7FE':'#7C3AED')+';line-height:1.2;">자동</div>';   /* ★★ 94-A */
     }
     c+='</div>';
   }
@@ -4687,22 +4712,24 @@ function attCalDetailHtml(ds){
       if(r.date!==ds) return;
       var _e=Number(r.odo)||0, _s=Number(r.odoStart)||0;
       if(!(_e>0) && !(_s>0)) return;
-      if(!odoBy[r.carId]) odoBy[r.carId]={start:0, end:0};
-      if(_e>odoBy[r.carId].end) odoBy[r.carId].end=_e;
-      if(_s>odoBy[r.carId].start) odoBy[r.carId].start=_s;
+      if(!odoBy[r.carId]) odoBy[r.carId]={start:0, end:0, last:0, lastType:''};
+      var _ob=odoBy[r.carId];
+      if(r.type==='odo'){ if(_e>_ob.end) _ob.end=_e; }   /* ★★ 94-A: 「퇴근」은 계기판(odo) 기록의 값만 */
+      else if(_e>_ob.last){ _ob.last=_e; _ob.lastType=r.type; }   /* 주유·정비에서 온 km 는 「마지막 기록」 */
+      if(_s>_ob.start) _ob.start=_s;
     });
   }catch(e){}
   var rows=[];
   driverCars.forEach(function(c){
     var r=att[attKey(c.id, ds)];
     if(!r || !r.in) return;
-    rows.push({car:c, rec:r, odo:odoBy[c.id]||{start:0, end:0}});
+    rows.push({car:c, rec:r, odo:odoBy[c.id]||{start:0, end:0, last:0, lastType:''}, pid:c.id});
   });
   /* 직원도 같은 표에 (계기판 없음, 근무는 휴게 뺀 값) — v241 */
   activeStaff().forEach(function(s){
     var r=att[attKey(s.id, ds)];
     if(!r || !r.in) return;
-    rows.push({car:{driver:s.name, name:'직원'}, rec:r, odo:{start:0, end:0}, staff:s});
+    rows.push({car:{driver:s.name, name:'직원'}, rec:r, odo:{start:0, end:0, last:0, lastType:''}, staff:s, pid:s.id});
   });
   var h='<div style="background:#F9FAFB;border:1px solid #EAECF0;border-radius:12px;padding:11px 12px;margin-bottom:10px;">';
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:'+(rows.length?'8px':'0')+';">';
@@ -4717,15 +4744,18 @@ function attCalDetailHtml(ds){
     h+='<div style="background:white;border:1px solid #EAECF0;border-radius:8px;padding:8px 10px;margin-bottom:5px;">';
     h+='<div style="font-size:13px;font-weight:700;color:#1D2939;margin-bottom:3px;">'+escapeMasterHtml(x.car.driver||'')+' <span style="font-size:11px;color:#98A2B3;font-weight:400;">'+escapeMasterHtml(x.car.name||'')+'</span></div>';
     h+='<div style="font-size:11px;color:#475467;line-height:1.6;">';
+    var _ost=x.rec.out ? '' : attOutState(x.rec, _pp, ds);   /* ★★ 94-A */
     h+='출근 <b>'+escapeMasterHtml(x.rec.in)+'</b> · 퇴근 '
-      +(x.rec.out ? '<b>'+escapeMasterHtml(x.rec.out)+'</b>' : '<b style="color:#F04438;">미체크</b>');
+      +(x.rec.out ? '<b>'+escapeMasterHtml(x.rec.out)+'</b>'+(x.rec.outAuto ? ' <b class="att-auto" style="color:#7C3AED;">자동</b>' : '')
+        : (attOutBusy(_ost) ? '<b style="color:#F79009;">근무중</b>' : '<b style="color:#F04438;">미체크</b>'+attWhyHtml(_ost, x.pid, ds)));
     if(mins!=null) h+=' · 근무 <b>'+fmtWorkMinutes(mins)+'</b>'+payNoteHtml(x.rec, _pp, ds, !!x.staff);
     /* 출근·퇴근 병기 표기는 차계부 목록(v209)과 같은 규칙 — 퇴근만 있으면 라벨 없이 그대로 */
     var _os=x.odo.start, _oe=x.odo.end;
     if(_os>0 && _oe>0) h+=' · 📏 출근 '+_os.toLocaleString()+' · 퇴근 '+_oe.toLocaleString()+'km';
     else if(_os>0) h+=' · 📏 출근 '+_os.toLocaleString()+'km';
     else if(_oe>0) h+=' · 📏 '+_oe.toLocaleString()+'km';
-    h+='</div></div>';
+    if(!(_oe>0) && x.odo.last>0) h+=' · 📏 마지막 기록 '+x.odo.last.toLocaleString()+'km('+carlogTypeName(x.odo.lastType)+')';   /* ★★ 94-A: 주유·정비 km 는 「퇴근」이 아니다 */
+    h+='</div>'+(x.staff ? '' : attOdoMissHtml(x.car.id, ds, x.rec))+'</div>';
   });
   h+='</div>';
   return h;
@@ -4809,9 +4839,13 @@ function saveAttTimeEdit(pid, ds){
   /* ★ 90-F: 쪽마다 고른 값(칸이 있는 쪽만) — '' 결정 전 · y 인정 · n 불인정 */
   var _otPick={}; ['in','out'].forEach(function(sd){ var el=document.getElementById('att-t-ot-'+sd); if(el) _otPick[sd]=(el.value==='y') ? true : (el.value==='n' ? false : null); });
   var att=loadDriverAtt(), k=attKey(pid, ds);
+  if(ds>todayStr() && (vin || vout)){ alert('앞날에는 출퇴근을 넣을 수 없어요.'); return; }   /* ★★ 94-A */
   var cur=att[k]||{};
+  var _hadOut=!!cur.out;
   if(vin) cur.in=vin; else delete cur.in;
   if(vout) cur.out=vout; else delete cur.out;
+  delete cur.outAuto;   /* ★★ 94-A: 「✏ 시각」으로 고친 값 = 사람이 확인한 값(자동 아님) */
+  if(vout) delete cur.noAuto; else if(_hadOut && ds<todayStr()) cur.noAuto=true;   /* 지운 퇴근은 다시 채우지 않는다 */
   if(cur.in || cur.out) att[k]=cur; else delete att[k];
   saveDriverAtt(att);
   var _stNow=payOtState(pid, ds);
@@ -4821,17 +4855,182 @@ function saveAttTimeEdit(pid, ds){
   try{ refreshDriverAttHost(); }catch(e){}
   try{ if(document.getElementById('pv-modal')) renderPayrollView(); }catch(e){}
 }
+/* ★★ 94-A: 지난 날·앞날에는 **지금 시각을 적지 않는다** — 지난 날은 시각 창 · 앞날은 막음 · 찍힌 것을 지울 때는 날짜와 상관없이 확인 · 오늘 새로 찍기는 종전대로 한 번에 */
 function toggleDriverAtt(carId, type){
+  var ds = driverAttViewDate, t = todayStr();
   var att = loadDriverAtt();
-  var k = attKey(carId, driverAttViewDate);
+  var k = attKey(carId, ds);
+  var rec = att[k] || {};
+  if(rec[type]){
+    var _w = attPersonOf(carId);
+    showConfirmModal(function(){ attClearSide(carId, ds, type); }, ((_w && _w.name) ? _w.name+' ' : '')+ds.slice(5)+' '+(type==='in' ? '출근' : '퇴근')+' '+rec[type]+' 을 지울까요?', '지우기');
+    return;
+  }
+  if(ds > t){ try{ showToast('앞날에는 출퇴근을 찍을 수 없어요'); }catch(e){} return; }
+  if(ds < t){ openAttTimeEdit(carId, ds); return; }
   if(!att[k]) att[k]={};
-  if(att[k][type]){ delete att[k][type]; }
-  else { att[k][type] = nowTimeStr(); }
-  if(!att[k].in && !att[k].out) delete att[k];
+  att[k][type] = nowTimeStr();
+  if(type==='out'){ delete att[k].outAuto; delete att[k].noAuto; }
   saveDriverAtt(att);
   var sc=document.getElementById('admin-content'); var pos=sc?sc.scrollTop:0;
   refreshDriverAttHost();
   if(sc){ requestAnimationFrame(function(){ sc.scrollTop=pos; }); }
+}
+/* ══ ★★ 94-A: 지난 날 퇴근 없음 · 자동 퇴근 · 퇴근 계기판 — 한 벌 ══
+   ① 지난 날에 출근만 있고 퇴근이 없으면 **기본 퇴근 시각**(기사 carPay · 직원 baseOut — 새 칸 0)으로 `out`·`outAuto:true` 를 **저장**한다
+      (보여 줄 때만 셈하면 나중에 기본 시간을 바꿀 때 지난 급여가 바뀐다). 범위 2026-12-01 부터 · 밤샘 기본(22:00~06:00)은 다음 날 기본 퇴근이 지난 뒤.
+   ② 안 채움 = 기본 퇴근 없음(nobase) · 출근이 기본 퇴근보다 늦음(late) · 관리자가 지움(noAuto) · 12-01 앞(old) → 「퇴근 미체크」 그대로 + 까닭.
+   ③ 쓰기는 관리자 앱이 **서버 근태를 받은 뒤**(첫 동기화 끝 · 기준본 있음 · 연결됨) · 둘러보기·읽기 전용 0 · 트랜잭션 안에서 서버에 퇴근이 생겼으면 그만둔다(_csAttApply).
+   ④ 자동 퇴근은 계기판을 채우지 않는다 — 그날 type:'odo' 퇴근 km 가 없으면 「📏 퇴근 계기판 미입력」+「넣기」(그날 날짜로 저장).
+   ★ 로그아웃 짝: 새 기기 칸 0 · 리스너 0 · 타이머 0 · 메모리 `_attAutoRun`(도는 중 표시) · 창 `odo-fill-modal`(BACK_PANEL_IDS). 근태 칸 `outAuto`·`noAuto` 는 그날 기록 안쪽(규칙·서버 0줄). */
+var ATT_AUTO_FROM = '2026-12-01';
+function attMd(ds){ return Number(String(ds).slice(5,7))+'/'+Number(String(ds).slice(8,10)); }
+function attDayAdd(ds, n){ var d=new Date(String(ds)+'T12:00:00'); d.setDate(d.getDate()+n); return localDateStr(d); }
+function attPersonOf(pid){
+  var st=findStaff(pid); if(st) return { p:st, staff:true, name:vs(st.name)||'직원' };
+  var c=(cars||[]).find(function(x){ return String(x.id)===String(pid); });
+  return c ? { p:payPersonOfCar(c), staff:false, car:c, name:vs(c.driver)||vs(c.name)||String(pid) } : null;
+}
+/* 퇴근이 없는 그날 — '' (퇴근 있음·출근 없음) · today · future · wait(밤샘 · 다음 날 기본 퇴근 전) · ok(채울 수 있음) · nobase · late · noauto · old */
+function attOutState(rec, person, ds, nowMs){
+  if(!rec || !rec.in || rec.out) return '';
+  var t=todayStr(); if(ds===t) return 'today'; if(ds>t) return 'future';
+  if(ds<ATT_AUTO_FROM) return 'old';
+  if(rec.noAuto) return 'noauto';
+  var b=payBaseOf(person); if(!b.out) return 'nobase';
+  var i=_hm2m(rec.in), bo=_hm2m(b.out), bi=_hm2m(b.in);
+  if(i==null || bo==null) return 'late';
+  var night=(bi!=null && bo<bi);
+  if(night) bo+=1440;
+  if(i>=bo) return 'late';
+  if(night && (nowMs||Date.now()) < new Date(attDayAdd(ds,1)+'T'+b.out+':00').getTime()) return 'wait';
+  return 'ok';
+}
+function attOutBusy(s){ return s==='today' || s==='future' || s==='wait'; }
+/* 시간에 안 들어간 지난 날(채우지 못한 날) — 오늘 근무중·밤샘 대기는 세지 않는다 */
+function attMissOut(rec, person, ds){ if(!rec || !rec.in || rec.out) return false; var s=attOutState(rec, person, ds); return !!s && !attOutBusy(s); }
+function attWhyHtml(s, pid, ds){
+  if(s==='nobase') return ' <span class="att-why" onclick="attTimeToInfo('+jsArg(String(pid))+')" style="font-size:10px;color:#B42318;text-decoration:underline;cursor:pointer;">기본 퇴근 시각을 넣어 주세요</span>';
+  if(s==='late') return ' <span class="att-why" onclick="openAttTimeEdit('+jsArg(String(pid))+','+jsArg(String(ds))+')" style="font-size:10px;color:#B42318;text-decoration:underline;cursor:pointer;">시각을 확인해 주세요</span>';
+  return '';
+}
+/* 목록 한 줄 — 출퇴근 있음(자동이면 「자동」) · 오늘·밤샘 대기 = 근무중 · 지난 날 = 퇴근 미체크(빨강) + 까닭 */
+function attStatusHtml(rec, person, ds, isStaff, pid, mins){
+  if(rec.in && rec.out) return '<span style="color:#12B76A;">출근 '+rec.in+' · 퇴근 '+rec.out+(rec.outAuto ? ' <b class="att-auto" style="color:#7C3AED;">자동</b>' : '')+' · <b>'+fmtWorkMinutes(mins)+'</b>'+payNoteHtml(rec, person, ds, isStaff)+'</span>';
+  if(rec.in){
+    var s=attOutState(rec, person, ds);
+    if(s==='wait') return '<span style="color:#F79009;">출근 '+rec.in+' · <b>근무중</b> <span style="font-size:10px;">(밤샘 — 다음 날 기본 퇴근 뒤 자동 퇴근)</span></span>';
+    if(attOutBusy(s)) return '<span style="color:#F79009;">출근 '+rec.in+' · <b>근무중</b></span>';
+    return '<span class="att-miss" style="color:#F04438;">출근 '+rec.in+' · <b>퇴근 미체크</b></span>'+attWhyHtml(s, pid, ds);
+  }
+  return '<span style="color:#98A2B3;">기록 없음</span>';
+}
+/* 월 집계 꼬리 — 자동 퇴근 N일 · 퇴근 미체크 N일(누르면 그 날짜로) · 둘 다 없으면 빈 글(바이트 그대로) */
+function attMonthExtraHtml(miss, auto){
+  var h='';
+  if(auto && auto.length) h+=' · <span class="att-mon-auto" style="color:#7C3AED;">자동 퇴근 '+fmtNum(auto.length)+'일</span>';
+  if(miss && miss.length){
+    miss=miss.slice().sort();
+    h+=' · <span class="att-mon-miss" onclick="setAttDate('+jsArg(miss[0])+')" style="color:#F04438;font-weight:700;cursor:pointer;">퇴근 미체크 '+fmtNum(miss.length)+'일(시간에 안 들어감)</span> '
+      +miss.map(function(d){ return '<span class="att-mon-day" onclick="setAttDate('+jsArg(d)+')" style="color:#F04438;text-decoration:underline;cursor:pointer;">'+attMd(d)+'</span>'; }).join(' ');
+  }
+  return h;
+}
+/* 급여상세·엑셀·인쇄 한 줄 */
+function attPayNoteText(P){
+  var a=[];
+  if(P && P.missOut && P.missOut.length) a.push('⚠ 퇴근 미체크 '+P.missOut.map(attMd).join(' · ')+' (시간에 안 들어감)');
+  if(P && P.autoOut && P.autoOut.length) a.push('⏱ 자동 퇴근 '+P.autoOut.map(attMd).join(' · ')+' (퇴근을 안 눌러 기본 퇴근 시각으로 기록)');
+  return a.join(' / ');
+}
+function carlogTypeName(t){ return t==='fuel' ? '주유' : (t==='repair' ? '정비' : '지출'); }
+/* 그날 퇴근 계기판(type:'odo' 의 odo) — 주유·정비 km 는 치지 않는다 */
+function attOdoEnd(carId, ds){
+  var e=0;
+  try{ loadCarlog().records.forEach(function(r){ if(r.type==='odo' && String(r.carId)===String(carId) && r.date===ds){ var v=Number(r.odo)||0; if(v>e) e=v; } }); }catch(x){}
+  return e;
+}
+function attOdoMissHtml(carId, ds, rec){
+  if(!rec || !rec.outAuto || !rec.out) return '';
+  if(attOdoEnd(carId, ds)>0) return '';
+  return '<div class="att-odo-miss" style="font-size:11px;color:#B54708;margin-top:4px;">📏 퇴근 계기판 미입력 — 따로 넣어 주세요 '
+    +'<button type="button" onclick="openOdoFillAdmin('+jsArg(String(carId))+','+jsArg(String(ds))+')" style="margin-left:4px;padding:3px 9px;border:1px solid #FEC84B;border-radius:7px;background:#fff;color:#B54708;font-size:11px;font-weight:800;cursor:pointer;">넣기</button></div>';
+}
+/* 기사 화면 — 자기 차량 · 최근 7일 · 가장 가까운 하루 */
+function drvOdoMissDay(carId){
+  if(!carId) return '';
+  var att=loadDriverAtt(), t=todayStr();
+  for(var i=1;i<=7;i++){ var ds=attDayAdd(t, -i), r=att[attKey(carId, ds)]; if(r && r.outAuto && r.out && !(attOdoEnd(carId, ds)>0)) return ds; }
+  return '';
+}
+function drvOdoMissHtml(carId){
+  var ds=drvOdoMissDay(carId); if(!ds) return '';
+  return '<div id="drv-odo-miss" style="font-size:12px;color:#B54708;text-align:center;padding:6px 0 0;">📏 '+attMd(ds)+' 퇴근 계기판을 안 넣었어요 · '
+    +'<button type="button" onclick="openOdoFill('+jsArg(String(carId))+','+jsArg(ds)+')" style="padding:4px 11px;border:1px solid #FEC84B;border-radius:8px;background:#fff;color:#B54708;font-size:12px;font-weight:800;cursor:pointer;">넣기</button></div>';
+}
+/* ★ 창 하나 · 저장 단추만 둘(기사 = saveOdoFill → 운행 화면 · 관리자 = saveOdoFillAdmin → 근태 화면) — 기사 길에서 관리자 화면 함수를 부르지 않는다(reach257) */
+function openOdoFill(carId, ds){ odoFillOpen(carId, ds, false); }
+function openOdoFillAdmin(carId, ds){ odoFillOpen(carId, ds, true); }
+function odoFillOpen(carId, ds, adm){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(ds||'')) || ds>todayStr()) return;
+  closeOdoFill();
+  var w=document.createElement('div'); w.id='odo-fill-modal';
+  w.style.cssText='position:fixed;inset:0;z-index:10001;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center;overflow:auto;';
+  w.innerHTML='<div style="background:white;width:100%;max-width:420px;border-radius:16px 16px 0 0;padding:18px 16px 20px;box-sizing:border-box;">'
+    +'<div style="font-size:15px;font-weight:800;color:#1D2939;margin-bottom:4px;">📏 '+escapeMasterHtml(attMd(ds))+' 퇴근 계기판</div>'
+    +'<div style="font-size:11px;color:#98A2B3;margin-bottom:10px;">그날 일을 마칠 때의 계기판 km — '+escapeMasterHtml(ds)+' 날짜로 저장해요</div>'
+    +'<input id="odo-fill-v" type="text" inputmode="numeric" oninput="fmtAmountInput(this)" placeholder="퇴근 계기판 km" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #D0D5DD;border-radius:9px;font-size:16px;"/>'
+    +'<button onclick="'+(adm ? 'saveOdoFillAdmin' : 'saveOdoFill')+'('+jsArg(String(carId))+','+jsArg(String(ds))+')" style="width:100%;padding:13px;background:#0E7090;color:white;border:none;border-radius:11px;font-size:14px;font-weight:800;cursor:pointer;margin-top:10px;">💾 저장</button>'
+    +'<button onclick="closeOdoFill()" style="width:100%;padding:11px;background:#F2F4F7;color:#667085;border:none;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;margin-top:7px;">닫기</button></div>';
+  document.body.appendChild(w);
+}
+function closeOdoFill(){ var w=document.getElementById('odo-fill-modal'); if(w) w.remove(); }
+function saveOdoFill(carId, ds){ if(odoFillSave(carId, ds)){ try{ if(currentMode==='driver') renderDrive(); }catch(e){} } }
+function saveOdoFillAdmin(carId, ds){ if(odoFillSave(carId, ds)){ try{ if(document.getElementById('driver-att-host')) refreshDriverAttHost(); }catch(e){} } }
+function odoFillSave(carId, ds){
+  var el=document.getElementById('odo-fill-v'), v=el ? Math.trunc(numOf(el)) : 0;
+  if(!(v>0)){ alert('계기판 km 를 넣어 주세요.'); return false; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(ds||'')) || ds>todayStr()) return false;
+  carlogSetDailyOdo(String(carId), ds, v, currentMode==='driver' ? 'driver' : 'admin');   /* 그날 날짜로 · 운행기록부 셈 규칙 그대로 */
+  closeOdoFill();
+  try{ showToast('📏 '+attMd(ds)+' 퇴근 계기판 '+fmtNum(v)+'km 저장했어요'); }catch(e){}
+  return true;
+}
+/* 찍힌 한 쪽 지우기(확인 창을 지난 뒤) — 지난 날 퇴근을 지우면 자동으로 다시 채우지 않는다 */
+function attClearSide(pid, ds, type){
+  var att=loadDriverAtt(), k=attKey(pid, ds), rec=att[k];
+  if(!rec) return;
+  delete rec[type];
+  if(type==='out'){ delete rec.outAuto; if(ds<todayStr()) rec.noAuto=true; }
+  if(!rec.in && !rec.out) delete att[k]; else att[k]=rec;
+  saveDriverAtt(att);
+  var sc=document.getElementById('admin-content'); var pos=sc?sc.scrollTop:0;
+  refreshDriverAttHost();
+  if(sc){ requestAnimationFrame(function(){ sc.scrollTop=pos; }); }
+}
+/* 자동 퇴근 채우기 — 돌려주는 값 = 채운 날 수 */
+var _attAutoRun = false;
+function attAutoFill(){
+  if(_attAutoRun) return 0;
+  try{
+    if(currentMode!=='admin' || window._kioskOrg) return 0;
+    if(isDemoMode() || isReadOnlyMode() || !_firstSyncOk || !okToWriteNow()) return 0;
+    if(typeof navigator!=='undefined' && navigator.onLine===false) return 0;
+    _attAutoRun = true;
+    var att=loadDriverAtt(), n=0, now=Date.now();
+    Object.keys(att).forEach(function(k){
+      var m=/^(.*)_(\d{4}-\d{2}-\d{2})$/.exec(k); if(!m) return;
+      var ds=m[2]; if(ds<ATT_AUTO_FROM) return;
+      var who=attPersonOf(m[1]); if(!who) return;
+      if(who.staff ? (_saBaseOf()==null) : (_csBaseOf(m[1])==null)) return;   /* 서버 근태를 받은 뒤에만 */
+      var rec=att[k];
+      if(attOutState(rec, who.p, ds, now)!=='ok') return;
+      rec.out=payBaseOf(who.p).out; rec.outAuto=true; n++;
+    });
+    if(n) saveDriverAtt(att);   /* 화면은 부르는 쪽이 그 뒤에 그린다(동기화 끝 → 첫 그리기 · 날 바뀜 → renderByTab · 직원 저장 → refreshDriverAttHost) — 기사 길과 섞이지 않게(reach257) */
+    return n;
+  }catch(e){ return 0; }
+  finally{ _attAutoRun = false; }
 }
 let cars=loadCars();
 
@@ -5015,6 +5214,7 @@ function dayRollApply(prev, t){
   if(invListYear === py && invListMonth === pm){ invListYear = ty; invListMonth = tm; }
   try{ rideRollover(members); }catch(e){}
   try{ var h = document.getElementById('today-date'); if(h) h.innerHTML = todayHeadHtml(); }catch(e){}   /* ★ 90-Y */
+  try{ if(currentMode === 'admin') attAutoFill(); }catch(e){}   /* ★★ 94-A: 날이 바뀌면 어제 빈 퇴근 */
   if(currentMode === 'kiosk' || window._kioskOrg) return;
   try{ var ap = document.getElementById('main-app'); if(ap && ap.style.display !== 'none' && currentMode) renderByTab(); }catch(e){}
 }
@@ -8407,10 +8607,10 @@ var HELP_QA=[
    a:'1. 기사 출근·퇴근 체크 때 계기판 km 입력이 쌓여야 해요 (관리자는 차계부 📏 계기판으로 보완)\n1-1. 「주행 전」은 그날 출근 때 넣은 값이 우선이고, 출근 입력이 없으면 직전 기록일의 값을 자동으로 써요 — 그래서 첫 사용일도 출근 값만 넣으면 빈칸 없이 채워져요\n2. 차량 관리 → 차계부 → 「📄 운행기록부 내보내기」 → 월 선택\n3. 차종·출퇴근 거리는 차량 정보에 입력해 두면 자동 반영\n4. 엑셀 없이 보고 싶으면 「📋 운행기록부 보기」 — 완성된 양식이 화면에 그대로 떠요. 과세기간 칸(▾)을 눌러 월을 바꿔요\n5. 회색 칸(부서·방문지)만 눌러 직접 입력하면 바로 저장되고, 맨 아래 칸에 월말 계기판 사진도 넣을 수 있어요 (엑셀·인쇄에 함께 나감)\n6. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n7. 인쇄물은 2쪽이에요 — 1쪽 운행기록, 2쪽 주유·정비 내역 + 계기판 사진(크게)\n※ 업무용 사용거리 = <b>출·퇴근용 + 일반 업무용</b>(국세청 운행기록부 서식) · 업무사용비율 = 업무용 ÷ 총 주행거리 · 개인적으로 탄 거리는 그날 <b>「개인 사용(km)」 칸</b>을 눌러 적어요(안 적으면 모두 업무용) · 이 서식은 <b>업무용 승용차</b> 비용을 위한 것이라 화물차에는 보통 필요 없어요 · 신고 전에 세무사와 확인하세요'},
   {role:'admin', keys:['직원','직원근태','기사외','알바','휴게','휴게시간','직원출퇴근','직원급여'], t:'기사 말고 직원 출퇴근은?',
    a:'1. 직원은 차량과 별개예요 — 근태 화면의 「👤 직원 근태」에서 「＋ 직원 추가」로 등록해요\n2. 넣는 값: 이름(필수)·연락처·PIN 4자리·시급·식대·공제방식(3.3%/4대보험)·「휴게시간 자동 차감」\n3. <b>PIN 이 있는 직원은 자기 폰으로 찍어요</b> (v294) — 로그인 화면 「🚐 기사 로그인」에서 업체 번호 6자리 + 자기 PIN 4자리로 들어오면 「🌅 출근」·「🌆 퇴근」만 있는 화면이 나와요 (동승 차량 배정이 없어도 돼요)\n3-1. 폰이 없거나 고장일 때는 <b>관리자 기기에서</b> 찍어요 — 직원 카드의 「출근/퇴근」 단추를 관리자가 눌러도 되고, 「🔢 PIN 출퇴근 체크」 판에서 직원이 자기 PIN 4자리를 눌러도 돼요. 이 판은 <b>기사·직원 PIN 만</b> 받아요 (v293) — «회원» 출석 PIN 을 누르면 안내만 뜨고 기록되지 않아요\n3-2. 판으로 찍어도 <b>그 사람 폰에 바로 보여요</b> (v294) — 어느 쪽으로 찍든 같은 근태로 들어가요\n3-3. <b>출퇴근 시각이 틀렸으면</b> 근태 화면 그 사람 줄의 <b>「✏ 시각」</b> — 그날 출근·퇴근 시각과, 기본 근무시간보다 1시간 넘게 일찍·늦게 일한 쪽의 「초과 인정」만 고치는 작은 창이에요 (86-B · 90-F · 기사 줄에도 있어요). 이름·연락처·PIN·시급·식대·공제·휴게·기본 근무시간은 그 창 아래 <b>「👤 직원 정보 고치기 ›」</b>(등록 창)에서 고쳐요 · 기사 정보는 차량관리에서요\n   · PIN 은 <b>저장할 때 서버가 겹치는지 봐요</b> (v323) — «회원»·기사·직원 가운데 누가 쓰는 번호면 저장을 막고 알려 줘요. 그러니 겹칠 걱정 없이 정하시면 돼요\n4. 기사와는 방식이 달라요 — 기사는 자기 폰 운행 화면의 「🌅 출근」·「🌆 퇴근」 단추로 찍어요 (기사 화면에는 PIN 판이 없어요)\n4-1. <b>동승 도우미</b>(차량에 함께 타는 직원)는 거기에 더해 그 차량의 운행·«회원» 화면도 보여요 — 출퇴근은 위 3번과 같아요 (v294부터 <b>배정이 없는 직원도</b> 자기 폰으로 출퇴근만 할 수 있어요)\n5. 휴게시간 자동 차감(기본 켬): 출퇴근 차이가 8시간 이상이면 1시간, 4시간 이상이면 30분을 빼요. 4시간 미만은 안 빼요 — 직원마다 끌 수 있어요\n6. 기사는 휴게를 빼지 않아요 (종전 그대로)\n7. 근무시간 옆에 「(휴게 1시간 제외)」처럼 작게 적어 줘요\n8. 급여상세(화면·엑셀)에 기사 다음 순서로 직원도 함께 나와요 — 기본/잔업/특근 분류·시급·공제 계산은 기사와 같아요\n9. PIN은 기사·«회원»과 겹치면 안 돼요 — 겹치면 저장할 때 알려 줘요\n9-1. <b>PIN 은 서버에만 안전하게 보관돼요</b> — 직원이 잊었으면 직원 수정 창 「🔢 PIN 설정됨」 옆 <b>「👁 PIN 보기」</b>로 10초 볼 수 있어요 (90-H · 업체 관리자·마스터만). 「예전에 정한 PIN 이라 보이지 않아요」가 나오면 새 번호로 한 번 다시 정하시면 그다음부터 보여요\n9-2. 근태 화면 위에 <b>「🔢 옛 직원 PIN 옮기기」</b> 노란 칸이 보이면 한 번 눌러 주세요 (v313부터 네 업종 모두 <b>근태 화면</b>에서 보여요 — 물류·택배는 전에 차량관리 탭에 있었어요) — 예전에 업체 자료 안에 그대로 있던 PIN 을 서버로 옮깁니다 (PIN 판 출퇴근은 그대로 돼요)\n10. 직원을 지워도 출퇴근 기록은 남아요. 화면·급여상세에서만 빠져요\n10-1. PIN 이 있는 직원을 지울 때는 <b>서버에서 PIN 을 먼저 지워요</b> (v300) — 그래야 그 사람이 더는 로그인할 수 없어요. 인터넷이 끊겼거나 서버가 응답하지 않으면 <b>삭제를 멈추고</b> 「서버에서 이 직원의 PIN 을 지우지 못해 삭제를 멈췄어요」라고 알려 드려요. 그때는 명단에 그대로 남아 있으니 <b>잠시 뒤 다시</b> 지우시면 돼요\n10-2. 이용 기간이 끝난 업체는 직원 삭제도 막혀요 — 연장하시면 바로 됩니다\n10-3. <b>동승 도우미로 배정된 직원은 먼저 배정을 해제해 주세요</b> (v304) — 「○○님은 1호차 동승 도우미예요. 차량관리에서 동승 도우미 배정을 먼저 해제해 주세요」가 떠요. 전에는 말없이 배정을 비웠는데, 어느 차량인지 보이도록 바꿨어요 (출퇴근 기록은 그대로 남아요)'},
-  {role:'admin', keys:['근태','출퇴근','달력'], t:'근태 달력으로 출근 현황 보기',
-   a:'1. 관리자 → 근태 화면 맨 위에 월 달력이 있어요 (◀ ▶ 로 월 이동, 「📅 달력」 버튼으로 접기/펼치기)\n2. 날짜 칸의 「3명」은 그날 출근한 기사·직원 수 — ⚠ 가 붙으면 퇴근 체크를 안 한 사람이 있다는 뜻이에요\n3. 날짜를 누르면 아래에 그날 상세(기사별 출근·퇴근 시각, 근무시간, 계기판 km)가 열려요. 같은 날짜를 다시 누르면 닫혀요\n4. 퇴근이 「미체크」로 빨갛게 뜨면 그 기사는 근무시간이 계산되지 않아요 — 아래 목록에서 퇴근을 체크해 주세요'},
+  {role:'admin', keys:['근태','출퇴근','달력','자동퇴근','퇴근미체크','자동 퇴근','퇴근 미체크'], t:'근태 달력으로 출근 현황 보기',
+   a:'1. 관리자 → 근태 화면 맨 위에 월 달력이 있어요 (◀ ▶ 로 월 이동, 「📅 달력」 버튼으로 접기/펼치기)\n2. 날짜 칸의 「3명」은 그날 출근한 기사·직원 수 — ⚠ 가 붙으면 퇴근 체크를 안 한 사람이 있다는 뜻이에요(오늘 근무중인 사람·자동 퇴근 날은 ⚠ 없이 「자동」)\n3. 날짜를 누르면 아래에 그날 상세(기사별 출근·퇴근 시각, 근무시간, 계기판 km)가 열려요. 같은 날짜를 다시 누르면 닫혀요\n4. 지난 날 퇴근이 「퇴근 미체크」로 빨갛게 뜨면 근무시간이 계산되지 않아요 — 아래 목록 「퇴근」을 누르면 그날 시각 창이 열려요(지난 날에는 지금 시각을 적지 않아요 · 앞날은 못 찍어요 · 찍힌 단추를 누르면 지울지 물어요) · 월 집계에 「퇴근 미체크 N일(시간에 안 들어감)」과 날짜가 나와요 — 누르면 그 날짜로 가요\n5. <b>자동 퇴근</b>(94-A) — 퇴근을 잊고 날이 바뀌면 그날 퇴근이 <b>기본 퇴근 시각</b>(직원 정보 창 · 차량관리 기사 급여 줄)으로 저절로 적히고 「자동」이 붙어요(2026-12-01 부터 · 밤샘 기본은 다음 날 기본 퇴근 뒤 · 토·일·공휴일도 같아요) · 기본 퇴근이 비었으면 「기본 퇴근 시각을 넣어 주세요」, 출근이 기본 퇴근보다 늦으면 「시각을 확인해 주세요」로 남겨요(짐작해서 채우지 않아요) · 「✏ 시각」으로 고치면 「자동」이 빠지고, 자동 퇴근을 지우면 다시 채우지 않아요\n6. 자동 퇴근은 계기판을 채우지 않아요 — 「📏 퇴근 계기판 미입력」의 「넣기」로 그날 km 를 넣어 주세요(그날 날짜로 저장) · 날짜 내역의 「퇴근 km」는 계기판 기록만이고, 주유·정비 때 적은 km 는 「마지막 기록 …km(주유)」로 보여요'},
   {role:'admin', keys:['급여','급여상세','시급','공제','임시공휴일','잔업','4대보험','요율','국민연금','건강보험','기본근무','기본출근','초과인정'], t:'급여상세 내보내기',
-   a:'1. 기사는 차량 정보, 직원은 근태관리 「👤 직원 근태」에 시급·식대·공제 방식(3.3%/4대보험) 입력\n2. 근태 화면 → 「📋 급여상세 보기」 → 완성된 양식이 화면에 그대로 떠요 (제목의 월 표시(▾)를 눌러 월 변경)\n3. 기본/잔업/특근 자동 분류 — 잔업·특근 모두 시급의 1.5배로 계산돼요\n3-1. <b>기본 근무시간</b>(86-B) — 직원 정보 창·차량관리 기사 급여 줄에 「기본 출근 · 기본 퇴근」을 넣으면, 기본 출근보다 일찍 찍어도 기본 출근부터, 기본 퇴근보다 늦게 찍어도 기본 퇴근까지만 급여에 세요. 지각·조퇴는 찍은 시각 그대로 덜 세요. 기록(찍은 시각)은 바뀌지 않아요 · 비우면 종전처럼 찍은 시각 그대로예요\n3-2. <b>초과 인정 — 출근 쪽·퇴근 쪽 따로</b>(v367) — 기본 출근보다 <b>1시간 넘게 일찍</b> 왔거나 기본 퇴근보다 <b>1시간 넘게 늦게</b> 남은 쪽만 근태 화면 위 <b>「⏱ 초과 인정 대기」</b>에 떠요(관리 탭 머리에 작은 숫자 · 현황에도 한 줄) — 쪽마다 <b>[인정]</b>(그 쪽은 찍은 시각 그대로) · <b>[불인정]</b>(기본 시간까지)을 눌러요 · 1시간이 안 되는 쪽은 묻지 않고 기본 시간까지 세요(일찍 40분 + 늦게 40분처럼 합치지 않아요) · 정한 것은 그 사람 줄 「✏ 시각」에서 쪽마다 바꿀 수 있어요\n3-3. <b>토·일·법정공휴일·임시공휴일</b>은 기본 근무시간을 쓰지 않고 찍은 시각 그대로 세요(특근) · 급여상세에서 기본 근무시간으로 바뀐 날은 숫자 옆 작은 ↺ 와 아래 「↺ 기본 근무시간으로 계산한 날」 줄로 보여요(시간 칸을 누르면 그날 시각 창이 열려요)\n4. 회색 칸(심야·주휴수당·명절휴가비 시간, 심야·명절휴가비 시급)만 눌러 직접 입력하면 바로 저장·재계산\n5. 법정공휴일(설·추석·대체공휴일 등 — 세무 일정과 같은 공휴일 표)은 저절로 특근이에요 · 표에 없는 쉬는 날은 하단 「임시공휴일」에 날짜를 넣으면 그날 근무가 특근으로 자동 이동 · 그해 공휴일 표가 아직 없으면 화면에 「○○년 공휴일 표 없음」이 떠요\n6. 엑셀은 「📄 급여상세 내보내기」 — 화면과 같은 값으로 만들어져요\n7. 4대보험 요율은 근태 화면에서 매년 수정 (급여상세 버튼 아래 요율 칸 — 양식 하단엔 읽기 전용으로 보여요)\n8. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n9. 인쇄는 가로 A4로 나와요 (날짜가 31칸이라 세로에는 안 들어가요). 기사 한 명당 한 장씩 나오니까 각자에게 그대로 떼어 주시면 돼요 (4대보험 요율표·임시공휴일은 맨 마지막 장에)\n10. 인쇄본은 한 사람을 위아래 2단(앞 15일 / 나머지)으로 나눠 칸을 넓게 쓰고, 날짜는 「1(목)」처럼 요일까지 나와요 (토 파랑·일 빨강, 임시공휴일은 빨강+공휴)\n11. 사람마다 급여명세서를 카톡으로 보낼 수 있어요 — 아래 「급여명세서 카톡으로 보내기」 참고'},
+   a:'1. 기사는 차량 정보, 직원은 근태관리 「👤 직원 근태」에 시급·식대·공제 방식(3.3%/4대보험) 입력\n2. 근태 화면 → 「📋 급여상세 보기」 → 완성된 양식이 화면에 그대로 떠요 (제목의 월 표시(▾)를 눌러 월 변경)\n3. 기본/잔업/특근 자동 분류 — 잔업·특근 모두 시급의 1.5배로 계산돼요\n3-1. <b>기본 근무시간</b>(86-B) — 직원 정보 창·차량관리 기사 급여 줄에 「기본 출근 · 기본 퇴근」을 넣으면, 기본 출근보다 일찍 찍어도 기본 출근부터, 기본 퇴근보다 늦게 찍어도 기본 퇴근까지만 급여에 세요. 지각·조퇴는 찍은 시각 그대로 덜 세요. 기록(찍은 시각)은 바뀌지 않아요 · 비우면 종전처럼 찍은 시각 그대로예요\n3-2. <b>초과 인정 — 출근 쪽·퇴근 쪽 따로</b>(v367) — 기본 출근보다 <b>1시간 넘게 일찍</b> 왔거나 기본 퇴근보다 <b>1시간 넘게 늦게</b> 남은 쪽만 근태 화면 위 <b>「⏱ 초과 인정 대기」</b>에 떠요(관리 탭 머리에 작은 숫자 · 현황에도 한 줄) — 쪽마다 <b>[인정]</b>(그 쪽은 찍은 시각 그대로) · <b>[불인정]</b>(기본 시간까지)을 눌러요 · 1시간이 안 되는 쪽은 묻지 않고 기본 시간까지 세요(일찍 40분 + 늦게 40분처럼 합치지 않아요) · 정한 것은 그 사람 줄 「✏ 시각」에서 쪽마다 바꿀 수 있어요\n3-3. <b>토·일·법정공휴일·임시공휴일</b>은 기본 근무시간을 쓰지 않고 찍은 시각 그대로 세요(특근) · 급여상세에서 기본 근무시간으로 바뀐 날은 숫자 옆 작은 ↺ 와 아래 「↺ 기본 근무시간으로 계산한 날」 줄로 보여요(시간 칸을 누르면 그날 시각 창이 열려요)\n4. 회색 칸(심야·주휴수당·명절휴가비 시간, 심야·명절휴가비 시급)만 눌러 직접 입력하면 바로 저장·재계산\n5. 법정공휴일(설·추석·대체공휴일 등 — 세무 일정과 같은 공휴일 표)은 저절로 특근이에요 · 표에 없는 쉬는 날은 하단 「임시공휴일」에 날짜를 넣으면 그날 근무가 특근으로 자동 이동 · 그해 공휴일 표가 아직 없으면 화면에 「○○년 공휴일 표 없음」이 떠요\n6. 엑셀은 「📄 급여상세 내보내기」 — 화면과 같은 값으로 만들어져요\n7. 4대보험 요율은 근태 화면 급여상세 버튼 아래 요율 칸 — <b>고른 급여 달에 쓰는 요율</b>이 보이고 「○○○○년 ○월 급여부터 저장」으로 그 달부터 바꿔요(지난달 급여는 안 바뀌어요 · 94-A) · 기본은 2026년 12월분부터 장기요양 13.14%(11월분까지는 12.95%) · 2027년 1월분부터 국민연금 5.0% · 장기요양 13.90% · 고용보험은 바뀔 수 있어 1월 급여 전에 확인해 주세요 (양식 하단엔 읽기 전용으로 보여요)\n7-1. 퇴근을 안 찍은 날은 급여상세 그 사람 줄 아래 「⚠ 퇴근 미체크 12/26 (시간에 안 들어감)」, 자동 퇴근 날은 「⏱ 자동 퇴근 12/24」로 보여요 — 엑셀·인쇄·카톡 확인창에도 같은 줄이 나와요\n8. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n9. 인쇄는 가로 A4로 나와요 (날짜가 31칸이라 세로에는 안 들어가요). 기사 한 명당 한 장씩 나오니까 각자에게 그대로 떼어 주시면 돼요 (4대보험 요율표·임시공휴일은 맨 마지막 장에)\n10. 인쇄본은 한 사람을 위아래 2단(앞 15일 / 나머지)으로 나눠 칸을 넓게 쓰고, 날짜는 「1(목)」처럼 요일까지 나와요 (토 파랑·일 빨강, 임시공휴일은 빨강+공휴)\n11. 사람마다 급여명세서를 카톡으로 보낼 수 있어요 — 아래 「급여명세서 카톡으로 보내기」 참고'},
   {role:'admin', keys:['급여명세서','임금명세서','명세서카톡','급여카톡','지급일','급여공유'], t:'급여명세서 카톡으로 보내기',
    a:'1. 근태 화면 → 「📋 급여상세 보기」 → 사람 이름 칸의 「💬 카톡」을 누르세요 (인쇄·PDF·엑셀에는 이 단추가 안 나와요)\n2. 확인창에 이름·대상월·실지급액이 보이고, 그 아래 「지급일」 칸이 있어요 — 지급일은 반드시 넣어야 보내기가 열려요 (임금명세서 필수 항목이에요)\n3. 한 번 넣으면 그 \'일\'을 기억해서, 다음부터는 대상월 다음 달의 그 날짜가 기본값으로 채워져요 (그 달 말일보다 크면 말일로 맞춰요)\n4. 「💬 카톡으로 보내기」를 누르면 카카오톡이 열려요. 컴퓨터면 「🔗 링크 복사」로 복사해 붙여넣으면 돼요\n5. 카톡 카드에는 이름·대상월·지급일·기관 이름만 보여요 — 금액은 카드에 안 나와요 (단톡방 미리보기에 급여가 비치지 않게 했어요)\n6. 링크를 열면 임금명세서 양식이 나와요 — 성명(기사/직원) · 대상 기간 · 지급일 · 항목별 시간×시급과 금액 · 식대 · 지급 합계 · 공제 내역과 합계 · 실지급액 · 출근일수와 총 근로시간(출퇴근 기록 기준 — 주휴수당·명절휴가비 시간은 빠져요)\n7. 링크는 7일 뒤 자동으로 만료돼요 (급여라서 거래명세서 30일보다 짧게 뒀어요)\n8. 링크에는 그 사람 자료만 담겨요 — 연락처·PIN·차량번호나 다른 사람 급여는 들어가지 않아요 (같은 이름이 둘 이상일 때만 구분용으로 연락처 끝 4자리를 이름 뒤에 붙여요)\n9. 4대보험 공제는 요율 기준 참고 계산이에요 — 실제 고지액과 다를 수 있어요\n10. 이 양식이 법에서 정한 임금명세서 요건을 모두 갖췄는지는 앱이 판단하지 않아요 — 노무사와 한 번 확인하세요'},
   {role:'all', keys:['승인대기','승인','입금','계좌','대기','잠김'], t:'승인 대기 화면이 나와요',
@@ -8433,7 +8633,7 @@ var HELP_QA=[
   {role:'admin', keys:['날짜점검','날짜','하루전','전날','어제날짜','점검'], t:'날짜 점검 (예전 기록이 하루 전 날짜예요)',
    a:'1. 2026년 10월 하순 이전에는 앱이 오늘 날짜를 세계표준시로 만들어서, 한국 아침 9시 전에 넣은 기록이 「전날 날짜」로 들어갔을 수 있어요\n2. 설정 탭 → 데이터 → 「🗓 날짜 점검」 → 「점검」을 누르면 의심 건만 모아 보여줘요\n3. «출결»은 이렇게 찾아요 — 그날이 그 «회원»의 수업 요일이 아니고, 바로 다음 날이 수업 요일이며, 다음 날엔 기록이 없는 경우\n4. 거래명세서는 이렇게 찾아요 (거래명세서가 있는 업종만) — 만든 시각이 0~8시인데 적힌 날짜가 만든 날의 하루 전인 경우\n5. 「하루 뒤로」를 누르면 한 번 더 물어본 뒤 다음 날짜로 옮겨요 (결석 같은 다른 표시도 그대로 옮겨져요)\n6. 거래명세서는 「열기」를 누르면 그 명세서가 수정 화면으로 열려요 — 날짜만 고쳐 저장하시면 수납·세무도 같이 맞춰져요\n7. 일부러 그 날짜로 넣으신 것이면 「그대로」를 누르세요 — 그 기기에서 다시 안 보여요\n8. 세무 입력은 시각 기록이 없어서 찾을 수 없어요 — 직접 확인해 주세요'},
   {role:'driver', keys:['출근','퇴근','출퇴근','계기판','근태','출근단추','퇴근단추','둘러보기출퇴근','날씨'], t:'출근·퇴근 기록하기',
-   a:'1. 운행 화면 맨 위의 「🌅 출근」·「🌆 퇴근」 단추를 쓰세요 (PIN 을 다시 넣지 않아요 — 기사 화면에는 PIN 판이 아예 없어요)\n2. 로그인과 출근은 따로예요 — 로그인만 해 두면 출근으로 세지 않아요. 일을 시작할 때 「출근」을 눌러 주세요\n3. 시각은 서버가 한국시간으로 찍어요 — 폰 시계를 바꿔도 기록은 바뀌지 않아요\n4. 눌러서 기록되면 단추에 시각이 함께 보여요 (출근 08:30 ✓). 하루에 출근 한 번, 퇴근 한 번이에요\n5. 출근·퇴근 바로 뒤에 「계기판 km」 칸이 떠요 (선택 — 안 넣어도 출퇴근 기록은 그대로 남아요). 칸은 「저장」을 누를 때까지 그대로 있어요 — 화면이 새로 그려져도 넣던 숫자가 남아요. 비운 채 「저장」을 누르면 닫혀요\n6. 출근 때 넣은 값이 운행기록부의 「주행 전」으로 실측 기록돼요 (안 넣으면 전날 마지막 값을 자동으로 써요)\n7. 퇴근 때 넣은 값은 「주행 후」가 돼요\n8. 「지금은 들어갈 수 없어요」가 뜨면 업체 이용 기간이 끝났거나 내 PIN 이 지워진 거예요 — 관리자에게 말씀해 주세요\n9. 출근 전(·퇴근 뒤) 화면 맨 위에 오늘 날씨 카드가 떠요(업체 주소 기준) — 출근하면 사라지고, ✕ 로 닫으면 그날은 다시 안 떠요'},
+   a:'1. 운행 화면 맨 위의 「🌅 출근」·「🌆 퇴근」 단추를 쓰세요 (PIN 을 다시 넣지 않아요 — 기사 화면에는 PIN 판이 아예 없어요)\n2. 로그인과 출근은 따로예요 — 로그인만 해 두면 출근으로 세지 않아요. 일을 시작할 때 「출근」을 눌러 주세요\n3. 시각은 서버가 한국시간으로 찍어요 — 폰 시계를 바꿔도 기록은 바뀌지 않아요\n4. 눌러서 기록되면 단추에 시각이 함께 보여요 (출근 08:30 ✓). 하루에 출근 한 번, 퇴근 한 번이에요\n5. 출근·퇴근 바로 뒤에 「계기판 km」 칸이 떠요 (선택 — 안 넣어도 출퇴근 기록은 그대로 남아요). 칸은 「저장」을 누를 때까지 그대로 있어요 — 화면이 새로 그려져도 넣던 숫자가 남아요. 비운 채 「저장」을 누르면 닫혀요\n6. 출근 때 넣은 값이 운행기록부의 「주행 전」으로 실측 기록돼요 (안 넣으면 전날 마지막 값을 자동으로 써요)\n7. 퇴근 때 넣은 값은 「주행 후」가 돼요\n8. 「지금은 들어갈 수 없어요」가 뜨면 업체 이용 기간이 끝났거나 내 PIN 이 지워진 거예요 — 관리자에게 말씀해 주세요\n9. 출근 전(·퇴근 뒤) 화면 맨 위에 오늘 날씨 카드가 떠요(업체 주소 기준) — 출근하면 사라지고, ✕ 로 닫으면 그날은 다시 안 떠요\n10. 퇴근을 잊은 날은 기본 퇴근 시각으로 자동 기록돼요(관리자 쪽) — 계기판은 안 채워져서 출근·퇴근 단추 아래 「12/26 퇴근 계기판을 안 넣었어요 · 넣기」가 떠요(내 차량 · 최근 7일 · 넣으면 사라져요)'},
   {role:'driver', keys:['잠시멈춤','위치멈춤','위치끄기','멈춤','동의철회','위치철회','위치동의','위치공유중','알림줄','이어갈까','30분','다시켜기','공유끝'], t:'위치 공유 잠시 멈춤 · 동의 철회',
    a:'0. 위치가 켜진 업체에서는 <b>처음 로그인할 때 위치 공유 동의 창이 한 번</b> 떠요 — 「동의하고 시작」을 누르면 이어서 폰이 위치·알림 허용을 물어요. 「나중에」를 누르면 운행 화면 맨 위 「📍 위치 공유 동의 안 함 — 동의하기」로 언제든 할 수 있어요\n1. 실시간 위치가 켜진 업체에서는 운행 화면 맨 위에 <b>「📍 위치 공유 중」</b> 한 줄이 떠요(단추 아님) — 안드로이드 앱은 알림줄에 「📍 위치 공유 중 — 코스로드」가 떠 있어요\n2. <b>잠시 멈추려면</b> 머리줄 <b>⚙</b> → 「⏸ 위치 잠시 멈춤」(앱은 알림줄의 「잠시 멈춤」도 돼요) — 멈춘 동안은 위치를 모으지도 보내지도 않고, «학부모» 화면에는 「잠시 위치를 볼 수 없어요」가 보여요\n3. 다시 켜려면 ⚙ → 「▶ 위치 다시 켜기」(앱은 알림줄 「다시 켜기」)\n4. <b>동의를 거두려면</b> ⚙ → 「위치 동의 철회」 — 지금 운행 중이면 위치 공유가 바로 끝나고, 앞으로 출발 알림은 위치 없이 가요. 철회한 뒤에는 출발 알림 때 <b>동의 창을 다시 띄우지 않아요</b> — 다시 켜려면 ⚙ 「위치 공유에 다시 동의」(기록은 서버에 남아요)\n5. 위치 공유는 <b>구간마다 30분</b>이에요 — 「출발 알림」을 보낼 때 30분 켜지고, <b>한 곳을 완료할 때마다(남은 곳이 있으면) 다시 30분</b> 켜져요(다음 곳 출발 알림이 가는 그때 · 91-O 보정) · 마지막 지점을 마치거나 퇴근·「끄기」·자정이면 그때 끝나요 · 받는 분 화면은 그 곳 완료 때 닫혀요 — 차고지로 돌아가는 길은 보이지 않아요\n5-0. 30분이 지나 꺼지면 운행 화면 맨 위에 「📍 위치 공유가 끝났어요(30분) — 다음 완료 때 다시 켜져요 · [지금 다시 켜기]」가 떠요 — 누르면 지금부터 30분 다시 켜져요(출발 알림은 다시 안 가요) · 받는 분 화면에는 「📍 위치 공유가 끝났어요 · 도착 예정 HH:MM」이 보이고(예정을 셈한 지 5분이 넘으면 「(12분 전 예정)」처럼 붙어요 · 91-P), 다시 켜지면 같은 링크에 위치가 다시 보여요\n5-1. 운행 중에 앱을 닫았다가 다시 열거나 새로고침해도 <b>묻지 않고 그대로 이어 가요</b>(같은 링크 · 동의 다시 0) — 운행 화면 맨 위 「📍 위치 공유 이어 가는 중 · 끄기」\n5-2. 기사(기기)가 바뀌면 다음 운행 때 위치 동의를 다시 받아요\n6. 도로 경로·도착 예정을 계산하려고 운행 중 이 차의 위치를 <b>티맵모빌리티(주) 길찾기</b>에 보내요 — 계산에만 쓰고, 코스로드는 그 경로만 운행 동안 둬요(처음 로그인할 때 동의한 내용이에요 · 90-O)\n7. 위치정보 관리책임자: 문준식 · 010-3660-3911\n8. 약관 전문: 홈페이지 맨 아래 「위치기반서비스 이용약관」(cosroad.com/location-terms.html · 90-Q)'},
   {role:'driver', keys:['기사로그인','업체번호','내pin','pin','로그인','기기','번호','비밀번호','탭','운전자'], t:'기사 로그인 (업체 번호 + PIN)',
@@ -15667,22 +15867,56 @@ function renderSettings(){
   </div>`;
 }
 
-/* ── 4대보험 근로자 부담 요율 (기관 공통, 매년 변경 대비) ──
-   기본값(2026): 국민연금 4.75 · 건강 3.595 · 장기요양 12.95(건보료 대비) · 고용 0.9 */
-function getInsRates(){
-  var r=(orgSettings&&orgSettings.insRates)||{};
-  return {
-    np: Number(r.np)||4.75,
-    hi: Number(r.hi)||3.595,
-    ltc: Number(r.ltc)||12.95,
-    ei: Number(r.ei)||0.9
-  };
+/* ── 4대보험 근로자 부담 요율 — ★★ 94-A: **적용 시작 달**과 함께 여러 벌 ──
+   전에는 업체에 한 벌(orgSettings.insRates)뿐이라 1월에 새 요율을 저장하면 **지난달 급여상세도 새 요율로** 바뀌었다(12월 급여는 보통 1월에 뽑는다).
+   · 그 급여 달의 요율 = `insRatesFor(ym)` 한 벌 — 급여상세·엑셀·인쇄·카톡 급여표(buildPayrollData)가 이것을 쓴다
+   · 저장 = `orgSettings.insRatesBy['YYYY-MM']`(「그 달 급여부터」) · 옛 `insRates` 는 지우지 않는다
+   · 칸마다: 그 달 앞의 가장 늦게 저장한 벌 → 그 값이 **그 시작 달 기본값과 다르면** 손으로 바꾼 값(그대로) · 같으면 기본 표를 따른다
+     저장한 벌이 없으면 옛 `insRates` — 옛 기본값과 다르면 손으로 바꾼 값 · **장기요양이 정확히 12.95 면 옛 기본값**
+   · 기본 표: 2026년 11월분까지 = 지금 금액 그대로(장기요양 12.95) · 2026년 12월분 = 2026년 요율(장기요양 13.14) · 2027년 1월분 = 2027년 요율
+     ★ 2027 고용보험 1.0 안은 공포 확인 전이라 넣지 않았다(0.9) — 화면에 「고용보험은 바뀔 수 있어요」
+   ★ 로그아웃 짝: 업체 설정 한 칸(insRatesBy · org 안) + 메모리 `_payYmSel`(고른 급여 달 — 로그아웃 새로 받기가 비움) */
+var INS_KEYS = ['np','hi','ltc','ei'];
+var INS_OLD_DEF = { np:4.75, hi:3.595, ltc:12.95, ei:0.9 };
+var INS_TABLE = [
+  { from:'2026-12', np:4.75, hi:3.595, ltc:13.14, ei:0.9 },
+  { from:'2027-01', np:5.0,  hi:3.595, ltc:13.90, ei:0.9 }
+];
+function insTableFor(ym){ var r=INS_OLD_DEF; INS_TABLE.forEach(function(t){ if(String(ym)>=t.from) r=t; }); return { np:r.np, hi:r.hi, ltc:r.ltc, ei:r.ei }; }
+function insRatesByMap(){ var b=orgSettings && orgSettings.insRatesBy; return (b && typeof b==='object' && !Array.isArray(b)) ? b : {}; }
+function insSavedFrom(ym){ var by=insRatesByMap(), best=''; Object.keys(by).forEach(function(k){ if(/^\d{4}-\d{2}$/.test(k) && k<=ym && k>best && by[k] && typeof by[k]==='object') best=k; }); return best; }
+function insRatesFor(ym){
+  if(!/^\d{4}-\d{2}$/.test(String(ym||''))) ym=ymNow();
+  var def=insTableFor(ym), out={}, sf=insSavedFrom(ym), S=sf ? insRatesByMap()[sf] : null, sdef=sf ? insTableFor(sf) : null;
+  var old=(orgSettings && orgSettings.insRates && typeof orgSettings.insRates==='object') ? orgSettings.insRates : null;
+  INS_KEYS.forEach(function(f){
+    var v=def[f];
+    if(S){ var sv=Number(S[f]); if(sv>0 && sv!==sdef[f]) v=sv; }
+    else if(old){ var ov=Number(old[f]); if(ov>0 && ov!==INS_OLD_DEF[f]) v=ov; }
+    out[f]=v;
+  });
+  return out;
 }
+function getInsRates(){ return insRatesFor(ymNow()); }   /* 옛 이름 — 이번 달 요율 */
+function insYmLabel(ym){ return String(ym).slice(0,4)+'년 '+Number(String(ym).slice(5,7))+'월'; }
+var _payYmSel = '';   /* 근태 화면에서 고른 급여 달(비면 지난달) */
+function insPanelYm(){
+  if(/^\d{4}-\d{2}$/.test(String(_payYmSel||''))) return _payYmSel;
+  var n=new Date(), y=n.getFullYear(), m=n.getMonth(); if(m===0){ y--; m=12; }
+  return y+'-'+String(m).padStart(2,'0');
+}
+function payYmPick(v){ if(/^\d{4}-\d{2}$/.test(String(v||''))){ _payYmSel=String(v); try{ refreshDriverAttHost(); }catch(e){} } }
+/* 급여 창 한 줄 — 11월분까지 옛 장기요양으로 셈한 업체에서 12월분부터 바뀌었을 때(4대보험 직원이 있을 때만) */
+function insOldNoteOn(D){ return !!D && String(D.ym)>='2026-12' && insRatesFor('2026-11').ltc===12.95 && D.rates.ltc!==12.95 && (D.cars||[]).some(function(P){ return P.mode==='insure4'; }); }
 function saveInsRates(){
+  var ym=insPanelYm(), cur=insRatesFor(ym);
   function nv(id, def){ var e=document.getElementById(id); var v=e?Number(e.value):0; return v>0?v:def; }
-  orgSettings.insRates={ np:nv('ins-np',4.75), hi:nv('ins-hi',3.595), ltc:nv('ins-ltc',12.95), ei:nv('ins-ei',0.9) };
+  var by=Object.assign({}, insRatesByMap());
+  by[ym]={ np:nv('ins-np',cur.np), hi:nv('ins-hi',cur.hi), ltc:nv('ins-ltc',cur.ltc), ei:nv('ins-ei',cur.ei) };
+  orgSettings.insRatesBy=by;
   saveOrgSettings(orgSettings);
-  showToast('✅ 4대보험 요율 저장됐어요!');
+  showToast('✅ '+insYmLabel(ym)+' 급여부터 이 요율로 셈해요');
+  try{ refreshDriverAttHost(); }catch(e){}
 }
 
 // 상호 입력 시 도착지 이름 자동 채움 (사용자가 직접 수정하기 전까지)
@@ -15698,6 +15932,7 @@ function saveOrgInfo(){
   var bizTypeVal = getUrlBizGroup() || (bizSel?bizSel.value:getBizType());
   var _prevStamp = (orgSettings&&orgSettings.stamp)||'';
   var _prevIns = (orgSettings&&orgSettings.insRates)||null;
+  var _prevInsBy = (orgSettings&&orgSettings.insRatesBy)||null;   /* ★★ 94-A: 달별 요율 — 이 화면에 칸이 없으므로 그대로 */
   /* 지원사업 알림 설정은 이 화면에 입력칸이 없으므로 저장 때 유실되지 않게 그대로 보존 */
   var _prevSup = (orgSettings&&orgSettings.supportAlert)||null;
   /* ★ v299(55 보정1): 주소 검색이 준 **공식 시도·시군구**를 함께 저장한다.
@@ -15711,7 +15946,7 @@ function saveOrgInfo(){
   var _leaveEl = document.getElementById('org-leavenotify');
   var _leaveOn = _leaveEl ? (_leaveEl.checked === true)
                           : ((orgSettings && orgSettings.leaveNotify) === true);
-  orgSettings={name:document.getElementById('org-name').value.trim(),icon:document.getElementById('org-icon-input').value.trim(),bizType:bizTypeVal,destName:document.getElementById('dest-name').value.trim(),destAddr:document.getElementById('dest-addr').value.trim(),destLat:parseFloat(document.getElementById('dest-lat').value),destLon:parseFloat(document.getElementById('dest-lon').value),bizNo:gv('org-bizno'),ceo:gv('org-ceo'),bizCat:gv('org-bizcat'),bizItem:gv('org-bizitem'),address:gv('org-addr'),addrSido:ga('org-addr','data-sido'),addrSigungu:ga('org-addr','data-sigungu'),tel:gv('org-tel'),accName:gv('org-accname'),accTel:gv('org-acctel'),bankAccount:gv('org-bank'),stamp:_prevStamp,insRates:_prevIns,supportAlert:_prevSup,leaveNotify:_leaveOn,finalName:gv('final-name'),finalAddr:gv('final-addr'),finalLat:(gv('final-addr')?parseFloat(gv('final-lat')):NaN),finalLon:(gv('final-addr')?parseFloat(gv('final-lon')):NaN)};   /* ★ 91-Q ①: 주소를 비우면 좌표도 비움(업체 주소로) */
+  orgSettings={name:document.getElementById('org-name').value.trim(),icon:document.getElementById('org-icon-input').value.trim(),bizType:bizTypeVal,destName:document.getElementById('dest-name').value.trim(),destAddr:document.getElementById('dest-addr').value.trim(),destLat:parseFloat(document.getElementById('dest-lat').value),destLon:parseFloat(document.getElementById('dest-lon').value),bizNo:gv('org-bizno'),ceo:gv('org-ceo'),bizCat:gv('org-bizcat'),bizItem:gv('org-bizitem'),address:gv('org-addr'),addrSido:ga('org-addr','data-sido'),addrSigungu:ga('org-addr','data-sigungu'),tel:gv('org-tel'),accName:gv('org-accname'),accTel:gv('org-acctel'),bankAccount:gv('org-bank'),stamp:_prevStamp,insRates:_prevIns,insRatesBy:_prevInsBy,supportAlert:_prevSup,leaveNotify:_leaveOn,finalName:gv('final-name'),finalAddr:gv('final-addr'),finalLat:(gv('final-addr')?parseFloat(gv('final-lat')):NaN),finalLon:(gv('final-addr')?parseFloat(gv('final-lon')):NaN)};   /* ★ 91-Q ①: 주소를 비우면 좌표도 비움(업체 주소로) */
   cleanRecStr(orgSettings);   /* ★ 81-A: "undefined"·"null" 글자는 빈 값으로 */
   try{ if(String(_prevFinal) !== String([orgSettings.finalLat, orgSettings.finalLon].join(','))){ optimizedOrder = null; _etaPlan = null; etaMap = {}; localStorage.removeItem(etaPlanKey()); } }catch(e){}   /* ★ 91-R: 최종 도착지가 바뀌면 옛 끝점으로 셈한 계획 버림 */
   saveOrgSettings(orgSettings);
@@ -17512,7 +17747,7 @@ function driverPunchBarHtml(){
     + btn('🌅 출근'+(inOk?(' '+a.in+' ✓'):''), !inOk, "driverPunch('checkin')", '#12B76A')
     + btn('🌆 퇴근'+(outOk?(' '+a.out+' ✓'):''), (inOk&&!outOk), "driverPunch('checkout')", '#F04438')
     + '</div><div id="drv-punch-msg" style="font-size:11px;color:'+(odo?'#475467':'#98A2B3')+';text-align:center;padding:6px 0 0;line-height:1.5;">'
-    + msgInner + '</div></div>';
+    + msgInner + '</div>'+(isHelperAcct() ? '' : drvOdoMissHtml(cid))+'</div>';   /* ★★ 94-A: 자동 퇴근 날 계기판 */
 }
 /* ★★ 80-B: 기사 화면 계기판 km 칸의 상태 — `{ cid, when:'start'|'end', date, val }`
    · 출근·퇴근이 기록된 뒤에만 세운다(`driverPunch`) · 「저장」(값 있음/없음)에서 비운다
@@ -23215,9 +23450,12 @@ function openPayslipShare(pid){
     + '<div style="font-size:11px;color:#98A2B3;margin-top:4px;">여기서 고른 \'일\'을 다음 달부터 기본값으로 기억해요.</div>'
     + '</div>';
 
+  var _psRows=[['이름', B.name], ['대상월', B.ym.slice(0,4)+'년 '+Number(B.ym.slice(5,7))+'월']];
+  try{ var _pD=buildPayrollData(ym), _pP=_pD && _pD.cars.find(function(P){ return String(P.car.id)===String(pid); });   /* ★★ 94-A */
+       if(_pP && _pP.missOut.length) _psRows.push(['퇴근 미체크', _pP.missOut.map(attMd).join(' · ')+' (시간에 안 들어감)']);
+       if(_pP && _pP.autoOut.length) _psRows.push(['자동 퇴근', _pP.autoOut.map(attMd).join(' · ')+' (기본 퇴근 시각)']); }catch(e){}
   invShareOpenSheet('💬 급여명세서를 카톡으로 보낼까요?',
-    [['이름', B.name],
-     ['대상월', B.ym.slice(0,4)+'년 '+Number(B.ym.slice(5,7))+'월']],
+    _psRows,
     '실지급액', (B.net||0).toLocaleString(), null, extra);
 
   if(def){ invSharePrepare(seq); }
@@ -25812,6 +26050,7 @@ function saveCarsAndMembers(){
   }
   var _vb = carVehBad(); if(_vb){ alert(_vb.msg); try{ currentCarTab=_vb.i; renderAdminTab('cars'); }catch(e){} return; }   /* ★ 91-J */
   flushDriverPay();          /* 시급·식대·공제·출퇴근거리를 driverPay 로 올린다 */
+  try{ attAutoFill(); }catch(e){}   /* ★★ 94-A: 기사 기본 퇴근을 넣으면 빈 퇴근이 채워진다 */
   cars.forEach(cleanRecStr);   /* ★ 81-A: 사람이 「저장」할 때만 — "undefined"·"null" 글자 칸은 빈 값으로 */
   saveCars(cars); saveMembers();
   /* v267 보정1 — 여기에 손으로 베낀 쪽지가 있었다(bottom:80px). showToast 와 모양이 같은데
@@ -27904,6 +28143,7 @@ async function syncFromFirebase(){
        (처음에는 `startFirstSync()` 에서만 켰더니, 동기화를 직접 부르는 길에서
         저장이 영영 막혔다 — 묶음 아홉이 그것을 잡아 주었다.) */
     _firstSyncOk = true;
+    try{ if(currentMode==='admin') attAutoFill(); }catch(e){}   /* ★★ 94-A: 서버 근태를 받은 뒤 — 지난 날 빈 퇴근을 기본 퇴근으로 */
     return _sfr;
   } finally {
     _csSyncDepth--;
@@ -29137,6 +29377,7 @@ function showAddrResults(results, targetInput, targetResult, addrOnly){
     'acc-modal',   /* ★ 92-Q: 🚨 사고 났어요(닫기 = 위치 메모리 비움) */
     'accrec-modal',   /* ★ 92-R: 사고 기록(닫기 = 작성 중 메모리 비움) */
     'inv-miss-modal',   /* ★ 92-T: 송장번호 없음 확인 */
+    'odo-fill-modal',   /* ★★ 94-A: 그날 퇴근 계기판 넣기 */
     'excel-preview-modal',   /* ★ 92-J: 엑셀 올리기 미리보기(취소 = 바뀐 것 0) */
     'live-consent-modal',   /* ★ 90-Z: 위치 동의 한 페이지(뒤로 = 나중에) */
     'legal-notice-modal'   /* ★ 91-H: 약관 변경 공고 전문 */
