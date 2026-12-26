@@ -28,6 +28,7 @@ async function boot(b, biz, clockISO) {
   await p.evaluate(({ biz, SEC }) => {
     const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide');
     window._userBizType = biz; window._firstSyncOk = true;
+    window.invMissMuted = () => true;   /* ★ 92-T: 택배 「송장번호가 없어요」 확인 창 = 「오늘은 다시 묻지 않기」 켬과 같게(이 묶음은 종전 완료 흐름을 잰다) */
     orgSettings = Object.assign({}, orgSettings || {}, { bizType: biz, destLat: 37.44, destLon: 126.65, destName: '본사', name: '시험' });
     currentMode = 'driver'; window._isDriverAcct = true; window._driverCarId = 'car1';
     currentCarId = 'car1'; currentCourseId = 'c1'; currentDay = todayDay(); driveLeg = 'pickup';

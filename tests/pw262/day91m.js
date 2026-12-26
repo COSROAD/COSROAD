@@ -196,6 +196,8 @@ const hm = (ms) => { const d = new Date(ms + 9 * 3600e3); return String(d.getUTC
     const kind = leg === 'pick' ? 'pick' : leg === 'drop' ? 'drop' : 'deliv';
     SENT.length = 0;
     await D.p.click('.student-card [onclick$="' + fn + '"]'); await D.p.waitForTimeout(200);
+    /* ★ 92-T: 택배 송장번호가 빈 곳은 「송장번호가 없어요」를 한 번 묻는다 → 「그대로 완료」(종전 흐름 그대로 이어 간다) */
+    if (await D.p.$('#inv-miss-go')) { await D.p.click('#inv-miss-go'); await D.p.waitForTimeout(200); }
     const doneMsgs = SENT.filter((x) => /send-alimtalk/.test(x.url) && x.body && x.body.mode !== 'depart');
     if (leg === 'pick') say(biz, '완료', '✅ 픽업완료(실제 누름) — 완료 알림톡 0(픽업은 알림 없음)', doneMsgs.length === 0, SENT.length);
     else say(biz, '완료', (leg === 'drop' ? '🏠 하차완료' : '완료') + '(실제 누름) — 알림톡 1건 · 받는 번호 = 곳1 · 본문에 이름', doneMsgs.length === 1 && String(doneMsgs[0].body.receiver || '').replace(/\D/g, '') === '01020000001' && JSON.stringify(doneMsgs[0].body).indexOf('곳1') >= 0, JSON.stringify(doneMsgs.map((x) => x.body)).slice(0, 160));
@@ -209,6 +211,8 @@ const hm = (ms) => { const d = new Date(ms + 9 * 3600e3); return String(d.getUTC
     say(biz, '완료 취소', '카드 남은 곳으로 · 되돌림 표시 · 단추 0', st1.g === 'rem' && st1.mark === true && st1.undo === 0, JSON.stringify(st1));
     SENT.length = 0;
     await D.p.click('.student-card [onclick$="' + fn + '"]'); await D.p.waitForTimeout(200);
+    /* ★ 92-T: 택배 송장번호가 빈 곳은 「송장번호가 없어요」를 한 번 묻는다 → 「그대로 완료」(종전 흐름 그대로 이어 간다) */
+    if (await D.p.$('#inv-miss-go')) { await D.p.click('#inv-miss-go'); await D.p.waitForTimeout(200); }
     const again = SENT.filter((x) => /send-(alimtalk|sms)/.test(x.url));
     const g1 = await D.p.evaluate(() => cardGroup(legView(_mById(1))));
     say(biz, '다시 완료', '완료로 · 알림톡·문자·출발 알림 재발송 0', g1 === 'done' && again.length === 0, g1 + ' / ' + again.length);
@@ -230,6 +234,7 @@ const hm = (ms) => { const d = new Date(ms + 9 * 3600e3); return String(d.getUTC
     SENT.length = 0;
     const fn2 = leg === 'pick' ? 'sendPickupDone(2)' : leg === 'drop' ? 'sendDropoffDone(2)' : 'sendDeliveryDone(2)';
     await D.p.click('.student-card [onclick$="' + fn2 + '"]'); await D.p.waitForTimeout(400);
+    if (await D.p.$('#inv-miss-go')) { await D.p.click('#inv-miss-go'); await D.p.waitForTimeout(400); }   /* ★ 92-T: 송장번호 없음 → 그대로 완료 */
     const lv2 = await D.p.evaluate(() => ({ live: !!_live, exp: _live && _live.expiresAt, now: Date.now(), head: (document.getElementById('live-head') || {}).textContent || '' }));
     say(biz, '완료 → 다시 켜짐', '같은 runId 다시 · 서버 끝 = 지금 + 30분 · 화면 「…HH:MM까지」', lv2.live && run().runId === runId0 && !run().ended && Math.round((run().expiresAt - T) / 60000) === 30 && /까지/.test(lv2.head), JSON.stringify({ live: lv2.live, same: run().runId === runId0, ended: run().ended, min: Math.round((run().expiresAt - T) / 60000), head: lv2.head.replace(/\s+/g, ' ').slice(0, 60) }));
     const dep = SENT.filter((x) => /send-alimtalk/.test(x.url) && x.body && x.body.mode === 'depart');

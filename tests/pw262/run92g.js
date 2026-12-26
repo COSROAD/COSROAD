@@ -38,6 +38,7 @@ async function openPage(b, file, biz, contact, mode) {
     document.getElementById('main-app').style.display = 'block';
     const lg = biz === 'logistics' || biz === 'delivery';
     window._userBizType = biz; window._firstSyncOk = true;
+    window.invMissMuted = () => true;   /* ★ 92-T: 택배 「송장번호가 없어요」 확인 창 = 「오늘은 다시 묻지 않기」 켬과 같게(이 묶음은 종전 완료 흐름을 잰다) */
     if (mode === 'driver') { window._driverOrg = biz + '_t92g'; window._isDriverAcct = true; window._driverCarId = 'car1'; window._auth = { currentUser: { uid: 'drv_x', isAnonymous: false, getIdToken: async () => 'DRV' } }; }
     else window._userOrgId = biz + '_t92g';
     orgSettings = Object.assign({}, orgSettings || {}, { bizType: biz, destLat: ORG[0], destLon: ORG[1], destName: '학원', name: '시험' });
@@ -122,7 +123,8 @@ const doneCount = (p, biz) => p.evaluate((lg) => (lg ? ['1', '2', '3'].filter((i
         const cardHtml = async (X) => X.p.evaluate(() => { renderDrive(); return document.getElementById('app-content').innerHTML.replace(/\s+/g, ' '); });
         await N.ctx.close(); await O2.ctx.close();
         const N2 = await openPage(b, fileNew, biz, 'phone'), O3 = await openPage(b, fileOld, biz, 'phone');
-        ck('  있음 — 운행 화면 글 바이트 = ' + OLD, (await cardHtml(N2)) === (await cardHtml(O3)), true);
+        const _t92 = (h) => h.replace(/ ?<span class="dlv-(late|noinv)"[^>]*>[^<]*<\/span>/g, '').split('📍 배송 순서').join('📍 납품 순서').split('배송 관리 —').join('납품 관리 —');   /* ★ 92-T: 택배 글(배송 순서·관리 · ⏰·송장번호 없음)만 옛 꼴로 */
+        ck('  있음 — 운행 화면 글 바이트 = ' + OLD, _t92(await cardHtml(N2)) === (await cardHtml(O3)), true);
         await N2.ctx.close(); await O3.ctx.close();
       }
     }

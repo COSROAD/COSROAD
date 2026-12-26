@@ -25,6 +25,7 @@ async function boot(b, c) {
   await p.evaluate((c) => {
     const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide');
     window._userBizType = c.biz; window._firstSyncOk = true; window.LIVE_APP_ON = true;
+    window.invMissMuted = () => true;   /* ★ 92-T: 택배 「송장번호가 없어요」 확인 창 = 「오늘은 다시 묻지 않기」 켬과 같게(이 묶음은 종전 완료 흐름을 잰다) */
     orgSettings = Object.assign({}, orgSettings || {}, { bizType: c.biz, destLat: 37.44, destLon: 126.65, destName: '업체' });
     currentMode = 'admin'; currentCarId = 'car1'; currentCourseId = 'c1'; currentDay = todayDay(); driveLeg = c.drive;
     cars = [{ id: 'car1', name: '1호차', driver: '김', phone: '010-9000-0001' }, { id: 'car2', name: '2호차', driver: '박', phone: '010-9000-0002' }];

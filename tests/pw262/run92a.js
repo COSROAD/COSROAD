@@ -55,6 +55,7 @@ async function adminSetup(p, biz) {
 async function addNoDays(p) {
   return p.evaluate(async () => {
     openAddModal();
+    const _wk = document.querySelector('input[name="m-dlvmode"][value="week"]'); if (_wk) { _wk.checked = true; dlvModeSync(); }   /* ★ 92-T: 택배 새 배송지 처음 값은 「오늘 하루 배송」 — 요일 0개 장면은 「매주 반복」에서 */
     document.getElementById('m-name').value = '요일없음씨';
     const L = document.getElementById('m-location'); L.value = '인천 연수구 1'; L.setAttribute('data-lat', '37.41'); L.setAttribute('data-lon', '126.66');
     Object.values(dayIdMap).forEach((d) => { document.getElementById('d-' + d).checked = false; });

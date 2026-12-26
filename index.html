@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 439;
+const APP_VERSION = 440;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -1113,7 +1113,7 @@ function saveOrgSettings(s){
 var CAR_DATA_MEMBER_KEYS = ['id','name','carId','carIdDrop','courseId','days',
                             'phone','phone2','location','addrDetail','lat','lon',
                             'dropLocation','dropLat','dropLon','note','photo',
-                            'invoice','courier','byDay','aloneDrop'];
+                            'invoice','courier','byDay','aloneDrop','dlv'];   /* ★ 92-T: 택배 하루 배송 날짜(빠지면 기사 폰이 모른다) */
 function carDataDocFor(carId){
   var cid = String(carId||'');
   var mine = (members||[]).filter(function(m){ return inCarEitherLeg(m, cid); });
@@ -6787,7 +6787,7 @@ function pwrMailPath(){
     .catch(function(e){ pwrMsg('err', e.code==='auth/user-not-found' ? '가입되지 않은 이메일이에요.' : ('보내지 못했어요: '+e.message)); });
 }
 
-function logout(){currentMode='';try{ localStorage.removeItem(etaPlanKey()); }catch(e){}   /* ★ 91-C: 도착 예정 계획 칸 */try{ localStorage.removeItem(etaCalcKey()); }catch(e){}   /* ★ 91-P: 지금 기준 셈 칸 */try{ localStorage.removeItem(retOffKey()); }catch(e){}   /* ★ 91-Q: 회사로 돌아가기 끔 칸 */try{ localStorage.removeItem('cos_lcm_later_'+getFbOrgId()); }catch(e){}   /* ★ 91-H: 「나중에」 날짜 */
+function logout(){currentMode='';try{ localStorage.removeItem(invMissKey()); }catch(e){}   /* ★ 92-T: 송장번호 「오늘은 다시 묻지 않기」 */try{ localStorage.removeItem(etaPlanKey()); }catch(e){}   /* ★ 91-C: 도착 예정 계획 칸 */try{ localStorage.removeItem(etaCalcKey()); }catch(e){}   /* ★ 91-P: 지금 기준 셈 칸 */try{ localStorage.removeItem(retOffKey()); }catch(e){}   /* ★ 91-Q: 회사로 돌아가기 끔 칸 */try{ localStorage.removeItem('cos_lcm_later_'+getFbOrgId()); }catch(e){}   /* ★ 91-H: 「나중에」 날짜 */
 
   /* 43-B: 붙여 둔 리스너를 **뗀다** — 안 떼면 다음 사람(관리자) 화면에서 깨어나
      도우미 갈래가 돌고(배정 바뀜으로 보여) 폰의 명단을 비운다. 두 겹 중 한 겹이다. */
@@ -8475,6 +8475,8 @@ var HELP_QA=[
      **물류 배송현황**까지 고르라고 나왔다(v256 보정4 와 같은 함정 · 검색어를 같이 본다). */
   {role:'admin', keys:['배송현황','요일별배송','배송지목록'], biz:['logistics','delivery'], t:'배송현황 (물류·택배)',
    a:'1. 물류·택배는 스케줄 탭이 「📦 요일별 배송 거래처(배송지)」예요\n2. ◀ ▶ 로 날짜를 옮기거나 날짜 칸을 눌러 바꿔요\n3. 그날 요일에 해당하는 «회원»만 모아서 보여줘요 — 요일은 «회원» 등록에서 정한 값이에요'},
+  {role:'all', keys:['하루 배송','오늘 하루','배송일','매주 반복','못 한 배송'], biz:['delivery'], t:'오늘 하루 배송 · 매주 반복 (택배)',
+   a:'1. 배송지 등록 창 「배송」에서 <b>「오늘 하루 배송」</b>(처음 값)이나 <b>「매주 반복」</b>을 골라요 — 하루 배송은 날짜 칸(처음 = 오늘), 매주 반복은 요일 칸\n2. 하루 배송은 <b>그 날짜에만</b> 운행 명단에 나와요 — 배송완료를 누르면 <b>그날만</b> 보이고 다음 주 같은 요일에 다시 나오지 않아요(지난 송장번호로 알림이 또 가지 않아요)\n3. 그날 못 한 배송은 <b>다음 날 오늘 명단에 저절로</b> 넘어오고 카드에 「⏰ 12/26 에 못 한 배송」이 붙어요\n4. 엑셀 올리기 「배송일」 칸 — 날짜가 있으면 하루 배송(요일 칸이 있어도 배송일이 이겨요) · 배송일이 비고 요일만 있으면 매주 반복 · 둘 다 비면 오늘 하루 배송 · 2026-12-26 · 12/26 · 12.26 모두 돼요\n5. 같은 분께 다음 날 새 물건이 오면 끝난 배송을 고치지 않고 <b>새로</b> 넣어요(주문번호가 같아도 끝난 배송이면 미리보기에 알려 드려요)\n6. 스케줄 탭 「요일별 배송지」도 하루 배송은 <b>그 날짜</b>에만 보여요\n7. 송장번호가 빈 채 「배송완료」를 누르면 「송장번호가 없어요」를 한 번 물어요(「오늘은 다시 묻지 않기」) · 카드에도 「송장번호 없음」이 보여요'},
   {role:'admin', keys:['미수금','미지급','매출매입','받을돈','줄돈'], biz:['logistics'], t:'물류 수납 — 매출/매입 달력',
    a:'1. 물류는 수납관리가 「매출 (받을 돈)」·「매입 (줄 돈)」 두 단추로 나뉘어요\n2. <b>고른 단추 쪽만 보여요</b> — 매출 단추를 누르면 달력·날짜 목록에 매출만, 매입 단추를 누르면 매입만 나와요 (섞이지 않아요)\n3. 위쪽에 거래액 · 수금액(결제액) · 미수금(미지급금) 합계가 보여요\n4. 「📅 달력」을 켜면 날짜마다 거래처·금액이 거래처 색으로 찍혀요 — 날짜를 누르면 그날 내역만 봐요\n5. 거래명세서를 저장하면 자동으로 여기에 쌓여요 — 따로 입력할 필요가 없어요\n6. 거래처 카드의 「수금일(매입은 결제일)」 칸에서 날짜를 고른 뒤 수금하면 그 날짜로 기록돼요 — 옛날 거래를 뒤늦게 받을 때 쓰세요\n7. 수금(결제)한 날짜에는 달력에 초록색으로 「✓ 거래처 수금완료/부분수금 금액」이 함께 찍혀요 — 매출 달력엔 수금만, 매입 달력엔 결제만 나와요\n8. 그 날짜를 누르면 아래에 그날 거래와 함께 「수금 · 합계」 목록이 나오고, ✕ 로 잘못된 수금을 지울 수 있어요\n9. 매출과 매입을 상계한 금액은 거래명세서 탭의 「전체 총 미수」나 기간 거래내역 문서 맨 아래에서 보세요 — 수금 카드에는 상계 줄이 없어요(금액대로 받으시면 돼요)'},
   {role:'admin', keys:['수금일','수금날짜','결제일','수금처리','선수금','선급금','초과'], biz:['logistics'], t:'물류 수금 — 날짜 고르기·초과 금액',
@@ -9222,7 +9224,7 @@ function accMapUrl(){ return _accPos ? ('https://map.kakao.com/link/map/'+_accPo
 function accRiders(){
   if(isLogiBiz()) return null;
   if(!viewingToday()) return { n:null, names:[] };
-  var list=(members||[]).filter(function(m){ return (m.days||[]).indexOf(currentDay)>=0 && dayCourseOf(m,currentDay)===currentCourseId && legCarOf(m)===currentCarId; }).map(legView);
+  var list=(members||[]).filter(function(m){ return onDay(m,currentDay,1) && dayCourseOf(m,currentDay)===currentCourseId && legCarOf(m)===currentCarId; }).map(legView);
   var on=list.filter(function(x){ return isDropLeg() ? cardGroup(x)==='rem' : cardGroup(x)==='done'; });
   return { n:on.length, names:on.map(function(x){ return String(x.name||''); }) };
 }
@@ -9531,6 +9533,29 @@ function byDayUsable(){ var b=getBizType(); return b==='academy'||b==='public'; 
      (`_pickCarOf`·`_dropCarOf` — 요일마다 차량이 다를 수 있다) ② 보내기 문지기(보완 D).
    ★ 셈은 화면 맨 위 `currentDay` 초기값(4060)과 **같은 식**이다(한 쪽만 고치지 말 것). */
 function todayDay(){ return DAYS[[6,0,1,2,3,4,5][new Date().getDay()]] || DAYS[0]; }
+/* ★★ 92-T: 택배 「오늘 하루 배송」 — «회원» `dlv:'YYYY-MM-DD'` 가 있으면 요일 대신 그 날짜(서버 lib/day-plan.js dlvOn 과 같은 뜻 · 묶음 dlv92t 가 맞댄다)
+   · 끝난 것(완료 날짜 ≥ dlv · 되돌림 「~u」는 아님) → 끝낸 그날에만 · 안 끝난 것 → dlv 그날 + dlv 가 지났으면 오늘에도 · 택배가 아니거나 dlv 없으면 종전 days */
+var DLV_YMD = /^\d{4}-\d{2}-\d{2}$/;
+function dayOfDate(ds){ return dayOfStr(String(ds)); }   /* 날짜 → 요일 — 90-D dayOfStr 한 벌 */
+function dlvDoneOk(m, doneDate){ return !!(m && DLV_YMD.test(String(m.dlv||'')) && DLV_YMD.test(String(doneDate||'')) && String(doneDate) >= String(m.dlv)); }
+function dlvOn(m, biz, date, today, doneDate, day){
+  if(!m) return false;
+  var d=String(m.dlv||'');
+  if(biz!=='delivery' || !DLV_YMD.test(d)) return (Array.isArray(m.days)?m.days:[]).indexOf(String(day))>=0;
+  if(dlvDoneOk(m, doneDate)) return String(date)===String(doneDate);
+  return String(date)===d || (d<String(today) && String(date)===String(today));
+}
+/* 요일 탭 → 그 탭의 날짜(오늘 탭 = 오늘 · 다른 탭 = 앞으로 올 그 요일) */
+function dlvTabDate(day){ var t=todayStr(); if(String(day)===todayDay()) return t; var n=new Date(); for(var i=1;i<=7;i++){ var x=localDateStr(new Date(n.getFullYear(), n.getMonth(), n.getDate()+i)); if(dayOfDate(x)===String(day)) return x; } return t; }
+var _dlvDoneMemo={raw:null, obj:{}};
+function dlvDoneMap(){ var raw=''; try{ raw=localStorage.getItem(deliveryDoneKey())||''; }catch(e){} if(raw!==_dlvDoneMemo.raw){ var o={}; try{ o=JSON.parse(raw||'{}')||{}; }catch(e){} _dlvDoneMemo={raw:raw, obj:o}; } return _dlvDoneMemo.obj; }
+/* 명단 고르기 한 벌 — 그 요일(탭)에 운행 명단에 드나 · 택배 하루 배송은 그 탭의 날짜로 */
+function onDay(m, day, safe){ if(!m) return false; if(getBizType()!=='delivery' || !DLV_YMD.test(String(m.dlv||''))) return safe ? (m.days||[]).indexOf(day)>=0 : m.days.includes(day);   /* ★ 택배 하루 배송이 아니면 그 자리의 옛 꼴 그대로(safe = 옛 `(m.days||[])` 자리 · 아니면 옛 `m.days.includes` — 바이트·오류까지 같게) */
+  return dlvOn(m, 'delivery', dlvTabDate(day), todayStr(), dlvDoneMap()[m.id], day); }
+/* 날짜로 고르기(배송현황 날짜 칸) */
+function onDate(m, ds){ if(!m) return false; var day=dayOfDate(ds); if(getBizType()!=='delivery' || !DLV_YMD.test(String(m.dlv||''))) return (m.days||[]).indexOf(day)>=0; return dlvOn(m, 'delivery', ds, todayStr(), dlvDoneMap()[m.id], day); }
+/* 지난날 못 한 배송(카드 「⏰ 12/26 에 못 한 배송」) */
+function dlvLate(m){ return !!m && getBizType()==='delivery' && DLV_YMD.test(String(m.dlv||'')) && String(m.dlv)<todayStr() && !dlvDoneOk(m, dlvDoneMap()[m.id]); }
 /* 지금 **오늘 요일**을 보고 있나 */
 function viewingToday(){ return String(currentDay)===todayDay(); }
 /* ★★ 보완 D — 오늘이 아닌 요일을 보고 있으면 **보내기·완료를 막는다**(4업종 공통).
@@ -9955,7 +9980,7 @@ var _roOut = [], _roIn = [];
 /* 이 칸(차량·코스·요일·구간)의 오늘 「뺀 곳」 — 카드 「⏸ 오늘 뺀 곳」과 같은 기준(cardGroup) */
 function routeSlotList(){
   try{ var lg = isLogiBiz();
-    return members.filter(function(m){ return m.days.includes(currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId; }).map(legView);
+    return members.filter(function(m){ return onDay(m,currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId; }).map(legView);
   }catch(e){ return []; }
 }
 function routeEditOffIds(){
@@ -10187,7 +10212,7 @@ function liveRunOrder(){
   try{ var _rl = loadRouteLast()[routeOrderSlot()]; if(_rl && Array.isArray(_rl.ids) && _rl.ids.length && localDateStr(new Date(Number(_rl.at)||0)) === todayStr()) return _rl.ids.map(String); }catch(e){}
   try{
     var lg = isLogiBiz();
-    return members.filter(function(m){ return m.days.includes(currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId; })
+    return members.filter(function(m){ return onDay(m,currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId; })
       .map(legView).filter(function(s){ var m = _mById(s.id); return cardGroup(s) !== 'off' && (!isDropLeg() || (m && ridesDropToday(m, todayDay()))); })
       .map(function(s){ return String(s.id); });
   }catch(e){ return []; }
@@ -10197,7 +10222,7 @@ function liveOrderIds(){
     if(optimizedOrder) return optimizedOrder.map(function(s){ return String(s.id); });
     if(!routeOrderNow() && !routeFixNow()) return [];
     var lg = isLogiBiz();
-    var all = members.filter(function(m){ return m.days.includes(currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId; }).map(legView);
+    var all = members.filter(function(m){ return onDay(m,currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId; }).map(legView);
     return routeOrderSort(all).map(function(s){ return String(s.id); });
   }catch(e){ return []; }
 }
@@ -10853,7 +10878,7 @@ function sendDropoffDone(memberId){
 function getActiveStudents(){
   var _logi=getBizType()==='logistics'||getBizType()==='delivery';
   /* v273: 하원이면 하원 차량 · ★ v326(79-C): **그날 코스·그날 차량**(`dayCourseOf`·`legCarOf`) */
-  const today=members.filter(m=>m.days.includes(currentDay)&&(_logi||dayCourseOf(m,currentDay)===currentCourseId)&&legCarOf(m)===currentCarId);
+  const today=members.filter(m=>onDay(m,currentDay)&&(_logi||dayCourseOf(m,currentDay)===currentCourseId)&&legCarOf(m)===currentCarId);
   if(optimizedOrder)return optimizedOrder.filter(s=>{var mm=members.find(m=>m.id===s.id);return mm&&legOn(mm);});
   return routeOrderSort(today.filter(m=>legOn(m)).map(legView));   /* ★ 90-I: 직접 정한 순서가 있으면 그 차례(없으면 그대로) */
 }
@@ -11072,7 +11097,7 @@ function renderDrive(){
   /* ★ 80-B: 계기판 km 칸의 포커스·커서를 떠 둔다 — 아래에서 화면을 갈아 끼운 뒤 되살린다 */
   var _odoSt=_drvOdoSnap();
   let html='';
-  const todayM=members.filter(m=>m.days.includes(currentDay));
+  const todayM=members.filter(m=>onDay(m,currentDay));
 
   /* ★ 80-E: 「어제 끈 것 켜기」는 `rideRollover`(불러올 때 · 날짜로)가 맡는다 — 여기서 「완료 기록이 없으면 켬」으로
      되돌리면 오늘 뺀 곳이 다시 그릴 때마다 켜졌다(그래서 물류 토글이 「뺌」으로 남지 않았다). */
@@ -11210,7 +11235,7 @@ function renderDrive(){
   if(currentMode!=='driver' && carPhoneMissing(car)) html+='<div class="info-box" style="background:#FFFAEB;border-color:#FEC84B;color:#B54708;">⚠ '+escapeMasterHtml(car.name)+' 기사 휴대폰 없음 — 관리 → 차량관리에서 넣어 주세요(위치 화면 📞 로 연결돼요)</div>';
 
   if(activeSt.length>0){
-    html+=`<div class="route-preview"><div class="route-header">📍 ${_logiDrive?'납품 순서':(_drop?'하차 순서':'픽업 순서')} ${optimizedOrder?(routeOrderNow()?'<span style="color:var(--success)">✅ 도착 예정 셈함</span>':'<span style="color:var(--success)">✅ 최적화됨</span>'):''}${Object.keys(etaMap||{}).length?'':'<span style="font-size:11px;font-weight:600;color:#98A2B3;margin-left:6px;">도착 예정 정보 없음</span>'}${routeHeadExtraHtml(activeSt)}</div>`;
+    html+=`<div class="route-preview"><div class="route-header">📍 ${_logiDrive?(getBizType()==='delivery'?'배송 순서':'납품 순서'):(_drop?'하차 순서':'픽업 순서')} ${optimizedOrder?(routeOrderNow()?'<span style="color:var(--success)">✅ 도착 예정 셈함</span>':'<span style="color:var(--success)">✅ 최적화됨</span>'):''}${Object.keys(etaMap||{}).length?'':'<span style="font-size:11px;font-weight:600;color:#98A2B3;margin-left:6px;">도착 예정 정보 없음</span>'}${routeHeadExtraHtml(activeSt)}</div>`;
     if(routeOrderNow() && !_roEdit){ var _frN = routeOrderFreshN(activeSt); if(_frN) html+=`<div style="font-size:11px;color:#667085;margin:2px 0 6px;">＋새로 추가된 곳 ${fmtNum(_frN)}곳은 끝에 붙였어요</div>`; }
     if(!_logiDrive && _drop){
       html+=`<div class="route-stop"><div class="stop-dot dest"></div>
@@ -11244,7 +11269,7 @@ function renderDrive(){
       <div style="font-size:12px;color:var(--gray-400);margin-top:4px;">오늘 운행을 마쳤습니다. (완료 ${clsSt.length}곳)</div></div>`;
   }
 
-  html+=`<div class="section"><div class="section-label">${_logiDrive?'납품 관리':(_drop?'하차 관리':'탑승 관리')} — ${car.name}</div>`;
+  html+=`<div class="section"><div class="section-label">${_logiDrive?(getBizType()==='delivery'?'배송 관리':'납품 관리'):(_drop?'하차 관리':'탑승 관리')} — ${car.name}</div>`;
   /* ★ 91-A: 카드 번호는 **번호가 붙는 카드끼리 1부터 빈틈 없이** — 전에는 activeSt 안 자리(+1)라, 그 목록에 있는데 번호 카드가 아닌 곳이 있으면 번호가 비었다(사장님 캡처 1·2·4·5) */
   const _numIds=activeSt.filter(a=>clsSt.some(s=>s.id===a.id&&s.on)).map(a=>a.id);
   const _card=s=>{
@@ -11269,7 +11294,7 @@ function renderDrive(){
       <div class="card-row">
         <div class="card-order">${(s.on&&order)?order:'–'}</div>
         <span class="card-name" style="min-width:0;">${s.name}</span>
-        ${_drop&&(s.aloneDrop===true||isDayDiffDrop(s,currentDay))?`<span title="마중 없음 — 혼자 하차 또는 그날 다른 곳 하차" style="font-size:13px;">🚶</span>`:''}
+        ${_drop&&(s.aloneDrop===true||isDayDiffDrop(s,currentDay))?`<span title="마중 없음 — 혼자 하차 또는 그날 다른 곳 하차" style="font-size:13px;">🚶</span>`:''}${getBizType()==='delivery'?dlvCardTag(s,_done):''}
         ${_oneRow?`<span style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">${s.phone&&(_acadPub||!LIVE_APP_ON)?`<a href="tel:${s.phone}" style="font-size:14px;color:var(--primary);text-decoration:none;" onclick="event.stopPropagation()">📞</a>`:''}
         ${s.phone2&&(_acadPub||!LIVE_APP_ON)?`<a href="tel:${s.phone2}" style="font-size:14px;color:var(--success);text-decoration:none;" onclick="event.stopPropagation()">📞²</a>`:''}</span>${s.on?`<span onclick="event.stopPropagation();sendPickupDone(${s.id})" style="font-size:12px;${_offDim}color:#fff;background:#12B76A;border:none;border-radius:8px;padding:6px 8px;cursor:pointer;font-weight:700;white-space:nowrap;flex-shrink:0;">✅ 픽업완료</span>`:`<span style="font-size:11px;color:#98A2B3;background:#F2F4F7;border:1px solid #EAECF0;border-radius:8px;padding:5px 7px;font-weight:700;white-space:nowrap;flex-shrink:0;">픽업 완료${pickAtToday(s.id)?' '+pickAtToday(s.id):''}</span>`}<button class="toggle-btn ${s.on?'on':'off'}" onclick="toggleStudent(${mIdx})"></button>`:''}
       </div>
@@ -11534,12 +11559,14 @@ function markDeliveryDone(memberId){
 }
 
 // 납품/배송 완료 → 알림톡 자동 발송 (물류·택배)
-function sendDeliveryDone(memberId){
+function sendDeliveryDone(memberId, _okInv){
   if(notTodayBlocked()) return;                /* ★ v326(79-C · 보완 D) — 물류·택배도 같다 */
   var m = members.find(function(x){ return x.id===memberId; });
   if(!m){ return; }
   var _nc = !memberHasContact(m);   /* ★★ 92-G: 연락처가 없어도 완료 · 알림만 0(비상연락처만 있으면 sendKakaoAlimtalk 이 그 번호로 — 종전 길) */
   if(isDeliveryDoneToday(memberId)){ showToast('이미 오늘 발송했습니다.'); return; }
+  /* ★★ 92-T: 택배 — 송장번호가 빈 채 완료하면 받는 분 알림톡에 번호가 빈 채로 나간다 → 한 번 묻는다(「오늘은 다시 묻지 않기」 · 알림이 안 가는 때는 안 묻는다) */
+  if(!_okInv && getBizType()==='delivery' && !_nc && !String(m.invoice||'').trim() && !doneWasUndone('deliv', memberId) && !invMissMuted()){ invMissOpen(memberId); return; }
   var now = new Date();
   var timeStr = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   var _re = doneWasUndone('deliv', memberId);   /* ★ 91-N: 5분 안에 되돌린 뒤 다시 완료 — 완료 알림·다음 곳 출발 알림은 그날 한 번(이미 나갔다) */
@@ -11555,6 +11582,23 @@ function sendDeliveryDone(memberId){
   if(!_re && !_nc){ loadAligoSettings(); sendKakaoAlimtalk(m, timeStr); }
   tmapAfterDone();                              /* ★ 90-U */
 }
+
+/* ★ 92-T: 송장번호 없음 확인 창 — 기기 칸 `tkd_invmiss_off_<업체>` = 그날(업체 자료 · 로그아웃에서 지움) */
+function invMissKey(){ return 'tkd_invmiss_off_'+getFbOrgId(); }
+function invMissMuted(){ try{ return localStorage.getItem(invMissKey())===todayStr(); }catch(e){ return false; } }
+function invMissOpen(id){
+  closeInvMiss();
+  var h='<div id="inv-miss-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:10060;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;">'
+    +'<div style="margin:auto;background:#fff;border-radius:16px;padding:18px;max-width:360px;width:100%;box-sizing:border-box;">'
+    +'<div style="font-size:15px;font-weight:800;color:#1D2939;margin-bottom:8px;">송장번호가 없어요</div>'
+    +'<div style="font-size:13px;color:#475467;margin-bottom:12px;">받는 분 알림톡에 번호가 빈 채로 나가요.</div>'
+    +'<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#344054;margin-bottom:14px;"><input type="checkbox" id="inv-miss-mute"/> 오늘은 다시 묻지 않기</label>'
+    +'<div style="display:flex;gap:8px;"><button type="button" onclick="closeInvMiss()" style="flex:1;padding:11px;border:none;border-radius:10px;background:#F2F4F7;color:#475467;font-size:14px;font-weight:700;cursor:pointer;">취소</button>'
+    +'<button type="button" id="inv-miss-go" onclick="invMissGo('+jsArg(id)+')" style="flex:1;padding:11px;border:none;border-radius:10px;background:var(--primary);color:#fff;font-size:14px;font-weight:800;cursor:pointer;">그대로 완료</button></div></div></div>';
+  document.body.insertAdjacentHTML('beforeend', h);
+}
+function closeInvMiss(){ var el=document.getElementById('inv-miss-modal'); if(el) el.remove(); }
+function invMissGo(id){ var c=document.getElementById('inv-miss-mute'); if(c && c.checked){ try{ localStorage.setItem(invMissKey(), todayStr()); }catch(e){} } closeInvMiss(); var m=(members||[]).find(function(x){ return String(x.id)===String(id); }); if(m) sendDeliveryDone(m.id, true); }   /* 단추 글자(jsArg)는 문자열 — 아이디는 명단에서 다시 찾는다 */
 
 // ── T맵 최적화 ──
 /* ★ 92-A 조사: 셈 단추 한 벌 — 누른 때·끝난 때를 기기 칸에(다시 받기 기록 `_rlpBoot`) · 셈 길 넷이 모두 이 안이라 몸통은 그대로 */
@@ -11727,7 +11771,7 @@ function openTmap(opts){
 
   /* 진행 상황: 오늘 명단 기준 완료 수 */
   var _logiT=getBizType()==='logistics'||getBizType()==='delivery';
-  var todayListT=members.filter(function(m){ return m.days.includes(currentDay)&&(_logiT||dayCourseOf(m,currentDay)===currentCourseId)&&legCarOf(m)===currentCarId; });   /* v273 · v326 */
+  var todayListT=members.filter(function(m){ return onDay(m,currentDay)&&(_logiT||dayCourseOf(m,currentDay)===currentCourseId)&&legCarOf(m)===currentCarId; });   /* v273 · v326 */
   var doneCnt=todayListT.filter(function(m){ return isStopCompleted(m.id); }).length;
 
   if(remaining.length===0){
@@ -12374,7 +12418,7 @@ function liveEndBandHtml(){
    위치를 못 받으면(관리자 화면·거절·시간 초과) 마지막으로 끝낸 곳 좌표 + 지금 · 그것도 없으면 종전(업체 주소·코스 출발 · 「(계획)」) ·
    하루 10번(차량 · 기기 칸) · 이 셈의 도로 선은 남기지 않는다(출발이 차 위치라 차량 기록 routeLast 에 안 둠) · 공유 중이면 종전(서버 값 · 91-L) */
 var ETA_NOW_MAX = 10;
-function etaAnyDoneToday(){ try{ var lg = isLogiBiz(); return members.some(function(m){ return m.days.includes(currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId && isStopCompleted(m.id); }); }catch(e){ return false; } }
+function etaAnyDoneToday(){ try{ var lg = isLogiBiz(); return members.some(function(m){ return onDay(m,currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId && isStopCompleted(m.id); }); }catch(e){ return false; } }
 function etaNowWanted(){
   try{
     if(!viewingToday() || (typeof isDemoMode==='function' && isDemoMode())) return false;
@@ -12429,7 +12473,7 @@ function etaLastDonePlace(){
   try{
     var lg = isLogiBiz(), best = null, bestHm = '';
     members.forEach(function(m){
-      if(!(m.days.includes(currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId && isStopCompleted(m.id))) return;
+      if(!(onDay(m,currentDay) && (lg || dayCourseOf(m,currentDay)===currentCourseId) && legCarOf(m)===currentCarId && isStopCompleted(m.id))) return;
       var s = legView(m); if(!hasGeo(s)) return;
       var hm = String(cardDoneHm(m.id)||''); if(!best || hm > bestHm){ best = s; bestHm = hm; }
     });
@@ -13952,7 +13996,7 @@ function dashOnOf(m){ return isLogiBiz() ? isDeliveryDoneToday(m.id) : !!m.on; }
 function renderDashboard(){
   try{ setTimeout(taxDailyToast, 600); }catch(e){}   /* ★ 84-A: 관리자 화면을 열 때 하루 한 번 */
   const total=members.length;
-  const todayAll=members.filter(m=>m.days.includes(currentDay));
+  const todayAll=members.filter(m=>onDay(m,currentDay));
   const todayOn=todayAll.filter(m=>dashOnOf(m));
   const pct=todayAll.length?Math.round(todayOn.length/todayAll.length*100):0;
   var _dbiz=getBizType();
@@ -14266,9 +14310,9 @@ function downloadSampleExcel(){
   } else if(biz==='delivery'){
     data=[
       /* ★ 92-I: 새 칸은 **맨 끝**에(「상세주소」) */
-      ['배정차량','주문번호','받는분','받는분연락처','배송지주소','배송요일','택배사','송장번호','보내는사람','보내는전화','배송메세지','상세주소'],
-      ['1호차','ORD-001','홍길동','010-1234-5678','인천 연수구 용담로 111','월,수,금','CJ대한통운','1234567890','프리존','010-1111-2222','부재시 문앞','101동 202호'],
-      ['2호차','ORD-002','김영희','010-2222-3333','인천 남동구 만수동','화,목','한진택배','9876543210','프리존','010-1111-2222','',''],
+      ['배정차량','주문번호','받는분','받는분연락처','배송지주소','배송요일','택배사','송장번호','보내는사람','보내는전화','배송메세지','상세주소','배송일'],   /* ★ 92-T: 「배송일」 맨 끝 */
+      ['1호차','ORD-001','홍길동','010-1234-5678','인천 연수구 용담로 111','','CJ대한통운','1234567890','프리존','010-1111-2222','부재시 문앞','101동 202호',todayStr()],
+      ['2호차','ORD-002','김영희','010-2222-3333','인천 남동구 만수동','화,목','한진택배','9876543210','프리존','010-1111-2222','','',''],
     ];
     note=[
       ['항목','작성 방법','예시'],
@@ -14277,13 +14321,14 @@ function downloadSampleExcel(){
       ['받는분','수령인 이름','홍길동'],
       ['받는분연락처','숫자만 써도 「-」 가 붙어요','010-1234-5678'],
       ['배송지주소','건물명 또는 도로명+번지까지 입력 (동 이름만 쓰면 위치가 부정확해요)','인천 연수구 용담로 111'],
-      ['배송요일','월,수,금 · 월수금 · 월·수 모두 돼요 · 매일 / 평일 / 없음 · 비우면 월~금','월,수,금'],
+      ['배송요일','「매주 반복」 배송지만 — 월,수,금 · 월수금 · 월·수 모두 돼요 · 매일 / 평일 / 없음 (배송일을 적으면 안 써요)','화,목'],
       ['택배사','다섯 가지 — 「CJ」·「대한통운」·「한진」처럼 줄여 써도 돼요 (그 밖의 이름은 비워 두고 알려 드려요)','CJ대한통운, 한진택배, 롯데택배, 우체국택배, 로젠택배'],
       ['송장번호','운송장번호','1234567890'],
       ['보내는사람','발송인','프리존'],
       ['보내는전화','발송인 연락처','010-1111-2222'],
       ['배송메세지','배송 메모','부재시 문앞'],
       ['상세주소','동·호수 (주소 찾기에는 안 써요 · 없으면 빈칸)','101동 202호'],
+      ['배송일','그날 하루만 배송 — 2026-12-26 · 12/26 · 12.26 모두 돼요 · 배송일과 요일이 둘 다 비면 「오늘 하루 배송」 · 끝난 배송은 다음에 다시 안 나와요','2026-12-26'],
       ['같은 배송지','주문번호가 같으면(주문번호가 없으면 받는분·주소·연락처가 모두 같으면) 그 배송지의 바뀐 칸만 고쳐요 — 올리기 전에 미리 보여 드려요 · 빈칸은 원래 값 그대로',''],
       ['지우는 말','요일 「없음」 (다른 칸 지우기는 배송지 수정에서)',''],
     ];
@@ -14345,7 +14390,7 @@ var XL_COLS = {
   logistics: { id:['번호고치지마세요'], name:['거래처명'], car:['배정차량','차량'], location:['거래처주소','주소'], phone:['거래처전화','연락처','전화'], days:['배송요일','요일'],
                bizNo:['사업자등록번호'], ceo:['대표자'], bizCat:['업태'], bizItem:['종목'], bizEmail:['계산서이메일'], note:['특이사항','메모'], addrDetail:['상세주소'] },
   delivery:  { id:['번호고치지마세요'], car:['배정차량','차량'], ordNo:['주문번호'], name:['받는분'], phone:['받는분연락처','연락처'], location:['배송지주소','주소'], days:['배송요일','요일'],
-               courier:['택배사'], invoice:['송장번호'], sender:['보내는사람'], senderPhone:['보내는전화'], note:['배송메세지','배송메시지','특이사항'], addrDetail:['상세주소'] },
+               courier:['택배사'], invoice:['송장번호'], sender:['보내는사람'], senderPhone:['보내는전화'], note:['배송메세지','배송메시지','특이사항'], addrDetail:['상세주소'], dlv:['배송일','배송날짜'] },   /* ★ 92-T: 배송일 */
   product:   { code:['코드'], name:['품명'], spec:['규격'], unit:['단위'], tax:['과세구분'], memo:['메모'], inPrice:['입고가','매입가'], price:['단가','출고가_a','출고가','판매가'] }
 };
 function xlColMap(row, table){
@@ -14393,6 +14438,18 @@ function xlDays(v){
   var days=DAYS.filter(function(d){ return got[d]; });
   if(bad.length || !days.length) return { ok:false, why:'요일 「'+s+'」 을(를) 읽지 못했어요 (월·화… / 매일 / 평일 / 없음)' };
   return { ok:true, days:days };
+}
+/* ★★ 92-T: 배송일 읽기 — 엑셀 날짜(숫자·Date) · 2026-12-26 · 2026.12.26 · 12/26 · 12.26(올해) → 'YYYY-MM-DD' · 못 읽으면 ok:false */
+function xlDate(v){
+  if(v instanceof Date && !isNaN(v)) return { ok:true, d:localDateStr(v) };
+  if(typeof v==='number' && isFinite(v) && v>20000 && v<80000){ var t=new Date(Math.round((v-25569)*86400000)); return { ok:true, d:t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0')+'-'+String(t.getUTCDate()).padStart(2,'0') }; }
+  var s=xlStr(v).replace(/\s/g,''), y, mo, d, mm;
+  if((mm=/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})\.?$/.exec(s))){ y=+mm[1]; mo=+mm[2]; d=+mm[3]; }
+  else if((mm=/^(\d{1,2})[./](\d{1,2})\.?$/.exec(s))){ y=new Date().getFullYear(); mo=+mm[1]; d=+mm[2]; }
+  else return { ok:false };
+  var c=new Date(y, mo-1, d);
+  if(c.getFullYear()!==y || c.getMonth()!==mo-1 || c.getDate()!==d) return { ok:false };
+  return { ok:true, d:localDateStr(c) };
 }
 /* 차량 이름 — 앞뒤·사이 빈칸은 같은 이름으로 본다(「1 호차」 = 「1호차」) */
 function xlCarFind(name){
@@ -14499,6 +14556,7 @@ function xlDiff(t, v, biz){
   if('bizNo' in v && dg(t.bizNo)!==dg(v.bizNo)) add('bizNo','사업자등록번호', fmtBizNoView(vs(t.bizNo)), v.bizNo);
   [['ceo','대표자'],['bizCat','업태'],['bizItem','종목'],['bizEmail','계산서이메일'],['ordNo','주문번호'],['invoice','송장번호'],['sender','보내는사람']].forEach(function(p){ var k=p[0]; if(k in v && tx(t[k])!==v[k]) add(k, p[1], tx(t[k]), v[k]); });
   if('senderPhone' in v && dg(t.senderPhone)!==dg(v.senderPhone)) add('senderPhone','보내는전화', vs(t.senderPhone), v.senderPhone);
+  if('dlv' in v && String(t.dlv||'')!==v.dlv) add('dlv','배송일', t.dlv||'매주 반복', v.dlv||'매주 반복');   /* ★ 92-T */
   if('courier' in v && String(t.courier||'')!==v.courier) add('courier','택배사', XL_COURIER_NAME[t.courier]||'', XL_COURIER_NAME[v.courier]||'');
   return out;
 }
@@ -14517,6 +14575,7 @@ async function xlBuildPatch(c, biz, newCourses, notes){
   ['name','addrDetail','phone','phone2','note','regfee','monthly','bizNo','ceo','bizCat','bizItem','bizEmail','ordNo','invoice','sender','senderPhone','courier','aloneDrop','carId']
     .forEach(function(k){ if(has(k)) p[k]=v[k]; });
   if(has('days')) p.days=v.days.slice();
+  if(has('dlv')){ p.dlv=v.dlv; if(v.days) p.days=v.days.slice(); }   /* ★ 92-T: 배송일(빈 값 = 매주 반복 · 얹을 때 칸을 지운다) */
   if(has('carIdDrop')) p.carIdDrop=v.carIdDrop||'';
   var courseName=null;
   if(has('courseId')){
@@ -14566,6 +14625,8 @@ async function xlBuildPatch(c, biz, newCourses, notes){
   return { c:c, p:p, delPin:delPin, courseName:courseName };
 }
 /* ② 한 번에 얹기 — **await 0** · 지금 members·courses 에서 다시 찾는다 · 지워진 사람은 안 되살림 · 돌려주는 값 = 실제로 얹은 수 */
+/* ★ 92-T: 택배 새 줄 — 오늘 하루 · 다른 날 · 매주 반복 수 */
+function xlDlvCount(list){ var t=todayStr(), o={today:0, other:0, week:0}; (list||[]).forEach(function(m){ if(!DLV_YMD.test(String(m.dlv||''))) o.week++; else if(m.dlv===t) o.today++; else o.other++; }); return o; }
 /* ★ 92-S: 엑셀 새 사람에게 「이번 달부터 청구」 이력을 붙일까 — 월정액 > 0 · 물류 아님(물류는 거래명세서 수금) */
 function xlNewBillOk(m, biz){ return !!m && biz!=='logistics' && (Number(m.monthly)||0)>0; }
 function xlApplyPatches(list, newCourses, notes, whenYm){
@@ -14585,6 +14646,7 @@ function xlApplyPatches(list, newCourses, notes, whenYm){
       if(_mh){ payFixFeesBefore(t); p.monthlyHist=_mh.monthlyHist; }
     }
     Object.assign(t, p);
+    if(t.dlv==='') delete t.dlv;   /* ★ 92-T: 매주 반복 = dlv 칸 없음 */
     if(b.delPin){ t.hasPin=true; delete t.pin; }
     if(t.carIdDrop && t.carIdDrop===t.carId) t.carIdDrop='';
     n++;
@@ -14615,6 +14677,7 @@ function xlPreviewOpen(P){
   if(P.newNames.length){
     var nn=P.newNames.slice(0,20).map(e).join(', ')+(P.newNames.length>20?' 외 '+fmtNum(P.newNames.length-20)+'명':'');
     h+='<div style="font-size:13px;font-weight:800;color:#1D2939;margin:10px 0 4px;">🆕 새로 등록 '+fmtNum(P.newNames.length)+'명</div><div style="font-size:12px;color:#475467;">'+nn+'</div>';
+    if(P.dlvCnt) h+='<div id="xp-dlvcnt" style="font-size:12px;color:#344054;margin-top:4px;">오늘 하루 '+fmtNum(P.dlvCnt.today)+'건 · 다른 날 '+fmtNum(P.dlvCnt.other)+'건 · 매주 반복 '+fmtNum(P.dlvCnt.week)+'건</div>';   /* ★ 92-T */
     if(P.newBill) h+='<div id="xp-newbill" style="font-size:12px;color:#B54708;margin-top:4px;">새 사람은 이번 달('+Number(ymNow().slice(5,7))+'월)부터 청구해요 — 전부터 다닌 사람은 등록 창의 「청구 시작 달」에서 바꿀 수 있어요</div>';   /* ★ 92-S */
   }
   if(P.skip.length){
@@ -14701,6 +14764,7 @@ function handleExcelFile(file){
       var _newCourses={};                   /* 새로 생길 코스 — 저장 때 만든다(미리보기 중에는 0) */
       var _upd=[];                          /* 있는 사람: {row, id, name, v} */
       var _dg=function(x){ return String(x==null?'':x).replace(/[^0-9]/g,''); };
+      var _finOrd=[];   /* ★ 92-T: 주문번호가 같은데 끝난 배송 → 새 물건으로(미리보기 알림) */
       dataRows.forEach(r=>{
         var rowNo=r.__row;
         var name=xlStr(xc(r,'name'));
@@ -14721,6 +14785,9 @@ function handleExcelFile(file){
           ['ordNo','invoice','sender'].forEach(function(k){ if(has(k)) v[k]=xlStr(xc(r,k)); });
           if(has('courier')){ var _cr=xlCourier(xc(r,'courier')); if(_cr.bad) _courierBad.push(name+'(「'+xlStr(xc(r,'courier'))+'」)'); else v.courier=_cr.code; }
           if(has('senderPhone')) v.senderPhone=fmtPhoneCell(xc(r,'senderPhone'));
+          /* ★★ 92-T: 배송일 있음 → 하루 배송(요일 칸이 있어도 배송일이 이김) · 배송일 칸이 있는데 비고 요일 있음 → 매주 반복(dlv 지움) · 둘 다 빔 → 새 줄이면 오늘 하루 배송(아래) */
+          if(has('dlv')){ var _dd=xlDate(xc(r,'dlv')); if(!_dd.ok){ skip('배송일 「'+xlStr(xc(r,'dlv'))+'」 을(를) 날짜로 읽지 못했어요 (2026-12-26 · 12/26 · 12.26)'); return; } v.dlv=_dd.d; v.days=[dayOfDate(_dd.d)]; }
+          else if(_cm.dlv!=null && has('days')) v.dlv='';
         } else {
           if(has('course')) v.courseName=xlStr(xc(r,'course'));
           if(has('dropCar')){                                           /* v273 · 「등원과 같음」 = 지우는 말 */
@@ -14747,8 +14814,12 @@ function handleExcelFile(file){
         var target=null, idv=xlStr(xc(r,'id'));
         var phs=[_dg(v.phone), _dg(v.phone2)].filter(Boolean);
         var phEq=function(m){ var mp=[_dg(m.phone), _dg(m.phone2)].filter(Boolean); return phs.some(function(p){ return mp.indexOf(p)>=0; }); };
+        var _dlvMap=(biz==='delivery') ? dlvDoneMap() : {};
+        var _fin=function(m){ return biz==='delivery' && dlvDoneOk(m, _dlvMap[m.id]); };   /* ★ 92-T: 끝난 하루 배송 */
         if(idv){
           var _t=members.find(function(m){ return String(m.id)===idv; });
+          /* ★ 92-T: 끝난 하루 배송인데 다른 배송일이 적혀 있으면 새 물건(같은 날이면 그 줄 그대로 — 내려받은 파일 다시 올리기) */
+          if(_t && _fin(_t) && v.dlv && v.dlv!==_t.dlv) _t=null;
           if(_t){
             if((name && name===_t.name) || phEq(_t)) target=_t;
             else { skip('번호 '+idv+' 은(는) 「'+_t.name+'」 인데 이름·연락처가 모두 달라 다른 사람으로 보여요 — 고치지 않았어요 (다른 업체 파일이면 번호 칸을 지우고 올려 주세요)'); return; }
@@ -14759,6 +14830,7 @@ function handleExcelFile(file){
           if(biz==='delivery'){
             var _on=v.ordNo||'', _loc=v.location||'', _ph=_dg(v.phone);
             _cands=members.filter(function(m){
+              if(_fin(m)){ if(_on && String(m.ordNo||'').trim()===_on) _finOrd.push(rowNo+'줄 '+(name||'')+' — 주문번호 '+_on+' 은(는) 이미 끝난 배송이라 새 물건으로 넣어요'); return false; }   /* ★ 92-T */
               if(_on) return String(m.ordNo||'').trim()===_on;
               return !String(m.ordNo||'').trim() && name && m.name===name && String(m.location||'').trim()===_loc && _dg(m.phone)===_ph;
             });
@@ -14780,6 +14852,7 @@ function handleExcelFile(file){
         if(!course) course=courses[0];
         var car = v.carId ? cars.find(function(c){ return c.id===v.carId; }) : (xlCarFind('1호차')||cars[0]);
         var _carIdDrop=(v.carIdDrop && v.carIdDrop!==(car&&car.id)) ? v.carIdDrop : '';
+        if(biz==='delivery' && !v.dlv && !v.days){ v.dlv=todayStr(); v.days=[todayDay()]; }   /* ★ 92-T: 배송일·요일 둘 다 빔 → 오늘 하루 배송(택배만) */
         const days=v.days || XL_WEEKDAYS.slice();
         /* 새 사람끼리 겹침 — 택배는 주문번호 → 이름+주소+연락처 · 다른 업종은 이름 */
         var _same = (biz==='delivery')
@@ -14789,7 +14862,7 @@ function handleExcelFile(file){
         var dropLocation=v.dropLocation||'';
         var obj={id:0,name,courseId:course?.id||'c1',carId:car?.id||'car1',location,lat:null,lon:null,dropLocation:(dropLocation||location),dropLat:null,dropLon:null,phone:v.phone||'',phone2:v.phone2||'',days:days,regfee:v.regfee||0,monthly:v.monthly||0,pin:v.pin||'',note:v.note||'',on:true};
         if(_cm.addrDetail!=null) obj.addrDetail=v.addrDetail||'';   /* ★ 92-I: 상세주소 칸 — 주소 찾기에는 안 쓴다(기본 주소만) */
-        if(biz==='delivery'){ obj.courier=v.courier||''; obj.invoice=v.invoice||''; obj.ordNo=v.ordNo||''; obj.sender=v.sender||''; obj.senderPhone=v.senderPhone||''; }
+        if(biz==='delivery'){ obj.courier=v.courier||''; obj.invoice=v.invoice||''; obj.ordNo=v.ordNo||''; obj.sender=v.sender||''; obj.senderPhone=v.senderPhone||''; if(v.dlv) obj.dlv=v.dlv; }
         if(biz==='logistics'){ obj.bizNo=v.bizNo||''; obj.ceo=v.ceo||''; obj.bizCat=v.bizCat||''; obj.bizItem=v.bizItem||''; obj.bizEmail=v.bizEmail||''; }
         if(biz==='academy'||biz==='public'){ obj.carIdDrop=_carIdDrop; if(_cm.alone!=null) obj.aloneDrop=(v.aloneDrop===true); }   /* v273 · ★ 92-I 혼자하차 */
         if(_bdCol) obj.byDay=v.byDay||{};
@@ -14913,7 +14986,7 @@ function handleExcelFile(file){
         var _maxId=(members||[]).reduce(function(a,m){ var x=Number(m.id); return (isFinite(x)&&x>a)?x:a; }, 0);
         if(!(nextId>_maxId)) nextId=_maxId+1;
         var _sameNow = (biz==='delivery')
-          ? function(o){ return function(m){ var dg=function(x){ return String(x==null?'':x).replace(/[^0-9]/g,''); }; if(String(o.ordNo||'')) return String(m.ordNo||'').trim()===String(o.ordNo); return !String(m.ordNo||'').trim() && m.name===o.name && String(m.location||'').trim()===o.location && dg(m.phone)===dg(o.phone); }; }
+          ? function(o){ return function(m){ var dg=function(x){ return String(x==null?'':x).replace(/[^0-9]/g,''); }; if(dlvDoneOk(m, dlvDoneMap()[m.id])) return false;   /* ★ 92-T: 끝난 하루 배송은 짝으로 삼지 않는다(미리보기 판정과 같은 뜻) */ if(String(o.ordNo||'')) return String(m.ordNo||'').trim()===String(o.ordNo); return !String(m.ordNo||'').trim() && m.name===o.name && String(m.location||'').trim()===o.location && dg(m.phone)===dg(o.phone); }; }
           : function(o){ return function(m){ return m.name===o.name; }; };
         pending = pending.filter(function(m){
           if((members||[]).find(_sameNow(m))){ _skip.push((m._row||'?')+'줄 '+m.name+' — 그 사이 다른 기기에서 등록돼 건너뜀'); skipped++; return false; }
@@ -14965,8 +15038,8 @@ function handleExcelFile(file){
         if(!_hasNote) setTimeout(()=>liveApply('excelDone', function(){ renderAdminTab('members'); }), 1500);   /* ★ 80-C: 입력 중이면 미룬다 */
       }
       /* ★★ 92-J: 바로 저장하지 않고 **미리보기**를 띄운다 — 「이대로 저장」을 누르면 체크한 사람만 고치고 새 사람을 올린다 */
-      xlPreviewOpen({ newNames: pending.map(function(m){ return m.name; }), newBill: pending.filter(function(m){ return xlNewBillOk(m, biz); }).length, chg:_chg, sameN:_sameN, skip:_skip.slice(),
-        notes: [].concat(_pinBad.length?['PIN 이 4자리 숫자가 아니라 PIN 없이 올려요: '+_pinBad.join(', ')]:[], _courierBad.length?['모르는 택배사라 비워 둬요: '+_courierBad.join(', ')]:[]),   /* ★ 92-K: 저장 전에도 보인다(저장 뒤 결과 글은 그대로) */
+      xlPreviewOpen({ newNames: pending.map(function(m){ return m.name; }), newBill: pending.filter(function(m){ return xlNewBillOk(m, biz); }).length, dlvCnt: (biz==='delivery') ? xlDlvCount(pending) : null, chg:_chg, sameN:_sameN, skip:_skip.slice(),
+        notes: [].concat(_finOrd, _pinBad.length?['PIN 이 4자리 숫자가 아니라 PIN 없이 올려요: '+_pinBad.join(', ')]:[], _courierBad.length?['모르는 택배사라 비워 둬요: '+_courierBad.join(', ')]:[]),   /* ★ 92-K: 저장 전에도 보인다(저장 뒤 결과 글은 그대로) */
         run: async function(sel, mwhen){
           _mwhen = mwhen || ymNow();   /* ★ 92-N A */
           try{ liveFlush(); }catch(e){}
@@ -15060,7 +15133,7 @@ function moveDeliveryDate(delta){
 }
 // 특정 요일에 배송하는 거래처 수
 function deliveryCountByDay(dayKor){
-  return members.filter(function(m){ return (m.days||[]).includes(dayKor); }).length;
+  return members.filter(function(m){ return onDay(m,dayKor,1); }).length;
 }
 function renderDeliverySchedule(){
   var h='<div class="setting-section">';
@@ -15075,7 +15148,7 @@ function renderDeliverySchedule(){
   var selObj=new Date(deliverySelDate+'T00:00:00');
   var selDayKor=['일','월','화','수','목','금','토'][selObj.getDay()];
   var todayMark=(deliverySelDate===todayStr())?' (오늘)':'';
-  var list=members.filter(function(m){ return (m.days||[]).includes(selDayKor); });
+  var list=members.filter(function(m){ return onDate(m,deliverySelDate); });   /* ★ 92-T: 택배 하루 배송은 그 날짜로 */
   h+='<div style="font-size:13px;font-weight:700;color:#344054;margin-bottom:8px;">'+selDayKor+'요일'+todayMark+' '+(getBizType()==='delivery'?'배송지':'배송 거래처')+' <span style="color:#98A2B3;font-weight:400;">'+list.length+'곳</span></div>';
   if(list.length===0){
     h+='<div style="text-align:center;padding:30px;color:#98A2B3;font-size:13px;">이 날짜에 배송할 '+(getBizType()==='delivery'?'배송지':'거래처')+'가 없습니다.</div>';
@@ -16108,6 +16181,16 @@ function applyBizModalLayout(){
     if(lblPhone)lblPhone.textContent='받는분 연락처';
     if(lblDays)lblDays.textContent='배송 요일';
     if(lblNote)lblNote.textContent='배송메세지';
+    /* ★★ 92-T: 「오늘 하루 배송」(처음 값) / 「매주 반복」 — 하루 배송이면 날짜 칸 · 반복이면 종전 요일 칸 */
+    if(!document.getElementById('wrap-dlvmode')){
+      var _wd=document.getElementById('wrap-days'), _dm=document.createElement('div'); _dm.id='wrap-dlvmode'; _dm.style.marginBottom='6px';
+      _dm.innerHTML='<label class="form-label">배송</label><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:13px;">'
+        +'<label style="display:flex;align-items:center;gap:4px;"><input type="radio" name="m-dlvmode" value="day" onchange="dlvModeSync()"/> 오늘 하루 배송</label>'
+        +'<label style="display:flex;align-items:center;gap:4px;"><input type="radio" name="m-dlvmode" value="week" onchange="dlvModeSync()"/> 매주 반복</label>'
+        +'<input type="date" id="m-dlv" class="form-input" style="margin:0;max-width:170px;"/></div>';
+      if(_wd) _wd.insertBefore(_dm, _wd.firstChild);
+    }
+    var _dmw=document.getElementById('wrap-dlvmode'); if(_dmw) _dmw.style.display='';
     /* v309: 「예) 부재 시 문 앞」은 `bizPlaceholders().note` 한 벌로 옮겼다 */
     if(wrapClass)wrapClass.style.display='none';
     if(wrapPin)wrapPin.style.display='none';
@@ -16157,6 +16240,7 @@ function applyBizModalLayout(){
       order.forEach(function(el){ if(el) modalBody.insertBefore(el, saveBtn); });
     }
   } else {
+    var _dmw2=document.getElementById('wrap-dlvmode'); if(_dmw2){ _dmw2.style.display='none'; var _dck=document.querySelector('#wrap-days .day-checks'); if(_dck) _dck.style.display=''; if(lblDays) lblDays.style.display=''; }   /* ★ 92-T: 택배 아닌 업종은 종전 요일 칸 */
     if(lblName)lblName.textContent='이름 *';
     if(lblLoc)lblLoc.textContent='픽업 장소 *';
     if(lblPhone)lblPhone.textContent='보호자 연락처1';
@@ -16170,7 +16254,7 @@ function applyBizModalLayout(){
   if(biz==='delivery'){
     var sd=document.getElementById('m-sender'), sp=document.getElementById('m-senderphone');
     if(sd && !sd.value) sd.value=(orgSettings.name||'');
-    if(sp && !sp.value) sp.value=(orgSettings.senderPhone||orgSettings.phone||'');
+    if(sp && !sp.value) sp.value=fmtPhone(orgSettings.tel||'');   /* ★ 92-T: senderPhone·phone 은 저장하는 곳이 없다 → 업체 전화(tel) */
   }
 }
 
@@ -16250,6 +16334,7 @@ function openAddModal(){
   // 삭제 버튼 제거됨
   var m2=document.getElementById('member-modal');m2.style.display='';m2.classList.add('show');
   applyBizModalLayout();
+  if(getBizType()==='delivery') dlvSeed(null);   /* ★ 92-T */
 }
 function openEditModal(id){
   const m=members.find(m=>m.id===id);if(!m)return;
@@ -16312,8 +16397,28 @@ function openEditModal(id){
   if(getBizType()==='delivery'){
     function setv(id,val){ var e=document.getElementById(id); if(e)e.value=val||''; }
     setv('m-courier',m.courier); setv('m-invoice',m.invoice); setv('m-ordno',m.ordNo);
-    setv('m-sender',m.sender||orgSettings.name); setv('m-senderphone',fmtPhone(m.senderPhone||orgSettings.senderPhone||''));
+    setv('m-sender',m.sender||orgSettings.name); setv('m-senderphone',fmtPhone(m.senderPhone||orgSettings.tel||''));   /* ★ 92-T */
+    dlvSeed(m);
   }
+}
+/* ★★ 92-T: 택배 카드 작은 글 — 「⏰ 12/26 에 못 한 배송」 · 「송장번호 없음」(안 끝난 것만) · 없으면 빈 글 */
+function dlvCardTag(s, done){
+  var m=(members||[]).find(function(x){ return String(x.id)===String(s&&s.id); }) || s, out='';
+  if(dlvLate(m)) out+='<span class="dlv-late" style="font-size:10.5px;font-weight:700;color:#B54708;background:#FEF0C7;border-radius:4px;padding:1px 5px;white-space:nowrap;">⏰ '+Number(String(m.dlv).slice(5,7))+'/'+Number(String(m.dlv).slice(8,10))+' 에 못 한 배송</span>';
+  if(!done && !String((m&&m.invoice)||'').trim()) out+='<span class="dlv-noinv" style="font-size:10.5px;color:#98A2B3;white-space:nowrap;">송장번호 없음</span>';
+  return out;
+}
+/* ★★ 92-T: 등록 창 「오늘 하루 배송 / 매주 반복」 — m 없음(새로) = 하루 배송 · 오늘 / dlv 있음 = 하루 배송 그 날 / dlv 없음(옛 자료) = 매주 반복 */
+function dlvModeVal(){ var r=document.querySelector('input[name="m-dlvmode"]:checked'); return r ? r.value : 'week'; }
+function dlvModeSync(){
+  var day=dlvModeVal()==='day', dt=document.getElementById('m-dlv'), ck=document.querySelector('#wrap-days .day-checks'), lb=document.getElementById('lbl-days');
+  if(dt) dt.style.display=day?'':'none'; if(ck) ck.style.display=day?'none':''; if(lb) lb.style.display=day?'none':'';
+}
+function dlvSeed(m){
+  var mode=(!m || DLV_YMD.test(String(m.dlv||''))) ? 'day' : 'week';
+  var r=document.querySelector('input[name="m-dlvmode"][value="'+mode+'"]'); if(r) r.checked=true;
+  var dt=document.getElementById('m-dlv'); if(dt) dt.value=(m && DLV_YMD.test(String(m.dlv||''))) ? m.dlv : todayStr();
+  dlvModeSync();
 }
 /* ★ 92-A: 요일 0개 «회원» 목록 표시 한 벌(목록 넷) — 요일이 하나라도 있으면 빈 글(그 줄 바이트 그대로) */
 function noDaysTag(m){
@@ -16339,11 +16444,17 @@ async function saveMember(){
   const dropLat=dropLocationIn?dropLatIn:locLat;
   const dropLon=dropLocationIn?dropLonIn:locLon;
   var biz=getBizType();
-  if(!name){showToast('⚠ '+(biz==='logistics'?'거래처명':'이름')+'을 입력해주세요');return;}
-  if(!location){showToast('⚠ '+(biz==='logistics'?'거래처 주소':'픽업장소')+'를 입력해주세요');return;}
+  if(!name){showToast('⚠ '+(biz==='logistics'?'거래처명':biz==='delivery'?'받는분':'이름')+'을 입력해주세요');return;}   /* ★ 92-T: 택배 낱말 */
+  if(!location){showToast('⚠ '+(biz==='logistics'?'거래처 주소':biz==='delivery'?'배송지 주소':'픽업장소')+'를 입력해주세요');return;}
   if(!locLat||!locLon){showToast('⚠ 주소 위치가 확인되지 않았어요 — 주소 옆 「검색」을 눌러 결과를 선택해 주세요');return;}
   if(dropLocationIn&&(!dropLatIn||!dropLonIn)){showToast('⚠ 하차 장소 위치가 확인되지 않았어요 — 「검색」으로 결과를 선택해 주세요');return;}
-  const days=DAYS.filter(d=>document.getElementById('d-'+dayIdMap[d]).checked);
+  var days=DAYS.filter(d=>document.getElementById('d-'+dayIdMap[d]).checked);
+  /* ★★ 92-T: 택배 「오늘 하루 배송」 — 날짜를 dlv 에 · days 에는 그날 요일 하나(옛 판 앱이 읽을 때 그날은 보이게) · 「매주 반복」이면 dlv 를 지운다 */
+  var _dlv = null;
+  if(biz==='delivery' && document.getElementById('wrap-dlvmode')){
+    if(dlvModeVal()==='day'){ var _dEl=document.getElementById('m-dlv'); _dlv=String((_dEl&&_dEl.value)||''); if(!DLV_YMD.test(_dlv)){ showToast('⚠ 배송할 날을 골라 주세요'); return; } days=[dayOfDate(_dlv)]; }
+    else _dlv='';
+  }
   /* 요일 라벨과 같은 단어로 (물류·택배=배송 요일, 공공=이용 요일, 학원=등원 요일 — openMemberModal의 lbl-days와 일치) */
   var _dayWord=(biz==='logistics'||biz==='delivery')?'배송':(biz==='public'?'이용':'등원');
   /* ★★ 92-A(사장님 12-23 09:38·09:42 「풀어요」 · 4업종): 요일 0개도 저장한다 — 막지 않고 안내만(저장 끝 토스트) ·
@@ -16455,8 +16566,10 @@ async function saveMember(){
     var _mh = monthlyHistNext(_exM, monthly, String(_msEl.value||''), mhistWhenYm());
     if(_mh){ if(_exM) payFixFeesBefore(_exM); obj.monthlyHist=_mh.monthlyHist; }
   }
+  if(_dlv!==null) obj.dlv=_dlv;   /* ★ 92-T */
   if(editId){const idx=members.findIndex(m=>m.id===parseInt(editId));members[idx]={...members[idx],...obj};}
   else members.push({id:nextId++,...obj,on:true});
+  if(_dlv===''){ var _sv=editId ? members.find(function(x){ return x.id===parseInt(editId); }) : members[members.length-1]; if(_sv) delete _sv.dlv; }   /* 매주 반복 = dlv 칸 없음(옛 자료와 같은 꼴) */
   var _noCt = !memberHasContact(obj);   /* ★ 92-H: 저장은 그대로 · 안내만(요일 없음과 한 토스트에) */
   saveMembers();closeModal('member-modal');showToast((_noDays||_noCt) ? '✅ 저장됐어요 — '+[_noDays?_dayWord+' 요일을 고르지 않아 운행에는 안 들어가요':'', _noCt?'연락처가 없어 알림은 안 가요':''].filter(Boolean).join(' · ')+' · 나중에 고칠 수 있어요' : '✅ 저장됐어요!');
   if(currentTab==='member')renderMembers();else renderAdminTab('members');
@@ -19676,8 +19789,8 @@ function renderGuide(){
       {icon:'📦', color:'#E6F1FB', textColor:'#0C447C', title:'픽업', desc:'배송할 물품을 픽업합니다', badge:'코스로드 물량 관리'},
       {icon:'🚚', color:'#EAF3DE', textColor:'#27500A', title:'배송 운행', desc:'기사님이 배송지별 배송 진행', badge:'배송 여부 체크'},
       {icon:'🗺️', color:'#EAF3DE', textColor:'#27500A', title:'T맵 경로 최적화 운행', desc:'실시간 교통 반영 최적 경로로 운행', badge:'T맵 API 연동'},
-      {icon:'🏠', color:'#FAECE7', textColor:'#712B13', title:'배송지 도착', desc:'배송지에 도착해 물품을 전달합니다', badge:'PIN 체크인 → 배송 자동 처리'},
-      {icon:'📱', color:'#EEEDFE', textColor:'#3C3489', title:'받는분 알림 발송', desc:'배송 완료 즉시 문자 자동 발송', badge:'카카오 알림톡'},
+      {icon:'🏠', color:'#FAECE7', textColor:'#712B13', title:'배송지 도착', desc:'배송지에 도착해 물품을 전달합니다', badge:'배송완료 단추'},
+      {icon:'📱', color:'#EEEDFE', textColor:'#3C3489', title:'받는분 알림 발송', desc:'배송 완료 즉시 알림톡 자동 발송', badge:'카카오 알림톡'},
       {icon:'✅', color:'#E1F5EE', textColor:'#085041', title:'배송 완료!', desc:'배송 전 과정을 코스로드가 커버합니다', badge:''}
     ];
   } else if(biz==='public'){
@@ -20148,7 +20261,7 @@ function renderShop(){
   // 파트너 문의
   h += '<div style="background:#F3EEFF;border-radius:12px;padding:14px;text-align:center;margin-top:8px;">';
   h += '<div style="font-size:13px;font-weight:700;color:#7C3AED;margin-bottom:6px;">🤝 파트너 입점 문의</div>';
-  h += '<div style="font-size:11px;color:#475467;margin-bottom:10px;">코스로드 파트너로 등록하시면<br>전국 학원/기관에 홍보할 수 있어요!</div>';
+  h += '<div style="font-size:11px;color:#475467;margin-bottom:10px;">코스로드 파트너로 등록하시면<br>전국 코스로드 이용 업체에 홍보할 수 있어요!</div>';
   h += '<a href="mailto:partner@cosroad.com" style="display:inline-block;padding:10px 20px;background:#7C3AED;color:white;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;">📧 파트너 문의하기</a>';
   h += '</div>';
 
@@ -26345,7 +26458,9 @@ function renderCars(){
     }
     html+='</div></div>';
     html+='<div style="display:flex;gap:4px;">';
-    DAYS.forEach(function(d){
+    /* ★ 92-T: 택배 하루 배송은 요일 단추 대신 그 날짜(요일 단추는 「매주 반복」 요일을 바꾼다) */
+    if(getBizType()==='delivery' && DLV_YMD.test(String(m.dlv||''))) html+='<span class="dlv-chip" style="font-size:11px;font-weight:700;color:#344054;background:#F2F4F7;border-radius:6px;padding:4px 8px;">📅 '+Number(m.dlv.slice(5,7))+'/'+Number(m.dlv.slice(8,10))+' 하루 배송</span>';
+    else DAYS.forEach(function(d){
       var on=m.days.indexOf(d)>=0;
       html+='<button onclick="toggleMemberDay('+m.id+',&quot;'+d+'&quot;)" style="width:28px;height:28px;border-radius:50%;border:none;cursor:pointer;font-size:11px;font-weight:700;background:'+(on?'#EA580C':'#EAECF0')+';color:'+(on?'white':'#98A2B3')+';">'+d+'</button>';
     });
@@ -26552,9 +26667,9 @@ function downloadMembersExcel(){
   } else if(biz==='delivery'){
     /* 택배사는 코드로 저장돼 있어 이름으로 되돌려 내보냄 (buildAlimtalkMessage의 courierNames와 같은 표) */
     var courierNames={'04':'CJ대한통운','05':'한진택배','08':'롯데택배','01':'우체국택배','06':'로젠택배'};
-    rows=[['배정차량','주문번호','받는분','받는분연락처','배송지주소','배송요일','택배사','송장번호','보내는사람','보내는전화','배송메세지','상세주소','번호(고치지 마세요)']];
+    rows=[['배정차량','주문번호','받는분','받는분연락처','배송지주소','배송요일','택배사','송장번호','보내는사람','보내는전화','배송메세지','상세주소','배송일','번호(고치지 마세요)']];   /* ★ 92-T: 「배송일」 — 「번호」는 늘 맨 끝 */
     members.forEach(function(m){
-      rows.push([carName(m),vs(m.ordNo),m.name,m.phone||'',baseLoc(m),daysCell(m),courierNames[m.courier]||'',vs(m.invoice),m.sender||'',m.senderPhone||'',vs(m.note),vs(m.addrDetail),idCell(m)]);
+      rows.push([carName(m),vs(m.ordNo),m.name,m.phone||'',baseLoc(m),daysCell(m),courierNames[m.courier]||'',vs(m.invoice),m.sender||'',m.senderPhone||'',vs(m.note),vs(m.addrDetail),vs(m.dlv),idCell(m)]);
     });
     cols=[{wch:8},{wch:12},{wch:12},{wch:16},{wch:24},{wch:12},{wch:12},{wch:14},{wch:12},{wch:14},{wch:20},{wch:14},{wch:10}];
     sheetName=T('회원')+'명단'; fileWord=T('회원')+'명단';
@@ -26604,7 +26719,7 @@ function showDashDetail(type){
   if(!panel) return;
   if(dashDetailType===type&&panel.style.display!=='none'){panel.style.display='none';dashDetailType='';return;}
   dashDetailType=type; panel.style.display='block';
-  var todayAll=members.filter(function(m){return m.days.includes(currentDay);});
+  var todayAll=members.filter(function(m){return onDay(m,currentDay);});
   /* 대시보드 상단 카드(renderDashboard)의 _onWord와 같은 단어를 써야 화면이 따로 놀지 않음 */
   var _ddBiz=getBizType();
   var _ddLogi=(_ddBiz==='logistics'||_ddBiz==='delivery');
@@ -28765,6 +28880,7 @@ function showAddrResults(results, targetInput, targetResult, addrOnly){
     'drv-set-modal',   /* ★ 77-G2: 기사 ⚙ 설정(위치 잠시 멈춤·동의 철회) */
     'acc-modal',   /* ★ 92-Q: 🚨 사고 났어요(닫기 = 위치 메모리 비움) */
     'accrec-modal',   /* ★ 92-R: 사고 기록(닫기 = 작성 중 메모리 비움) */
+    'inv-miss-modal',   /* ★ 92-T: 송장번호 없음 확인 */
     'excel-preview-modal',   /* ★ 92-J: 엑셀 올리기 미리보기(취소 = 바뀐 것 0) */
     'live-consent-modal',   /* ★ 90-Z: 위치 동의 한 페이지(뒤로 = 나중에) */
     'legal-notice-modal'   /* ★ 91-H: 약관 변경 공고 전문 */

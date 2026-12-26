@@ -238,9 +238,9 @@ console.log(NL + '════ ⑥ 앱 liveRunOrder — 완료로 optimizedOrder
 {
   const APP = LF(fs.readFileSync(COS_ROOT + '/index.html', 'utf8'));
   const src = APP.slice(APP.indexOf('function liveRunOrder(){'), APP.indexOf(NL + '}' + NL, APP.indexOf('function liveRunOrder(){')) + 3);
-  const mk = (rl, ordIds) => new Function('liveOrderIds', 'loadRouteLast', 'routeOrderSlot', 'localDateStr', 'todayStr', 'isLogiBiz', 'members', 'currentDay', 'currentCourseId', 'currentCarId', 'legView', 'cardGroup', 'isDropLeg', '_mById', 'ridesDropToday', 'todayDay', 'dayCourseOf', 'legCarOf',
+  const mk = (rl, ordIds) => new Function('liveOrderIds', 'loadRouteLast', 'routeOrderSlot', 'localDateStr', 'todayStr', 'isLogiBiz', 'members', 'currentDay', 'currentCourseId', 'currentCarId', 'legView', 'cardGroup', 'isDropLeg', '_mById', 'ridesDropToday', 'todayDay', 'dayCourseOf', 'legCarOf', 'onDay',
     src + '; return liveRunOrder();')(() => ordIds, () => rl, () => 'car1|c1|수|pickup', (d) => d.toISOString().slice(0, 10), () => '2026-12-02', () => false,
-    [{ id: 1, days: ['수'] }, { id: 2, days: ['수'] }, { id: 3, days: ['수'] }], '수', 'c1', 'car1', (m) => m, () => 'open', () => false, () => null, () => true, () => '수', () => 'c1', () => 'car1');
+    [{ id: 1, days: ['수'] }, { id: 2, days: ['수'] }, { id: 3, days: ['수'] }], '수', 'c1', 'car1', (m) => m, () => 'open', () => false, () => null, () => true, () => '수', () => 'c1', () => 'car1', (m, d) => m.days.includes(d));   /* ★ 92-T: 명단 고르기 한 벌 onDay(택배 하루 배송 밖 = 옛 days 그대로) */
   const TODAY = Date.UTC(2026, 11, 2, 3, 0, 0), YDAY = TODAY - 864e5;
   ck('★ 정한 차례 있으면 그것', JSON.stringify(mk({}, ['3', '1', '2'])), '["3","1","2"]');
   ck('★ 완료 뒤(정한 차례 빔) · 오늘 결과 차례 → 그 차례 그대로', JSON.stringify(mk({ 'car1|c1|수|pickup': { ids: ['3', '1', '2'], at: TODAY } }, [])), '["3","1","2"]');

@@ -39,6 +39,7 @@ async function openPage(b, file, biz, opt) {
     document.getElementById('main-app').style.display = 'block';
     const lg = biz === 'logistics' || biz === 'delivery', mode = opt.mode || 'admin';
     window._userBizType = biz; window._firstSyncOk = true;
+    window.invMissMuted = () => true;   /* ★ 92-T: 택배 「송장번호가 없어요」 확인 창 = 「오늘은 다시 묻지 않기」 켬과 같게(이 묶음은 종전 완료 흐름을 잰다) */
     if (mode === 'driver') { window._driverOrg = biz + '_t92h'; window._isDriverAcct = true; window._driverCarId = 'car1'; window._auth = { currentUser: { uid: 'drv_x', isAnonymous: false, getIdToken: async () => 'DRV' } }; }
     else window._userOrgId = biz + '_t92h';
     orgSettings = Object.assign({}, orgSettings || {}, { bizType: biz, destLat: ORG[0], destLon: ORG[1], destName: '학원', name: '시험' });
@@ -159,7 +160,8 @@ const cardTags = (p) => p.evaluate(() => { switchTab('drive'); return document.q
       for (const biz of BIZ) {
         const N = await openPage(b, fileNew, biz, { noN: 0 }), O2 = await openPage(b, fileOld, biz, { noN: 0 });
         const grab = (X) => X.p.evaluate(() => { currentAdminTab = 'members'; switchTab('admin'); renderAdminTab('members'); const a = document.getElementById('admin-content').innerHTML; switchTab('drive'); return a + '|' + document.getElementById('app-content').innerHTML; });
-        ck('  ' + biz + ' 연락처 모두 있음 — 목록·운행 화면 글 바이트 = ' + OLD, (await grab(N)) === (await grab(O2)), true);
+        const _t92 = (h) => h.replace(/<span class="dlv-(late|noinv)"[^>]*>[^<]*<\/span>/g, '').split('📍 배송 순서').join('📍 납품 순서').split('배송 관리 —').join('납품 관리 —');   /* ★ 92-T: 택배 글(배송 순서·관리 · ⏰·송장번호 없음)만 옛 꼴로 */
+        ck('  ' + biz + ' 연락처 모두 있음 — 목록·운행 화면 글 바이트 = ' + OLD, _t92(await grab(N)) === (await grab(O2)), true);
         await N.ctx.close(); await O2.ctx.close();
       }
     }
