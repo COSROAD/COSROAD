@@ -757,7 +757,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 432;
+const APP_VERSION = 433;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -3533,9 +3533,10 @@ function exportPayrollDetail(ym){
     var wageC=xlsCell(base,1), mealC=xlsCell(base,2);
     /* 시급 열 수식 — 잔업·특근 = 기본×1.5 (이번 버전부터 잔업도 1.5배), 주휴 = 기본 시급.
        심야·명절휴가비는 수기 입력값이라 수식 없이 그대로 둔다. */
-    xlsF(ws, base+1, 1, Number(aoa[base+1][1])||'', 'ROUND('+wageC+'*1.5,0)');
-    xlsF(ws, base+3, 1, Number(aoa[base+3][1])||'', wageC);
-    xlsF(ws, base+5, 1, Number(aoa[base+5][1])||'', 'ROUND('+wageC+'*1.5,0)');
+    /* ★ 92-O: 시급을 안 넣은 사람은 빈칸 그대로(엑셀에서 ""×1.5 = #VALUE!) */
+    xlsF(ws, base+1, 1, Number(aoa[base+1][1])||'', 'IF(ISNUMBER('+wageC+'),ROUND('+wageC+'*1.5,0),"")');
+    xlsF(ws, base+3, 1, Number(aoa[base+3][1])||'', 'IF(ISNUMBER('+wageC+'),'+wageC+',"")');
+    xlsF(ws, base+5, 1, Number(aoa[base+5][1])||'', 'IF(ISNUMBER('+wageC+'),ROUND('+wageC+'*1.5,0),"")');
     for(var li=0; li<6; li++){
       var r=base+li;
       var rng=xlsCell(r,5)+':'+xlsCell(r,5+lastDay-1);
@@ -3544,7 +3545,7 @@ function exportPayrollDetail(ym){
       var wageRef=xlsCell(r,1);
       var vHT=aoa[r][HT], vPAY=aoa[r][PAY];
       xlsF(ws, r, HT, vHT===''?'':Number(vHT)||0, 'IF(SUM('+rng+')=0,"",SUM('+rng+'))');
-      xlsF(ws, r, PAY, vPAY===''?'':Number(vPAY)||0, 'IF('+htC+'="","",ROUND('+htC+'*'+wageRef+',0))');
+      xlsF(ws, r, PAY, vPAY===''?'':Number(vPAY)||0, 'IF(OR('+htC+'="",NOT(ISNUMBER('+wageRef+'))),"",ROUND('+htC+'*'+wageRef+',0))');   /* ★ 92-O: 시간만 있고 시급이 빈 줄 */
     }
     var totC=xlsCell(base,TOT), dedC=xlsCell(base,DED), aftC=xlsCell(base,AFT);
     var payRng=xlsCell(base,PAY)+':'+xlsCell(base+5,PAY);
@@ -3558,7 +3559,7 @@ function exportPayrollDetail(ym){
     }
     xlsF(ws, base, DED, Number(aoa[base][DED])||0, dedF);
     xlsF(ws, base, AFT, Number(aoa[base][AFT])||0, totC+'-'+dedC);
-    xlsF(ws, base, NET, Number(aoa[base][NET])||0, aftC+'+'+mealC);
+    xlsF(ws, base, NET, Number(aoa[base][NET])||0, aftC+'+N('+mealC+')');   /* ★ 92-O: 식대가 빈 사람 */
   });
   var cols=[{wch:4},{wch:8},{wch:9},{wch:14},{wch:12}];
   dayCols.forEach(function(){ cols.push({wch:8}); });
@@ -8379,9 +8380,9 @@ var HELP_QA=[
   {role:'admin', keys:['알림장카톡','카톡공유','카톡','알림장공유','공유링크'], biz:['academy','public','logistics'], t:'«알림장» 카톡으로 보내기',
    a:'1. 관리자 → 「📝 «알림장»」 탭 → 아래 「📋 «알림장» 기록」 목록에서 「💬 카톡 공유」를 누르세요 (「📩 문자 보내기」 옆이에요)\n2. 확인창에 작성일·사진 장수·내용 앞부분이 보여요 — 「💬 카톡으로 보내기」를 누르면 카카오톡이 열려 친구·대화방을 고를 수 있어요\n3. 휴대폰이면 공유창이 떠요. 컴퓨터면 「🔗 링크 복사」로 복사해 카톡에 붙여넣으면 돼요\n4. 받는 분은 앱에 가입하지 않아도 링크만 열면 내용과 사진을 보고 그 화면에서 인쇄·PDF 저장을 할 수 있어요\n5. 링크에는 내용·사진·작성일과 기관 이름만 담겨요 — 받는 대상 «회원» 이름·연락처는 들어가지 않아요\n6. 링크는 30일 뒤 자동으로 만료돼요. 보낸 뒤 앱에서 내용을 고쳐도 이미 보낸 링크는 바뀌지 않아요\n7. 공유창을 열면 목록에 「💬 카톡 공유함」이 붙어요 — 카카오는 실제로 보냈는지를 앱에 알려주지 않아서 「보냈다」가 아니라 「공유창을 열었다」는 뜻이에요 (문자 「발송됨」과는 별개예요)\n8. 사진은 한 번 올리면 주소를 기억해 둬요 — 문자·카톡을 여러 번 보내도 같은 사진을 다시 올리지 않아요 (사진을 바꿔 수정 저장하면 다음에 새로 올려요)\n9. <b>공유 화면의 제목도 업종 용어로 나와요</b> (v309) — 물류는 「공지」, 학원·공공·택배는 「알림장」이에요. v309 이전에 보낸 링크는 「알림장」으로 그대로 보여요'},
   {role:'admin', keys:['출결','체크인','출석','결석','중복','두 번','또 눌'], biz:['academy','public'], t:'«출결» 체크인 (PIN)',
-   a:'1. «회원» 등록 화면의 「출석 PIN 번호 (4자리)」에 사람마다 다른 번호를 넣어 두세요 — <b>PIN 은 서버에만 안전하게 보관돼요</b> (v296) · 한 번 정하면 화면에 다시 보이지 않고 「PIN 설정됨」으로만 나와요. 잊으셨으면 수정 창에서 새 번호를 적으면 돼요 (비워 두고 저장하면 그대로예요)\n1-1. 명단 위에 <b>「🔢 옛 «회원» PIN 옮기기」</b> 노란 칸이 보이면 한 번 눌러 주세요 — 예전에 업체 자료에 그대로 들어 있던 PIN 을 서버로 옮겨요 (출석은 그대로 돼요)\n1-2. <b>출석 전용 기기</b>를 둘 수 있어요 (v297) — 「📋 «출결»관리」 탭의 「🎫 출석 전용 기기」에서 코드를 만들고 (v313 — 전에는 차량관리 탭에 있었어요), 태블릿·폰에서 로그인 화면의 <b>「🎫 출석 기기」</b>에 업체 번호 + 그 코드를 넣으세요. 그 기기는 <b>PIN 판만</b> 보이고 관리 화면이 열리지 않아요 (명단도 내려가지 않아요 · 알림톡은 서버가 보내요)\n1-3. <b>물류·택배는 그 기기가 「출퇴근 전용」이에요</b> (v314) — 「근태관리」 탭의 「🎫 출퇴근 전용 기기」에서 코드를 만들고, 기기에서 <b>기사·직원이 자기 PIN 4자리</b>를 누르면 출근·퇴근이 찍혀요. 관리자 기기의 「🔢 PIN 출퇴근 체크」·기사 폰·직원 폰과 <b>같은 근태</b>로 들어가요 (학원·공공 기기는 «회원» 출석만 받고, 물류·택배 기기는 «회원» 출석을 받지 않아요)\n2. 관리자 → 「📋 «출결»관리」 탭 → 「🔢 PIN 체크인 모드 열기」 — 이 판은 <b>«회원» 출석 PIN 만</b> 받아요 (v293)\n3. 본인이 자기 PIN 4자리를 직접 누르면 그 자리에서 «출석» 처리되고, 사진·이름과 함께 「출석 완료!」가 떠요 — <b>시각은 서버 시간</b>으로 남아요 (v295 · 기기 시계를 바꿔도 기록은 안 흔들려요)\n3-1. <b>같은 날 두 번 눌러도 괜찮아요</b> (v298) — 두 번째부터는 「<b>이미 출석했어요</b>」와 함께 <b>처음 찍은 시각</b>이 떠요. 기록은 처음 것이 그대로 남고 <b>알림톡도 다시 나가지 않아요</b> (출석 전용 기기도 같아요)\n3-2. <b>같은 날 두 번째로 누르면 「하원」이에요</b> (v319) — 「🏠 하원 처리됐어요 (시각)」이 뜨고, 업체가 켜 두었으면 «학부모»에게 <b>귀가 알림톡</b>이 나가요 (알림톡이 안 되면 문자로 다시 보내요 · v321). 세 번째부터는 「이미 하원했어요 (처음 하원 시각)」이고 <b>기록도 알림도 다시 안 나가요</b>\n3-3. <b>출석하고 30분은 지나야 하원이 돼요</b> — 실수로 두 번 누른 것이 하원이 되지 않게요. 그 안에 누르면 「이미 출석했어요 — 하원은 ○분 뒤부터」가 떠요 (기록 0 · 문자 0)\n3-4. 기사가 운행 화면에서 「하차 완료」를 <b>먼저</b> 눌렀으면 하원 알림은 <b>나가지 않아요</b> — 하루 한 분에게 <b>한 번만</b> 가요. 반대로 하원을 먼저 찍었으면 기사가 「하차 완료」를 눌러도 알림톡이 다시 안 나가요 (「이미 하원 알림이 갔어요」가 떠요)\n3-5. 하원 시각은 «출결»관리 이름 아래(🏠 17:05)와 «출결» 엑셀 칸(✅ 08:30 / 🏠 17:05)에 나와요 — <b>학원·공공만</b> 쓰는 기능이에요\n4. 처음 찍을 때 «학부모»에게 카카오 알림톡이 자동으로 나가요 (알림톡이 안 되면 문자로 다시 보내요)\n5. 「📊 «출결» 현황 보기」를 누르면 이번 달 「총 «출석»」·「총 «결석»」·「«출석률»」, 「📋 이번 달 «출결» 다운로드」 엑셀, 「📅 연속 «결석» «회원» (3일 이상)」 목록이 나와요\n6. 날짜는 「📅 날짜 선택」으로 바꾸고, 위 단추로 코스별로 걸러 볼 수 있어요\n7. «출석» 시각이 «출결»관리 화면 이름 아래(🕘 08:30 PIN / 🕘 09:12 관리자)와 «출결» 엑셀 칸(✅ 08:30)에 나와요 — 관리자 단추는 오늘 날짜를 체크할 때만 시각이 남아요\n8. 기사·직원 출퇴근과는 <b>판이 달라요</b> (v293) — 이 판에서 「기사 PIN」·「직원 PIN」을 누르면 「🚚 기사·직원 PIN 이에요」가 뜨고 <b>«출결»에도 근태에도 기록되지 않아요</b>. 근태관리의 「🔢 PIN 출퇴근 체크」에서 찍어 주세요\n   · 그래도 «회원»·기사·직원 PIN 은 서로 다른 번호로 정하세요 — <b>저장할 때 서버가 «회원»·기사·직원 PIN 과 겹치는지 보고, 겹치면 저장을 막고 누가 쓰는 번호인지 알려 줘요</b> (v323)\n9. 기사 화면에는 PIN 판이 없어요 (둘러보기도 같아요) — «회원» 출석 PIN 은 여기 관리자 화면의 「🔢 PIN 체크인 모드」에서만 써요. 기사 자신의 출퇴근은 기사 운행 화면의 「🌅 출근 / 🌆 퇴근」 단추로 해요'},
+   a:'1. «회원» 등록 화면의 「출석 PIN 번호 (4자리)」에 사람마다 다른 번호를 넣어 두세요 — <b>PIN 은 서버에만 안전하게 보관돼요</b> (v296) · 한 번 정하면 화면에 다시 보이지 않고 「PIN 설정됨」으로만 나와요. 잊으셨으면 수정 창에서 새 번호를 적으면 돼요 (비워 두고 저장하면 그대로예요)\n1-1. 명단 위에 <b>「🔢 옛 «회원» PIN 옮기기」</b> 노란 칸이 보이면 한 번 눌러 주세요 — 예전에 업체 자료에 그대로 들어 있던 PIN 을 서버로 옮겨요 (출석은 그대로 돼요)\n1-2. <b>출석 전용 기기</b>를 둘 수 있어요 (v297) — 「📋 «출결»관리」 탭의 「🎫 출석 전용 기기」에서 코드를 만들고 (v313 — 전에는 차량관리 탭에 있었어요), 태블릿·폰에서 로그인 화면의 <b>「🎫 출석 기기」</b>에 업체 번호 + 그 코드를 넣으세요. 그 기기는 <b>PIN 판만</b> 보이고 관리 화면이 열리지 않아요 (명단도 내려가지 않아요 · 알림톡은 서버가 보내요)\n1-3. <b>물류·택배는 그 기기가 「출퇴근 전용」이에요</b> (v314) — 「근태관리」 탭의 「🎫 출퇴근 전용 기기」에서 코드를 만들고, 기기에서 <b>기사·직원이 자기 PIN 4자리</b>를 누르면 출근·퇴근이 찍혀요. 관리자 기기의 「🔢 PIN 출퇴근 체크」·기사 폰·직원 폰과 <b>같은 근태</b>로 들어가요 (학원·공공 기기는 «회원» 출석만 받고, 물류·택배 기기는 «회원» 출석을 받지 않아요)\n2. 관리자 → 「📋 «출결»관리」 탭 → 「🔢 PIN 체크인 모드 열기」 — 이 판은 <b>«회원» 출석 PIN 만</b> 받아요 (v293)\n3. 본인이 자기 PIN 4자리를 직접 누르면 그 자리에서 «출석» 처리되고, 사진·이름과 함께 「출석 완료!」가 떠요 — <b>시각은 서버 시간</b>으로 남아요 (v295 · 기기 시계를 바꿔도 기록은 안 흔들려요)\n3-1. <b>같은 날 두 번 눌러도 괜찮아요</b> (v298) — 두 번째부터는 「<b>이미 출석했어요</b>」와 함께 <b>처음 찍은 시각</b>이 떠요. 기록은 처음 것이 그대로 남고 <b>알림톡도 다시 나가지 않아요</b> (출석 전용 기기도 같아요)\n3-2. <b>같은 날 두 번째로 누르면 「하원」이에요</b> (v319) — 「🏠 하원 처리됐어요 (시각)」이 뜨고, 업체가 켜 두었으면 «학부모»에게 <b>귀가 알림톡</b>이 나가요 (알림톡이 안 되면 문자로 다시 보내요 · v321). 세 번째부터는 「이미 하원했어요 (처음 하원 시각)」이고 <b>기록도 알림도 다시 안 나가요</b>\n3-3. <b>출석하고 30분은 지나야 하원이 돼요</b> — 실수로 두 번 누른 것이 하원이 되지 않게요. 그 안에 누르면 「이미 출석했어요 — 하원은 ○분 뒤부터」가 떠요 (기록 0 · 문자 0)\n3-4. 기사가 운행 화면에서 「하차 완료」를 <b>먼저</b> 눌렀으면 하원 알림은 <b>나가지 않아요</b> — 하루 한 분에게 <b>한 번만</b> 가요. 반대로 하원을 먼저 찍었으면 기사가 「하차 완료」를 눌러도 알림톡이 다시 안 나가요 (「이미 하원 알림이 갔어요」가 떠요)\n3-5. 하원 시각은 «출결»관리 이름 아래(🏠 17:05)와 «출결» 엑셀 칸(✅ 08:30 / 🏠 17:05)에 나와요 — <b>학원·공공만</b> 쓰는 기능이에요\n4. 처음 찍을 때 «학부모»에게 카카오 알림톡이 자동으로 나가요 (알림톡이 안 되면 문자로 다시 보내요)\n5. 「📊 «출결» 현황 보기」를 누르면 이번 달 「총 «출석»」·「총 «결석»」·「«출석률»」, 「📋 이번 달 «출결» 다운로드」 엑셀, 「📅 연속 «결석» «회원» (3일 이상)」 목록이 나와요\n6. 날짜는 「📅 날짜 선택」으로 바꾸고, 위 단추로 코스별로 걸러 볼 수 있어요\n7. «출석» 시각이 «출결»관리 화면 이름 아래(🕘 08:30 PIN / 🕘 09:12 관리자)와 «출결» 엑셀 칸(✅ 08:30)에 나와요 — 관리자 단추는 오늘 날짜를 체크할 때만 시각이 남아요\n8. 기사·직원 출퇴근과는 <b>판이 달라요</b> (v293) — 이 판에서 「기사 PIN」·「직원 PIN」을 누르면 「🚚 기사·직원 PIN 이에요」가 뜨고 <b>«출결»에도 근태에도 기록되지 않아요</b>. 근태관리의 「🔢 PIN 출퇴근 체크」에서 찍어 주세요\n   · 그래도 «회원»·기사·직원 PIN 은 서로 다른 번호로 정하세요 — <b>저장할 때 서버가 «회원»·기사·직원 PIN 과 겹치는지 보고, 겹치면 저장을 막고 누가 쓰는 번호인지 알려 줘요</b> (v323)\n9. 기사 화면에는 PIN 판이 없어요 (둘러보기도 같아요) — «회원» 출석 PIN 은 여기 관리자 화면의 「🔢 PIN 체크인 모드」에서만 써요. 기사 자신의 출퇴근은 기사 운행 화면의 「🌅 출근 / 🌆 퇴근」 단추로 해요\n※ 출결 통계·엑셀은 통계 칸 오른쪽에서 <b>달을 골라</b> 볼 수 있어요(처음 = 이번 달) · 출석률은 다니는 요일 가운데 <b>오늘까지</b>(지난달은 그 달 끝까지)로 셈하고, 다니는 요일이 아닌 날 기록은 「(보강)」으로 보여요'},
   {role:'admin', keys:['세무','부가세','수입','지출','매출'], biz:['academy','public','logistics'], t:'세무 관리 (수입·지출·부가세)',
-   a:'1. 관리자 → 「📊 세무관리」 탭 (택배 업종에는 이 탭이 없어요)\n2. 「📋 수입/지출」 → 「＋ 수입/지출 입력」을 펼쳐 수입·지출, 항목명, 금액, 결제수단을 넣고 「추가」\n3. 「📅 달력」을 켜면 날짜별 수입·지출 합계가 보이고, 날짜를 누르면 그날 내역이 열려요. 날짜를 고른 채로 입력하면 그날로 기록돼요 (안 고르면 오늘)\n4. 거래명세서에서 수금·결제하면 「매출 대금」·「매입 대금」으로, 수납에서 납부처리하면 «수강료» 항목으로 자동으로 들어와요 — 두 번 적을 필요 없어요\n5. 예전 거래가 빠졌으면 「🔄 거래내역 세무 동기화 (누락분 채우기)」\n6. 「🧾 세금계산」은 수입을 1기(1~6월)·2기(7~12월)로 나눠 부가세를 어림잡아 줘요 (금액을 1.1로 나눈 공급가액 기준 · 신고기간 7월 25일, 다음해 1월 25일)\n7. 「엑셀 출력」으로 월별 수입·지출·순이익·부가세를 받을 수 있어요\n8. 어림수예요 — 실제 신고액과 다를 수 있으니 신고 전 세무사와 확인하세요'},
+   a:'1. 관리자 → 「📊 세무관리」 탭 (택배 업종에는 이 탭이 없어요)\n2. 「📋 수입/지출」 → 「＋ 수입/지출 입력」을 펼쳐 수입·지출, 항목명, 금액, 결제수단을 넣고 「추가」\n3. 「📅 달력」을 켜면 날짜별 수입·지출 합계가 보이고, 날짜를 누르면 그날 내역이 열려요. 날짜를 고른 채로 입력하면 그날로 기록돼요 (안 고르면 오늘)\n4. 거래명세서에서 수금·결제하면 「매출 대금」·「매입 대금」으로, 수납에서 납부처리하면 «수강료» 항목으로 자동으로 들어와요 — 두 번 적을 필요 없어요\n5. 예전 거래가 빠졌으면 「🔄 거래내역 세무 동기화 (누락분 채우기)」\n6. 「🧾 세금계산」은 수입을 1기(1~6월)·2기(7~12월)로 나눠 부가세를 어림잡아 줘요 (금액을 1.1로 나눈 공급가액 기준 · 신고기간 7월 25일, 다음해 1월 25일)\n7. 「엑셀 출력」으로 월별 수입·지출·순이익·부가세를 받을 수 있어요\n8. 어림수예요 — 실제 신고액과 다를 수 있으니 신고 전 세무사와 확인하세요\n※ 세무내역 엑셀의 「결제수단」 칸이 채워져요(옛 줄은 항목 이름 끝 괄호에서 읽어요) · 세무요약 엑셀 맨 아래에 「합계」 줄이 있어요'},
   {role:'admin', keys:['증명서','납입증명','재원증명'], biz:['academy','public'], t:'증명서·영수증 발급',
    a:'1. 학원·공공 업종에서만 쓰는 기능이에요 (물류·택배에는 없어요)\n2. 관리자 → 수납 탭을 아래로 내리면 「📄 교육비 납입증명서」(공공은 「장기요양급여비 납부확인서」) 칸이 있어요\n2-1. 증명서·재원증명·영수증 창의 대상자 칸은 <b>글자를 치면 걸러져요</b> (86-A2) — 이름·전화 숫자로 찾고, 첫 글자 자음(ㄱㄴㄷ)만 쳐도 돼요. 처음에는 명단 첫 분이 골라져 있어요\n3. 「증명서 발급」(공공은 「납부확인서 발급」) → 대상 연도·대상자, 주민등록번호(또는 생년월일), 신청인 성명·관계를 넣어요\n4. 「👁 미리보기」로 확인한 뒤 「PDF 발급」 — 그해 납부 완료 내역이 자동으로 집계돼요\n5. 「재원증명서」는 재원(재학) 사실 증명서, 「납부 영수증」은 납부 건별 영수증이에요\n6. 상호·사업자번호·대표자·도장은 설정 탭에 넣어 둔 값을 가져다 써요 — 발급 전에 미리 채워 두세요\n7. 발급한 내역은 그 아래에 이력으로 남아요 — 서버에 함께 저장돼서 다른 기기로 로그인해도 같은 이력이 보여요'},
   {role:'all', keys:['차계부','주유','정비'], t:'차계부',
@@ -18164,7 +18165,7 @@ function payMarkPaid(memberId, method, payDate){
       taxData[taxKey].income = taxData[taxKey].income.filter(function(r){ return !payTaxRowIsMember(r, m, payViewYear, payViewMonth); });
     }
     if(_fee>0){
-      taxMonth(taxData, taxKey).income.push({name:m.name+' '+feeWord+'('+method+')', amount:_fee, category:feeWord, date:payDate, taxType:'과세',
+      taxMonth(taxData, taxKey).income.push({name:m.name+' '+feeWord+'('+method+')', amount:_fee, category:feeWord, date:payDate, taxType:'과세', method:method,   /* ★ 92-O: 결제수단 칸 */
         source:'payment', linkMemberId:m.id, linkYear:payViewYear, linkMonth:payViewMonth});
     }
     saveTaxData(taxData);
@@ -18406,16 +18407,17 @@ function exportPaymentExcel(){
   var XLSX = window.XLSX;
   if(!XLSX){ alert('잠시 후 다시 시도해주세요.'); return; }
   var data = loadPayments();
-  var rows = [['이름','코스','월정액','등록비','납부여부','납부방법','납부일']];
+  var rows = [['이름','코스','월정액','등록비','납부여부','납부방법','납부일','납부액']];   /* ★ 92-O: 납부액 맨 끝 */
   members.forEach(function(m){
     var key = getPaymentKey(m.id, payViewYear, payViewMonth);
     var pd = data[key]||{};
     var course = courses.find(function(c){return c.id===m.courseId;});
-    rows.push([m.name, course?course.name:'', chargeOf(m, payViewYear, payViewMonth), m.regfee||0, pd.paid?'납부':(chargeNone(m, payViewYear, payViewMonth)?'청구 없음':'미납'), pd.method||'', pd.date||'']);   /* ★ 92-N */
+    var _cg=chargeOf(m, payViewYear, payViewMonth);
+    rows.push([m.name, course?course.name:'', _cg, m.regfee||0, pd.paid?'납부':(!_cg?'청구 없음':'미납'), pd.method||'', pd.date||'', payPaidAmt(pd, _cg, false)]);   /* ★ 92-N · ★ 92-O: 청구 0 = 청구 없음 · 납부액 */
   });
   var wb = XLSX.utils.book_new();
   var ws = xlsxNumFmt(XLSX.utils.aoa_to_sheet(rows));
-  ws['!cols'] = [{wch:12},{wch:12},{wch:12},{wch:12},{wch:10},{wch:10},{wch:12}];
+  ws['!cols'] = [{wch:12},{wch:12},{wch:12},{wch:12},{wch:10},{wch:10},{wch:12},{wch:12}];
   XLSX.utils.book_append_sheet(wb, ws, payViewYear+'년'+payViewMonth+'월 수납');
   XLSX.writeFile(wb, payViewYear+'년_'+payViewMonth+'월_수납내역.xlsx');
 }
@@ -19224,9 +19226,9 @@ function addTaxRecordUnified(){
     var key = taxViewYear2+'_'+String(taxViewMonth2).padStart(2,'0');
     var mv = taxMonth(data, key);
     if(type === 'income'){
-      mv.income.push({name:recordName, amount:amount, category:name, date:recDate, taxType:'과세'});
+      var _ri={name:recordName, amount:amount, category:name, date:recDate, taxType:'과세'}; if(method) _ri.method=method; mv.income.push(_ri);   /* ★ 92-O: 결제수단 칸 */
     } else {
-      mv.expense.push({name:recordName, amount:amount, category:name, date:recDate});
+      var _re={name:recordName, amount:amount, category:name, date:recDate}; if(method) _re.method=method; mv.expense.push(_re);
     }
     saveTaxData(data);
   }catch(e){ alert('저장하지 못했어요 — 새로고침 후 다시 해 주세요.\n(오류: '+((e&&e.message)||e)+')'); return; }
@@ -19299,8 +19301,10 @@ function exportTaxExcel(){
   var key = taxViewYear2+'_'+String(taxViewMonth2).padStart(2,'0');
   var md = data[key]||{income:[],expense:[]};
   var rows=[['구분','항목','카테고리','세금유형','결제수단','금액','날짜']];
-  md.income.forEach(function(r){rows.push(['수입',r.name,r.category,r.taxType||'',r.method||'',r.amount,r.date]);});
-  md.expense.forEach(function(r){rows.push(['지출',r.name,r.category,'','',r.amount,r.date]);});
+  /* ★ 92-O: 결제수단 — 새 줄은 method · 옛 줄은 이름 끝 괄호에서 읽어 **엑셀에만** 채운다(자료는 안 고침) */
+  var _mOf=function(r){ if(r.method) return r.method; var mm=/\((현금|카드|계좌이체|계좌|이체|카카오페이|네이버페이|기타)\)\s*$/.exec(String(r.name||'')); return mm?mm[1]:''; };
+  md.income.forEach(function(r){rows.push(['수입',r.name,r.category,r.taxType||'',_mOf(r),r.amount,r.date]);});
+  md.expense.forEach(function(r){rows.push(['지출',r.name,r.category,'',_mOf(r),r.amount,r.date]);});
   var wb=XLSX.utils.book_new();
   var ws=xlsxNumFmt(XLSX.utils.aoa_to_sheet(rows));
   ws['!cols']=[{wch:8},{wch:14},{wch:10},{wch:8},{wch:12},{wch:12}];
@@ -19321,6 +19325,9 @@ function exportTaxSummary(){
     var vat=md.income.filter(function(r){return r.taxType==='과세';}).reduce(function(s,r){return s+Math.round((r.amount/1.1)*0.1);},0);
     rows.push([mo+'월',inc,exp,inc-exp,vat]);
   }
+  /* ★ 92-O: 맨 아래 합계(화면 연간 요약과 같은 셈 — 달마다 값을 더함) */
+  var _sum=[1,2,3,4].map(function(ci){ return rows.slice(1).reduce(function(a,r){ return a+(Number(r[ci])||0); },0); });
+  rows.push(['합계'].concat(_sum));
   var wb=XLSX.utils.book_new();
   var ws=xlsxNumFmt(XLSX.utils.aoa_to_sheet(rows));
   XLSX.utils.book_append_sheet(wb,ws,taxViewYear2+'년 세무요약');
@@ -21193,6 +21200,14 @@ function buildSettlementData(ym){
       });
     }
   });
+  /* ★★ 92-O: 그 달에 거래·입금이 없어도 **누적 미수가 남은 거래처**를 넣는다(전에는 줄이 안 생겨 누적 합계가 적게 나왔다) ·
+     지워진 거래처도 명세서 이름으로 · 화면·엑셀 같은 한 벌 */
+  invs.forEach(function(iv){
+    if((iv.kind||'sale')!=='sale' || byMember[iv.memberId]) return;
+    if(memberTotalUnpaid(iv.memberId)===0) return;
+    var mname=((members.find(function(m){return String(m.id)===String(iv.memberId);})||{}).name)||iv.memberName||'';
+    slot(iv.memberId, mname);
+  });
   var rows=[];
   Object.keys(byMember).forEach(function(id){
     var s=byMember[id];
@@ -21232,7 +21247,7 @@ function renderSettlementModal(){
   } else {
     h+='<div style="overflow-x:auto;"><table style="border-collapse:collapse;width:100%;font-size:11px;min-width:480px;">';
     h+='<tr style="background:#F2F4F7;">'+'<th style="padding:7px 8px;text-align:left;border:1px solid #EAECF0;">거래처</th>'
-      +['매출','입금','당월 미수','누적 미수금','매입'].map(function(k){ return '<th style="padding:7px 8px;text-align:right;border:1px solid #EAECF0;">'+k+'</th>'; }).join('')+'</tr>';
+      +['매출','입금','당월 미수','누적 미수금(현재)','매입'].map(function(k){ return '<th style="padding:7px 8px;text-align:right;border:1px solid #EAECF0;">'+k+'</th>'; }).join('')+'</tr>';
     d.rows.forEach(function(r){
       h+='<tr><td style="padding:6px 8px;border:1px solid #F2F4F7;font-weight:700;">'+escapeMasterHtml(r.name)+'</td>'
         +[r.sale,r.paid,r.monthUnpaid].map(function(v){ return '<td style="padding:6px 8px;text-align:right;border:1px solid #F2F4F7;">'+v.toLocaleString()+'</td>'; }).join('')
@@ -21245,7 +21260,7 @@ function renderSettlementModal(){
       +'<td style="padding:7px 8px;text-align:right;border:1px solid #EAECF0;color:#F04438;">'+t.cumUnpaid.toLocaleString()+'</td>'
       +'<td style="padding:7px 8px;text-align:right;border:1px solid #EAECF0;">'+t.purchase.toLocaleString()+'</td></tr>';
     h+='</table></div>';
-    h+='<div style="font-size:10px;color:#98A2B3;margin-top:8px;">누적 미수금 큰 순 정렬 · 입금은 과거 명세서에 대한 이달 수금 포함</div>';
+    h+='<div style="font-size:10px;color:#98A2B3;margin-top:8px;">누적 미수금 큰 순 정렬 · 입금은 과거 명세서에 대한 이달 수금 포함 · 누적 미수금은 고른 달과 상관없이 <b>지금</b> 잔액이에요</div>';
   }
   h+='</div></div>';
   var ex=document.getElementById('settle-modal'); if(ex) ex.remove();
@@ -21259,13 +21274,13 @@ function exportSettlement(ym){
     ['월말 정산 요약'],
     ['기관명', (orgSettings&&orgSettings.name)||'', '대상 월', ym, '작성일', todayStr()],
     [],
-    ['거래처','매출','입금','당월 미수','누적 미수금','매입']
+    ['거래처','매출','입금','당월 미수','누적 미수금(현재)','매입']
   ];
   d.rows.forEach(function(r){ s1.push([r.name, r.sale, r.paid, r.monthUnpaid, r.cumUnpaid, r.purchase]); });
   var t=d.totals;
   s1.push(['합계', t.sale, t.paid, t.monthUnpaid, t.cumUnpaid, t.purchase]);
   var s2=[['명세서 목록 — '+ym],
-    ['일자','거래처','구분','공급가액','세액','합계','수금액','잔액']].concat(d.invList);
+    ['일자','거래처','구분','공급가액','세액','합계','수금액','잔액(현재)']].concat(d.invList);
   var wb=XLSX.utils.book_new();
   var ws1=xlsxNumFmt(XLSX.utils.aoa_to_sheet(s1));
   var ws2=xlsxNumFmt(XLSX.utils.aoa_to_sheet(s2));
@@ -23708,6 +23723,20 @@ function loadExcelJS(){
 
 /* SheetJS 시트(수식 포함)를 ExcelJS 시트로 옮기며 서식 적용.
    st: {titleRow, headerRows[], bodyFrom, bodyTo, sumRows[], moneyCols[], redCols[], redSumCols[], merges[]} */
+/* ★★ 92-O: 숫자 칸 서식은 **값마다** — 정수 #,##0 · 소수 #,##0.## (전에는 모두 #,##0 이라 급유량 35.47 → 「35」 · 연비 8.3 → 「8」 · 요율 4.75 → 「5」로 보였다) */
+function xlsNumFmtOf(cell){
+  var v=cell && cell.value; if(v && typeof v==='object' && v.result!==undefined) v=v.result;
+  return (typeof v==='number' && isFinite(v) && Math.floor(v)!==v) ? '#,##0.##' : '#,##0';
+}
+/* ★★ 92-O: 빈 글자("") 칸은 셀을 만들지 않는다 — 엑셀은 ""×수·""/"" 를 #VALUE! 로 본다(빈 셀은 0) · 수식 칸은 그대로 */
+function xlsDropBlank(ws){
+  if(!ws) return ws;
+  Object.keys(ws).forEach(function(k){
+    if(k.charAt(0)==='!') return;
+    var c=ws[k]; if(c && !c.f && c.t==='s' && c.v==='') delete ws[k];
+  });
+  return ws;
+}
 function xlsStyleSheet(wbx, name, ws, st){
   st=st||{};
   var wsx=wbx.addWorksheet(name);
@@ -23752,7 +23781,7 @@ function xlsStyleSheet(wbx, name, ws, st){
     for(var br=st.bodyFrom; br<=st.bodyTo; br++){
       eachCell(br, function(cell, c){
         cell.border=allB;
-        if((st.moneyCols||[]).indexOf(c)>=0){ cell.numFmt='#,##0'; cell.alignment={horizontal:'right'}; }
+        if((st.moneyCols||[]).indexOf(c)>=0){ cell.numFmt=xlsNumFmtOf(cell); cell.alignment={horizontal:'right'}; }
         if((st.redCols||[]).indexOf(c)>=0 && cellNum(cell)>0){ cell.font={color:{argb:'FFCC0000'}}; }
       });
     }
@@ -23762,7 +23791,7 @@ function xlsStyleSheet(wbx, name, ws, st){
       cell.font={bold:true};
       cell.fill={type:'pattern', pattern:'solid', fgColor:{argb:'FFFFF9E6'}};
       cell.border={top:{style:'double', color:{argb:'FF999999'}}, left:thin, right:thin, bottom:thin};
-      if((st.moneyCols||[]).indexOf(c)>=0){ cell.numFmt='#,##0'; cell.alignment={horizontal:'right'}; }
+      if((st.moneyCols||[]).indexOf(c)>=0){ cell.numFmt=xlsNumFmtOf(cell); cell.alignment={horizontal:'right'}; }
       if((st.redSumCols||[]).indexOf(c)>=0){ cell.font={bold:true, color:{argb:'FFCC0000'}}; }
     });
   });
@@ -23770,9 +23799,11 @@ function xlsStyleSheet(wbx, name, ws, st){
   (st.borderRows||[]).forEach(function(rr){
     eachCell(rr, function(cell, c){
       cell.border=allB;
-      if((st.moneyCols||[]).indexOf(c)>=0){ cell.numFmt='#,##0'; cell.alignment={horizontal:'right'}; }
+      if((st.moneyCols||[]).indexOf(c)>=0){ cell.numFmt=xlsNumFmtOf(cell); cell.alignment={horizontal:'right'}; }
     });
   });
+  /* ★ 92-O: 칸마다 정한 서식(연비 0.0 등) — 위 값마다 서식보다 나중 */
+  (st.fmtCells||[]).forEach(function(fc){ try{ wsx.getRow(fc.r+1).getCell(fc.c+1).numFmt=fc.fmt; }catch(e){} });
   (st.merges||[]).forEach(function(m){
     try{
       wsx.mergeCells(m.r1+1, m.c1+1, m.r2+1, m.c2+1);
@@ -23833,6 +23864,7 @@ var XLS_PROTECT_OPTS={ selectLockedCells:true, selectUnlockedCells:true,
    sd.images: [{base64, ext, range}] — ExcelJS 경로에서만 삽입 (SheetJS는 이미지 미지원)
    onFallback: SheetJS 경로로 떨어질 때만 실행 (이미지 대신 텍스트 넣기 등) */
 function finishExcelExport(sheetDefs, fname, sheetJsWb, onFallback){
+  (sheetDefs||[]).forEach(function(sd){ xlsDropBlank(sd.ws); });   /* ★ 92-O: 두 길(ExcelJS·SheetJS) 모두 */
   loadExcelJS().then(function(E){
     var wbx=new E.Workbook();
     var protects=[];
@@ -24027,7 +24059,7 @@ function exportDriveLogbook(carId, ym){
   for(var dr=0; dr<DATA_N; dr++){
     var rr=F0+dr;
     var cached=(dr<dataRows.length && dataRows[dr].row[3]!=='')?dataRows[dr].row[3]:'';
-    xlsF(ws2, rr, 3, cached, 'IF('+xlsCell(rr,2)+'=0,"",ROUND('+xlsCell(rr,4)+'/'+xlsCell(rr,2)+',0))');
+    xlsF(ws2, rr, 3, cached, 'IF(N('+xlsCell(rr,2)+')=0,"",ROUND(N('+xlsCell(rr,4)+')/N('+xlsCell(rr,2)+'),0))');   /* ★ 92-O: 빈 입력 줄 */
   }
   xlsF(ws2, T, 2, totalL, 'SUM('+xlsCell(F0,2)+':'+xlsCell(F0+DATA_N-1,2)+')');
   xlsF(ws2, T, 4, fuelAmt, 'SUM('+xlsCell(F0,4)+':'+xlsCell(F0+DATA_N-1,4)+')');
@@ -24049,7 +24081,7 @@ function exportDriveLogbook(carId, ym){
   /* 사진은 URL fetch → base64 변환 후 ExcelJS addImage. 실패하면 사진 없이 내보내고 안내 */
   function doExport(img){
     var sheet1={ name:'운행기록부', ws:ws1, st:{ titleRow:null, headerRows:[3,4,7,8], bodyFrom:B0, bodyTo:BE,
-        sumRows:[BOT], borderRows:[5], moneyCols:[3,4,5,6,7], cellFonts:dateFonts,
+        sumRows:[BOT], borderRows:[5], moneyCols:[3,4,5,6,7], cellFonts:dateFonts, fmtCells:[{r:5,c:4,fmt:'0.0'}],   /* ★ 92-O: 연비 */
         merges:[ {r1:0,c1:3,r2:0,c2:5},              /* 제목 */
                  {r1:0,c1:1,r2:0,c2:2},              /* 과세기간 값 */
                  {r1:3,c1:0,r2:3,c2:1},              /* 기본정보 박스 제목 */
@@ -24076,7 +24108,7 @@ function exportDriveLogbook(carId, ym){
     finishExcelExport([
       sheet1,
       { name:'주유지출내역', ws:ws2, st:{ titleRow:0, headerRows:[2], bodyFrom:F0, bodyTo:F0+DATA_N-1,
-          sumRows:[T, ST], moneyCols:[1,2,3,4,6],
+          sumRows:[T, ST], moneyCols:[1,2,3,4,6], fmtCells:[{r:ST,c:1,fmt:'0.0'}],   /* ★ 92-O: 연비 */
           /* 수기 칸: 입력 행의 단가(col3, 수식)만 빼고 열기 */
           unlock:[ {r1:F0,c1:0,r2:F0+DATA_N-1,c2:2}, {r1:F0,c1:4,r2:F0+DATA_N-1,c2:6} ],
           lockFill:true, protect:true,
@@ -25990,22 +26022,48 @@ function toggleAttSummary(){
   if(attSummaryOpen){ if(btn) btn.textContent='📊 '+T('출결')+' 현황 닫기'; panel.style.display='block'; var summaryHtml=renderAttSummary(); panel.innerHTML=summaryHtml; }
   else { if(btn) btn.textContent='📊 '+T('출결')+' 현황 보기'; panel.style.display='none'; }
 }
+/* ══ ★★ 92-O: 출결 달 셈 한 벌 — 화면 통계·엑셀이 같이 쓴다 ═══════════════════════════════
+   · 고른 달(처음 = 이번 달) — 전에는 늘 오늘 달이라 1월이 되면 12월을 못 받았다
+   · 출석률 분모 = 다니는 요일 가운데 **지난 날까지**(이번 달 = 오늘까지 · 지난달 = 끝까지 · 앞으로의 달 = 0)
+   · 다니는 요일이 아닌 날의 기록(보강)은 칸에 보이되 출석률·출석 수에는 안 넣는다(`makeup` 으로 따로 셈 · 보고) */
+var attSumYm='';
+function attSumYmNow(){ return attSumYm || ymNow(); }
+function attMonthCalc(year, month){
+  var data=loadAttendance(), atMap=loadAttendanceTime();
+  var dim=new Date(year,month,0).getDate(), now=new Date();
+  var cur=ymKey(year,month), today=ymNow();
+  var upto = cur<today ? dim : (cur===today ? now.getDate() : 0);
+  var DOW=['일','월','화','수','목','금','토'];
+  var tot={present:0, absent:0, scheduled:0, makeup:0};
+  var rows=(members||[]).map(function(m){
+    var r={m:m, cells:[], present:0, absent:0, scheduled:0, makeup:0};
+    for(var d=1; d<=dim; d++){
+      var ds=year+'-'+String(month).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      var on=(m.days||[]).indexOf(DOW[new Date(year,month-1,d).getDay()])>=0;
+      var st=data[ds]&&data[ds][m.id];
+      var mark='';
+      if(st==='present'){ var _ti=attTimeInfo(atMap, ds, m.id); mark=_ti?('✅ '+_ti.t+(_ti.out?(' / 🏠 '+_ti.out):'')):'✅'; }   /* ★ v319(73-B): 하원 시각은 같은 칸 */
+      else if(st==='absent') mark='❌';
+      if(!on){ r.cells.push(mark ? mark+' (보강)' : '–'); if(st==='present') r.makeup++; continue; }
+      r.cells.push(mark);
+      if(d<=upto) r.scheduled++;
+      if(st==='present') r.present++; else if(st==='absent') r.absent++;
+    }
+    tot.present+=r.present; tot.absent+=r.absent; tot.scheduled+=r.scheduled; tot.makeup+=r.makeup;
+    return r;
+  });
+  return { year:year, month:month, dim:dim, upto:upto, rows:rows, tot:tot };
+}
+function attSumPick(v){ attSumYm=/^\d{4}-\d{2}$/.test(v||'')?v:''; renderAdminTab(currentAdminTab); }
 function renderAttSummary(){
   var data=loadAttendance(); var now=new Date(); var year=now.getFullYear(); var month=now.getMonth()+1;
   var daysInMonth=new Date(year,month,0).getDate(); var h='';
+  var _ym=attSumYmNow(), _A=attMonthCalc(Number(_ym.slice(0,4)), Number(_ym.slice(5,7)));   /* ★ 92-O: 고른 달 */
   h+='<div style="background:white;border-radius:12px;border:1px solid #EAECF0;padding:14px;margin-bottom:10px;">';
-  h+='<div style="font-size:12px;font-weight:700;color:#344054;margin-bottom:10px;">📊 '+month+'월 '+T('출결')+' 통계</div>';
-  var totalPresent=0,totalAbsent=0,totalDays=0;
-  members.forEach(function(m){
-    for(var d=1;d<=daysInMonth;d++){
-      var ds=year+'-'+String(month).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-      var dayStr=['일','월','화','수','목','금','토'][new Date(year,month-1,d).getDay()];
-      if(!m.days.includes(dayStr)) continue; totalDays++;
-      var st=data[ds]&&data[ds][m.id];
-      if(st==='present') totalPresent++; else if(st==='absent') totalAbsent++;
-    }
-  });
-  var pct=totalDays?Math.round(totalPresent/totalDays*100):0;
+  h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><div style="font-size:12px;font-weight:700;color:#344054;">📊 '+_A.month+'월 '+T('출결')+' 통계</div>'
+    +'<input type="month" id="att-sum-ym" value="'+_ym+'" onchange="attSumPick(this.value)" style="margin-left:auto;padding:5px 8px;border:1px solid #EAECF0;border-radius:8px;font-size:12px;"/></div>';
+  var totalPresent=_A.tot.present,totalAbsent=_A.tot.absent,totalDays=_A.tot.scheduled;
+  var pct=totalDays?Math.round(Math.min(totalPresent,totalDays)/totalDays*100):0;
   h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">';
   h+='<div style="background:#ECFDF3;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#12B76A;">'+totalPresent+'</div><div style="font-size:10px;color:#12B76A;">총 '+T('출석')+'</div></div>';
   h+='<div style="background:#FEF3F2;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#F04438;">'+totalAbsent+'</div><div style="font-size:10px;color:#F04438;">총 '+T('결석')+'</div></div>';
@@ -26013,7 +26071,8 @@ function renderAttSummary(){
   h+='</div></div>';
   h+='<div style="background:white;border-radius:12px;border:1px solid #EAECF0;padding:14px;margin-bottom:10px;">';
   h+='<div style="font-size:12px;font-weight:700;color:#344054;margin-bottom:8px;">📋 '+T('출결')+' 엑셀 다운로드</div>';
-  h+='<button onclick="exportAttendanceExcel();" style="width:100%;padding:11px;background:#12B76A;color:white;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">📋 이번 달 '+T('출결')+' 다운로드</button></div>';
+  h+='<button onclick="exportAttendanceExcel();" style="width:100%;padding:11px;background:#12B76A;color:white;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">📋 '+(_ym===ymNow()?'이번 달':(_A.year+'년 '+_A.month+'월'))+' '+T('출결')+' 다운로드</button>'
+    +'<div style="font-size:10px;color:#98A2B3;margin-top:6px;">'+T('출석률')+'은 다니는 요일 가운데 '+(_ym===ymNow()?'오늘까지':'그 달 끝까지')+'로 셈해요 · 다니는 요일이 아닌 날 기록은 「(보강)」으로 보여요</div></div>';
   h+='<div style="background:white;border-radius:12px;border:1px solid #EAECF0;padding:14px;margin-bottom:10px;">';
   h+='<div style="font-size:12px;font-weight:700;color:#344054;margin-bottom:10px;">📅 연속 '+T('결석')+' '+T('회원')+' (3일 이상)</div>';
   var absentMembers=[];
@@ -26062,26 +26121,16 @@ function renderAttSummary(){
 
 function exportAttendanceExcel(){
   var XLSX=window.XLSX; if(!XLSX){alert('잠시 후 다시 시도해주세요.');return;}
-  var data=loadAttendance(); var now=new Date(); var year=now.getFullYear(); var month=now.getMonth()+1;
-  var atMap=loadAttendanceTime();   /* 출석 시각 — 한 번만 읽는다 (v244) */
-  var daysInMonth=new Date(year,month,0).getDate();
+  /* ★★ 92-O: 고른 달(화면 통계와 같은 달·같은 셈 한 벌) */
+  var _ym=attSumYmNow(), A=attMonthCalc(Number(_ym.slice(0,4)), Number(_ym.slice(5,7)));
+  var year=A.year, month=A.month, daysInMonth=A.dim;
   var headers=['이름','코스']; for(var d=1;d<=daysInMonth;d++) headers.push(d+'일');
   headers.push(T('출석'),T('결석'),T('출석률'));
   var rows=[headers];
-  members.forEach(function(m){
-    var course=courses.find(function(c){return c.id===m.courseId;});
-    var row=[m.name,course?course.name:'']; var present=0,absent=0,scheduled=0;
-    for(var d=1;d<=daysInMonth;d++){
-      var ds=year+'-'+String(month).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-      var dayStr=['일','월','화','수','목','금','토'][new Date(year,month-1,d).getDay()];
-      if(!m.days.includes(dayStr)){row.push('–');continue;} scheduled++;
-      var st=data[ds]&&data[ds][m.id];
-      /* ★ v319(73-B): 하원 시각이 있으면 **같은 칸**에 붙인다 — 칸 수·머리글은 그대로 */
-      if(st==='present'){ var _ti=attTimeInfo(atMap, ds, m.id);
-        row.push(_ti?('✅ '+_ti.t+(_ti.out?(' / 🏠 '+_ti.out):'')):'✅'); present++; }
-      else if(st==='absent'){row.push('❌');absent++;} else row.push('');
-    }
-    row.push(present,absent,scheduled?(Math.round(present/scheduled*100)+'%'):'–');
+  A.rows.forEach(function(r){
+    var m=r.m, course=courses.find(function(c){return c.id===m.courseId;});
+    var row=[m.name,course?course.name:''].concat(r.cells);
+    row.push(r.present,r.absent,r.scheduled?(Math.round(Math.min(r.present,r.scheduled)/r.scheduled*100)+'%'):'–');
     rows.push(row);
   });
   var wb=XLSX.utils.book_new(); var ws=xlsxNumFmt(XLSX.utils.aoa_to_sheet(rows));
