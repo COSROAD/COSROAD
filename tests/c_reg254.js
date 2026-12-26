@@ -111,7 +111,9 @@ function norm299(s) {
     .replace(/\n\s*<div style="font-size:11\.5px;color:#667085;line-height:1\.6;margin-bottom:8px;">📍 <b>검색으로 고르면[^<]*<\/b>[^<]*<\/div>/g, '')
     /* ★ v334(코스로드80-D2): 사업자등록번호 칸에 숫자 자판 한 칸(`inputmode="numeric"`)만 일부러 더했다 —
        그 속성 **하나만** 지운다(값은 빈 칸이라 꼴을 입혀도 그대로다 · 나머지는 바이트 동일해야 한다) */
-    .replace(/ id="org-bizno" inputmode="numeric"/g, ' id="org-bizno"');
+    .replace(/ id="org-bizno" inputmode="numeric"/g, ' id="org-bizno"')
+    /* ★ 92-Q(v435): 설정 「🚨 사고 담당」 칸(이름·전화 · 안내 한 줄)을 일부러 더했다 — 그 묶음 **하나만** 지운다 */
+    .replace(/\n\s*<label class="form-label">🚨 사고 담당<\/label>\n\s*<div style="display:flex;gap:6px;">\n\s*<input class="form-input" id="org-accname"[^\n]*\n\s*<input class="form-input" id="org-acctel"[^\n]*\n\s*<\/div>\n\s*<div style="font-size:11\.5px;color:#667085;margin:4px 0 2px;">사고가 났을 때[^<]*<\/div>/g, '');
 }
 
 console.log('\n════ 1. 화면 HTML 바이트 비교 (업종 4 × 화면 9) ════');

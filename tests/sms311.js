@@ -196,8 +196,12 @@ const smsBodyOf = (p) => {
        (78-B·79-A 6절 · 「📍 공유」가 출발 알림 보내기로 바뀌었다). 그래서 지금은 **일곱**이다.
        ★ v311 의 약속(「문자로 나가는 출구는 `smsOpen` 한 벌을 지난다」)은 **그대로**다 —
          줄어든 것은 출구 수이고, 남은 일곱은 모두 그 한 벌을 지난다(위·아래 칸이 지킨다). */
-    ck('  그 여덟 가운데 일곱이 남아 모두 `smsOpen` 으로 바뀌었다(v325 에 하나 없앰)',
-      (NEW_SRC.match(/\n\s*smsOpen\(/g) || []).length, 7);
+    /* ★ 92-Q(v435): 「🚨 사고」 화면의 「사고 담당에게 위치 문자」(accSms)가 **새 출구 하나**로 더해졌다 —
+       그 출구도 `smsOpen` 한 벌을 지난다(따로 window.open('sms:') 0 · 위 칸이 지킨다). 그래서 지금은 일곱 + 1 = **여덟**. */
+    ck('  그 여덟 가운데 일곱이 남아 모두 `smsOpen` 으로 바뀌었다(v325 에 하나 없앰 · 92-Q 사고 문자 하나 더함 = 8)',
+      (NEW_SRC.match(/\n\s*smsOpen\(/g) || []).length, 8);
+    ck('  ★ 92-Q 로 더한 하나가 사고 문자(accSms)다',
+      /function accSms\(\)\{[\s\S]{0,400}?\n\s*smsOpen\(/.test(NEW_SRC), true);
     ck('  ★ 없앤 그 하나가 「📍 공유」의 `sendSMS` 다(대조)',
       /function sendSMS\(/.test(NEW_SRC) + '/' + /function sendSMS\(/.test(OLD_SRC), 'false/true');
     ck('★ `smsSafe`·`smsOpen` 한 벌',

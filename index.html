@@ -501,7 +501,11 @@ body.ver-band-on .header{top:var(--verh,0px);}   /* ★ 90-B: 새 판 띠가 맨
       </div>
       <div class="header-btns" id="header-btns"></div>
     </div>
-    <div class="day-tabs" id="day-tabs"></div>
+    <!-- ★ 92-Q: 요일 탭 줄 오른쪽 끝에 고정 「🚨 사고」 — 요일 탭만 왼쪽에서 옆으로 밀린다 -->
+    <div id="day-row" style="display:flex;align-items:center;gap:6px;">
+      <div class="day-tabs" id="day-tabs" style="flex:1;min-width:0;"></div>
+      <button type="button" id="acc-btn" onclick="accOpen()" aria-label="사고 났어요" style="display:none;flex-shrink:0;min-height:40px;padding:0 12px;background:#D92D20;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;">🚨 사고</button>
+    </div>
   </div>
 
   <div id="drive-screen"><div id="drive-tabs"></div><div id="app-content"></div></div>
@@ -757,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 434;
+const APP_VERSION = 435;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -1064,7 +1068,7 @@ function loadOrgSettings(){
      · `icon`  — initApp 이 머리글 아이콘에 쓴다
      · `tel`   — 도우미 문의에서 차량 전화가 없을 때 쓰는 대체 연락처
    ★ 칸을 늘릴 때는 **정말 기사에게 필요한지** 먼저 보고, 규칙·앱 목록을 같이 본다. */
-var ORG_DRIVER_KEYS = ['name','icon','bizType','destName','destLat','destLon','tel','finalName','finalLat','finalLon'];   /* ★ 91-Q ①: 최종 도착지(회사) — 기사 최적화·위치 서버 끝점 */
+var ORG_DRIVER_KEYS = ['name','icon','bizType','destName','destLat','destLon','tel','finalName','finalLat','finalLon','accName','accTel'];   /* ★ 92-Q: 사고 담당(기사가 위치 문자를 보낼 분) */   /* ★ 91-Q ①: 최종 도착지(회사) — 기사 최적화·위치 서버 끝점 */
 function buildOrgDriver(o){
   var src = o || {}, out = {};
   ORG_DRIVER_KEYS.forEach(function(k){ if(src[k]!==undefined && src[k]!==null) out[k]=src[k]; });
@@ -1122,7 +1126,8 @@ function carDataDocFor(carId){
     }),
     /* 자기 차량 **한 칸만** — 다른 차량 기사 이름·연락처가 안 내려간다 */
     car: car ? { id:car.id, name:car.name||'', plate:car.plate||'',
-                 driver:car.driver||'', phone:car.phone||'', routeVeh:car.routeVeh||undefined } : null,   /* ★ 91-J: 경로 차종(없으면 칸 0) */
+                 driver:car.driver||'', phone:car.phone||'', routeVeh:car.routeVeh||undefined,
+                 insName:car.insName||undefined, insTel:car.insTel||undefined } : null,   /* ★ 91-J: 경로 차종(없으면 칸 0) · ★ 92-Q: 보험사(없으면 칸 0 — 옛 사본 바이트 그대로) */
     courses: (courses||[]).map(function(c){
       return { id:c.id, name:c.name||'', depart:c.depart||'', arrive:c.arrive||'' };
     })
@@ -2445,7 +2450,8 @@ function csQueueReset(){
   _csSaveAgain = false; _csSaveRun = null; _csSyncing = false; _csSyncDepth = 0;
   _csBase = {}; _saBase = null;              /* 기준본 — 다음 업체에 얹히지 않게 */
   _csFlight = {}; _saFlight = null;          /* 「보낸 값」 — 앞 업체 쓰기의 메아리 기준 */
-  try{ _xlPend = null; var _xpm=document.getElementById('excel-preview-modal'); if(_xpm) _xpm.remove(); }catch(e){}   /* ★ 92-J: 엑셀 미리보기 한 건 — 다음 사람에게 남기지 않는다 */
+  try{ _xlPend = null; var _xpm=document.getElementById('excel-preview-modal'); if(_xpm) _xpm.remove(); }catch(e){}
+  try{ if(typeof accClose==='function') accClose(); }catch(e){}   /* ★ 92-Q: 사고 화면·위치 메모리 */   /* ★ 92-J: 엑셀 미리보기 한 건 — 다음 사람에게 남기지 않는다 */
   /* ★★ v315(72-B): **배열+id 기준본·줄·메아리도 여기서 버린다** (로그아웃 짝).
      안 버리면 앞 업체 기준본으로 다음 업체 서버값에 **그 변경을 얹는다** —
      v286 에서 겪은 것과 **같은 꼴**이다(차량 id·«회원» id 가 업체 사이에 겹친다). */
@@ -5841,7 +5847,7 @@ function fmtPhoneCell(raw){
   return fmtPhone(d || raw);
 }
 var PHONE_FIELD_IDS=['m-phone','m-phone2','st-phone','su-phone','pwr-phone','mcp-phone','inq-contact',
-                     'm-senderphone','org-tel','bill-notify','admin-email'];
+                     'm-senderphone','org-tel','bill-notify','admin-email','org-acctel'];   /* ★ 92-Q: 사고 담당 전화 */
 function isPhoneField(el){
   return !!(el && el.tagName==='INPUT' && (PHONE_FIELD_IDS.indexOf(el.id)>=0 || el.hasAttribute('data-phone')));
 }
@@ -8393,6 +8399,8 @@ var HELP_QA=[
    a:'1. 관리자 → 「📊 세무관리」 → 넷째 탭 <b>「📆 세무일정」</b> — 우리 업체가 챙길 신고·납부 기한을 날짜순으로 보여 줘요\n2. 맨 위 「🏢 어떤 사업자인가요」에서 <b>개인 일반과세 · 개인 간이과세 · 면세 개인(학원 등 — 부가세 대신 사업장현황신고) · 법인</b> 가운데 고르고, 직원·기사에게 급여를 주는지 · 원천세 <b>반기납부</b> 승인을 받았는지 표시한 뒤 「저장」을 눌러요 — 처음에는 업종으로 짐작해 두었어요(학원 = 면세 개인 · 그 밖 = 개인 일반)\n3. 일정: 원천세(매월 10일 · 반기납부 1월·7월) · 4대보험료(매월 10일 — 고지서 확인) · 일용근로 지급명세서(다음 달 말일) · 간이지급명세서 근로소득(2026년 지급분까지 7월·1월 말 · <b>2027년 1월 지급분부터 매월</b>) · 근로소득 지급명세서(3/10) · 부가세(개인 일반 1/25·7/25 + 예정고지 4/25·10/25 / 법인 1·4·7·10월 25일 / 간이 1/25 + 예정부과 7/25 — 고지서 온 경우만) · 사업장현황신고(2/10) · 종합소득세(5/31 · 중간예납 11/30) · 법인세(3/31 · 중간예납 8/31) · 법인지방소득세(4/30) · 반기납부자는 연말정산분 원천세 3/10 도\n4. 기한이 <b>토·일·공휴일·근로자의 날</b>이면 다음 영업일로 미뤄 보여 줘요(국세기본법 · 대체공휴일 포함)\n5. 기한 7일 안이면 세무관리 맨 위 띠와 <b>대시보드 「🧾 세무 할 일」</b>에 「D-3」처럼 뜨고, 관리자 화면을 열 때 <b>하루 한 번</b> 알림이 떠요 · 기한이 지났는데 「끝냄」을 안 누르면 <b>「⚠ 지남」 붉게</b> 남아요 — 카톡·문자는 보내지 않아요\n6. 마친 일정은 「끝냄」을 누르면 알림에서 빠져요(그 회차만) · 「📌 내 일정 넣기」로 세무사 미팅·자료 보내기 같은 일정도 넣을 수 있어요\n7. <b>세무사와 다를 수 있어요</b> — 정확한 기한은 홈택스·세무사에게 꼭 확인하세요'},
   {role:'admin', keys:['지원사업','지원금','보조금','정부지원','바우처','정책자금','돈나오는','종목','업태'], t:'정부 지원사업 알림',
    a:'1. 관리자 → 대시보드 → 「💰 정부 지원사업」 카드 → 기업마당·보조금24 공고 가운데 <b>지원금·보조금 같은 돈 나오는 공고만</b> 골라 보여 줘요 — 업종을 <b>지원해 주는 기관</b>(학원 = 교육부·교육청·중소벤처기업부·소상공인시장진흥공단 / 공공 = 보건복지부·행정안전부 / 물류·택배 = 중소벤처기업부·소상공인시장진흥공단·중소벤처기업진흥공단·신용보증·기술보증·국토교통부)이나 업종 낱말(학원·요양·화물·소상공인 등)이 맞고, 지원금·보조금·바우처·장려금·인건비·정책자금 같은 <b>돈 말</b>이 있는 공고예요. 설명회·박람회·교육생 모집·공모전·채용 같은 공고는 빠져요(제목에 돈 말이 같이 있으면 남아요)\n1-1. 보조금24 는 <b>사업자·소상공인·기관·시설 대상</b>만 보여요 — 개인·가구 대상 혜택(출산·양육 등)은 빠져요\n1-2. 카드마다 무슨 돈인지 꼬리표가 붙어요 — 💵 지원금·보조금 · 🎫 바우처 · 👷 인건비·고용 · 🧾 감면·환급 · 🏦 융자·보증(<b>빌리는 돈</b> — 목록 맨 뒤) · 공고에 금액이 있으면 「최대 ○○만원」\n1-4. 설정 → 사용자 정보의 <b>업태·종목</b>(예: 교육서비스업 / 입시학원 · 운수업 / 화물운송)을 넣어 두면 그 종목에 맞는 공고가 <b>맨 위</b>에 「🎯 우리 종목」 꼬리표로 먼저 나와요 — 거르는 기준은 그대로이고 차례만 바뀌어요(업종으로는 빠졌어도 종목에 맞는 돈 공고는 살려서 보여 줘요) · 비어 있으면 목록 위에 넣으라는 안내가 떠요\n1-3. 위 검색 칸에 낱말을 넣어 찾으면 돈 공고만이 아니라 그 낱말이 든 공고를 다 보여 줘요(사람이 찾는 거라 거르지 않아요)\n2. 처음 보는 공고엔 「NEW」, 3일 안에 올라온 공고엔 「새」, 마감이 7일 안이면 붉은 「D-○」 배지가 붙어요\n3. 새 공고가 있으면 관리자 화면에 들어올 때 팝업으로 알려줘요 — 「📋 목록 보기」를 누르면 전체 목록이 열리고, 「닫기」를 누르면 다음 주기까지 다시 안 떠요\n3-1. 팝업 아래 「7일 동안 알림 팝업 보지 않기」에 체크하고 닫으면 일주일 동안 팝업이 쉬어요 (그 사이에도 대시보드 「💰 정부 지원사업」 카드로 들어가면 목록은 볼 수 있어요)\n4. 알림 설정은 목록 화면 위쪽 「⚙ 알림·지역 설정」을 눌러 펼쳐요 (설정 탭이 아니라 여기예요) — 확인 주기(매일/3일마다/매주/2주마다/끄기)와 마감 임박 기준(D-3/7/14)을 바꿔요. 팝업이 부담스러우면 「끄기」로 두세요\n5. 목록은 우리 지역 공고만 보여줘요 — 지역은 사업장 주소에서 찾고, 같은 ⚙ 안의 「우리 지역만 보기」에서 시도·시군구를 직접 바꾸거나 「끔」으로 전 지역을 볼 수 있어요. 바꾸면 목록이 바로 다시 불러와져요\n5-1. <b>지역을 정확히 잡는 가장 쉬운 길</b> (v299) — 설정 탭 「사업장 주소」 칸의 <b>「📍 검색」</b>으로 주소를 찾아 목록에서 고르세요. 그러면 표준 주소 검색이 알려 준 <b>시도·시군구가 그대로</b> 저장돼서 짐작하지 않아요 (설정 화면에 「지금: 인천광역시 미추홀구」처럼 보여요)\n5-2. 주소를 <b>손으로 고치면</b> 그 값이 비워져요 — 글자와 지역이 어긋나지 않게 하려는 거예요. 다시 「📍 검색」으로 고르면 채워져요\n5-3. 주소에 시도(인천광역시·경기도 …)가 없고 검색으로 고르지도 않았으면 못 찾아요 — 목록 위 「📍」 줄에 <b>「지역을 못 찾았어요 — ⚙ 에서 골라 주세요」</b>가 뜨고, 그동안은 전 지역이 보여요. ⚙ 에서 시도를 고르거나 설정 탭에서 「📍 검색」을 한 번 해 주세요\n6. 지역 표기가 없는 전국·정부 공고(교육부·중소벤처기업부 등)는 지역 설정과 상관없이 항상 보여요. 지금 적용된 지역은 목록 위 「📍」 줄에서 확인하세요\n7. 자격·신청 방법은 앱이 판단하지 않아요 — 반드시 「원문 보기」로 공고를 확인하세요'},
+  {role:'all', keys:['사고','교통사고','접촉사고','사고났','보험사','사고담당','사고 담당','119'], t:'사고 났어요 (🚨 사고 단추)',
+   a:'1. 운행 화면 <b>요일 탭 줄 오른쪽 끝</b>의 빨간 「🚨 사고」를 누르면 사고 화면이 열려요(기사·동승 도우미·관리자 운행 화면)\n2. <b>먼저 몸부터 피하세요</b> — 비상등을 켜고 도로 밖에서 전화하세요\n3. 「119 · 다친 사람·불」 · 「112 · 경찰 신고」 · 「내 보험사」 · 「한국도로공사 1588-2504」 — 누르면 <b>폰의 전화 앱이 번호가 찍힌 채 열려요</b>. 앱이 스스로 걸거나 신고하지 않아요(<b>119 자동 신고가 아니에요</b>)\n4. 「사고 담당에게 위치 문자 보내기」 — <b>내 폰의 문자창</b>이 위치 지도 주소가 들어간 채 열려요. 확인하고 보내세요 · 위치는 우리 서버로 가지 않아요\n5. 사고 담당(이름·전화)은 관리자 <b>설정 → 업체 정보</b> · 보험사·사고 접수 전화는 <b>차량관리 → 차량 카드 「🚨 보험사 · 사고 접수 전화」</b>에 넣어요\n6. 학원·공공은 「지금 탄 ○○」에 기록으로 센 인원이 보여요 — 틀릴 수 있으니 차 안을 직접 세어 119에 알려 주세요'},
   {role:'admin', keys:['운행기록부','세무','증빙','방문지','계기판사진'], t:'운행기록부 내보내기',
    a:'1. 기사 출근·퇴근 체크 때 계기판 km 입력이 쌓여야 해요 (관리자는 차계부 📏 계기판으로 보완)\n1-1. 「주행 전」은 그날 출근 때 넣은 값이 우선이고, 출근 입력이 없으면 직전 기록일의 값을 자동으로 써요 — 그래서 첫 사용일도 출근 값만 넣으면 빈칸 없이 채워져요\n2. 차량 관리 → 차계부 → 「📄 운행기록부 내보내기」 → 월 선택\n3. 차종·출퇴근 거리는 차량 정보에 입력해 두면 자동 반영\n4. 엑셀 없이 보고 싶으면 「📋 운행기록부 보기」 — 완성된 양식이 화면에 그대로 떠요. 과세기간 칸(▾)을 눌러 월을 바꿔요\n5. 회색 칸(부서·방문지)만 눌러 직접 입력하면 바로 저장되고, 맨 아래 칸에 월말 계기판 사진도 넣을 수 있어요 (엑셀·인쇄에 함께 나감)\n6. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n7. 인쇄물은 2쪽이에요 — 1쪽 운행기록, 2쪽 주유·정비 내역 + 계기판 사진(크게)\n※ 업무용 사용거리 = <b>출·퇴근용 + 일반 업무용</b>(국세청 운행기록부 서식) · 업무사용비율 = 업무용 ÷ 총 주행거리 · 개인적으로 탄 거리는 그날 <b>「개인 사용(km)」 칸</b>을 눌러 적어요(안 적으면 모두 업무용) · 이 서식은 <b>업무용 승용차</b> 비용을 위한 것이라 화물차에는 보통 필요 없어요 · 신고 전에 세무사와 확인하세요'},
   {role:'admin', keys:['직원','직원근태','기사외','알바','휴게','휴게시간','직원출퇴근','직원급여'], t:'기사 말고 직원 출퇴근은?',
@@ -9168,6 +9176,123 @@ function initApp(){
   requestAnimationFrame(dayTabReveal);   /* ★ 91-Q ② */
 }
 
+/* ══ ★★ 92-Q: 「🚨 사고 났어요」 — 전화·위치 문자 (사장님 12-26 17:57·18:08 「사고 담당」) ══════════════════════
+   · 앱은 스스로 신고·전화·발송하지 않는다 — tel:·sms: 로 **폰의 전화·문자 앱을 열기만** 한다
+   · 위치는 우리 서버·다른 회사로 보내지 않는다(rc-quick reverse 0) — 좌표는 **이 폰의 문자 글에만** · 저장·로그·기록 0
+   · 위치(`_accPos`)는 화면이 열려 있는 동안 메모리에만 — 닫으면 비움 · 로그아웃 짝 csQueueReset 도 비움
+   · 위치 공유 동의 없음·철회·잠시 멈춤 기사는 화면을 열 때 저절로 받지 않고 「📍 내 위치 받기」를 눌렀을 때만 */
+var _accPos=null, _accPosSt='', _accAt=0;
+function accBtnSync(on){
+  var b=document.getElementById('acc-btn'); if(!b) return;
+  b.style.display = (on && !window._kioskOrg && (currentMode==='driver' || currentMode==='admin')) ? '' : 'none';
+}
+function accCar(){ var cid=String(currentCarId||driverLockedCarId()||''); return (cars||[]).find(function(c){ return String(c.id)===cid; }) || null; }
+function accPosBlocked(){
+  try{
+    if(currentMode!=='driver') return false;
+    if(_live && _live.paused) return true;
+    if(LIVE_APP_ON && typeof _lcm!=='undefined' && _lcm && (_lcm.st==='none' || _lcm.st==='off')) return true;
+  }catch(e){}
+  return false;
+}
+/* 이 폰 GPS 한 번 — 정확도 높게 · 8초 · 묵은 값 0(etaPosOnce·_posMem 은 안 건드린다) */
+function accPosGet(){
+  _accPosSt='wait'; accPosPaint();
+  try{
+    if(!(navigator && navigator.geolocation)){ _accPosSt='fail'; accPosPaint(); return; }
+    var done=false, t=setTimeout(function(){ if(!done){ done=true; _accPosSt='fail'; accPosPaint(); } }, 8000);
+    navigator.geolocation.getCurrentPosition(function(p){
+      if(done) return; done=true; clearTimeout(t);
+      var la=p&&p.coords&&p.coords.latitude, lo=p&&p.coords&&p.coords.longitude;
+      if(isFinite(la) && isFinite(lo) && document.getElementById('acc-modal')){ _accPos={lat:la, lon:lo}; _accPosSt='ok'; } else if(!_accPos) _accPosSt='fail';
+      accPosPaint();
+    }, function(){ if(done) return; done=true; clearTimeout(t); _accPosSt='fail'; accPosPaint(); }, { enableHighAccuracy:true, maximumAge:0, timeout:8000 });
+  }catch(e){ _accPosSt='fail'; accPosPaint(); }
+}
+function accPosPaint(){
+  var e=document.getElementById('acc-pos-st'); if(!e) return;
+  e.innerHTML = _accPosSt==='ok' ? '📍 지금 위치를 받았어요'
+    : _accPosSt==='wait' ? '📍 위치를 받는 중이에요…'
+    : _accPosSt==='fail' ? '📍 위치를 못 받았어요 — 문자에는 「지금 못 받았어요」로 들어가요 <button type="button" onclick="accPosGet()" style="margin-left:4px;padding:3px 8px;border:1px solid #D0D5DD;border-radius:6px;background:#fff;font-size:11.5px;cursor:pointer;">다시 받기</button>'
+    : '<button type="button" id="acc-pos-get" onclick="accPosGet()" style="padding:6px 12px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;font-size:12.5px;font-weight:700;cursor:pointer;">📍 내 위치 받기</button> <span style="font-size:11px;color:#98A2B3;">(위치 공유를 쉬는 중이라 누를 때만 받아요)</span>';
+}
+function accMapUrl(){ return _accPos ? ('https://map.kakao.com/link/map/'+_accPos.lat.toFixed(6)+','+_accPos.lon.toFixed(6)) : ''; }   /* 카카오 공식 「지도 바로가기」 /link/map/위도,경도 */
+/* 지금 탄 사람 — 학원·공공 · 고른 차량·지금 구간·오늘만 · 기록으로 센 값 */
+function accRiders(){
+  if(isLogiBiz()) return null;
+  if(!viewingToday()) return { n:null, names:[] };
+  var list=(members||[]).filter(function(m){ return (m.days||[]).indexOf(currentDay)>=0 && dayCourseOf(m,currentDay)===currentCourseId && legCarOf(m)===currentCarId; }).map(legView);
+  var on=list.filter(function(x){ return isDropLeg() ? cardGroup(x)==='rem' : cardGroup(x)==='done'; });
+  return { n:on.length, names:on.map(function(x){ return String(x.name||''); }) };
+}
+function accSmsBody(){
+  var car=accCar(), d=new Date(_accAt||Date.now());
+  var lines=['['+String((orgSettings&&orgSettings.name)||'').trim()+'] 사고가 났어요'];
+  if(!String((orgSettings&&orgSettings.name)||'').trim()) lines[0]='사고가 났어요';
+  var cl=[car&&car.name, car&&car.plate].filter(function(x){ return String(x||'').trim(); }).join(' ');
+  if(cl) lines.push('차량: '+cl);
+  var dl=[car&&car.driver, car&&car.phone?fmtPhone(car.phone):''].filter(function(x){ return String(x||'').trim(); }).join(' ');
+  if(dl) lines.push('기사: '+dl);
+  lines.push('시각: '+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));
+  lines.push('위치: '+(accMapUrl()||'지금 못 받았어요'));
+  return lines.join('\n');
+}
+function accDemoBlock(){ if(typeof isDemoMode==='function' && isDemoMode()){ showToast('둘러보기에서는 전화가 걸리지 않아요'); return true; } return false; }
+function accCall(ev){ if(accDemoBlock()){ if(ev && ev.preventDefault) ev.preventDefault(); return false; } return true; }
+function accSms(){
+  if(accDemoBlock()) return;
+  var to=String((orgSettings&&orgSettings.accTel)||'').replace(/[^0-9]/g,'');
+  smsOpen(to ? [to] : [], accSmsBody());   /* ★ 사고 담당이 없으면 받는 번호 없이 — 받는 분을 직접 고른다 */
+}
+function accMap(){
+  if(!_accPos){ showToast('위치를 아직 못 받았어요'); return; }
+  window.open(accMapUrl(), '_blank');
+}
+function accGo(tab){ accClose(); currentAdminTab=tab; switchTab('admin'); renderAdminTab(tab); }
+function accOpen(){
+  _accAt=Date.now(); _accPos=null; _accPosSt='';
+  var e=escapeMasterHtml, car=accCar(), adm=(currentMode==='admin');
+  var BIG='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;min-height:56px;margin-bottom:8px;border-radius:14px;font-size:16px;font-weight:800;text-decoration:none;border:none;cursor:pointer;';
+  var h='<div id="acc-modal" role="dialog" aria-label="사고 났어요" style="position:fixed;inset:0;background:#fff;z-index:10050;overflow-y:auto;-webkit-overflow-scrolling:touch;">'
+    +'<div style="max-width:520px;margin:0 auto;padding:14px 16px 28px;box-sizing:border-box;">'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><div style="font-size:18px;font-weight:800;color:#B42318;flex:1;">🚨 사고 났어요</div>'
+    +'<button type="button" onclick="accClose()" style="padding:8px 14px;border:1px solid #D0D5DD;border-radius:10px;background:#fff;font-size:13px;font-weight:700;cursor:pointer;">닫기</button></div>'
+    +'<div style="background:#FEF0C7;border:1px solid #FEC84B;border-radius:12px;padding:12px;font-size:14px;color:#7A2E0E;margin-bottom:12px;"><b>먼저 몸부터 피하세요.</b> 비상등을 켜고 도로 밖에서 전화하세요.</div>';
+  var R=accRiders();
+  if(R){
+    var who=T('회원');
+    h+='<div id="acc-riders" style="background:#F9FAFB;border:1px solid #EAECF0;border-radius:12px;padding:10px 12px;font-size:13px;color:#344054;margin-bottom:12px;">'
+      +'<div style="font-weight:800;margin-bottom:4px;">지금 탄 '+e(who)+'</div>'
+      +(R.n ? '<div><b>기록으로는 '+fmtNum(R.n)+'명</b> · 차 안을 직접 세어 119에 알려 주세요</div><div style="font-size:12px;color:#667085;margin-top:4px;">명단: '+R.names.map(e).join(', ')+'</div>'
+            : '<div>차 안 인원을 직접 세어 119에 알려 주세요</div>')
+      +'</div>';
+  }
+  h+='<a id="acc-119" href="tel:119" onclick="return accCall(event)" style="'+BIG+'background:#D92D20;color:#fff;">📞 119 · 다친 사람·불</a>'
+    +'<a id="acc-112" href="tel:112" onclick="return accCall(event)" style="'+BIG+'background:#D92D20;color:#fff;">📞 112 · 경찰 신고</a>';
+  var insTel=String((car&&car.insTel)||'').replace(/[^0-9]/g,''), insName=String((car&&car.insName)||'').trim();
+  if(insTel) h+='<a id="acc-ins" href="tel:'+insTel+'" onclick="return accCall(event)" style="'+BIG+'background:#1D2939;color:#fff;">📞 내 보험사 · '+e(insName||'보험사')+' 사고 접수</a>';
+  else h+='<div id="acc-ins" style="'+BIG+'background:#F2F4F7;color:#475467;font-size:14px;cursor:default;">📞 내 보험사 · '+(adm ? '번호가 없어요 <button type="button" onclick="accGo(\'cars\')" style="margin-left:6px;padding:6px 10px;border:none;border-radius:8px;background:#1570EF;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">번호 넣기</button>' : '번호가 없어요 — 관리자에게 물어보세요')+'</div>';
+  h+='<a id="acc-ex" href="tel:15882504" onclick="return accCall(event)" style="'+BIG+'background:#175CD3;color:#fff;">📞 한국도로공사 · 1588-2504</a>'
+    +'<div style="font-size:12px;color:#667085;margin:-2px 0 14px;">고속도로에서 차가 멈췄을 때 가까운 안전한 곳까지 무료로 견인해 줘요. 큰 화물차는 안 될 수 있고, 민자 고속도로는 번호가 달라요.</div>';
+  var accTel=String((orgSettings&&orgSettings.accTel)||'').replace(/[^0-9]/g,''), accName=String((orgSettings&&orgSettings.accName)||'').trim();
+  h+='<div style="border-top:1px solid #EAECF0;padding-top:12px;">'
+    +'<div id="acc-pos-st" style="font-size:12.5px;color:#475467;margin-bottom:8px;"></div>'
+    +'<button type="button" id="acc-sms" onclick="accSms()" style="'+BIG+'background:#12B76A;color:#fff;">✉ 사고 담당에게 위치 문자 보내기'+(accName?' ('+e(accName)+')':'')+'</button>'
+    +(accTel ? '' : (adm ? '<div style="font-size:12px;color:#B54708;margin:-2px 0 8px;">사고 담당 번호가 없어요 <button type="button" onclick="accGo(\'settings\')" style="margin-left:4px;padding:4px 10px;border:none;border-radius:8px;background:#1570EF;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">번호 넣기</button></div>'
+                       : '<div style="font-size:12px;color:#B54708;margin:-2px 0 8px;">사고 담당 번호가 없어요 — 문자창에서 받는 분을 직접 고르세요</div>'))
+    +'<div style="font-size:12px;color:#667085;margin:-2px 0 10px;">내 폰의 문자창이 열려요. 확인하고 보내세요.</div>'
+    +'<button type="button" id="acc-map" onclick="accMap()" style="'+BIG+'background:#fff;color:#1D2939;border:1.5px solid #D0D5DD;">🗺 지도에서 내 위치 보기</button>'
+    +'<div style="font-size:12px;color:#667085;">고속도로에서는 갓길 표지판의 숫자도 함께 불러 주세요.</div>'
+    +'</div>'
+    +accRecordBtnHtml()
+    +'</div></div>';
+  var ex=document.getElementById('acc-modal'); if(ex) ex.remove();
+  document.body.insertAdjacentHTML('beforeend', h);
+  if(accPosBlocked()){ _accPosSt=''; accPosPaint(); } else accPosGet();
+}
+/* 92-R 자리 — Q 만 있을 때는 그리지 않는다 */
+function accRecordBtnHtml(){ return ''; }
+function accClose(){ var el=document.getElementById('acc-modal'); if(el) el.remove(); _accPos=null; _accPosSt=''; _accAt=0; }
 function updateTabs(){document.querySelectorAll('.day-tab').forEach((b,i)=>{if(b)b.classList.toggle('active',DAYS[i]===currentDay);});dayTabReveal();}
 /* ★ 91-Q ②: 좁은 폰에서 고른(처음엔 오늘) 요일 탭이 오른쪽 밖이면 보이게 — 탭 줄 **자기 가로 스크롤만** 옮긴다(scrollIntoView 는 화면 위아래도 움직일 수 있어 안 씀) · 탭 가운데로 · 줄이 안 넘치면 0 */
 function dayTabReveal(){ try{ var row=document.getElementById('day-tabs'); if(!row || row.style.display==='none') return; var b=row.querySelector('.day-tab.active'); if(!b || row.scrollWidth <= row.clientWidth + 1) return; var rr=row.getBoundingClientRect(), br=b.getBoundingClientRect(), want=row.scrollLeft + (br.left - rr.left) - (row.clientWidth - br.width)/2; row.scrollLeft=Math.max(0, Math.min(want, row.scrollWidth - row.clientWidth)); }catch(e){} }
@@ -9180,11 +9305,12 @@ function switchTab(tab){
   document.getElementById('admin-screen').classList.remove('show');
   document.getElementById('bottom-action').style.display='none';
   document.getElementById('day-tabs').style.display='none';
+  accBtnSync(false);   /* ★ 92-Q */
   document.querySelectorAll('.hbtn').forEach(b=>b.classList.remove('active','admin-active'));
   if(tab==='drive'){
     document.getElementById('drive-screen').classList.add('active');requestAnimationFrame(function(){var hdr=document.getElementById('main-header');var hh=hdr?hdr.offsetHeight:110;document.getElementById('drive-screen').style.top=hh+'px';});
     document.getElementById('bottom-action').style.display='flex';
-    document.getElementById('day-tabs').style.display='flex'; requestAnimationFrame(dayTabReveal);   /* ★ 91-Q ② */
+    document.getElementById('day-tabs').style.display='flex'; accBtnSync(true); requestAnimationFrame(dayTabReveal);   /* ★ 91-Q ② · ★ 92-Q 사고 단추 */
     document.getElementById('tab-drive')?.classList.add(currentMode==='admin'?'admin-active':'active');
     renderDrive();
   } else if(tab==='member'){
@@ -14969,6 +15095,12 @@ function renderSettings(){
         ${orgSettings.address ? '' : '<div style="background:#FFF7E6;border:1px solid #FFE0A3;border-radius:8px;padding:9px 11px;margin-bottom:8px;font-size:11.5px;color:#8A5A00;line-height:1.6;">⚠️ <b>사업장 주소를 입력해 주세요.</b><br>비어 있으면 거래명세서에 <b>도착지 주소</b>가 대신 인쇄됩니다.<br>사업자등록증의 주소를 넣으시면 됩니다.</div>'}
         <label class="form-label">전화번호</label>
         <input class="form-input" id="org-tel" value="${escapeMasterHtml(fmtPhone(orgSettings.tel||''))}" placeholder="02-000-0000" style="margin-bottom:0;"/>
+        <label class="form-label">🚨 사고 담당</label>
+        <div style="display:flex;gap:6px;">
+          <input class="form-input" id="org-accname" value="${escapeMasterHtml(orgSettings.accName||'')}" placeholder="이름 (예: 김실장)" style="margin-bottom:0;flex:1;min-width:0;"/>
+          <input class="form-input" id="org-acctel" value="${escapeMasterHtml(fmtPhone(orgSettings.accTel||''))}" placeholder="010-0000-0000" type="tel" style="margin-bottom:0;flex:1;min-width:0;"/>
+        </div>
+        <div style="font-size:11.5px;color:#667085;margin:4px 0 2px;">사고가 났을 때 기사님이 위치 문자를 보낼 분이에요</div>
         <label class="form-label">입금 계좌 (거래명세서 인쇄용)</label>
         <input class="form-input" id="org-bank" value="${escapeMasterHtml(orgSettings.bankAccount)}" placeholder="예) 농협 301-0000-0000-00 예금주: 주식회사 프리존" style="margin-bottom:0;"/>
         <label class="form-label">도장 이미지 (거래명세서 인쇄용)</label>
@@ -15114,7 +15246,7 @@ function saveOrgInfo(){
   var _leaveEl = document.getElementById('org-leavenotify');
   var _leaveOn = _leaveEl ? (_leaveEl.checked === true)
                           : ((orgSettings && orgSettings.leaveNotify) === true);
-  orgSettings={name:document.getElementById('org-name').value.trim(),icon:document.getElementById('org-icon-input').value.trim(),bizType:bizTypeVal,destName:document.getElementById('dest-name').value.trim(),destAddr:document.getElementById('dest-addr').value.trim(),destLat:parseFloat(document.getElementById('dest-lat').value),destLon:parseFloat(document.getElementById('dest-lon').value),bizNo:gv('org-bizno'),ceo:gv('org-ceo'),bizCat:gv('org-bizcat'),bizItem:gv('org-bizitem'),address:gv('org-addr'),addrSido:ga('org-addr','data-sido'),addrSigungu:ga('org-addr','data-sigungu'),tel:gv('org-tel'),bankAccount:gv('org-bank'),stamp:_prevStamp,insRates:_prevIns,supportAlert:_prevSup,leaveNotify:_leaveOn,finalName:gv('final-name'),finalAddr:gv('final-addr'),finalLat:(gv('final-addr')?parseFloat(gv('final-lat')):NaN),finalLon:(gv('final-addr')?parseFloat(gv('final-lon')):NaN)};   /* ★ 91-Q ①: 주소를 비우면 좌표도 비움(업체 주소로) */
+  orgSettings={name:document.getElementById('org-name').value.trim(),icon:document.getElementById('org-icon-input').value.trim(),bizType:bizTypeVal,destName:document.getElementById('dest-name').value.trim(),destAddr:document.getElementById('dest-addr').value.trim(),destLat:parseFloat(document.getElementById('dest-lat').value),destLon:parseFloat(document.getElementById('dest-lon').value),bizNo:gv('org-bizno'),ceo:gv('org-ceo'),bizCat:gv('org-bizcat'),bizItem:gv('org-bizitem'),address:gv('org-addr'),addrSido:ga('org-addr','data-sido'),addrSigungu:ga('org-addr','data-sigungu'),tel:gv('org-tel'),accName:gv('org-accname'),accTel:gv('org-acctel'),bankAccount:gv('org-bank'),stamp:_prevStamp,insRates:_prevIns,supportAlert:_prevSup,leaveNotify:_leaveOn,finalName:gv('final-name'),finalAddr:gv('final-addr'),finalLat:(gv('final-addr')?parseFloat(gv('final-lat')):NaN),finalLon:(gv('final-addr')?parseFloat(gv('final-lon')):NaN)};   /* ★ 91-Q ①: 주소를 비우면 좌표도 비움(업체 주소로) */
   cleanRecStr(orgSettings);   /* ★ 81-A: "undefined"·"null" 글자는 빈 값으로 */
   try{ if(String(_prevFinal) !== String([orgSettings.finalLat, orgSettings.finalLon].join(','))){ optimizedOrder = null; _etaPlan = null; etaMap = {}; localStorage.removeItem(etaPlanKey()); } }catch(e){}   /* ★ 91-R: 최종 도착지가 바뀌면 옛 끝점으로 셈한 계획 버림 */
   saveOrgSettings(orgSettings);
@@ -25951,6 +26083,11 @@ function renderCars(){
   html+='</div>';
   html+='<div style="font-size:11px;color:#98A2B3;margin-top:4px;">출퇴근 거리(km/일)는 운행기록부의 「출·퇴근용(km)」에 매일 자동 반영됩니다</div>';
   html+=carVehHtml(car, i);   /* ★ 91-J: 🛣 경로 차종 */
+  /* ★ 92-Q: 보험사 · 사고 접수 전화 — 접어 둔 칸(기사 「🚨 사고」 화면의 「내 보험사」 단추) */
+  html+='<details class="car-ins" style="margin-top:8px;"><summary style="font-size:12px;font-weight:700;color:#475467;cursor:pointer;">🚨 보험사 · 사고 접수 전화'+((car.insName||car.insTel)?' — '+escapeMasterHtml(car.insName||'')+(car.insTel?' '+escapeMasterHtml(fmtPhone(car.insTel)):''):' (비어 있음)')+'</summary>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">'
+    +'<input class="setting-input" id="car-insname-'+i+'" style="flex:1;min-width:100px;" placeholder="보험사 (예: ○○화재)" value="'+escapeMasterHtml(car.insName||'')+'" oninput="cars['+i+'].insName=this.value"/>'
+    +'<input class="setting-input" id="car-instel-'+i+'" style="flex:1;min-width:110px;" placeholder="사고 접수 전화" value="'+escapeMasterHtml(fmtPhone(car.insTel||''))+'" oninput="cars['+i+'].insTel=this.value" type="tel" data-phone="1"/></div></details>';
   /* ★ 86-B: 기사 기본 근무시간(driverPay · 비우면 종전) */
   html+='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;"><span style="font-size:12px;font-weight:700;color:#475467;">기본 근무</span>'
     +'<input class="setting-input" type="time" style="flex:1;min-width:110px;" value="'+escapeMasterHtml(_cp.baseIn)+'" onchange="setCarPay('+jsArg(car.id)+',\'baseIn\',this.value)"/>'
@@ -28427,6 +28564,7 @@ function showAddrResults(results, targetInput, targetResult, addrOnly){
     'signup-modal', 'pwr-modal', 'pwchg-modal', 'wd-modal', 'mcp-modal',
     'install-guide-modal', 'helper-modal', 'drop-pend-modal', 'att-time-modal',
     'drv-set-modal',   /* ★ 77-G2: 기사 ⚙ 설정(위치 잠시 멈춤·동의 철회) */
+    'acc-modal',   /* ★ 92-Q: 🚨 사고 났어요(닫기 = 위치 메모리 비움) */
     'excel-preview-modal',   /* ★ 92-J: 엑셀 올리기 미리보기(취소 = 바뀐 것 0) */
     'live-consent-modal',   /* ★ 90-Z: 위치 동의 한 페이지(뒤로 = 나중에) */
     'legal-notice-modal'   /* ★ 91-H: 약관 변경 공고 전문 */
