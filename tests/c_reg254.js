@@ -114,6 +114,8 @@ function norm299(s) {
     .replace(/ id="org-bizno" inputmode="numeric"/g, ' id="org-bizno"')
     /* ★ 92-U(v441): 택배 배송현황 맨 아래 「배송 이력은 1년 동안 보관해요…」 한 줄을 일부러 더했다 — 그 줄만 지운다 */
     .replace(/<div id="dlv-keep-note"[^>]*>[^<]*<\/div>/g, '')
+    /* ★ 92-V(v442): 택배 설정 「데이터 백업」 아래 「배송 이력은 스케줄 탭 월 엑셀로 받아 두세요」 한 줄 */
+    .replace(/<br>배송 이력은 스케줄 탭 월 엑셀로 받아 두세요/g, '')
     /* ★ 92-Q(v435): 설정 「🚨 사고 담당」 칸(이름·전화 · 안내 한 줄)을 일부러 더했다 — 그 묶음 **하나만** 지운다 */
     .replace(/\n\s*<label class="form-label">🚨 사고 담당<\/label>\n\s*<div style="display:flex;gap:6px;">\n\s*<input class="form-input" id="org-accname"[^\n]*\n\s*<input class="form-input" id="org-acctel"[^\n]*\n\s*<\/div>\n\s*<div style="font-size:11\.5px;color:#667085;margin:4px 0 2px;">사고가 났을 때[^<]*<\/div>/g, '');
 }

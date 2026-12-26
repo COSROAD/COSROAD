@@ -43,7 +43,7 @@ async function openPage(b, opt) {
       getDoc: async (ref) => { const k = ref.path.split('/').pop(); if (window.__failRead[k]) return { exists: () => false, data: () => ({}) }; return snap(ref.path); },
       setDoc: async (ref, v) => { S[ref.path] = JSON.parse(JSON.stringify(v)); },
       deleteDoc: async (ref) => { window.__delN = (window.__delN || 0) + 1; delete S[ref.path]; },
-      runTransaction: async (db, fn) => { window.__txN++; const tx = { get: async (ref) => snap(ref.path), set: (ref, v) => { const k = ref.path.split('/').pop(); if (window.__failTx[k]) throw new Error('끊김'); S[ref.path] = JSON.parse(JSON.stringify(v)); }, update: () => {} }; await new Promise((r) => setTimeout(r, 5)); return fn(tx); },
+      runTransaction: async (db, fn) => { window.__txN++; const tx = { get: async (ref) => { if (window.__failRead[ref.path.split('/').pop()]) throw new Error('읽기 실패'); return snap(ref.path); }, delete: (ref) => { window.__delN = (window.__delN || 0) + 1; delete S[ref.path]; }, set: (ref, v) => { const k = ref.path.split('/').pop(); if (window.__failTx[k]) throw new Error('끊김'); S[ref.path] = JSON.parse(JSON.stringify(v)); }, update: () => {} }; await new Promise((r) => setTimeout(r, 5)); return fn(tx); },
     });
     /* 서버 날짜 머리말 흉내(version.json 응답 Date) — __srvDate 가 비면 머리말 없음 */
     window.__srvDate = new Date().toUTCString();
@@ -80,10 +80,10 @@ const M = (id, extra) => Object.assign({ id, name: '받는분' + id, carId: 'car
         __seed(L, { 1: '2026-12-23', 2: '2026-12-24', 3: '2026-12-22', 5: '2026-12-01~u', 6: '2026-12-20' }, { 1: '14:05' });
         const res = await dlvHistMoveOnce();
         const h = __hist('dlvHist_car1_202612') || {};
-        return [res.moved, members.map((m) => m.id).join(','), Object.keys(h).join(','), JSON.stringify(h['1'] || {}), window.__saveN].join(' # ');
+        return [res.moved, members.map((m) => m.id).join(','), Object.keys(h).join(','), JSON.stringify(h['1|2026-12-23'] || {}), window.__saveN].join(' # ');
       }, [M(1), M(2), M(3, { dlv: '' , days: ['월'] }), M(4), M(5, { dlv: '2026-12-01' }), M(6, { dlv: '2026-12-20', carId: 'car2' })]);
-      ck('★ 옮김 수 · 남은 명단 · 이력 아이디 · 한 줄 칸 · 저장 1번', r, '2 # 2,3,4,5 # 1 # {"id":"1","date":"2026-12-23","time":"14:05","name":"받는분1","courier":"04","invoice":"6100000000001","ordNo":"ORD-20261222-1","carId":"car1"} # 1');
-      ck('  (2번 12-24 완료 = 2일 · 3번 매주 반복 · 4번 안 끝남 · 5번 되돌림) 안 옮김 · 6번 2호차 이력', await X.p.evaluate(() => Object.keys(__hist('dlvHist_car2_202612') || {}).join(',')), '6');
+      ck('★ 옮김 수 · 남은 명단 · 이력 아이디 · 한 줄 칸 · 저장 1번', r, '2 # 2,3,4,5 # 1|2026-12-23 # {"id":"1","date":"2026-12-23","time":"14:05","name":"받는분1","courier":"04","invoice":"6100000000001","ordNo":"ORD-20261222-1","carId":"car1"} # 1');
+      ck('  (2번 12-24 완료 = 2일 · 3번 매주 반복 · 4번 안 끝남 · 5번 되돌림) 안 옮김 · 6번 2호차 이력', await X.p.evaluate(() => Object.keys(__hist('dlvHist_car2_202612') || {}).join(',')), '6|2026-12-20');   /* ★ 92-V: 줄 이름 = 아이디|끝낸 날 */
       ck('  한 줄에 전화·주소·배송메세지 0', await X.p.evaluate(() => /010-|송도과학로|문 앞/.test(JSON.stringify(window.__store))), false);
       ck('  PIN 지우기·서버 api 0', X.st.api.length, 0);
       ck('  다시 돌려도 0', await X.p.evaluate(async () => (await dlvHistMoveOnce()).moved), 0);
@@ -108,7 +108,7 @@ const M = (id, extra) => Object.assign({ id, name: '받는분' + id, carId: 'car
         a = await dlvHistMoveOnce(); out.push('다시:' + a.moved + '/' + members.length + '/' + Object.keys(__hist('dlvHist_car1_202612') || {}).length);
         return out.join(' · ');
       }, [M(1, { dlv: '2026-12-20' }), M(2, { dlv: '2026-12-20' })]);
-      ck('★ 얹기 실패 = 명단 그대로 · 다시 읽기 실패 = 명단 그대로(이력엔 있음) · 다시 = 둘 옮김 · 이력 2줄', r, '얹기실패:0/2/null · 읽기실패:0/2/2 · 다시:2/0/2');
+      ck('★ 얹기 실패 = 명단 그대로 · 다시 읽기 실패 = 명단 그대로(이력엔 있음) · 다시 = 둘 옮김 · 이력 2줄', r, '얹기실패:0/2/null · 읽기실패:0/2/0 · 다시:2/0/2'   /* ★ 92-V: 그 문서를 못 읽으면 얹기에서 멈춤(덮어쓰지 않음) */);
       await X.ctx.close();
     }
 
@@ -127,6 +127,7 @@ const M = (id, extra) => Object.assign({ id, name: '받는분' + id, carId: 'car
       ck('★ 동시 얹기 겹침 0 · 동시 실행은 하나만 · 이력 3줄 · 명단 0', r, '2 # 3/running # 3 # 0');
       const BIG = []; for (let i = 1; i <= 2500; i++) BIG.push(M(i, { carId: i % 2 ? 'car1' : 'car2', dlv: '2026-12-1' + (i % 9) }));   /* 실제 저장 꼴(⓪ 한 건 ≈ 669B) */
       const r2 = await X.p.evaluate(async (BIG) => {
+        Object.keys(window.__store).forEach((k) => delete window.__store[k]);   /* ★ 92-V: 앞 장면 이력(줄 이름이 아이디|날짜라 같은 아이디도 따로 셈)을 비우고 잰다 */
         const L = BIG.slice(), done = {};
         L.forEach((m) => { done[m.id] = m.dlv; });
         L.push({ id: 9999, name: '오늘', carId: 'car1', dlv: '2026-12-26', days: ['토'] });
