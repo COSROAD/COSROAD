@@ -618,7 +618,16 @@ body.ver-band-on .header{top:var(--verh,0px);}   /* ★ 90-B: 새 판 띠가 맨
       <div><label class="form-label">등록비 (원)</label>
       <input class="form-input" type="text" inputmode="numeric" id="m-regfee" placeholder="예) 50,000" oninput="fmtAmountInput(this)"/></div>
       <div><label class="form-label">월정액 (원)</label>
-      <input class="form-input" type="text" inputmode="numeric" id="m-monthly" placeholder="예) 100,000" oninput="fmtAmountInput(this)"/></div>
+      <input class="form-input" type="text" inputmode="numeric" id="m-monthly" placeholder="예) 100,000" oninput="fmtAmountInput(this);mhistSync()"/></div>
+    </div>
+    <!-- ★ 92-N A: 월정액 이력 — 바뀐 때만 「언제부터」 · 청구 시작 달 -->
+    <div id="wrap-mhist" style="display:none;margin:-6px 0 12px;font-size:12px;color:#475467;">
+      <div id="mhist-note" style="display:none;font-size:11px;font-weight:700;color:#B54708;margin-bottom:6px;"></div>
+      <div id="mhist-when" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><span style="font-weight:700;">언제부터 바꿀까요?</span>
+        <select id="m-mwhen" onchange="mhistSync()" style="padding:6px;border:1px solid #EAECF0;border-radius:7px;font-size:12px;"></select>
+        <input type="month" id="m-mwhen-ym" style="display:none;padding:5px;border:1px solid #EAECF0;border-radius:7px;font-size:12px;"/></div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-weight:700;">청구 시작 달</span>
+        <input type="month" id="m-mstart" style="padding:5px;border:1px solid #EAECF0;border-radius:7px;font-size:12px;"/><span style="font-size:11px;color:#98A2B3;">비우면 처음부터</span></div>
     </div>
     <div id="wrap-pin">
     <label class="form-label">출석 PIN 번호 (4자리) *</label>
@@ -748,7 +757,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 431;
+const APP_VERSION = 432;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8362,7 +8371,7 @@ var HELP_QA=[
   {role:'admin', keys:['바코드','스캔','품목'], biz:['logistics'], t:'바코드 스캔',
    a:'1. 명세서 작성에서 「📷 바코드 스캔」(안드로이드 크롬) 또는 입력창에 찍고 Enter\n2. 품목의 「코드」와 일치하면 줄 추가, 같은 코드 반복이면 수량 +1\n3. 미등록 숫자 바코드는 「＋ 새 품목 등록」으로 상품정보 자동 조회 후 등록'},
   {role:'admin', keys:['수납','납부','미납','수강료','납부일','납부날짜'], biz:['academy','public'], t:'수납 관리',
-   a:'1. 수납 탭에서 연·월 선택\n2. «회원»별 「납부처리」(방법·날짜)\n3. 날짜 칸은 오늘로 채워져 있어요 — 늦게 받았다면 실제로 받은 날짜로 바꾼 뒤 「납부처리」를 누르면 그 날짜로 기록돼요\n4. 미래 날짜를 고르면 「그대로 기록할까요?」 하고 한 번 물어봐요 (납부 방법 모달로 처리할 때도 똑같이 물어봐요)\n5. 날짜 칸은 오른쪽 달력 아이콘이 아니라 칸 아무 데나 눌러도 달력이 떠요\n6. 미납자는 「📩 미납 알림 문자」로 일괄 안내'},
+   a:'1. 수납 탭에서 연·월 선택\n2. «회원»별 「납부처리」(방법·날짜)\n3. 날짜 칸은 오늘로 채워져 있어요 — 늦게 받았다면 실제로 받은 날짜로 바꾼 뒤 「납부처리」를 누르면 그 날짜로 기록돼요\n4. 미래 날짜를 고르면 「그대로 기록할까요?」 하고 한 번 물어봐요 (납부 방법 모달로 처리할 때도 똑같이 물어봐요)\n5. 날짜 칸은 오른쪽 달력 아이콘이 아니라 칸 아무 데나 눌러도 달력이 떠요\n6. 미납자는 「📩 미납 알림 문자」로 일괄 안내\n7. <b>월정액을 바꾸면</b> 등록 창에 「언제부터 바꿀까요?」(이번 달 / 다음 달 / 다른 달)가 나와요 — <b>그 전 달의 청구·납부·납입증명서 금액은 그대로</b>예요\n7-1. 이미 낸 달은 <b>낸 그때 금액</b>으로 굳어요 · 「다음 달」로 바꾸면 수납 목록에 「1월부터 120,000원」처럼 함께 보여요\n7-2. 「청구 시작 달」 — 새로 등록하면 이번 달부터 청구해요(그 전 달은 「청구 없음」 · 미납으로 안 세요) · 전에 등록된 분은 비워 두면 종전대로 처음부터예요\n7-3. 엑셀로 월정액을 고치면 미리보기에 「월정액은 언제부터: 이번 달 / 다음 달」이 나와요(바뀌는 사람 모두 같게)'},
   {role:'admin', keys:['정산','월말','미수'], biz:['academy','public','logistics'], t:'월말/수납 정산',
    a:'물류: 거래명세서 → 「📊 월말 정산」 — 거래처별 매출·입금·미수·매입 + 엑셀\n학원·공공: 수납 → 「📊 월 수납 정산」 — 청구·납부·미납·수납률 + 엑셀'},
   {role:'admin', keys:['알림장','공지','알림톡','발송','사진'], biz:['academy','public','logistics'], t:'«알림장» 보내기',
@@ -14304,7 +14313,7 @@ async function xlBuildPatch(c, biz, newCourses, notes){
   return { c:c, p:p, delPin:delPin, courseName:courseName };
 }
 /* ② 한 번에 얹기 — **await 0** · 지금 members·courses 에서 다시 찾는다 · 지워진 사람은 안 되살림 · 돌려주는 값 = 실제로 얹은 수 */
-function xlApplyPatches(list, newCourses, notes){
+function xlApplyPatches(list, newCourses, notes, whenYm){
   var n=0;
   (list||[]).forEach(function(b){
     if(!b) return;
@@ -14315,6 +14324,10 @@ function xlApplyPatches(list, newCourses, notes){
       var cs=(courses||[]).find(function(x){ return x.name===b.courseName; });
       if(!cs){ cs=newCourses[b.courseName]; if(!courses.find(function(x){ return x.id===cs.id; })) courses.push(cs); }
       p.courseId=cs.id;
+    }
+    if('monthly' in p){   /* ★ 92-N A: 엑셀로 바꾼 월정액도 이력으로(미리보기에서 고른 달부터 · 낸 달 금액 먼저 굳힘) */
+      var _mh=monthlyHistNext(t, p.monthly, undefined, whenYm||ymNow());
+      if(_mh){ payFixFeesBefore(t); p.monthlyHist=_mh.monthlyHist; }
     }
     Object.assign(t, p);
     if(b.delPin){ t.hasPin=true; delete t.pin; }
@@ -14351,6 +14364,13 @@ function xlPreviewOpen(P){
   if(P.skip.length){
     h+='<div style="font-size:13px;font-weight:800;color:#B42318;margin:10px 0 4px;">⛔ 못 올린 줄 '+fmtNum(P.skip.length)+'건</div><div style="font-size:12px;color:#475467;white-space:pre-line;">'+e(xlListLines(P.skip))+'</div>';
   }
+  if(P.chg.some(function(c){ return c.ch.some(function(x){ return x.k==='monthly'; }); })){
+    var _nw=ymNow(), _nx=ymNext(_nw);
+    h+='<div id="xp-mwhen" style="font-size:12px;color:#344054;margin:10px 0 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><b>월정액은 언제부터:</b>'
+      +'<label><input type="radio" name="xp-mwhen" value="this" checked/> 이번 달('+Number(_nw.slice(5,7))+'월)</label>'
+      +'<label><input type="radio" name="xp-mwhen" value="next"/> 다음 달('+Number(_nx.slice(5,7))+'월)</label>'
+      +'<span style="font-size:11px;color:#98A2B3;">(바뀌는 사람 모두 같게 · 이미 낸 달 금액은 그대로)</span></div>';
+  }
   if(P.notes && P.notes.length){
     h+='<div class="xp-notes" style="font-size:13px;font-weight:800;color:#B54708;margin:10px 0 4px;">⚠️ 알림</div><div style="font-size:12px;color:#475467;white-space:pre-line;">'+e(P.notes.map(function(x){ return '· '+x; }).join('\n'))+'</div>';
   }
@@ -14381,8 +14401,9 @@ function xlPreviewSave(){
   var P=_xlPend; if(!P) return;
   var sel=[];
   document.querySelectorAll('#excel-preview-modal [data-xp-i]').forEach(function(cb){ if(cb.checked) sel.push(+cb.getAttribute('data-xp-i')); });
+  var _mw=document.querySelector('#excel-preview-modal input[name="xp-mwhen"]:checked');   /* 창을 닫기 전에 읽는다 */
   xlPreviewClose(true);
-  P.run(sel);
+  P.run(sel, (_mw && _mw.value==='next') ? ymNext(ymNow()) : ymNow());   /* ★ 92-N A: 월정액은 언제부터 */
 }
 
 function handleExcelFile(file){
@@ -14554,7 +14575,7 @@ function handleExcelFile(file){
          · 동/지역 단위로만 잡히면: 등록은 하되 정확하지 않다고 경고 */
       upRes.style.display='block';
       var 좌표실패=[], 지역단위=[];
-      var _updDone=0, _updNote=[], _patches=[];          /* ★ 92-J: 고친 사람 수 · 고치다 못 한 칸 · ★ 92-M: 모은 묶음 */
+      var _updDone=0, _updNote=[], _patches=[], _mwhen='';          /* ★ 92-J: 고친 사람 수 · 고치다 못 한 칸 · ★ 92-M: 모은 묶음 */
       function geocodeOne(addr){ return xlGeocode(addr); }   /* ★ 92-J: 한 벌로 옮김(고치기 길도 같이 쓴다) */
       var gi=0;
       /* ★★ v325(79-B · 보완 E): **요일별 장소도 좌표를 찾는다.**
@@ -14624,7 +14645,7 @@ function handleExcelFile(file){
           return true;
         });
         /* ★★ 92-M ②: 여기부터 저장까지 **await 0** — 고친 사람 얹기 · 새 코스 · 새 사람(번호) · 저장을 한 번에(그 사이 실시간 받기가 끼지 못한다) */
-        _updDone = xlApplyPatches(_patches, _newCourses, _updNote);
+        _updDone = xlApplyPatches(_patches, _newCourses, _updNote, _mwhen);
         /* ★ 92-J: 번호·새 코스는 **저장할 때** 정한다(미리보기 중 바뀐 것 0 · 취소하면 그대로) · ★ 92-M: 그 사이 같은 이름 코스가 생겼으면 그것을 쓴다 */
         Object.keys(_newCourses).forEach(function(n){
           var c=_newCourses[n]; if(!pending.some(function(m){ return m.courseId===c.id; })) return;
@@ -14687,7 +14708,8 @@ function handleExcelFile(file){
       /* ★★ 92-J: 바로 저장하지 않고 **미리보기**를 띄운다 — 「이대로 저장」을 누르면 체크한 사람만 고치고 새 사람을 올린다 */
       xlPreviewOpen({ newNames: pending.map(function(m){ return m.name; }), chg:_chg, sameN:_sameN, skip:_skip.slice(),
         notes: [].concat(_pinBad.length?['PIN 이 4자리 숫자가 아니라 PIN 없이 올려요: '+_pinBad.join(', ')]:[], _courierBad.length?['모르는 택배사라 비워 둬요: '+_courierBad.join(', ')]:[]),   /* ★ 92-K: 저장 전에도 보인다(저장 뒤 결과 글은 그대로) */
-        run: async function(sel){
+        run: async function(sel, mwhen){
+          _mwhen = mwhen || ymNow();   /* ★ 92-N A */
           try{ liveFlush(); }catch(e){}
           upRes.style.display='block'; upRes.textContent='💾 저장하는 중이에요...';
           for(var i=0;i<sel.length;i++){ var c=_chg[sel[i]]; if(!c) continue; upRes.textContent='💾 고칠 값을 모으는 중... ('+(i+1)+'/'+sel.length+') '+c.name; var _b=await xlBuildPatch(c, biz, _newCourses, _updNote); if(_b) _patches.push(_b); }   /* ★ 92-M ① */
@@ -15897,6 +15919,39 @@ function fillDriverInfoFromCar(){
   } else { info.value=''; }
 }
 
+/* ★ 92-N A: 등록 창 월정액 이력 칸 — 월정액이 **바뀐 때만** 「언제부터」 · 새 사람은 「청구 시작 달」(처음 = 이번 달) */
+function mhistSync(){
+  var w=document.getElementById('wrap-mhist'), mon=document.getElementById('m-monthly'); if(!w) return;
+  if(!mon){ w.style.display='none'; return; }
+  w.style.display='';
+  var sel=document.getElementById('m-mwhen'), oth=document.getElementById('m-mwhen-ym'), wh=document.getElementById('mhist-when');
+  if(sel && sel.options && !sel.options.length){ var now=ymNow(), nx=ymNext(now); sel.innerHTML='<option value="this">이번 달('+Number(now.slice(5,7))+'월)부터</option><option value="next">다음 달('+Number(nx.slice(5,7))+'월)부터</option><option value="other">다른 달부터</option>'; }
+  var orig=mon.getAttribute('data-orig');
+  var show=(orig!==null && orig!=='') && Math.trunc(numOf(mon))!==Number(orig);
+  if(wh) wh.style.display=show?'flex':'none';
+  if(oth) oth.style.display=(show && sel && sel.value==='other')?'':'none';
+}
+function mhistWhenYm(){
+  var sel=document.getElementById('m-mwhen'), v=sel?sel.value:'this';
+  if(v==='next') return ymNext(ymNow());
+  if(v==='other'){ var o=document.getElementById('m-mwhen-ym'); return (o && /^\d{4}-\d{2}$/.test(o.value)) ? o.value : ymNow(); }
+  return ymNow();
+}
+function mhistFill(m){
+  var mon=document.getElementById('m-monthly'), st=document.getElementById('m-mstart'), sel=document.getElementById('m-mwhen'), oth=document.getElementById('m-mwhen-ym'), note=document.getElementById('mhist-note');
+  if(!mon) return;
+  mon.setAttribute('data-orig', m ? String(Number(m.monthly)||0) : '');
+  var h=m?monthlyHistOf(m):null;
+  if(st) st.value = m ? (h ? String(h[0].from||'') : '') : ymNow();
+  if(sel){ mhistSync(); sel.value='this'; }
+  if(oth) oth.value='';
+  if(note){
+    var up=m?monthlyUpcoming(m):null, nw=new Date();
+    if(up){ note.textContent='📅 '+ymLabel(up.from)+'부터 '+fmtNum(Number(up.v)||0)+'원 · 이번 달 청구는 '+fmtNum(chargeOf(m, nw.getFullYear(), nw.getMonth()+1))+'원'; note.style.display=''; }
+    else { note.textContent=''; note.style.display='none'; }
+  }
+  mhistSync();
+}
 function openAddModal(){
   // 엑셀 패널 닫기
   var ep = document.getElementById('excel-panel');
@@ -15919,6 +15974,9 @@ function openAddModal(){
   var _ad0=document.getElementById('m-alonedrop'); if(_ad0) _ad0.checked=false;
   bydaySeed(null);
   Object.values(dayIdMap).forEach(d=>document.getElementById('d-'+d).checked=false);
+  /* ★ 92-N: 등록비·월정액 칸도 비운다(전에는 앞서 연 사람의 금액이 그대로 남았다) · 청구 시작 달 = 이번 달 */
+  ['m-regfee','m-monthly'].forEach(function(id){ var _e=document.getElementById(id); if(_e) _e.value=''; });
+  mhistFill(null);
   // 삭제 버튼 제거됨
   var m2=document.getElementById('member-modal');m2.style.display='';m2.classList.add('show');
   applyBizModalLayout();
@@ -15970,6 +16028,7 @@ function openEditModal(id){
   }
   if(document.getElementById('m-regfee'))document.getElementById('m-regfee').value=m.regfee?fmtNum(m.regfee):'';
   if(document.getElementById('m-monthly'))document.getElementById('m-monthly').value=m.monthly?fmtNum(m.monthly):'';
+  mhistFill(m);   /* ★ 92-N A */
   DAYS.forEach(d=>document.getElementById('d-'+dayIdMap[d]).checked=m.days.includes(d));
   // 삭제 버튼 제거됨
   var m3=document.getElementById('member-modal');m3.style.display='';m3.classList.add('show');
@@ -16118,6 +16177,13 @@ async function saveMember(){
     delete obj.pin;
   } else if(pin && _demoM){
     obj.pin = pin;                       /* 둘러보기 — 샘플 자료 그대로 */
+  }
+  /* ★★ 92-N A: 월정액 이력 — 바뀐 때만(안 바뀌면 저장 바이트 그대로) · 바꾸기 전에 그 사람의 낸 달 금액을 굳힌다 */
+  var _msEl=document.getElementById('m-mstart');
+  if(monEl && _msEl){
+    var _exM = editId ? members.find(function(x){ return x.id===parseInt(editId); }) : null;
+    var _mh = monthlyHistNext(_exM, monthly, String(_msEl.value||''), mhistWhenYm());
+    if(_mh){ if(_exM) payFixFeesBefore(_exM); obj.monthlyHist=_mh.monthlyHist; }
   }
   if(editId){const idx=members.findIndex(m=>m.id===parseInt(editId));members[idx]={...members[idx],...obj};}
   else members.push({id:nextId++,...obj,on:true});
@@ -17867,9 +17933,10 @@ function renderPayment(){
     cntTotal++;
     var key = getPaymentKey(m.id, payViewYear, payViewMonth);
     var isPaidM = data[key] && data[key].paid;
-    var amt = _isLogi ? ((data[key]&&data[key].amount)||0) : (m.monthly||0);
+    var amt = _isLogi ? ((data[key]&&data[key].amount)||0) : chargeOf(m, payViewYear, payViewMonth);   /* ★ 92-N: 그 달 청구액 */
+    if(!_isLogi && !isPaidM && chargeNone(m, payViewYear, payViewMonth)){ cntTotal--; return; }   /* 청구 시작 전 — 미납으로 안 셈 */
     if(amt) totalExpected += amt;
-    if(isPaidM){ totalPaid += amt; cntPaid++; }
+    if(isPaidM){ totalPaid += (_isLogi ? amt : payPaidAmt(data[key], amt, false)); cntPaid++; }
     else{ totalUnpaid += amt; cntUnpaid++; }
   });
 
@@ -17941,7 +18008,9 @@ function renderPayment(){
         h += '<div style="font-size:11px;color:#98A2B3;margin-top:2px;">'+(_payCar?_payCar.name:'')+'</div>';
         h += '<div style="display:flex;align-items:center;gap:4px;margin-top:4px;"><input type="text" inputmode="numeric" id="pay-amount-'+m.id+'" value="'+(_amt!==''?Number(_amt).toLocaleString():'')+'" placeholder="거래 금액" oninput="fmtAmountInput(this)" onchange="setPaymentAmount('+m.id+',this.value)" style="width:110px;padding:5px 8px;border:1px solid #EAECF0;border-radius:6px;font-size:12px;"/><span style="font-size:11px;color:#98A2B3;">원</span></div>';
       } else {
-        h += '<div style="font-size:11px;color:#98A2B3;">'+(course?course.name:'')+(m.monthly?' · 월 '+m.monthly.toLocaleString()+'원':'')+'</div>';
+        var _chg = chargeOf(m, payViewYear, payViewMonth), _up = monthlyUpcoming(m);   /* ★ 92-N: 그 달 청구액 · 청구 없음 · 앞으로 바뀔 값 */
+        h += '<div style="font-size:11px;color:#98A2B3;">'+(course?course.name:'')+(chargeNone(m, payViewYear, payViewMonth)?' · 청구 없음':(_chg?' · 월 '+_chg.toLocaleString()+'원':''))
+          +(_up && ymKey(payViewYear,payViewMonth)<_up.from ? ' · '+Number(_up.from.slice(5,7))+'월부터 '+(Number(_up.v)||0).toLocaleString()+'원' : '')+'</div>';
         if(m.regfee) h += '<div style="font-size:10px;color:#7C3AED;">등록비: '+m.regfee.toLocaleString()+'원</div>';
       }
       h += '</div>';
@@ -17999,7 +18068,78 @@ function renderPayment(){
 function payPaidAmt(pd, charge, logi){
   pd = pd || {};
   if(logi) return pd.collected!=null ? (Number(pd.collected)||0) : (pd.paid ? (Number(charge)||0) : 0);
-  return pd.paid ? (Number(charge)||0) : 0;
+  if(!pd.paid) return 0;
+  return pd.fee!=null ? (Number(pd.fee)||0) : (Number(charge)||0);   /* ★ 92-N A: 낸 달은 받은 금액(fee)으로 고정 · 없으면 그 달 청구액 */
+}
+/* ══ ★★ 92-N A: 월정액 이력 — 월정액을 바꿔도 지난달 금액은 그대로 (사장님 12-26 13:25 「네」 · 학원·공공·택배 · 물류는 바이트 그대로) ══
+   자료: «회원» `monthlyHist:[{from:'YYYY-MM', v}]`(차례대로 · from:'' = 처음부터) · `m.monthly` 는 **지금 넣은 값 그대로**(옛 판 앱·엑셀이 읽음)
+   셈 한 벌 `chargeOf(m, y, mo)`: 이력이 없으면 m.monthly(종전) · 있으면 그 달에 맞는 마지막 값 · 첫 from 앞 달 = 0(청구 없음) ·
+     이력 마지막 값 ≠ m.monthly(옛 판 앱이 이력 없이 바꿈)이면 **이번 달부터** m.monthly · 지난달은 이력 값.
+   ★ 저장된 자료를 일괄로 고치지 않는다 — 바꾸는 그 사람 것만, 바꿀 때. ★ 기사·도우미 차량 사본(CAR_DATA_MEMBER_KEYS · 허용 목록)에는 안 담긴다. */
+function ymKey(y, mo){ return String(y)+'-'+String(mo).padStart(2,'0'); }
+function ymNow(){ var d=new Date(); return ymKey(d.getFullYear(), d.getMonth()+1); }
+function ymNext(ym){ var y=Number(ym.slice(0,4)), m=Number(ym.slice(5,7))+1; if(m>12){ m=1; y++; } return ymKey(y,m); }
+function ymLabel(ym){ return ym ? Number(ym.slice(0,4))+'년 '+Number(ym.slice(5,7))+'월' : '처음'; }
+function monthlyHistOf(m){ var h=(m && Array.isArray(m.monthlyHist)) ? m.monthlyHist : null; return (h && h.length) ? h : null; }
+function chargeOf(m, y, mo){
+  if(!m) return 0;
+  var cur=Number(m.monthly)||0, h=monthlyHistOf(m);
+  if(!h) return cur;
+  var ym=ymKey(y, mo), v=null;
+  h.forEach(function(e){ if(String(e.from||'')<=ym) v=Number(e.v)||0; });
+  if(v===null) return 0;                                       /* 청구 시작 전 */
+  if((Number(h[h.length-1].v)||0)!==cur && ym>=ymNow()) return cur;   /* 옛 판 앱이 이력 없이 바꾼 값 — 이번 달부터 */
+  return v;
+}
+/* 청구 시작 전(이력이 있고 그 달 청구 0) — 미납으로 세지 않고 「청구 없음」 */
+function chargeNone(m, y, mo){ return !!monthlyHistOf(m) && chargeOf(m, y, mo)===0; }
+/* 앞으로 바뀔 값(이번 달 뒤에 시작하는 칸) — 「1월부터 120,000원」 */
+function monthlyUpcoming(m){
+  var h=monthlyHistOf(m); if(!h) return null;
+  var now=ymNow(), up=null;
+  h.forEach(function(e){ if(String(e.from||'')>now) up=e; });
+  return up;
+}
+/* 이력 고치기 — from 부터 v · 그보다 뒤 칸은 버린다(나중 결정이 이김) · 같은 달 = 그 칸만 */
+function monthlyHistSet(hist, from, v){
+  var h=(hist||[]).filter(function(e){ return String(e.from||'') < from; }).map(function(e){ return {from:String(e.from||''), v:Number(e.v)||0}; });
+  h.push({from:from, v:Number(v)||0});
+  return h;
+}
+/* 등록 창·엑셀이 같이 쓰는 한 벌 — 바뀌면 {monthlyHist} · 안 바뀌면 null(저장 바이트 그대로)
+   ex: 지금 «회원»(없으면 새 사람) · newV: 새 월정액 · startYm: 청구 시작 달(''=처음부터 · undefined=그대로) · whenYm: 바꾸는 달 */
+function monthlyHistNext(ex, newV, startYm, whenYm){
+  newV=Number(newV)||0;
+  if(!ex) return { monthlyHist:[{from:String(startYm||''), v:newV}] };
+  var h=monthlyHistOf(ex), oldV=Number(ex.monthly)||0, curStart=h?String(h[0].from||''):'';
+  var nh=h?JSON.parse(JSON.stringify(h)):null, changed=false;
+  if(startYm!==undefined && String(startYm)!==curStart){
+    if(!nh) nh=[{from:String(startYm), v:oldV}];
+    else { nh[0].from=String(startYm); nh=nh.filter(function(e,i){ return i===0 || String(e.from||'')>String(startYm); }); }
+    changed=true;
+  }
+  if(newV!==oldV){
+    if(!nh) nh=[{from:'', v:oldV}];
+    var last=Number(nh[nh.length-1].v)||0, now=ymNow();
+    if(last!==oldV && whenYm>now) nh=monthlyHistSet(nh, now, oldV);   /* 옛 판이 바꾼 값을 이번 달 칸으로 먼저 굳힘 */
+    nh=monthlyHistSet(nh, whenYm || now, newV);
+    changed=true;
+  }
+  return changed ? { monthlyHist:nh } : null;
+}
+/* 바꾸기 **전**에 그 사람의 이미 낸 달 가운데 fee 없는 것에 그때 금액을 적는다(바꾸는 그 사람 것만) */
+function payFixFeesBefore(ex){
+  if(!ex || (typeof getBizType==='function' && getBizType()==='logistics')) return 0;
+  var data=loadPayments(), n=0, pre=String(ex.id)+'_';
+  Object.keys(data).forEach(function(k){
+    if(k.indexOf(pre)!==0) return;
+    var pd=data[k]; if(!pd || !pd.paid || pd.fee!=null) return;
+    var parts=k.split('_'); var mo=Number(parts.pop()), y=Number(parts.pop());
+    if(!y || !mo) return;
+    pd.fee=chargeOf(ex, y, mo); n++;
+  });
+  if(n) savePayments(data);
+  return n;
 }
 function payTaxRowIsMember(r, m, y, mo){
   if(!r || !m || r.category==='결제 대금') return false;
@@ -18013,8 +18153,9 @@ function payTaxRowIsMember(r, m, y, mo){
 function payMarkPaid(memberId, method, payDate){
   var data = loadPayments();
   var key = getPaymentKey(memberId, payViewYear, payViewMonth);
-  data[key] = {paid:true, method:method, date:payDate, memo:''};   /* ★ 물류가 아니면 collected·amount 를 적지 않는다 */
   var m = members.find(function(x){ return String(x.id)===String(memberId); });
+  var _fee = m ? chargeOf(m, payViewYear, payViewMonth) : 0;
+  data[key] = {paid:true, method:method, date:payDate, memo:'', fee:_fee};   /* ★ 물류가 아니면 collected·amount 를 적지 않는다 · ★ 92-N: 그때 청구액 = fee */
   if(m){
     var feeWord = T('수강료');
     var taxData = loadTaxData();
@@ -18022,8 +18163,8 @@ function payMarkPaid(memberId, method, payDate){
     if(taxData[taxKey] && taxData[taxKey].income){
       taxData[taxKey].income = taxData[taxKey].income.filter(function(r){ return !payTaxRowIsMember(r, m, payViewYear, payViewMonth); });
     }
-    if(Number(m.monthly)>0){
-      taxMonth(taxData, taxKey).income.push({name:m.name+' '+feeWord+'('+method+')', amount:Number(m.monthly), category:feeWord, date:payDate, taxType:'과세',
+    if(_fee>0){
+      taxMonth(taxData, taxKey).income.push({name:m.name+' '+feeWord+'('+method+')', amount:_fee, category:feeWord, date:payDate, taxType:'과세',
         source:'payment', linkMemberId:m.id, linkYear:payViewYear, linkMonth:payViewMonth});
     }
     saveTaxData(taxData);
@@ -18074,7 +18215,7 @@ function buildPayReportData(ym){
   var data=loadPayments();
   var rows=[];
   members.forEach(function(m){
-    var charge=Number(m.monthly)||0;
+    var charge=chargeOf(m, y, mo);   /* ★ 92-N: 그 달 청구액 */
     var key=getPaymentKey(m.id, y, mo);
     var pd=data[key]||{};
     var paidAmt = payPaidAmt(pd, charge, getBizType()==='logistics');   /* ★ 92-L: 물류 아니면 paid = 청구액(옛 collected:0 도) */
@@ -18229,7 +18370,8 @@ function sendUnpaidOne(memberId){
   if(!m.phone){ alert('등록된 연락처가 없습니다.'); return; }
   var orgName = (orgSettings && orgSettings.name) ? orgSettings.name : '';
   var feeWord = T('수강료');
-  var amount = m.monthly ? (' ('+Number(m.monthly).toLocaleString()+'원)') : '';
+  var _cg = chargeOf(m, payViewYear, payViewMonth);   /* ★ 92-N: 그 달 청구액 */
+  var amount = _cg ? (' ('+Number(_cg).toLocaleString()+'원)') : '';
   var msg = '['+orgName+'] '+payViewYear+'년 '+payViewMonth+'월 '+feeWord+amount+' 미납 안내\n'
     + m.name+'님, '+조사(feeWord,'이','가')+' 아직 납부되지 않았습니다.\n빠른 납부 부탁드립니다. 감사합니다.';
   var phones = [m.phone];
@@ -18241,7 +18383,7 @@ function sendUnpaidOne(memberId){
 function sendUnpaidAll(){
   var data = loadPayments();
   var unpaid = members.filter(function(m){
-    if(!m.monthly) return false;
+    if(!chargeOf(m, payViewYear, payViewMonth)) return false;   /* ★ 92-N: 그 달 청구가 없으면 대상 아님 */
     var key = getPaymentKey(m.id, payViewYear, payViewMonth);
     return !(data[key] && data[key].paid);
   });
@@ -18269,7 +18411,7 @@ function exportPaymentExcel(){
     var key = getPaymentKey(m.id, payViewYear, payViewMonth);
     var pd = data[key]||{};
     var course = courses.find(function(c){return c.id===m.courseId;});
-    rows.push([m.name, course?course.name:'', m.monthly||0, m.regfee||0, pd.paid?'납부':'미납', pd.method||'', pd.date||'']);
+    rows.push([m.name, course?course.name:'', chargeOf(m, payViewYear, payViewMonth), m.regfee||0, pd.paid?'납부':(chargeNone(m, payViewYear, payViewMonth)?'청구 없음':'미납'), pd.method||'', pd.date||'']);   /* ★ 92-N */
   });
   var wb = XLSX.utils.book_new();
   var ws = xlsxNumFmt(XLSX.utils.aoa_to_sheet(rows));
@@ -18355,7 +18497,7 @@ function taxGapCheck(){
     var parts = k.split('_'); if(parts.length < 3) return;
     var mid = parts[0], y = parseInt(parts[1]), mo = parseInt(parts[2]);
     var m = members.find(function(x){ return String(x.id) === String(mid); }); if(!m) return;
-    if(logi ? !(Number(p.collected) > 0) : !(Number(m.monthly) > 0)) return;
+    if(logi ? !(Number(p.collected) > 0) : !(payPaidAmt(p, chargeOf(m, y, mo), false) > 0)) return;   /* ★ 92-N: 그 달 금액 */
     checked++;
     var mv = tax[y+'_'+String(mo).padStart(2,'0')], inc = (mv && Array.isArray(mv.income)) ? mv.income : [];
     var hit = inc.some(function(r){ return (String(r.linkMemberId) === String(m.id) && Number(r.linkYear) === y && Number(r.linkMonth) === mo)
@@ -22764,7 +22906,7 @@ function _collectCertData(){
   var rows = [], total = 0;
   for(var mo=1; mo<=12; mo++){
     var p = pays[getPaymentKey(m.id, year, mo)];
-    if(p && p.paid){ var amt=(getBizType()==='logistics') ? Number(p.collected||p.amount||0) : payPaidAmt(p, Number(m.monthly)||0, false); total+=amt; rows.push({month:mo,date:p.date||'',method:p.method||'',amount:amt}); }   /* ★ 92-L: 학원·공공·택배는 paid = 청구액(전에는 collected·amount 가 0 이라 0원) */
+    if(p && p.paid){ var amt=(getBizType()==='logistics') ? Number(p.collected||p.amount||0) : payPaidAmt(p, chargeOf(m, year, mo), false); total+=amt; rows.push({month:mo,date:p.date||'',method:p.method||'',amount:amt}); }   /* ★ 92-L: 학원·공공·택배는 paid = 청구액(전에는 collected·amount 가 0 이라 0원) */
   }
   var o = loadOrgSettings();
   var certNo = year+'-'+String(m.id)+'-'+Date.now().toString().slice(-5);
@@ -22916,7 +23058,7 @@ function reissueCertificate(certId){
   var rows=[], total=0;
   for(var mo=1; mo<=12; mo++){
     var p = pays[getPaymentKey(m.id, c.year, mo)];
-    if(p && p.paid){ var amt=(getBizType()==='logistics') ? Number(p.collected||p.amount||0) : payPaidAmt(p, Number(m.monthly)||0, false); total+=amt; rows.push({month:mo,date:p.date||'',method:p.method||'',amount:amt}); }   /* ★ 92-L: 학원·공공·택배는 paid = 청구액(전에는 collected·amount 가 0 이라 0원) */
+    if(p && p.paid){ var amt=(getBizType()==='logistics') ? Number(p.collected||p.amount||0) : payPaidAmt(p, chargeOf(m, c.year, mo), false); total+=amt; rows.push({month:mo,date:p.date||'',method:p.method||'',amount:amt}); }   /* ★ 92-L: 학원·공공·택배는 paid = 청구액(전에는 collected·amount 가 0 이라 0원) */
   }
   var o = loadOrgSettings();
   var ct = _certLabels(c.biz || getBizType());

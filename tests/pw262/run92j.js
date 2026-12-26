@@ -114,7 +114,7 @@ const diffKeys = (A, B) => { const ks = new Set([...Object.keys(A || {}), ...Obj
     console.log('\n════ ② 칸마다 하나씩 고침 → 그 칸만 바뀜');
     const CASES = {
       academy: [['이름', '가나다라', 'name'], ['코스(수업반)', '3시30분반', 'courseId'], ['차량', '1호차', 'carId,carIdDrop'], ['하원 차량', '2호차', 'carIdDrop'], ['보호자연락처1', '010-5555-6666', 'phone'], ['보호자연락처2', '010-7777-8888', 'phone2'], ['등원요일', '월,화', 'days'],
-        ['등록비', '60,000', 'regfee'], ['월정액', '130,000원', 'monthly'], ['특이사항', '후문', 'note'], ['상세주소', '3층', 'addrDetail'], ['혼자하차', '아니오', 'aloneDrop'], ['요일별설정', '목>하차:할머니집', 'byDay'],
+        ['등록비', '60,000', 'regfee'], ['월정액', '130,000원', 'monthly,monthlyHist'], ['특이사항', '후문', 'note'], ['상세주소', '3층', 'addrDetail'], ['혼자하차', '아니오', 'aloneDrop'], ['요일별설정', '목>하차:할머니집', 'byDay'],   /* ★ 92-N: 월정액을 바꾸면 이력(monthlyHist)도 */
         ['픽업장소', '인천 연수구 새주소 5', 'lat,location,lon'], ['하차장소', '새 하차 9', 'dropLat,dropLocation,dropLon']],
       logistics: [['거래처명', '새상호', 'name'], ['거래처전화', '032-999-8888', 'phone'], ['배송요일', '화', 'days'], ['사업자등록번호', '222-33-44444', 'bizNo'], ['대표자', '이대표', 'ceo'], ['업태', '제조', 'bizCat'], ['종목', '부품', 'bizItem'], ['계산서이메일', 'a@b.c', 'bizEmail'], ['특이사항', '새메모', 'note'], ['상세주소', '5층', 'addrDetail'], ['배정차량', '1호차', 'carId'],
         ['거래처주소', '인천 남동구 새길 2', 'dropLat,dropLocation,dropLon,lat,location,lon']],

@@ -29,7 +29,7 @@ function fnSrc(s, name) { const a = s.indexOf('function ' + name + '('); if (a <
 function varLine(s, name) { const a = s.indexOf('var ' + name + ' '); return a < 0 ? '' : s.slice(a, s.indexOf(';', a) + 1); }   /* 여러 줄 문장(MAP_DEPTH)도 ; 까지 */
 /* 세무 한 벌 + 동기화 한 벌을 떠서 가짜 localStorage 로 돌린다 */
 function env(src, store) {
-  const names = ['taxMonth', 'loadTaxData', 'taxRow', 'taxAddRows', 'addIncomeRecord', 'addExpenseRecord', 'taxGapCheck', 'payTaxRowIsMember',
+  const names = ['taxMonth', 'loadTaxData', 'taxRow', 'taxAddRows', 'addIncomeRecord', 'addExpenseRecord', 'taxGapCheck', 'payTaxRowIsMember', 'payPaidAmt', 'chargeOf', 'monthlyHistOf', 'ymKey', 'ymNow',
     '_mapRows', '_rowsAllHaveId', 'ensureListIds', 'ensureTaxIds', 'mapFlat', 'mapDiff', 'mapPatchEmpty', 'mapApply', '_mpDepth', '_lsIdOf', '_csJson'];
   const body = ['MAP_KEYS', 'MAP_SEP', 'MAP_DEPTH', 'MAP_ROWS'].map((n) => varLine(src, n)).join(NL) + NL
     + names.map((n) => fnSrc(src, n)).join(NL) + NL;

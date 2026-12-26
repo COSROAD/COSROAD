@@ -78,7 +78,7 @@ const M1 = (extra) => Object.assign({ id: 1, name: '하나', courseId: 'c1', car
           const good = how === 'pick' || isNew;
           ck((how === 'click' ? star : '  ') + tag + ' ' + biz + ' ' + how + ' — 정산 · 엑셀 · 미납 문자 대상', [r.rep, r.xls, r.sms].join(' | '), good ? '하나:100000/0 | 100000/0 | 하나:100000/0 | 0' : '하나:0/100000 | 0/100000 | 하나:0/100000 | 0');
           ck('  ' + tag + ' ' + biz + ' ' + how + ' — 납입증명서 합계', r.cert, isNew ? '100000:100000' : '0:0');
-          if (how === 'click') ck('  ' + tag + ' ' + biz + ' 납부처리 저장 칸', r.keys, isNew ? 'date,memo,method,paid' : 'amount,collected,date,memo,method,paid');
+          if (how === 'click') ck('  ' + tag + ' ' + biz + ' 납부처리 저장 칸', r.keys, isNew ? 'date,fee,memo,method,paid' : 'amount,collected,date,memo,method,paid');   /* ★ 92-N: 낸 달은 받은 금액(fee)으로 고정 */
           await X.ctx.close();
         }
       }
