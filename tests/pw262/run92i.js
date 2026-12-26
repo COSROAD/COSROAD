@@ -209,7 +209,9 @@ const up = (X, aoa, bt) => X.p.evaluate(async ({ aoa, bt }) => { const t = await
         });
         await X.ctx.close();
       }
-      ck('★ ' + biz + ' 샘플 올린 값 = OLD', vals.NEW.m === vals.OLD.m ? '같음' : vals.NEW.m.slice(0, 200), '같음');
+      /* ★ 92-S: 엑셀로 새로 올린 사람(월정액 있음)에게 「이번 달부터 청구」 이력이 붙는다 — 그 칸만 빼고 견준다 */
+      const _noHist = (j) => JSON.stringify(JSON.parse(j).map((m) => { const o = Object.assign({}, m); delete o.monthlyHist; return o; }));
+      ck('★ ' + biz + ' 샘플 올린 값 = OLD(92-S 청구 이력 칸 빼고)', _noHist(vals.NEW.m) === _noHist(vals.OLD.m) ? '같음' : vals.NEW.m.slice(0, 200), '같음');
       ck('  ' + biz + ' 머리글 = OLD + 맨 끝 새 칸', vals.NEW.hdr.replace(biz === 'public' ? '이용요일' : '@', biz === 'public' ? '등원요일' : '@'), vals.OLD.hdr + (isLgB(biz) ? ',상세주소' : ',상세주소,혼자하차'));
       ck('  ' + biz + ' 샘플 파일 이름', vals.NEW.name, { academy: '회원명단_샘플양식.xlsx', public: '이용자명단_샘플양식.xlsx', logistics: '거래처명단_샘플양식.xlsx', delivery: '배송지명단_샘플양식.xlsx' }[biz]);
       ck('  ' + biz + ' 작성안내 새 줄', ['상세주소', isLgB(biz) ? '' : '혼자하차', isLgB(biz) ? '' : '등록비', isLgB(biz) ? '' : '월정액', isLgB(biz) ? '' : '보호자연락처2'].filter(Boolean).every((k) => vals.NEW.guide.split(',').indexOf(k) >= 0), true);

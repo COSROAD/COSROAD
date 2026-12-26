@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 436;
+const APP_VERSION = 437;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8361,7 +8361,7 @@ var HELP_QA=[
   {role:'all', keys:['천단위','쉼표','콤마','숫자','금액표시','사업자번호형식','사업자번호하이픈'], t:'숫자에 쉼표(천단위) · 사업자번호 「-」',
    a:'1. <b>금액·수량·km·인원·건수</b>처럼 「양」을 나타내는 숫자는 <b>어디서나 천단위 쉼표</b>로 보여요 (v301) — 화면·카드·표·인쇄·PDF·엑셀 모두요\n2. <b>입력할 때도</b> 쉼표가 저절로 붙어요 — 「1234567」을 치면 <b>1,234,567</b>. 저장되는 값은 숫자라 계산·합계가 그대로 돼요\n3. <b>번호에는 안 붙어요</b> — 출석 PIN·전화번호·사업자번호·계좌번호·차량번호·업체 번호·출석기기 코드·송장번호·연도·날짜는 쉼표 없이 적어요 (쉼표가 들어가면 뜻이 달라지니까요) — 대신 <b>사업자등록번호</b>는 숫자만 치면 <b>000-00-00000</b> 꼴로 「-」 가 저절로 붙어요\n4. <b>출퇴근 거리</b>·급여표 <b>시급</b>도 칠 때 쉼표가 붙어요 (거리는 12.5 처럼 소수도 돼요) · 주유 <b>리터</b>·보험 <b>요율</b>·급여표 <b>시간</b>은 소수점이 깨지지 않게 칠 때는 그대로 두고, 보여 줄 때 쉼표가 붙어요 (예: 1,234.5L)\n5. <b>엑셀</b>로 내보낸 숫자도 쉼표로 보이지만 <b>숫자 칸</b>이라 엑셀에서 합계·평균이 그대로 돼요'},
   {role:'admin', keys:['엑셀','업로드','일괄','양식','다운','내려받기'], t:'엑셀 일괄 업로드·데이터 다운',
-   a:'1. 관리 → «회원» 탭 → 「📊 엑셀 업로드」\n2. 「📥 샘플 양식 다운로드」로 양식을 받아 작성\n3. 업로드하면 주소가 자동으로 좌표로 바뀌어요\n4. 주소를 못 찾은 이름이 경고로 나오면 → 수정에서 「주소 검색」으로 다시 등록\n4-1. 못 찾은 분은 <b>줄은 올라가고 위치만 비어요</b> (v329) — 운행 카드에 <b>「⚠ 위치 확인 필요」</b>로 보이고 「🔀 최적화」·T맵에서 빠져요. 전에는 <b>학원·센터 좌표를 대신 넣어</b> 지도가 멀쩡해 보였는데, 그러면 기사가 엉뚱한 곳으로 갔어요\n5. 「⬇ 데이터 다운」은 지금 «회원» 목록을 샘플 양식과 같은 칸으로 내려받아요 — 맨 끝 <b>「번호(고치지 마세요)」</b> 칸까지 그대로 두고 고쳐서 다시 올리면 <b>이미 있는 분은 바뀐 칸만 고쳐요</b>\n5-0. 올리면 바로 저장하지 않고 <b>먼저 보여 드려요</b> — 「새로 ○명 · 바뀐 사람 ○명 · 그대로 ○명 · 못 올린 줄 ○」 · 바뀐 사람마다 「월정액 50,000 → 70,000」처럼 바뀐 칸만 · 체크를 끈 사람은 안 고쳐요 · <b>이름·연락처가 바뀌는 줄은 붉게</b>(알림이 다른 분께 갈 수 있어요) · 「취소」 하면 바뀌는 것 없어요\n5-000. 「⬇ 데이터 다운」의 <b>PIN 칸은 늘 빈 칸</b>이에요(PIN 은 서버에만 보관) — 새 PIN 을 적어 올리면 그 PIN 으로 바뀌고, 빈 칸이면 그대로예요\n5-00. <b>빈칸은 원래 값을 지우지 않아요</b>(숫자 0 은 값이에요) · 지우려면 요일·요일별설정 「없음」 · 하원 차량 「등원과 같음」 · 혼자하차 「아니오」 · 다른 칸 지우기는 «회원» 수정에서 · 주소·하차장소는 글이 바뀐 것만 다시 찾아요(못 찾으면 그 장소만 그대로) · 번호 칸이 없으면 이름으로 찾아요(같은 이름이 여럿이면 연락처로 · 그래도 못 가리면 안 고쳐요) · 번호는 맞는데 이름·연락처가 모두 다르면 다른 업체 파일로 보고 안 고쳐요\n5-1. 칸은 <b>머리글 이름</b>으로 찾아요 — 칸 순서를 바꿔도 맞게 들어가요. 이름·주소 칸이 없는 파일(다른 업종 양식·품목 양식)은 <b>하나도 올리지 않고</b> 알려 드려요\n5-2. 올린 뒤 결과에 <b>건너뛴 줄마다 엑셀 줄 번호 · 이름 · 까닭</b>이 나와요 (없는 차량 이름 · 읽지 못한 요일·금액 · 한 파일에 같은 사람 두 줄 · PIN 겹침) — 안내가 있으면 「확인」을 눌러야 목록으로 넘어가요\n6. 학원·공공 양식에 <b>「하원 차량」</b> 칸이 생겼어요 — 비우면 「등원과 같음」이에요. <b>옛 엑셀(그 칸이 없는 파일)도 그대로 올라가요</b>\n7. 학원·공공 양식 <b>맨 끝</b>에 <b>「요일별설정」</b> 칸이 있어요 (v325) — 보기: <b>화&gt;코스:5~6시반|등원차:2호차|하차:행복아파트 101동 ; 목&gt;하차:할머니집</b>\n7-1. 요일은 세미콜론(;) 으로, 항목은 세로줄(|) 로 나눠요 · 항목은 <b>코스·등원차·하원차·픽업·하차</b> 다섯이고 <b>안 적은 항목은 기본과 같음</b>이에요\n7-2. 차량·코스는 <b>이름</b>으로 적어요 (「2호차」·「5~6시반」) — <b>없는 이름</b>이거나 <b>장소 위치를 못 찾으면</b> 그 줄은 <b>올리지 않고</b> 까닭을 알려 드려요 (조용히 기본으로 넘기지 않아요)\n7-3. 「⬇ 데이터 다운」에도 같은 칸으로 내려가요 — 빈 업체에 다시 올리면 같은 값으로 들어가요. <b>「하차장소」 칸도 함께 내려가요</b> (v325 전에는 빠져 있어서 다시 올리면 하차 장소가 사라졌어요)\n8. 양식 <b>맨 끝</b>에 <b>「상세주소」</b>(4업종)와 <b>「혼자하차」</b>(학원·공공 · 「예」 / 빈칸) 칸이 있어요 — 내려받기도 주소 칸에는 기본 주소만, 동·호수는 상세주소 칸에 나가요\n9. 요일은 <b>월,수,금 · 월수금 · 월·수 · 월요일,수요일</b> 모두 돼요 · <b>매일</b>(이레) · <b>평일</b>(월~금) · <b>없음</b>(요일 0개) · 비우면 월~금 · 모르는 글자가 섞이면 그 줄은 올리지 않아요\n10. 금액은 50,000 · 50,000원처럼 써도 돼요 · PIN 은 엑셀이 0123 을 123 으로 바꿔도 0123 으로 읽어요 (4자리 숫자가 아니면 PIN 없이 올리고 알려 드려요) · 하차장소 위치를 못 찾으면 <b>픽업 위치로 대신하지 않고</b> 비워 두고 알려 드려요\n11. 택배사는 「CJ」·「대한통운」·「한진」·「롯데」·「우체국」·「로젠」처럼 줄여 써도 돼요 — 그 밖의 이름은 비워 두고 알려 드려요'},
+   a:'1. 관리 → «회원» 탭 → 「📊 엑셀 업로드」\n2. 「📥 샘플 양식 다운로드」로 양식을 받아 작성\n3. 업로드하면 주소가 자동으로 좌표로 바뀌어요\n4. 주소를 못 찾은 이름이 경고로 나오면 → 수정에서 「주소 검색」으로 다시 등록\n4-1. 못 찾은 분은 <b>줄은 올라가고 위치만 비어요</b> (v329) — 운행 카드에 <b>「⚠ 위치 확인 필요」</b>로 보이고 「🔀 최적화」·T맵에서 빠져요. 전에는 <b>학원·센터 좌표를 대신 넣어</b> 지도가 멀쩡해 보였는데, 그러면 기사가 엉뚱한 곳으로 갔어요\n5. 「⬇ 데이터 다운」은 지금 «회원» 목록을 샘플 양식과 같은 칸으로 내려받아요 — 맨 끝 <b>「번호(고치지 마세요)」</b> 칸까지 그대로 두고 고쳐서 다시 올리면 <b>이미 있는 분은 바뀐 칸만 고쳐요</b>\n5-0. 올리면 바로 저장하지 않고 <b>먼저 보여 드려요</b> — 「새로 ○명 · 바뀐 사람 ○명 · 그대로 ○명 · 못 올린 줄 ○」 · 바뀐 사람마다 「월정액 50,000 → 70,000」처럼 바뀐 칸만 · 체크를 끈 사람은 안 고쳐요 · <b>이름·연락처가 바뀌는 줄은 붉게</b>(알림이 다른 분께 갈 수 있어요) · 「취소」 하면 바뀌는 것 없어요\n5-000. 「⬇ 데이터 다운」의 <b>PIN 칸은 늘 빈 칸</b>이에요(PIN 은 서버에만 보관) — 새 PIN 을 적어 올리면 그 PIN 으로 바뀌고, 빈 칸이면 그대로예요\n5-00. <b>빈칸은 원래 값을 지우지 않아요</b>(숫자 0 은 값이에요) · 지우려면 요일·요일별설정 「없음」 · 하원 차량 「등원과 같음」 · 혼자하차 「아니오」 · 다른 칸 지우기는 «회원» 수정에서 · 주소·하차장소는 글이 바뀐 것만 다시 찾아요(못 찾으면 그 장소만 그대로) · 번호 칸이 없으면 이름으로 찾아요(같은 이름이 여럿이면 연락처로 · 그래도 못 가리면 안 고쳐요) · 번호는 맞는데 이름·연락처가 모두 다르면 다른 업체 파일로 보고 안 고쳐요\n5-1. 칸은 <b>머리글 이름</b>으로 찾아요 — 칸 순서를 바꿔도 맞게 들어가요. 이름·주소 칸이 없는 파일(다른 업종 양식·품목 양식)은 <b>하나도 올리지 않고</b> 알려 드려요\n5-2. 올린 뒤 결과에 <b>건너뛴 줄마다 엑셀 줄 번호 · 이름 · 까닭</b>이 나와요 (없는 차량 이름 · 읽지 못한 요일·금액 · 한 파일에 같은 사람 두 줄 · PIN 겹침) — 안내가 있으면 「확인」을 눌러야 목록으로 넘어가요\n6. 학원·공공 양식에 <b>「하원 차량」</b> 칸이 생겼어요 — 비우면 「등원과 같음」이에요. <b>옛 엑셀(그 칸이 없는 파일)도 그대로 올라가요</b>\n7. 학원·공공 양식 <b>맨 끝</b>에 <b>「요일별설정」</b> 칸이 있어요 (v325) — 보기: <b>화&gt;코스:5~6시반|등원차:2호차|하차:행복아파트 101동 ; 목&gt;하차:할머니집</b>\n7-1. 요일은 세미콜론(;) 으로, 항목은 세로줄(|) 로 나눠요 · 항목은 <b>코스·등원차·하원차·픽업·하차</b> 다섯이고 <b>안 적은 항목은 기본과 같음</b>이에요\n7-2. 차량·코스는 <b>이름</b>으로 적어요 (「2호차」·「5~6시반」) — <b>없는 이름</b>이거나 <b>장소 위치를 못 찾으면</b> 그 줄은 <b>올리지 않고</b> 까닭을 알려 드려요 (조용히 기본으로 넘기지 않아요)\n7-3. 「⬇ 데이터 다운」에도 같은 칸으로 내려가요 — 빈 업체에 다시 올리면 같은 값으로 들어가요. <b>「하차장소」 칸도 함께 내려가요</b> (v325 전에는 빠져 있어서 다시 올리면 하차 장소가 사라졌어요)\n8. 양식 <b>맨 끝</b>에 <b>「상세주소」</b>(4업종)와 <b>「혼자하차」</b>(학원·공공 · 「예」 / 빈칸) 칸이 있어요 — 내려받기도 주소 칸에는 기본 주소만, 동·호수는 상세주소 칸에 나가요\n9. 요일은 <b>월,수,금 · 월수금 · 월·수 · 월요일,수요일</b> 모두 돼요 · <b>매일</b>(이레) · <b>평일</b>(월~금) · <b>없음</b>(요일 0개) · 비우면 월~금 · 모르는 글자가 섞이면 그 줄은 올리지 않아요\n10. 금액은 50,000 · 50,000원처럼 써도 돼요 · PIN 은 엑셀이 0123 을 123 으로 바꿔도 0123 으로 읽어요 (4자리 숫자가 아니면 PIN 없이 올리고 알려 드려요) · 하차장소 위치를 못 찾으면 <b>픽업 위치로 대신하지 않고</b> 비워 두고 알려 드려요\n11. 택배사는 「CJ」·「대한통운」·「한진」·「롯데」·「우체국」·「로젠」처럼 줄여 써도 돼요 — 그 밖의 이름은 비워 두고 알려 드려요\n12. 엑셀로 <b>새로</b> 올린 분(월정액 있음)은 <b>이번 달부터</b> 청구해요 — 전부터 다닌 분이면 등록 창의 「청구 시작 달」에서 바꿔 주세요 (이미 있는 분 고치기는 그대로 · 92-S)'},
   {role:'admin', keys:['주소','검색','좌표','위치'], t:'주소 검색 요령',
    a:'1. 건물명 또는 도로명+번지까지 입력하세요 (예: 유원아파트 5동)\n2. 기관에서 가까운 곳이 먼저 나와요\n3. 카카오 지도에 없는 곳은 네이버 결과로 보조 검색돼요'},
   {role:'all', keys:['최적화','코스','경로','순서','순서정하기','경유지','순서빼기','오늘빼기','다시넣기'], t:'코스 최적화',
@@ -8387,7 +8387,7 @@ var HELP_QA=[
   {role:'admin', keys:['알림장카톡','카톡공유','카톡','알림장공유','공유링크'], biz:['academy','public','logistics'], t:'«알림장» 카톡으로 보내기',
    a:'1. 관리자 → 「📝 «알림장»」 탭 → 아래 「📋 «알림장» 기록」 목록에서 「💬 카톡 공유」를 누르세요 (「📩 문자 보내기」 옆이에요)\n2. 확인창에 작성일·사진 장수·내용 앞부분이 보여요 — 「💬 카톡으로 보내기」를 누르면 카카오톡이 열려 친구·대화방을 고를 수 있어요\n3. 휴대폰이면 공유창이 떠요. 컴퓨터면 「🔗 링크 복사」로 복사해 카톡에 붙여넣으면 돼요\n4. 받는 분은 앱에 가입하지 않아도 링크만 열면 내용과 사진을 보고 그 화면에서 인쇄·PDF 저장을 할 수 있어요\n5. 링크에는 내용·사진·작성일과 기관 이름만 담겨요 — 받는 대상 «회원» 이름·연락처는 들어가지 않아요\n6. 링크는 30일 뒤 자동으로 만료돼요. 보낸 뒤 앱에서 내용을 고쳐도 이미 보낸 링크는 바뀌지 않아요\n7. 공유창을 열면 목록에 「💬 카톡 공유함」이 붙어요 — 카카오는 실제로 보냈는지를 앱에 알려주지 않아서 「보냈다」가 아니라 「공유창을 열었다」는 뜻이에요 (문자 「발송됨」과는 별개예요)\n8. 사진은 한 번 올리면 주소를 기억해 둬요 — 문자·카톡을 여러 번 보내도 같은 사진을 다시 올리지 않아요 (사진을 바꿔 수정 저장하면 다음에 새로 올려요)\n9. <b>공유 화면의 제목도 업종 용어로 나와요</b> (v309) — 물류는 「공지」, 학원·공공·택배는 「알림장」이에요. v309 이전에 보낸 링크는 「알림장」으로 그대로 보여요'},
   {role:'admin', keys:['출결','체크인','출석','결석','중복','두 번','또 눌'], biz:['academy','public'], t:'«출결» 체크인 (PIN)',
-   a:'1. «회원» 등록 화면의 「출석 PIN 번호 (4자리)」에 사람마다 다른 번호를 넣어 두세요 — <b>PIN 은 서버에만 안전하게 보관돼요</b> (v296) · 한 번 정하면 화면에 다시 보이지 않고 「PIN 설정됨」으로만 나와요. 잊으셨으면 수정 창에서 새 번호를 적으면 돼요 (비워 두고 저장하면 그대로예요)\n1-1. 명단 위에 <b>「🔢 옛 «회원» PIN 옮기기」</b> 노란 칸이 보이면 한 번 눌러 주세요 — 예전에 업체 자료에 그대로 들어 있던 PIN 을 서버로 옮겨요 (출석은 그대로 돼요)\n1-2. <b>출석 전용 기기</b>를 둘 수 있어요 (v297) — 「📋 «출결»관리」 탭의 「🎫 출석 전용 기기」에서 코드를 만들고 (v313 — 전에는 차량관리 탭에 있었어요), 태블릿·폰에서 로그인 화면의 <b>「🎫 출석 기기」</b>에 업체 번호 + 그 코드를 넣으세요. 그 기기는 <b>PIN 판만</b> 보이고 관리 화면이 열리지 않아요 (명단도 내려가지 않아요 · 알림톡은 서버가 보내요)\n1-3. <b>물류·택배는 그 기기가 「출퇴근 전용」이에요</b> (v314) — 「근태관리」 탭의 「🎫 출퇴근 전용 기기」에서 코드를 만들고, 기기에서 <b>기사·직원이 자기 PIN 4자리</b>를 누르면 출근·퇴근이 찍혀요. 관리자 기기의 「🔢 PIN 출퇴근 체크」·기사 폰·직원 폰과 <b>같은 근태</b>로 들어가요 (학원·공공 기기는 «회원» 출석만 받고, 물류·택배 기기는 «회원» 출석을 받지 않아요)\n2. 관리자 → 「📋 «출결»관리」 탭 → 「🔢 PIN 체크인 모드 열기」 — 이 판은 <b>«회원» 출석 PIN 만</b> 받아요 (v293)\n3. 본인이 자기 PIN 4자리를 직접 누르면 그 자리에서 «출석» 처리되고, 사진·이름과 함께 「출석 완료!」가 떠요 — <b>시각은 서버 시간</b>으로 남아요 (v295 · 기기 시계를 바꿔도 기록은 안 흔들려요)\n3-1. <b>같은 날 두 번 눌러도 괜찮아요</b> (v298) — 두 번째부터는 「<b>이미 출석했어요</b>」와 함께 <b>처음 찍은 시각</b>이 떠요. 기록은 처음 것이 그대로 남고 <b>알림톡도 다시 나가지 않아요</b> (출석 전용 기기도 같아요)\n3-2. <b>같은 날 두 번째로 누르면 「하원」이에요</b> (v319) — 「🏠 하원 처리됐어요 (시각)」이 뜨고, 업체가 켜 두었으면 «학부모»에게 <b>귀가 알림톡</b>이 나가요 (알림톡이 안 되면 문자로 다시 보내요 · v321). 세 번째부터는 「이미 하원했어요 (처음 하원 시각)」이고 <b>기록도 알림도 다시 안 나가요</b>\n3-3. <b>출석하고 30분은 지나야 하원이 돼요</b> — 실수로 두 번 누른 것이 하원이 되지 않게요. 그 안에 누르면 「이미 출석했어요 — 하원은 ○분 뒤부터」가 떠요 (기록 0 · 문자 0)\n3-4. 기사가 운행 화면에서 「하차 완료」를 <b>먼저</b> 눌렀으면 하원 알림은 <b>나가지 않아요</b> — 하루 한 분에게 <b>한 번만</b> 가요. 반대로 하원을 먼저 찍었으면 기사가 「하차 완료」를 눌러도 알림톡이 다시 안 나가요 (「이미 하원 알림이 갔어요」가 떠요)\n3-5. 하원 시각은 «출결»관리 이름 아래(🏠 17:05)와 «출결» 엑셀 칸(✅ 08:30 / 🏠 17:05)에 나와요 — <b>학원·공공만</b> 쓰는 기능이에요\n4. 처음 찍을 때 «학부모»에게 카카오 알림톡이 자동으로 나가요 (알림톡이 안 되면 문자로 다시 보내요)\n5. 「📊 «출결» 현황 보기」를 누르면 이번 달 「총 «출석»」·「총 «결석»」·「«출석률»」, 「📋 이번 달 «출결» 다운로드」 엑셀, 「📅 연속 «결석» «회원» (3일 이상)」 목록이 나와요\n6. 날짜는 「📅 날짜 선택」으로 바꾸고, 위 단추로 코스별로 걸러 볼 수 있어요\n7. «출석» 시각이 «출결»관리 화면 이름 아래(🕘 08:30 PIN / 🕘 09:12 관리자)와 «출결» 엑셀 칸(✅ 08:30)에 나와요 — 관리자 단추는 오늘 날짜를 체크할 때만 시각이 남아요\n8. 기사·직원 출퇴근과는 <b>판이 달라요</b> (v293) — 이 판에서 「기사 PIN」·「직원 PIN」을 누르면 「🚚 기사·직원 PIN 이에요」가 뜨고 <b>«출결»에도 근태에도 기록되지 않아요</b>. 근태관리의 「🔢 PIN 출퇴근 체크」에서 찍어 주세요\n   · 그래도 «회원»·기사·직원 PIN 은 서로 다른 번호로 정하세요 — <b>저장할 때 서버가 «회원»·기사·직원 PIN 과 겹치는지 보고, 겹치면 저장을 막고 누가 쓰는 번호인지 알려 줘요</b> (v323)\n9. 기사 화면에는 PIN 판이 없어요 (둘러보기도 같아요) — «회원» 출석 PIN 은 여기 관리자 화면의 「🔢 PIN 체크인 모드」에서만 써요. 기사 자신의 출퇴근은 기사 운행 화면의 「🌅 출근 / 🌆 퇴근」 단추로 해요\n※ 출결 통계·엑셀은 통계 칸 오른쪽에서 <b>달을 골라</b> 볼 수 있어요(처음 = 이번 달) · 출석률은 다니는 요일 가운데 <b>오늘까지</b>(지난달은 그 달 끝까지)로 셈하고, 다니는 요일이 아닌 날 기록은 「(보강)」으로 보여요'},
+   a:'1. «회원» 등록 화면의 「출석 PIN 번호 (4자리)」에 사람마다 다른 번호를 넣어 두세요 — <b>PIN 은 서버에만 안전하게 보관돼요</b> (v296) · 한 번 정하면 화면에 다시 보이지 않고 「PIN 설정됨」으로만 나와요. 잊으셨으면 수정 창에서 새 번호를 적으면 돼요 (비워 두고 저장하면 그대로예요)\n1-1. 명단 위에 <b>「🔢 옛 «회원» PIN 옮기기」</b> 노란 칸이 보이면 한 번 눌러 주세요 — 예전에 업체 자료에 그대로 들어 있던 PIN 을 서버로 옮겨요 (출석은 그대로 돼요)\n1-2. <b>출석 전용 기기</b>를 둘 수 있어요 (v297) — 「📋 «출결»관리」 탭의 「🎫 출석 전용 기기」에서 코드를 만들고 (v313 — 전에는 차량관리 탭에 있었어요), 태블릿·폰에서 로그인 화면의 <b>「🎫 출석 기기」</b>에 업체 번호 + 그 코드를 넣으세요. 그 기기는 <b>PIN 판만</b> 보이고 관리 화면이 열리지 않아요 (명단도 내려가지 않아요 · 알림톡은 서버가 보내요)\n1-3. <b>물류·택배는 그 기기가 「출퇴근 전용」이에요</b> (v314) — 「근태관리」 탭의 「🎫 출퇴근 전용 기기」에서 코드를 만들고, 기기에서 <b>기사·직원이 자기 PIN 4자리</b>를 누르면 출근·퇴근이 찍혀요. 관리자 기기의 「🔢 PIN 출퇴근 체크」·기사 폰·직원 폰과 <b>같은 근태</b>로 들어가요 (학원·공공 기기는 «회원» 출석만 받고, 물류·택배 기기는 «회원» 출석을 받지 않아요)\n2. 관리자 → 「📋 «출결»관리」 탭 → 「🔢 PIN 체크인 모드 열기」 — 이 판은 <b>«회원» 출석 PIN 만</b> 받아요 (v293)\n3. 본인이 자기 PIN 4자리를 직접 누르면 그 자리에서 «출석» 처리되고, 사진·이름과 함께 「출석 완료!」가 떠요 — <b>시각은 서버 시간</b>으로 남아요 (v295 · 기기 시계를 바꿔도 기록은 안 흔들려요)\n3-1. <b>같은 날 두 번 눌러도 괜찮아요</b> (v298) — 두 번째부터는 「<b>이미 출석했어요</b>」와 함께 <b>처음 찍은 시각</b>이 떠요. 기록은 처음 것이 그대로 남고 <b>알림톡도 다시 나가지 않아요</b> (출석 전용 기기도 같아요)\n3-2. <b>같은 날 두 번째로 누르면 「하원」이에요</b> (v319) — 「🏠 하원 처리됐어요 (시각)」이 뜨고, 업체가 켜 두었으면 «학부모»에게 <b>귀가 알림톡</b>이 나가요 (알림톡이 안 되면 문자로 다시 보내요 · v321). 세 번째부터는 「이미 하원했어요 (처음 하원 시각)」이고 <b>기록도 알림도 다시 안 나가요</b>\n3-3. <b>출석하고 30분은 지나야 하원이 돼요</b> — 실수로 두 번 누른 것이 하원이 되지 않게요. 그 안에 누르면 「이미 출석했어요 — 하원은 ○분 뒤부터」가 떠요 (기록 0 · 문자 0)\n3-4. 기사가 운행 화면에서 「하차 완료」를 <b>먼저</b> 눌렀으면 하원 알림은 <b>나가지 않아요</b> — 하루 한 분에게 <b>한 번만</b> 가요. 반대로 하원을 먼저 찍었으면 기사가 「하차 완료」를 눌러도 알림톡이 다시 안 나가요 (「이미 하원 알림이 갔어요」가 떠요)\n3-5. 하원 시각은 «출결»관리 이름 아래(🏠 17:05)와 «출결» 엑셀 칸(✅ 08:30 / 🏠 17:05)에 나와요 — <b>학원·공공만</b> 쓰는 기능이에요\n4. 처음 찍을 때 «학부모»에게 카카오 알림톡이 자동으로 나가요 (알림톡이 안 되면 문자로 다시 보내요)\n5. 「📊 «출결» 현황 보기」를 누르면 이번 달 「총 «출석»」·「총 «결석»」·「«출석률»」, 「📋 이번 달 «출결» 다운로드」 엑셀, 「📅 연속 «결석» «회원» (3일 이상)」 목록이 나와요\n6. 날짜는 「📅 날짜 선택」으로 바꾸고, 위 단추로 코스별로 걸러 볼 수 있어요\n7. «출석» 시각이 «출결»관리 화면 이름 아래(🕘 08:30 PIN / 🕘 09:12 관리자)와 «출결» 엑셀 칸(✅ 08:30)에 나와요 — 관리자 단추는 오늘 날짜를 체크할 때만 시각이 남아요\n8. 기사·직원 출퇴근과는 <b>판이 달라요</b> (v293) — 이 판에서 「기사 PIN」·「직원 PIN」을 누르면 「🚚 기사·직원 PIN 이에요」가 뜨고 <b>«출결»에도 근태에도 기록되지 않아요</b>. 근태관리의 「🔢 PIN 출퇴근 체크」에서 찍어 주세요\n   · 그래도 «회원»·기사·직원 PIN 은 서로 다른 번호로 정하세요 — <b>저장할 때 서버가 «회원»·기사·직원 PIN 과 겹치는지 보고, 겹치면 저장을 막고 누가 쓰는 번호인지 알려 줘요</b> (v323)\n9. 기사 화면에는 PIN 판이 없어요 (둘러보기도 같아요) — «회원» 출석 PIN 은 여기 관리자 화면의 「🔢 PIN 체크인 모드」에서만 써요. 기사 자신의 출퇴근은 기사 운행 화면의 「🌅 출근 / 🌆 퇴근」 단추로 해요\n※ 출결 통계·엑셀은 통계 칸 오른쪽에서 <b>달을 골라</b> 볼 수 있어요(처음 = 이번 달) · 출석률은 다니는 요일 가운데 <b>오늘까지</b>(지난달은 그 달 끝까지)로 셈하고, 다니는 요일이 아닌 날 기록은 「(보강)」으로 보이고 출석 수·출석률에는 넣지 않고 <b>따로</b> 세요 — 통계 칸 아래 「보강 · 김민준 보강 1회」 · 엑셀 맨 끝 「보강」 칸 (92-S)'},
   {role:'admin', keys:['세무','부가세','수입','지출','매출'], biz:['academy','public','logistics'], t:'세무 관리 (수입·지출·부가세)',
    a:'1. 관리자 → 「📊 세무관리」 탭 (택배 업종에는 이 탭이 없어요)\n2. 「📋 수입/지출」 → 「＋ 수입/지출 입력」을 펼쳐 수입·지출, 항목명, 금액, 결제수단을 넣고 「추가」\n3. 「📅 달력」을 켜면 날짜별 수입·지출 합계가 보이고, 날짜를 누르면 그날 내역이 열려요. 날짜를 고른 채로 입력하면 그날로 기록돼요 (안 고르면 오늘)\n4. 거래명세서에서 수금·결제하면 「매출 대금」·「매입 대금」으로, 수납에서 납부처리하면 «수강료» 항목으로 자동으로 들어와요 — 두 번 적을 필요 없어요\n5. 예전 거래가 빠졌으면 「🔄 거래내역 세무 동기화 (누락분 채우기)」\n6. 「🧾 세금계산」은 수입을 1기(1~6월)·2기(7~12월)로 나눠 부가세를 어림잡아 줘요 (금액을 1.1로 나눈 공급가액 기준 · 신고기간 7월 25일, 다음해 1월 25일)\n7. 「엑셀 출력」으로 월별 수입·지출·순이익·부가세를 받을 수 있어요\n8. 어림수예요 — 실제 신고액과 다를 수 있으니 신고 전 세무사와 확인하세요\n※ 세무내역 엑셀의 「결제수단」 칸이 채워져요(옛 줄은 항목 이름 끝 괄호에서 읽어요) · 세무요약 엑셀 맨 아래에 「합계」 줄이 있어요'},
   {role:'admin', keys:['증명서','납입증명','재원증명'], biz:['academy','public'], t:'증명서·영수증 발급',
@@ -14557,6 +14557,8 @@ async function xlBuildPatch(c, biz, newCourses, notes){
   return { c:c, p:p, delPin:delPin, courseName:courseName };
 }
 /* ② 한 번에 얹기 — **await 0** · 지금 members·courses 에서 다시 찾는다 · 지워진 사람은 안 되살림 · 돌려주는 값 = 실제로 얹은 수 */
+/* ★ 92-S: 엑셀 새 사람에게 「이번 달부터 청구」 이력을 붙일까 — 월정액 > 0 · 물류 아님(물류는 거래명세서 수금) */
+function xlNewBillOk(m, biz){ return !!m && biz!=='logistics' && (Number(m.monthly)||0)>0; }
 function xlApplyPatches(list, newCourses, notes, whenYm){
   var n=0;
   (list||[]).forEach(function(b){
@@ -14604,6 +14606,7 @@ function xlPreviewOpen(P){
   if(P.newNames.length){
     var nn=P.newNames.slice(0,20).map(e).join(', ')+(P.newNames.length>20?' 외 '+fmtNum(P.newNames.length-20)+'명':'');
     h+='<div style="font-size:13px;font-weight:800;color:#1D2939;margin:10px 0 4px;">🆕 새로 등록 '+fmtNum(P.newNames.length)+'명</div><div style="font-size:12px;color:#475467;">'+nn+'</div>';
+    if(P.newBill) h+='<div id="xp-newbill" style="font-size:12px;color:#B54708;margin-top:4px;">새 사람은 이번 달('+Number(ymNow().slice(5,7))+'월)부터 청구해요 — 전부터 다닌 사람은 등록 창의 「청구 시작 달」에서 바꿀 수 있어요</div>';   /* ★ 92-S */
   }
   if(P.skip.length){
     h+='<div style="font-size:13px;font-weight:800;color:#B42318;margin:10px 0 4px;">⛔ 못 올린 줄 '+fmtNum(P.skip.length)+'건</div><div style="font-size:12px;color:#475467;white-space:pre-line;">'+e(xlListLines(P.skip))+'</div>';
@@ -14907,7 +14910,10 @@ function handleExcelFile(file){
           if((members||[]).find(_sameNow(m))){ _skip.push((m._row||'?')+'줄 '+m.name+' — 그 사이 다른 기기에서 등록돼 건너뜀'); skipped++; return false; }
           return true;
         });
-        pending.forEach(function(m){ m.id=nextId++; members.push(m); added++; });
+        /* ★★ 92-S: 엑셀로 **새로** 올린 사람은 이번 달부터 청구 — 등록 창 「청구 시작 달 = 이번 달」과 같은 한 벌(`xlNewBillOk`·`monthlyHistNext`) ·
+           월정액 0·물류·고친 사람은 종전 그대로 · 92-M ②단계(기다림 없음) 안에서 */
+        var _billYm=ymNow();
+        pending.forEach(function(m){ m.id=nextId++; if(xlNewBillOk(m, biz)) m.monthlyHist=monthlyHistNext(null, m.monthly, _billYm).monthlyHist; members.push(m); added++; });
         if(added || _updDone){ saveCourses(courses); saveMembers(); }   /* ★ 92-J: 새로·고친 사람이 없으면 저장 0 */
         /* ★★ v296(60-B4a): 엑셀로 들어온 PIN 도 **서버 해시로 옮긴다**(평문을 남기지 않는다).
            한 줄씩 묻지 않고 **한 번에**(`migrateMemberPins`) 보낸다 — 옮기기 길을 그대로 쓴다.
@@ -14950,7 +14956,7 @@ function handleExcelFile(file){
         if(!_hasNote) setTimeout(()=>liveApply('excelDone', function(){ renderAdminTab('members'); }), 1500);   /* ★ 80-C: 입력 중이면 미룬다 */
       }
       /* ★★ 92-J: 바로 저장하지 않고 **미리보기**를 띄운다 — 「이대로 저장」을 누르면 체크한 사람만 고치고 새 사람을 올린다 */
-      xlPreviewOpen({ newNames: pending.map(function(m){ return m.name; }), chg:_chg, sameN:_sameN, skip:_skip.slice(),
+      xlPreviewOpen({ newNames: pending.map(function(m){ return m.name; }), newBill: pending.filter(function(m){ return xlNewBillOk(m, biz); }).length, chg:_chg, sameN:_sameN, skip:_skip.slice(),
         notes: [].concat(_pinBad.length?['PIN 이 4자리 숫자가 아니라 PIN 없이 올려요: '+_pinBad.join(', ')]:[], _courierBad.length?['모르는 택배사라 비워 둬요: '+_courierBad.join(', ')]:[]),   /* ★ 92-K: 저장 전에도 보인다(저장 뒤 결과 글은 그대로) */
         run: async function(sel, mwhen){
           _mwhen = mwhen || ymNow();   /* ★ 92-N A */
@@ -15154,12 +15160,17 @@ function deleteCourse(i){
   /* ★ v305(64): 그 코스를 쓰는 «회원» 이 있으면 **지우지 않고** 「먼저 바꿔 주세요」 */
   var _lk=courseLinkBlock(c);
   if(_lk){ alert(_lk); return; }
+  var _cid=c.id;   /* ★★ 92-S: 누른 코스의 id 를 잡아 두고 확인 뒤 **지금 목록에서 다시 찾는다**(차례 번호 i 는 그 사이 바뀔 수 있다) */
   showConfirmModal(function(){
+    var _ci=(courses||[]).findIndex(function(x){ return x && String(x.id)===String(_cid); });
+    if(_ci<0){ showToast('이미 지워졌어요'); renderAdminTab('schedule'); return; }
+    var _lk2=courseLinkBlock(courses[_ci]);   /* 기다린 사이 그 코스를 쓰는 사람이 생겼으면 지우지 않는다 */
+    if(_lk2){ alert(_lk2); renderAdminTab('schedule'); return; }
     /* ★ v326(79-C · 보완 B): **요일별 칸의 그 코스도** 비운다 — 안 비우면 `dayCourseOf` 가
        없는 코스를 가리켜 v306 이 고친 「끊긴 코스 참조」가 요일별 칸에 **다시 생긴다**.
-       ★ 이 함수는 `saveMembers()` 를 부른다(«회원» 자료라 「저장」 단추와 별개다). */
-    byDayRefScan('course', c.id, true);
-    courses.splice(i,1);renderAdminTab('schedule');
+       ★ 이 함수는 `saveMembers()` 를 부른다(«회원» 자료라 「저장」 단추와 별개다) · 92-S: 정말 지울 때만. */
+    byDayRefScan('course', _cid, true);
+    courses.splice(_ci,1);renderAdminTab('schedule');
   /* ★ v305(64): 확인 문구에 **코스 이름**을 적는다(전에는 기본값 「정말 삭제하시겠습니까?」였다).
      ★ 이 화면은 「고치고 **저장**」 설계다 — `saveCourses` 는 아래 「저장」 단추가 부른다.
        그 설계는 **바꾸지 않았다**(지시 그대로) · 대신 그 사실을 문구에 적어 둔다. */
@@ -19490,28 +19501,72 @@ function addTaxRecordUnified(){
 }
 
 
+/* ★★ 92-S: 지울 때는 **고른 줄만** — 누를 때 그 달·그 줄(내용)을 잡아 두고, 확인 뒤 **다시 읽은 자료의 같은 달**에서 같은 줄을 찾는다.
+   전에는 확인 창을 기다린 뒤 **차례 번호(idx)** 로 지웠다 → 그 사이 다른 기기가 앞줄을 더하거나 지우면 **다른 줄**이 지워지고,
+   `revertPaymentFromTax` 가 **다른 사람의 납부까지 미납으로** 되돌렸다.
+   같은 줄 = id 를 뺀 **모든 칸이 같고**(이름·금액·날짜·분류·결제수단·과세·source·link…) · 둘 다 id 가 있으면 id 도 같다
+   (72-D 부터 저장 때 줄마다 id 가 붙는다 · 옛 줄은 id 가 없을 수 있다 — 새로 붙이지 않는다).
+   ★ 내용이 똑같은 줄이 여럿이면 어느 것을 지워도 남는 자료·되돌림이 같다(다른 것은 id 뿐) → 첫 줄을 지운다.
+   ★ 못 찾으면(지워졌거나 금액 등이 바뀜) 아무것도 바꾸지 않고 「목록이 바뀌었어요 — 다시 확인해 주세요」 + 다시 그림. */
+function taxRowSig(r){
+  if(!r || typeof r!=='object') return '';
+  var o={}; Object.keys(r).sort().forEach(function(k){ if(k!=='id') o[k]=r[k]; });
+  return JSON.stringify(o);
+}
+function taxRowFind(list, pick){
+  var sig=taxRowSig(pick), pid=(pick && pick.id!=null) ? String(pick.id) : null;
+  for(var i=0; i<(list||[]).length; i++){
+    var r=list[i]; if(!r || taxRowSig(r)!==sig) continue;
+    if(pid!==null && r.id!=null && String(r.id)!==pid) continue;
+    return i;
+  }
+  return -1;
+}
+/* 이 줄을 지우면 무엇이 같이 미납(미수)으로 돌아가나 — 확인 창 한 줄(실제로 되돌릴 것이 있을 때만) */
+function taxRevertNote(rec, y, mo){
+  if(rec && rec.source==='payment' && rec.linkInvId!=null){
+    var iv=(loadInvoices()||[]).find(function(x){ return x.id===rec.linkInvId; });
+    return (iv && iv.payments && iv.payments[rec.linkPayIdx]) ? '거래명세서 수금도 함께 지워져 미수로 돌아가요' : '';
+  }
+  var pays=loadPayments(), who=null, py=y, pm=mo;
+  if(rec && rec.source==='payment' && rec.linkMemberId!=null && rec.linkYear && rec.linkMonth){
+    var k=getPaymentKey(rec.linkMemberId, rec.linkYear, rec.linkMonth);
+    if(pays[k] && pays[k].paid){ who=(members||[]).find(function(m){ return String(m.id)===String(rec.linkMemberId); }); py=rec.linkYear; pm=rec.linkMonth; if(!who) return T('수강료')+' 납부도 미납으로 돌아가요'; }
+  } else if(rec){
+    var t=(members||[]).filter(function(m){ return payTaxRowIsMember({name:rec.name, category:rec.category}, m, y, mo); });
+    if(t.length===1){ var k2=getPaymentKey(t[0].id, y, mo); if(pays[k2] && pays[k2].paid) who=t[0]; }
+  }
+  return who ? (who.name+' '+Number(pm)+'월 납부도 미납으로 돌아가요') : '';
+}
 function deleteTaxRecord(type, idx){
+  /* 누를 때 — 보던 달과 그 줄을 잡아 둔다 */
+  var y0=taxViewYear2, mo0=taxViewMonth2, key=y0+'_'+String(mo0).padStart(2,'0');
+  var d0=loadTaxData(), list0=(d0[key] && d0[key][type]) || [], pick=list0[idx];
+  if(!pick){ showToast('목록이 바뀌었어요 — 다시 확인해 주세요'); renderTax(); return; }
+  pick=JSON.parse(JSON.stringify(pick));
+  var nm=String(pick.name||'')||'이 줄', amt=fmtNum(Number(pick.amount)||0)+'원';
+  var rv=(type==='income') ? taxRevertNote(pick, y0, mo0) : '';
   showConfirmModal(function(){
     var data = loadTaxData();
-    var key = taxViewYear2+'_'+String(taxViewMonth2).padStart(2,'0');
-    if(data[key] && data[key][type]){
-      var sc = document.getElementById('admin-content');
-      var pos = sc ? sc.scrollTop : 0;
-      var rec = data[key][type][idx];
-      // 수입내역이고 수강료(회원 납부) 연동이면, 수납도 미납으로 되돌림
-      if(type==='income' && rec){
-        revertPaymentFromTax(rec);
-      }
-      data[key][type].splice(idx,1);
-      saveTaxData(data);
-      renderTax();
-      if(sc){ requestAnimationFrame(function(){ sc.scrollTop = pos; }); }
+    var list = (data[key] && data[key][type]) || null;
+    var at = list ? taxRowFind(list, pick) : -1;
+    if(at<0){ showToast('목록이 바뀌었어요 — 다시 확인해 주세요'); renderTax(); return; }
+    var sc = document.getElementById('admin-content');
+    var pos = sc ? sc.scrollTop : 0;
+    var rec = list[at];
+    // 수입내역이고 수강료(회원 납부) 연동이면, 수납도 미납으로 되돌림 — ★ 92-S: 누를 때 보던 달로
+    if(type==='income' && rec){
+      revertPaymentFromTax(rec, y0, mo0);
     }
-  });
+    list.splice(at,1);
+    saveTaxData(data);
+    renderTax();
+    if(sc){ requestAnimationFrame(function(){ sc.scrollTop = pos; }); }
+  }, '「'+nm+'」 '+amt+'을 삭제할까요?'+(rv?' · '+rv:''));
 }
-
-// 세무 수입내역 삭제 시, 연동된 수납 기록을 미납으로 되돌림
-function revertPaymentFromTax(rec){
+function revertPaymentFromTax(rec, y, mo){
+  if(y==null) y=taxViewYear2;
+  if(mo==null) mo=taxViewMonth2;
   // 거래명세서 건별 수금(invId/payIdx) 연동이면 거기서 수금 내역 제거 → 다시 미수
   if(rec.source==='payment' && rec.linkInvId!=null){
     var ilist = loadInvoices();
@@ -19532,10 +19587,10 @@ function revertPaymentFromTax(rec){
   } else {
     // 과거 기록: 이름 기반으로 현재 보고 있는 달에서 같은 이름 회원을 찾아 되돌림
     /* ★ 92-L: 맨 앞부터 「이름 수강료」로 맞는 «회원» 이 **한 명**일 때만(같은 이름 둘·못 가리면 되돌리지 않음) */
-    var targets = members.filter(function(m){ return payTaxRowIsMember({name:rec.name, category:rec.category}, m, taxViewYear2, taxViewMonth2); });
+    var targets = members.filter(function(m){ return payTaxRowIsMember({name:rec.name, category:rec.category}, m, y, mo); });
     if(targets.length===1){
       targets.forEach(function(m){
-        var k2 = getPaymentKey(m.id, taxViewYear2, taxViewMonth2);
+        var k2 = getPaymentKey(m.id, y, mo);
         if(pays[k2] && pays[k2].paid){ delete pays[k2]; changed=true; }
       });
     }
@@ -26372,11 +26427,15 @@ function renderAttSummary(){
   h+='<div style="background:#ECFDF3;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#12B76A;">'+totalPresent+'</div><div style="font-size:10px;color:#12B76A;">총 '+T('출석')+'</div></div>';
   h+='<div style="background:#FEF3F2;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#F04438;">'+totalAbsent+'</div><div style="font-size:10px;color:#F04438;">총 '+T('결석')+'</div></div>';
   h+='<div style="background:#F3EEFF;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#7C3AED;">'+pct+'%</div><div style="font-size:10px;color:#7C3AED;">'+T('출석률')+'</div></div>';
-  h+='</div></div>';
+  h+='</div>';
+  /* ★ 92-S: 보강(다니는 요일이 아닌 날 출석)은 출석 수·출석률에 넣지 않고 **따로** — 있는 사람에게만 「보강 1회」 */
+  var _mk=_A.rows.filter(function(r){ return r.makeup>0; });
+  if(_mk.length) h+='<div id="att-makeup" style="margin-top:8px;font-size:12px;color:#344054;line-height:1.7;"><b>'+T('보강')+'</b> · '+_mk.map(function(r){ return escapeMasterHtml(r.m.name)+' '+T('보강')+' '+fmtNum(r.makeup)+'회'; }).join(' · ')+'</div>';
+  h+='</div>';
   h+='<div style="background:white;border-radius:12px;border:1px solid #EAECF0;padding:14px;margin-bottom:10px;">';
   h+='<div style="font-size:12px;font-weight:700;color:#344054;margin-bottom:8px;">📋 '+T('출결')+' 엑셀 다운로드</div>';
   h+='<button onclick="exportAttendanceExcel();" style="width:100%;padding:11px;background:#12B76A;color:white;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">📋 '+(_ym===ymNow()?'이번 달':(_A.year+'년 '+_A.month+'월'))+' '+T('출결')+' 다운로드</button>'
-    +'<div style="font-size:10px;color:#98A2B3;margin-top:6px;">'+T('출석률')+'은 다니는 요일 가운데 '+(_ym===ymNow()?'오늘까지':'그 달 끝까지')+'로 셈해요 · 다니는 요일이 아닌 날 기록은 「(보강)」으로 보여요</div></div>';
+    +'<div style="font-size:10px;color:#98A2B3;margin-top:6px;">'+T('출석률')+'은 다니는 요일 가운데 '+(_ym===ymNow()?'오늘까지':'그 달 끝까지')+'로 셈해요 · 다니는 요일이 아닌 날 기록은 「(보강)」으로 보이고 '+T('출석')+' 수·'+T('출석률')+'에는 넣지 않고 따로 세요</div></div>';
   h+='<div style="background:white;border-radius:12px;border:1px solid #EAECF0;padding:14px;margin-bottom:10px;">';
   h+='<div style="font-size:12px;font-weight:700;color:#344054;margin-bottom:10px;">📅 연속 '+T('결석')+' '+T('회원')+' (3일 이상)</div>';
   var absentMembers=[];
@@ -26429,12 +26488,12 @@ function exportAttendanceExcel(){
   var _ym=attSumYmNow(), A=attMonthCalc(Number(_ym.slice(0,4)), Number(_ym.slice(5,7)));
   var year=A.year, month=A.month, daysInMonth=A.dim;
   var headers=['이름','코스']; for(var d=1;d<=daysInMonth;d++) headers.push(d+'일');
-  headers.push(T('출석'),T('결석'),T('출석률'));
+  headers.push(T('출석'),T('결석'),T('출석률'),T('보강'));   /* ★ 92-S: 맨 끝 「보강」 한 칸(앞 칸 차례 그대로 · 없으면 빈 칸) */
   var rows=[headers];
   A.rows.forEach(function(r){
     var m=r.m, course=courses.find(function(c){return c.id===m.courseId;});
     var row=[m.name,course?course.name:''].concat(r.cells);
-    row.push(r.present,r.absent,r.scheduled?(Math.round(Math.min(r.present,r.scheduled)/r.scheduled*100)+'%'):'–');
+    row.push(r.present,r.absent,r.scheduled?(Math.round(Math.min(r.present,r.scheduled)/r.scheduled*100)+'%'):'–', r.makeup>0 ? r.makeup : null);   /* 빈 칸은 셀을 안 만든다(92-O · 빈 글자 칸 0) */
     rows.push(row);
   });
   var wb=XLSX.utils.book_new(); var ws=xlsxNumFmt(XLSX.utils.aoa_to_sheet(rows));

@@ -293,7 +293,8 @@ console.log(NL + '════ ⑥ 보완 B — 삭제 때 그 값을 가진 byD
   ck('  없으면 **아무 글자도 안 붙인다**', D.api.byDayRefNote('car', 'carX'), '');
   /* 소스: 두 삭제 자리가 부른다 */
   ck('차량 삭제가 부른다', /byDayRefScan\('car', car\.id, true\)/.test(CODE), true);
-  ck('코스 삭제가 부른다', /byDayRefScan\('course', c\.id, true\)/.test(CODE), true);
+  /* ★ 92-S: 코스 삭제는 누를 때 잡아 둔 id(`_cid`)로 부른다(확인 뒤 차례 번호 대신 id 로 다시 찾음) */
+  ck('코스 삭제가 부른다', /byDayRefScan\('course', (c\.id|_cid), true\)/.test(CODE), true);
   ck('차량 확인 창에 수를 적는다', /byDayRefNote\('car', car\.id\)/.test(CODE), true);
   ck('코스 확인 창에 수를 적는다', /byDayRefNote\('course', c\.id\)/.test(CODE), true);
 }

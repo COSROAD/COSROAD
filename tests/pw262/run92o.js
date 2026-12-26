@@ -149,7 +149,7 @@ async function openPage(b, file, biz, withExcelJS) {
         const dec = attMonthCalc(2026, 12), nov = attMonthCalc(2026, 11);
         attSumPick('2026-11'); exportAttendanceExcel(); const o = await __get(); const a = XLSX.utils.sheet_to_json(o.wb.Sheets[o.wb.SheetNames[0]], { header: 1, defval: '' });
         const box = document.createElement('div'); box.innerHTML = renderAttSummary(); const head = box.textContent.slice(0, 40);
-        return { dec: dec.tot.scheduled + '/' + dec.upto, nov: nov.tot.scheduled + '/' + nov.tot.present + '/' + nov.tot.makeup, sheet: o.wb.SheetNames[0], day7: a[1][2 + 6], rate: a[1].slice(-1)[0], name: o.name, head };
+        return { dec: dec.tot.scheduled + '/' + dec.upto, nov: nov.tot.scheduled + '/' + nov.tot.present + '/' + nov.tot.makeup, sheet: o.wb.SheetNames[0], day7: a[1][2 + 6], rate: a[1][a[0].indexOf('출석률')],   /* ★ 92-S: 맨 끝에 「보강」 칸이 붙어 출석률은 머리글로 찾는다 */ name: o.name, head };
       });
       ck('★ 12월 분모 = 오늘(26일)까지의 월·수 · 11월 = 끝까지', r.dec + ' | ' + r.nov, '7/26 | 9/1/1');
       ck('★ 11월 골라 엑셀 — 시트·파일 이름 · 7일(토) 보강 표시 · 출석률', [r.sheet, r.name, r.day7, r.rate].join(' | '), '11월 출결 | 2026년_11월_출결현황.xlsx | ✅ (보강) | 11%');
