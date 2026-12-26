@@ -112,6 +112,8 @@ function norm299(s) {
     /* ★ v334(코스로드80-D2): 사업자등록번호 칸에 숫자 자판 한 칸(`inputmode="numeric"`)만 일부러 더했다 —
        그 속성 **하나만** 지운다(값은 빈 칸이라 꼴을 입혀도 그대로다 · 나머지는 바이트 동일해야 한다) */
     .replace(/ id="org-bizno" inputmode="numeric"/g, ' id="org-bizno"')
+    /* ★ 92-U(v441): 택배 배송현황 맨 아래 「배송 이력은 1년 동안 보관해요…」 한 줄을 일부러 더했다 — 그 줄만 지운다 */
+    .replace(/<div id="dlv-keep-note"[^>]*>[^<]*<\/div>/g, '')
     /* ★ 92-Q(v435): 설정 「🚨 사고 담당」 칸(이름·전화 · 안내 한 줄)을 일부러 더했다 — 그 묶음 **하나만** 지운다 */
     .replace(/\n\s*<label class="form-label">🚨 사고 담당<\/label>\n\s*<div style="display:flex;gap:6px;">\n\s*<input class="form-input" id="org-accname"[^\n]*\n\s*<input class="form-input" id="org-acctel"[^\n]*\n\s*<\/div>\n\s*<div style="font-size:11\.5px;color:#667085;margin:4px 0 2px;">사고가 났을 때[^<]*<\/div>/g, '');
 }

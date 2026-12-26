@@ -347,7 +347,8 @@ const savedVal = (p, k) => (p.L.saved.filter((x) => x.k === k)[0] || {}).v || ''
 
     /* ★ 지워진 차량을 가리키는 «회원» 은 **이미** 「미배정」으로 보인다(고칠 것 없음) */
     ck('  (확인) 차량 쪽은 이미 「미배정」 글자가 있다',
-      (NEW_SRC.match(/'미배정차량'/g) || []).length + '/' + (NEW_SRC.match(/'미배정'\)/g) || []).length,
+      /* ★ 92-U: 「이날 끝낸 배송」 차량별 줄(dlvDoneSectionHtml)의 「미배정」 하나는 그 회차의 새 글이라 빼고 센다 */
+      (NEW_SRC.match(/'미배정차량'/g) || []).length + '/' + (NEW_SRC.replace(/function dlvDoneSectionHtml[\s\S]*?\n\}\n/, '').match(/'미배정'\)/g) || []).length,
       (OLD_SRC.match(/'미배정차량'/g) || []).length + '/' + (OLD_SRC.match(/'미배정'\)/g) || []).length);
   }
 

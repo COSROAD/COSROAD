@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 440;
+const APP_VERSION = 441;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -6912,6 +6912,7 @@ function startFirstSync(){
     Promise.resolve().then(function(){ return syncFromFirebase(); }).then(function(){
       _firstSyncOk = true;
       try{ renderByTab(); }catch(e){}
+      try{ setTimeout(function(){ dlvHistMoveOnce().then(function(){ return dlvHistPruneOnce(); }).catch(function(){}); }, 800); }catch(e){}   /* ★ 92-U: 관리자·택배만(함수 안에서 거른다) */
       /* 막혀서 줄에 서 있던 차량 기록 저장이 있으면 **그때 값으로** 한 번 돌린다 */
       try{ if(_csSaveAgain){ _csSaveAgain = false; saveCarState(); } }catch(e){}
     }).catch(function(err){
@@ -8476,7 +8477,7 @@ var HELP_QA=[
   {role:'admin', keys:['배송현황','요일별배송','배송지목록'], biz:['logistics','delivery'], t:'배송현황 (물류·택배)',
    a:'1. 물류·택배는 스케줄 탭이 「📦 요일별 배송 거래처(배송지)」예요\n2. ◀ ▶ 로 날짜를 옮기거나 날짜 칸을 눌러 바꿔요\n3. 그날 요일에 해당하는 «회원»만 모아서 보여줘요 — 요일은 «회원» 등록에서 정한 값이에요'},
   {role:'all', keys:['하루 배송','오늘 하루','배송일','매주 반복','못 한 배송'], biz:['delivery'], t:'오늘 하루 배송 · 매주 반복 (택배)',
-   a:'1. 배송지 등록 창 「배송」에서 <b>「오늘 하루 배송」</b>(처음 값)이나 <b>「매주 반복」</b>을 골라요 — 하루 배송은 날짜 칸(처음 = 오늘), 매주 반복은 요일 칸\n2. 하루 배송은 <b>그 날짜에만</b> 운행 명단에 나와요 — 배송완료를 누르면 <b>그날만</b> 보이고 다음 주 같은 요일에 다시 나오지 않아요(지난 송장번호로 알림이 또 가지 않아요)\n3. 그날 못 한 배송은 <b>다음 날 오늘 명단에 저절로</b> 넘어오고 카드에 「⏰ 12/26 에 못 한 배송」이 붙어요\n4. 엑셀 올리기 「배송일」 칸 — 날짜가 있으면 하루 배송(요일 칸이 있어도 배송일이 이겨요) · 배송일이 비고 요일만 있으면 매주 반복 · 둘 다 비면 오늘 하루 배송 · 2026-12-26 · 12/26 · 12.26 모두 돼요\n5. 같은 분께 다음 날 새 물건이 오면 끝난 배송을 고치지 않고 <b>새로</b> 넣어요(주문번호가 같아도 끝난 배송이면 미리보기에 알려 드려요)\n6. 스케줄 탭 「요일별 배송지」도 하루 배송은 <b>그 날짜</b>에만 보여요\n7. 송장번호가 빈 채 「배송완료」를 누르면 「송장번호가 없어요」를 한 번 물어요(「오늘은 다시 묻지 않기」) · 카드에도 「송장번호 없음」이 보여요'},
+   a:'1. 배송지 등록 창 「배송」에서 <b>「오늘 하루 배송」</b>(처음 값)이나 <b>「매주 반복」</b>을 골라요 — 하루 배송은 날짜 칸(처음 = 오늘), 매주 반복은 요일 칸\n2. 하루 배송은 <b>그 날짜에만</b> 운행 명단에 나와요 — 배송완료를 누르면 <b>그날만</b> 보이고 다음 주 같은 요일에 다시 나오지 않아요(지난 송장번호로 알림이 또 가지 않아요)\n3. 그날 못 한 배송은 <b>다음 날 오늘 명단에 저절로</b> 넘어오고 카드에 「⏰ 12/26 에 못 한 배송」이 붙어요\n4. 엑셀 올리기 「배송일」 칸 — 날짜가 있으면 하루 배송(요일 칸이 있어도 배송일이 이겨요) · 배송일이 비고 요일만 있으면 매주 반복 · 둘 다 비면 오늘 하루 배송 · 2026-12-26 · 12/26 · 12.26 모두 돼요\n5. 같은 분께 다음 날 새 물건이 오면 끝난 배송을 고치지 않고 <b>새로</b> 넣어요(주문번호가 같아도 끝난 배송이면 미리보기에 알려 드려요)\n6. 스케줄 탭 「요일별 배송지」도 하루 배송은 <b>그 날짜</b>에만 보여요\n6-1. 끝난 지 3일 지난 하루 배송은 관리자 화면을 열 때 <b>배송 이력</b>으로 옮겨져 배송지 목록에서 빠져요(받는분·택배사·송장번호·주문번호·날짜·시각만 · 전화·주소는 안 남아요) — 스케줄 탭에서 <b>지난 날짜</b>를 고르면 「✅ 이날 끝낸 배송 n건」(차량별)과 「○월 엑셀」로 봐요 · 배송지 자료가 저장 한도의 70%를 넘으면 배송지관리 위에 「끝난 배송이 많아요」가 떠요 · 배송 이력은 <b>1년</b> 보관하고, 그보다 오래된 달은 <b>날짜·차량별 건수만</b> 남아요(지운 날은 「건수만 남아 있어요」 · 더 두려면 그 달 엑셀로 내려받아 두세요) (92-U)\n7. 송장번호가 빈 채 「배송완료」를 누르면 「송장번호가 없어요」를 한 번 물어요(「오늘은 다시 묻지 않기」) · 카드에도 「송장번호 없음」이 보여요'},
   {role:'admin', keys:['미수금','미지급','매출매입','받을돈','줄돈'], biz:['logistics'], t:'물류 수납 — 매출/매입 달력',
    a:'1. 물류는 수납관리가 「매출 (받을 돈)」·「매입 (줄 돈)」 두 단추로 나뉘어요\n2. <b>고른 단추 쪽만 보여요</b> — 매출 단추를 누르면 달력·날짜 목록에 매출만, 매입 단추를 누르면 매입만 나와요 (섞이지 않아요)\n3. 위쪽에 거래액 · 수금액(결제액) · 미수금(미지급금) 합계가 보여요\n4. 「📅 달력」을 켜면 날짜마다 거래처·금액이 거래처 색으로 찍혀요 — 날짜를 누르면 그날 내역만 봐요\n5. 거래명세서를 저장하면 자동으로 여기에 쌓여요 — 따로 입력할 필요가 없어요\n6. 거래처 카드의 「수금일(매입은 결제일)」 칸에서 날짜를 고른 뒤 수금하면 그 날짜로 기록돼요 — 옛날 거래를 뒤늦게 받을 때 쓰세요\n7. 수금(결제)한 날짜에는 달력에 초록색으로 「✓ 거래처 수금완료/부분수금 금액」이 함께 찍혀요 — 매출 달력엔 수금만, 매입 달력엔 결제만 나와요\n8. 그 날짜를 누르면 아래에 그날 거래와 함께 「수금 · 합계」 목록이 나오고, ✕ 로 잘못된 수금을 지울 수 있어요\n9. 매출과 매입을 상계한 금액은 거래명세서 탭의 「전체 총 미수」나 기간 거래내역 문서 맨 아래에서 보세요 — 수금 카드에는 상계 줄이 없어요(금액대로 받으시면 돼요)'},
   {role:'admin', keys:['수금일','수금날짜','결제일','수금처리','선수금','선급금','초과'], biz:['logistics'], t:'물류 수금 — 날짜 고르기·초과 금액',
@@ -14110,7 +14111,7 @@ function renderAdminMembers(){
   if(el) q=el.value.toLowerCase();
   var filtered=members.filter(function(m){return !q||m.name.toLowerCase().indexOf(q)>=0;}).slice().sort(function(a,b){ return memberSortDesc ? b.name.localeCompare(a.name,'ko') : a.name.localeCompare(b.name,'ko'); });
   /* ★ v296(60-B4a): 옛 «회원» PIN 옮기기 — 평문이 남아 있는 업체에만 보인다(직원 카드와 같은 꼴) */
-  var html=memberMigrateCardHtml();
+  var html=memberMigrateCardHtml()+dlvLimitBandHtml();   /* ★ 92-U: 한도 알림(택배 · 70% 넘을 때만) */
   html+='<div style="position:sticky;top:0;z-index:98;background:var(--gray-100);">';
   // 버튼 줄
   html+='<div style="display:flex;gap:6px;padding:10px 16px 6px;">';
@@ -15192,8 +15193,180 @@ function renderDeliverySchedule(){
       else h+='<div style="text-align:center;padding:20px;color:#98A2B3;font-size:13px;">이 호차에 배정된 곳이 없습니다.</div>';
     }
   }
+  if(getBizType()==='delivery' && deliverySelDate<todayStr()) h+=dlvDoneSectionHtml(deliverySelDate);   /* ★ 92-U: 명단 + 이력 */
+  if(getBizType()==='delivery') h+='<div id="dlv-keep-note" style="font-size:11px;color:#98A2B3;margin-top:10px;">배송 이력은 1년 동안 보관해요. 더 두려면 엑셀로 내려받아 주세요</div>';   /* ★ 92-U 5번 */
   h+='</div>';
   return h;
+}
+
+
+/* ══ ★★ 92-U: 끝난 하루 배송은 이력으로 ══════════════════════════════════════════════════════
+   명단(data/members)은 업체마다 문서 하나(1MB)다 — 하루 배송을 기본으로 하면 끝난 것을 옮겨야 한다.
+   · 대상: 택배 · dlv 있음 · 끝남(dlvDoneOk) · 끝난 날에서 DLV_HIST_DAYS(3)일 지남 — 매주 반복·안 끝난 것·다른 업종은 절대 안 옮김
+   · 자리: orgs/{업체}/data/dlvHist_{차량}_{YYYYMM}(끝난 날의 달) = { value: JSON({v:1, rows:{건아이디: 한 줄}}) } · 규칙 0줄(관리자 data/* · 기사 못 읽음)
+   · 한 줄: 날짜·시각·받는분·택배사·송장번호·주문번호·차량·건 아이디 — **전화번호·주소·배송메세지는 안 옮긴다**
+   · 차례: 이력에 트랜잭션으로 얹기(건 아이디로 겹침 막기) → 다시 읽어 확인 → 확인된 것만 명단에서 뺀다(저장은 72-B 바뀐 레코드만 · PIN 지우기 등 부수 동작 0)
+     끊기면 다음에 다시(같은 아이디는 한 번만 셈) · 두 기기가 함께 돌려도 트랜잭션 + 아이디 겹침 막기
+   · 언제: 관리자가 들어와 첫 동기화가 끝난 뒤 한 번(기사는 data 를 못 쓴다) · 둘러보기·읽기 전용·첫 동기화 전 0
+   · ★ 보관 1년(사장님 12-26 22:07) — 12달 전 달보다 오래된 이력 문서는 관리자가 들어왔을 때 **날짜·차량별 건수만** dlvHistCnt 에 남기고 지운다(dlvHistPruneOnce)
+     기준 날짜는 **서버 머리말**(version.json 응답 Date) — 폰 시계와 36시간 넘게 다르거나 못 받으면 지우지 않는다(틀린 시계로 멀쩡한 이력을 지우면 되돌릴 수 없다)
+     문서 목록은 dlvHistIdx(얹을 때 같은 트랜잭션에서 적는다 — 컬렉션을 훑지 않는다)
+   ★ 로그아웃 짝: 메모리 _dlvHistCache·_dlvHistRun(새로 받기가 비움) · 기기 칸·리스너·타이머 0 */
+var DLV_HIST_DAYS = 3, DLV_LIMIT_WARN = 0.7, FS_DOC_MAX = 1048576;
+var _dlvHistRun = false, _dlvHistCache = {};
+function dlvHistKey(carId, ym){ return 'dlvHist_'+(String(carId||'')||'none')+'_'+String(ym||'').replace('-',''); }
+function dlvDaysBetween(a, b){ var x=new Date(String(a)+'T00:00:00'), y=new Date(String(b)+'T00:00:00'); return Math.round((y-x)/86400000); }
+function dlvHistDue(m, done, today){ return !!m && DLV_YMD.test(String(m.dlv||'')) && dlvDoneOk(m, done) && dlvDaysBetween(done, today) >= DLV_HIST_DAYS; }
+function dlvHistRow(m, done, at){ return { id:String(m.id), date:String(done), time:String(at||''), name:String(m.name||''), courier:String(m.courier||''), invoice:String(m.invoice||''), ordNo:String(m.ordNo||''), carId:String(m.carId||'') }; }
+function utf8Len(str){ try{ return new TextEncoder().encode(String(str)).length; }catch(e){ return unescape(encodeURIComponent(String(str))).length; } }
+/* 이력 문서에 얹기 — 트랜잭션 · 건 아이디가 같으면 한 번만 · 참·거짓 */
+async function dlvHistMerge(key, rows){
+  try{
+    if(!window._db || !window._firestore || !window._firestore.runTransaction) return false;
+    var F=window._firestore, ref=F.doc(window._db, 'orgs', getFbOrgId(), 'data', key), iref=F.doc(window._db, 'orgs', getFbOrgId(), 'data', 'dlvHistIdx');
+    await F.runTransaction(window._db, async function(tx){
+      var snap=await tx.get(ref), isnap=await tx.get(iref), cur={v:1, rows:{}}, idx={v:1, keys:{}};
+      if(isnap.exists()){ try{ var io=JSON.parse(isnap.data().value||'{}'); if(io && io.keys) idx.keys=io.keys; }catch(e){} }
+      idx.keys[key]=1;
+      tx.set(iref, { value: JSON.stringify(idx), updatedAt: Date.now() });   /* ★ 5번: 문서 목록(지우기용) */
+      if(snap.exists()){ try{ var o=JSON.parse(snap.data().value||'{}'); if(o && o.rows && typeof o.rows==='object') cur.rows=o.rows; }catch(e){} }
+      rows.forEach(function(r){ if(!cur.rows[r.id]) cur.rows[r.id]=r; });
+      tx.set(ref, { value: JSON.stringify(cur), updatedAt: Date.now() });
+    });
+    return true;
+  }catch(e){ console.log('[DLV_HIST] 얹기 실패', key, e && e.message); return false; }
+}
+async function dlvHistMoveOnce(){
+  if(getBizType()!=='delivery' || currentMode!=='admin') return { moved:0, why:'skip' };
+  if(isDemoMode() || isReadOnlyMode() || !okToWriteNow()) return { moved:0, why:'blocked' };
+  if(_dlvHistRun) return { moved:0, why:'running' };
+  _dlvHistRun=true;
+  try{
+    var done=dlvDoneMap(), at=loadDeliveryAt(), t=todayStr(), groups={};
+    (members||[]).forEach(function(m){ var d=done[m.id]; if(!dlvHistDue(m, d, t)) return; var k=dlvHistKey(m.carId, String(d).slice(0,7)); (groups[k]=groups[k]||[]).push(dlvHistRow(m, d, at[m.id])); });
+    var keys=Object.keys(groups), okIds={};
+    if(!keys.length) return { moved:0, why:'none' };
+    for(var i=0;i<keys.length;i++){
+      var k=keys[i];
+      if(!(await dlvHistMerge(k, groups[k]))) continue;
+      var back=await loadFromFirebase(k);   /* 다시 읽어 확인 — 있는 아이디만 뺀다 */
+      var got=(back && back.rows) || {};
+      groups[k].forEach(function(r){ if(got[r.id]) okIds[r.id]=1; });
+    }
+    var n=Object.keys(okIds).length;
+    _dlvHistCache={};   /* 옮긴 뒤 화면 기억(그 달 이력)을 비운다 — 안 비우면 다시 들어오기 전까지 배송현황 건수가 줄어 보인다 */
+    if(n){
+      members=(members||[]).filter(function(m){ return !okIds[String(m.id)]; });
+      saveMembers();
+      try{ showToast('📦 끝난 배송 '+fmtNum(n)+'건을 배송 이력으로 옮겼어요(스케줄 탭 지난 날짜에서 봐요)'); }catch(e){}   /* 화면은 다음 그리기 때(여기서 관리자 화면을 부르지 않는다 — 기사 길과 섞이지 않게 · reach257) */
+    }
+    return { moved:n, why:'ok' };
+  } finally { _dlvHistRun=false; }
+}
+/* ★★ 92-U 5번: 보관 1년 — 서버 날짜 · 건수 남기고 → 다시 읽어 확인 → 그 달 문서 지우기 */
+var DLV_HIST_KEEP_MON = 12, DLV_CLOCK_MAX_MS = 36*3600000;
+async function dlvServerToday(){
+  try{
+    var r=await fetch('version.json?_dt='+Date.now(), { cache:'no-store' }), h=r && r.headers && r.headers.get('Date');
+    var t=h ? Date.parse(h) : NaN; if(!isFinite(t)) return null;
+    if(Math.abs(t-Date.now()) > DLV_CLOCK_MAX_MS) return null;   /* 폰 시계가 크게 틀리면 아무것도 지우지 않는다 */
+    var k=new Date(t+9*3600000); return k.getUTCFullYear()+'-'+String(k.getUTCMonth()+1).padStart(2,'0')+'-'+String(k.getUTCDate()).padStart(2,'0');
+  }catch(e){ return null; }
+}
+function dlvYmAdd(ym, n){ var y=Number(ym.slice(0,4)), m=Number(ym.slice(5,7))-1+n; y+=Math.floor(m/12); m=((m%12)+12)%12; return y+'-'+String(m+1).padStart(2,'0'); }
+function dlvHistKeyYm(k){ var mm=/_(\d{4})(\d{2})$/.exec(String(k)); return mm ? mm[1]+'-'+mm[2] : ''; }
+function dlvHistKeyCar(k){ return String(k).replace(/^dlvHist_/,'').replace(/_\d{6}$/,''); }
+async function dlvHistPruneOnce(){
+  if(getBizType()!=='delivery' || currentMode!=='admin') return { pruned:0, why:'skip' };
+  if(isDemoMode() || isReadOnlyMode() || !okToWriteNow()) return { pruned:0, why:'blocked' };
+  var sd=await dlvServerToday(); if(!sd) return { pruned:0, why:'noclock' };
+  var cut=dlvYmAdd(sd.slice(0,7), -DLV_HIST_KEEP_MON);   /* 이 달(포함) 뒤는 남긴다 — 예) 2026-12 이면 2025-12 부터 남김 */
+  var idx=await loadFromFirebase('dlvHistIdx'), keys=Object.keys((idx && idx.keys) || {}), n=0;
+  var F=window._firestore; if(!F || !F.runTransaction || !F.deleteDoc) return { pruned:0, why:'nofs' };
+  for(var i=0;i<keys.length;i++){
+    var k=keys[i], ym=dlvHistKeyYm(k); if(!ym || ym>=cut) continue;
+    var v=await loadFromFirebase(k), car=dlvHistKeyCar(k), cnt={};
+    Object.keys((v && v.rows) || {}).forEach(function(id){ var d=String(v.rows[id].date||''); if(DLV_YMD.test(d)) cnt[d]=(cnt[d]||0)+1; });
+    try{
+      var cref=F.doc(window._db, 'orgs', getFbOrgId(), 'data', 'dlvHistCnt');
+      await F.runTransaction(window._db, async function(tx){
+        var cs=await tx.get(cref), cur={v:1, days:{}};
+        if(cs.exists()){ try{ var o=JSON.parse(cs.data().value||'{}'); if(o && o.days) cur.days=o.days; }catch(e){} }
+        Object.keys(cnt).forEach(function(d){ cur.days[d]=cur.days[d]||{}; cur.days[d][car]=cnt[d]; });   /* 같은 값을 다시 써도 같다(멱등) */
+        tx.set(cref, { value: JSON.stringify(cur), updatedAt: Date.now() });
+      });
+      var back=await loadFromFirebase('dlvHistCnt'), ok=!!(back && back.days);
+      Object.keys(cnt).forEach(function(d){ if(!ok || !back.days[d] || back.days[d][car]!==cnt[d]) ok=false; });
+      if(!ok) continue;   /* 건수가 맞게 남았을 때만 지운다 */
+      await F.deleteDoc(F.doc(window._db, 'orgs', getFbOrgId(), 'data', k));
+      var iref=F.doc(window._db, 'orgs', getFbOrgId(), 'data', 'dlvHistIdx');
+      await F.runTransaction(window._db, async function(tx){ var is=await tx.get(iref), cur={v:1, keys:{}}; if(is.exists()){ try{ var o=JSON.parse(is.data().value||'{}'); if(o && o.keys) cur.keys=o.keys; }catch(e){} } delete cur.keys[k]; tx.set(iref, { value: JSON.stringify(cur), updatedAt: Date.now() }); });
+      n++;
+    }catch(e){ console.log('[DLV_HIST] 보관 지우기 실패', k, e && e.message); }
+  }
+  if(n) _dlvHistCache={};
+  return { pruned:n, why:'ok', cut:cut };
+}
+/* 건수만 남은 날 — dlvHistCnt 읽기(화면용 메모리 · 읽으면 다시 그림) */
+function dlvHistCnt(){
+  var c=_dlvHistCache.cnt; if(c) return c;
+  _dlvHistCache.cnt={ loading:true, days:{} };
+  loadFromFirebase('dlvHistCnt').then(function(v){ _dlvHistCache.cnt={ loading:false, days:(v && v.days) || {} }; try{ if(currentAdminTab==='schedule') renderAdminTab('schedule'); }catch(e){} }).catch(function(){ _dlvHistCache.cnt={ loading:false, days:{} }; });
+  return _dlvHistCache.cnt;
+}
+/* 그 달 이력 읽기(차량마다 한 문서) — 화면용 메모리 · 다 읽으면 다시 그림 */
+function dlvHistMonth(ym){
+  var c=_dlvHistCache['m'+ym];
+  if(c) return c;
+  _dlvHistCache['m'+ym]={ loading:true, rows:[] };
+  var ids=(cars||[]).map(function(x){ return String(x.id); }).concat(['none']);
+  Promise.all(ids.map(function(cid){ return loadFromFirebase(dlvHistKey(cid, ym)).catch(function(){ return null; }); })).then(function(list){
+    var rows=[]; list.forEach(function(v){ if(v && v.rows) Object.keys(v.rows).forEach(function(id){ rows.push(v.rows[id]); }); });
+    _dlvHistCache['m'+ym]={ loading:false, rows:rows };
+    try{ if(currentAdminTab==='schedule') renderAdminTab('schedule'); }catch(e){}
+  });
+  return _dlvHistCache['m'+ym];
+}
+/* 그날 끝낸 배송 — 명단(완료 날짜 = 그날) + 이력(날짜 = 그날 · 명단에 같은 아이디가 있으면 명단 쪽) */
+function dlvDoneOn(ds){
+  var done=dlvDoneMap(), at=loadDeliveryAt(), seen={}, out=[];
+  (members||[]).forEach(function(m){ if(String(done[m.id]||'')===ds){ seen[String(m.id)]=1; out.push(dlvHistRow(m, ds, at[m.id])); } });
+  var H=dlvHistMonth(ds.slice(0,7));
+  (H.rows||[]).forEach(function(r){ if(r.date===ds && !seen[r.id]){ seen[r.id]=1; out.push(r); } });
+  return { rows:out, loading:!!H.loading };
+}
+function dlvDoneSectionHtml(ds){
+  var D=dlvDoneOn(ds), byCar={}, e=escapeMasterHtml;
+  D.rows.forEach(function(r){ (byCar[r.carId||'']=byCar[r.carId||'']||[]).push(r); });
+  var h='<div id="dlv-done-day" style="margin:14px 0 6px;padding:10px 12px;background:#ECFDF3;border-radius:10px;">'
+    +'<div style="display:flex;align-items:center;gap:8px;"><div style="font-size:13px;font-weight:800;color:#067647;flex:1;">✅ 이날 끝낸 배송 '+fmtNum(D.rows.length)+'건'+(D.loading?' <span style="font-weight:500;color:#98A2B3;">(이력 불러오는 중)</span>':'')+'</div>'
+    +'<button type="button" onclick="exportDlvMonth(\''+ds.slice(0,7)+'\')" style="padding:5px 10px;border:none;border-radius:8px;background:var(--success);color:#fff;font-size:11px;font-weight:700;cursor:pointer;">'+Number(ds.slice(5,7))+'월 엑셀</button></div>';
+  var line=function(cid){ var c=(cars||[]).find(function(x){ return String(x.id)===String(cid); }); return '<div class="dlv-car-cnt" style="font-size:12px;color:#344054;margin-top:4px;">🚐 '+e(c?c.name:'미배정')+' '+fmtNum(byCar[cid].length)+'건</div>'; };
+  (cars||[]).forEach(function(c){ if(byCar[String(c.id)]) h+=line(String(c.id)); });
+  Object.keys(byCar).forEach(function(cid){ if(!(cars||[]).some(function(c){ return String(c.id)===cid; })) h+=line(cid); });
+  /* ★ 5번: 1년 지나 이력을 지운 날은 건수만 */
+  if(!D.rows.length){ var C=dlvHistCnt(), cd=C.days[ds]; if(cd){ var tot=0; Object.keys(cd).forEach(function(cid){ tot+=Number(cd[cid])||0; }); h+='<div class="dlv-cnt-only" style="font-size:12px;color:#344054;margin-top:4px;">건수만 남아 있어요 — 모두 '+fmtNum(tot)+'건 · '+Object.keys(cd).map(function(cid){ var c=(cars||[]).find(function(x){ return String(x.id)===cid; }); return e(c?c.name:'미배정 차량')+' '+fmtNum(cd[cid])+'건'; }).join(' · ')+'</div>'; } }
+  return h+'</div>';
+}
+/* 그 달 엑셀 — 명단 + 이력(전화·주소 0) */
+function exportDlvMonth(ym){
+  var XLSX=window.XLSX; if(!XLSX){ alert('잠시 후 다시 시도해주세요.'); return; }
+  var H=dlvHistMonth(ym); if(H.loading){ showToast('이력을 불러오는 중이에요 — 잠시 뒤 다시 눌러 주세요'); return; }
+  var done=dlvDoneMap(), at=loadDeliveryAt(), seen={}, rows=[];
+  (members||[]).forEach(function(m){ var d=String(done[m.id]||''); if(d.slice(0,7)===ym && DLV_YMD.test(d)){ seen[String(m.id)]=1; rows.push(dlvHistRow(m, d, at[m.id])); } });
+  (H.rows||[]).forEach(function(r){ if(!seen[r.id] && String(r.date).slice(0,7)===ym){ seen[r.id]=1; rows.push(r); } });
+  rows.sort(function(a,b){ return (a.date+a.time).localeCompare(b.date+b.time); });
+  var carNm=function(id){ var c=(cars||[]).find(function(x){ return String(x.id)===String(id); }); return c?c.name:''; };
+  var aoa=[['날짜','시각','차량','받는분','택배사','송장번호','주문번호']].concat(rows.map(function(r){ return [r.date, r.time||null, carNm(r.carId)||null, r.name||null, XL_COURIER_NAME[r.courier]||null, r.invoice||null, r.ordNo||null]; }));
+  var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, xlsxNumFmt(XLSX.utils.aoa_to_sheet(aoa)), Number(ym.slice(5,7))+'월 배송');
+  XLSX.writeFile(wb, ym.slice(0,4)+'년_'+Number(ym.slice(5,7))+'월_배송내역.xlsx');
+}
+/* 한도 알림 — 명단 문서가 1MB 의 70% 를 넘으면 배송지관리에 한 줄(택배만 · 넘지 않으면 빈 글) */
+function dlvLimitBandHtml(){
+  if(getBizType()!=='delivery') return '';
+  var b=utf8Len(JSON.stringify(JSON.stringify(members||[])));
+  if(b < FS_DOC_MAX*DLV_LIMIT_WARN) return '';
+  return '<div id="dlv-limit" style="margin:10px 16px 0;padding:10px 12px;background:#FEF3F2;border:1px solid #FECDCA;border-radius:10px;font-size:12.5px;color:#B42318;"><b>끝난 배송이 많아요</b> — 배송지 자료가 저장 한도의 '+fmtNum(Math.round(b/FS_DOC_MAX*100))+'%예요. 끝난 지 '+DLV_HIST_DAYS+'일 지난 하루 배송은 관리자 화면을 열 때 이력으로 옮겨져요(스케줄 탭에서 날짜별로 봐요)</div>';
 }
 
 function renderSchedule(){
