@@ -42,6 +42,8 @@ async function openPage(b, opt) {
     window.__fill = function (v) { Object.keys(v).forEach((k) => { const e = document.getElementById('ar-' + k); if (e) e.value = v[k]; }); };
     window.__pick = function (k, n) { accRecPick(k, { files: Array.from({ length: n }, () => ({})), value: '' }); };
     window.__accs = function () { return loadCarlog().records.filter((r) => r.type === 'acc'); };
+    /* ★ 94-C: 폰(Pixel 7)에서 새 기록은 앱 안 카메라가 먼저 뜬다 — 이 묶음은 기록 칸을 재므로 「다 찍었어요」로 바로 넘긴다(카메라 동작은 run94c 가 잰다) */
+    if (typeof accCamDone === 'function') { const _o = window.accRecOpen; window.accRecOpen = function (id, a) { _o(id, a); if (document.getElementById('acc-cam-modal')) accCamDone(); }; }
   }, opt);
   return { ctx, p, st };
 }

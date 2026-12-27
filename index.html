@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 443;
+const APP_VERSION = 444;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -2461,6 +2461,7 @@ function _csSyncEnd(){
        «회원» id 도 1부터라 **남의 업체 실제 «회원»** 에 얹힌다.
      → 「사람·업체가 바뀌면 **그 사람 몫의 기억을 전부** 버린다」 — 한 자리에서 비운다. */
 function csQueueReset(){
+  try{ accCamStop(); accViewClose(); }catch(e){}   /* ★ 94-C: 사고 카메라·크게 보기 — 로그아웃 짝 */
   try{ if(typeof stopLive==='function') stopLive(currentMode==='driver' ? 'switch' : 'logout'); }catch(e){}   /* ★ 77-C: 위치 공유도 거둔다 */
   _csSaveAgain = false; _csSaveRun = null; _csSyncing = false; _csSyncDepth = 0;
   _csBase = {}; _saBase = null;              /* 기준본 — 다음 업체에 얹히지 않게 */
@@ -8602,7 +8603,7 @@ var HELP_QA=[
   {role:'admin', keys:['지원사업','지원금','보조금','정부지원','바우처','정책자금','돈나오는','종목','업태'], t:'정부 지원사업 알림',
    a:'1. 관리자 → 대시보드 → 「💰 정부 지원사업」 카드 → 기업마당·보조금24 공고 가운데 <b>지원금·보조금 같은 돈 나오는 공고만</b> 골라 보여 줘요 — 업종을 <b>지원해 주는 기관</b>(학원 = 교육부·교육청·중소벤처기업부·소상공인시장진흥공단 / 공공 = 보건복지부·행정안전부 / 물류·택배 = 중소벤처기업부·소상공인시장진흥공단·중소벤처기업진흥공단·신용보증·기술보증·국토교통부)이나 업종 낱말(학원·요양·화물·소상공인 등)이 맞고, 지원금·보조금·바우처·장려금·인건비·정책자금 같은 <b>돈 말</b>이 있는 공고예요. 설명회·박람회·교육생 모집·공모전·채용 같은 공고는 빠져요(제목에 돈 말이 같이 있으면 남아요)\n1-1. 보조금24 는 <b>사업자·소상공인·기관·시설 대상</b>만 보여요 — 개인·가구 대상 혜택(출산·양육 등)은 빠져요\n1-2. 카드마다 무슨 돈인지 꼬리표가 붙어요 — 💵 지원금·보조금 · 🎫 바우처 · 👷 인건비·고용 · 🧾 감면·환급 · 🏦 융자·보증(<b>빌리는 돈</b> — 목록 맨 뒤) · 공고에 금액이 있으면 「최대 ○○만원」\n1-4. 설정 → 사용자 정보의 <b>업태·종목</b>(예: 교육서비스업 / 입시학원 · 운수업 / 화물운송)을 넣어 두면 그 종목에 맞는 공고가 <b>맨 위</b>에 「🎯 우리 종목」 꼬리표로 먼저 나와요 — 거르는 기준은 그대로이고 차례만 바뀌어요(업종으로는 빠졌어도 종목에 맞는 돈 공고는 살려서 보여 줘요) · 비어 있으면 목록 위에 넣으라는 안내가 떠요\n1-3. 위 검색 칸에 낱말을 넣어 찾으면 돈 공고만이 아니라 그 낱말이 든 공고를 다 보여 줘요(사람이 찾는 거라 거르지 않아요)\n2. 처음 보는 공고엔 「NEW」, 3일 안에 올라온 공고엔 「새」, 마감이 7일 안이면 붉은 「D-○」 배지가 붙어요\n3. 새 공고가 있으면 관리자 화면에 들어올 때 팝업으로 알려줘요 — 「📋 목록 보기」를 누르면 전체 목록이 열리고, 「닫기」를 누르면 다음 주기까지 다시 안 떠요\n3-1. 팝업 아래 「7일 동안 알림 팝업 보지 않기」에 체크하고 닫으면 일주일 동안 팝업이 쉬어요 (그 사이에도 대시보드 「💰 정부 지원사업」 카드로 들어가면 목록은 볼 수 있어요)\n4. 알림 설정은 목록 화면 위쪽 「⚙ 알림·지역 설정」을 눌러 펼쳐요 (설정 탭이 아니라 여기예요) — 확인 주기(매일/3일마다/매주/2주마다/끄기)와 마감 임박 기준(D-3/7/14)을 바꿔요. 팝업이 부담스러우면 「끄기」로 두세요\n5. 목록은 우리 지역 공고만 보여줘요 — 지역은 사업장 주소에서 찾고, 같은 ⚙ 안의 「우리 지역만 보기」에서 시도·시군구를 직접 바꾸거나 「끔」으로 전 지역을 볼 수 있어요. 바꾸면 목록이 바로 다시 불러와져요\n5-1. <b>지역을 정확히 잡는 가장 쉬운 길</b> (v299) — 설정 탭 「사업장 주소」 칸의 <b>「📍 검색」</b>으로 주소를 찾아 목록에서 고르세요. 그러면 표준 주소 검색이 알려 준 <b>시도·시군구가 그대로</b> 저장돼서 짐작하지 않아요 (설정 화면에 「지금: 인천광역시 미추홀구」처럼 보여요)\n5-2. 주소를 <b>손으로 고치면</b> 그 값이 비워져요 — 글자와 지역이 어긋나지 않게 하려는 거예요. 다시 「📍 검색」으로 고르면 채워져요\n5-3. 주소에 시도(인천광역시·경기도 …)가 없고 검색으로 고르지도 않았으면 못 찾아요 — 목록 위 「📍」 줄에 <b>「지역을 못 찾았어요 — ⚙ 에서 골라 주세요」</b>가 뜨고, 그동안은 전 지역이 보여요. ⚙ 에서 시도를 고르거나 설정 탭에서 「📍 검색」을 한 번 해 주세요\n6. 지역 표기가 없는 전국·정부 공고(교육부·중소벤처기업부 등)는 지역 설정과 상관없이 항상 보여요. 지금 적용된 지역은 목록 위 「📍」 줄에서 확인하세요\n7. 자격·신청 방법은 앱이 판단하지 않아요 — 반드시 「원문 보기」로 공고를 확인하세요'},
   {role:'all', keys:['사고','교통사고','접촉사고','사고났','보험사','사고담당','사고 담당','119'], t:'사고 났어요 (🚨 사고 단추)',
-   a:'1. 운행 화면 <b>요일 탭 줄 오른쪽 끝</b>의 빨간 「🚨 사고」를 누르면 사고 화면이 열려요(기사·동승 도우미·관리자 운행 화면)\n2. <b>먼저 몸부터 피하세요</b> — 비상등을 켜고 도로 밖에서 전화하세요\n3. 「119 · 다친 사람·불」 · 「112 · 경찰 신고」 · 「내 보험사」 · 「한국도로공사 1588-2504」 — 누르면 <b>폰의 전화 앱이 번호가 찍힌 채 열려요</b>. 앱이 스스로 걸거나 신고하지 않아요(<b>119 자동 신고가 아니에요</b>)\n4. 「사고 담당에게 위치 문자 보내기」 — <b>내 폰의 문자창</b>이 위치 지도 주소가 들어간 채 열려요. 확인하고 보내세요 · 위치는 우리 서버로 가지 않아요\n5. 사고 담당(이름·전화)은 관리자 <b>설정 → 업체 정보</b> · 보험사·사고 접수 전화는 <b>차량관리 → 차량 카드 「🚨 보험사 · 사고 접수 전화」</b>에 넣어요 — 비어 있으면 사고 화면에 관리자는 「내 보험사 · 번호 넣기」·「사고 담당 넣기」(그 자리로 바로 가요), 기사·도우미는 「보험사 번호가 없어요 — 관리자에게 물어보세요」가 보여요 · 사고 담당이 없어도 문자창은 받는 분 없이 열려요 (92-Q2)\n6. 학원·공공은 「지금 탄 ○○」에 기록으로 센 인원이 보여요 — 틀릴 수 있으니 차 안을 직접 세어 119에 알려 주세요\n7. 급하지 않을 때 「📸 사진 찍고 기록 남기기」 — 사고 난 곳(직접 적기 · 위치 좌표는 안 남아요) · 상대 차 번호·연락처 · 보험 접수번호 · 메모 · 사진 네 칸(멀리서 전체 · 부딪힌 곳 · 상대 차 번호판 · 도로·신호등) · 차계부에 「🚨 사고」로 남아요(관리자도 봐요) · 지우기는 관리자만 · 동승 도우미는 전화·문자까지만'},
+   a:'1. 운행 화면 <b>요일 탭 줄 오른쪽 끝</b>의 빨간 「🚨 사고」를 누르면 사고 화면이 열려요(기사·동승 도우미·관리자 운행 화면)\n2. <b>먼저 몸부터 피하세요</b> — 비상등을 켜고 도로 밖에서 전화하세요\n3. 「119 · 다친 사람·불」 · 「112 · 경찰 신고」 · 「내 보험사」 · 「한국도로공사 1588-2504」 — 누르면 <b>폰의 전화 앱이 번호가 찍힌 채 열려요</b>. 앱이 스스로 걸거나 신고하지 않아요(<b>119 자동 신고가 아니에요</b>)\n4. 「사고 담당에게 위치 문자 보내기」 — <b>내 폰의 문자창</b>이 위치 지도 주소가 들어간 채 열려요. 확인하고 보내세요 · 위치는 우리 서버로 가지 않아요\n5. 사고 담당(이름·전화)은 관리자 <b>설정 → 업체 정보</b> · 보험사·사고 접수 전화는 <b>차량관리 → 차량 카드 「🚨 보험사 · 사고 접수 전화」</b>에 넣어요 — 비어 있으면 사고 화면에 관리자는 「내 보험사 · 번호 넣기」·「사고 담당 넣기」(그 자리로 바로 가요), 기사·도우미는 「보험사 번호가 없어요 — 관리자에게 물어보세요」가 보여요 · 사고 담당이 없어도 문자창은 받는 분 없이 열려요 (92-Q2)\n6. 학원·공공은 「지금 탄 ○○」에 기록으로 센 인원이 보여요 — 틀릴 수 있으니 차 안을 직접 세어 119에 알려 주세요\n7. 급하지 않을 때 「📸 사진 찍고 기록 남기기」 — 사고 난 곳(직접 적기 · 위치 좌표는 안 남아요) · 상대 차 번호·연락처 · 보험 접수번호 · 메모 · 사진 네 칸(멀리서 전체 · 부딪힌 곳 · 상대 차 번호판 · 도로·신호등) · 차계부에 「🚨 사고」로 남아요(관리자도 봐요) · 지우기는 관리자만 · 동승 도우미는 전화·문자까지만\n8. 폰에서 「📸 사진 찍고 기록 남기기」를 누르면 <b>카메라가 바로 열려요</b>(94-C) — 위에 「1/4 멀리서 전체」처럼 지금 찍을 칸이 보이고, 셔터를 누를 때마다 그 칸에 담겨요 · 같은 칸을 더 찍어도 되고 「다음 ›」이나 칸 이름을 눌러 옮겨요 · 「다 찍었어요」를 누르면 기록 칸이 열려요 — <b>아래 「저장」을 눌러야 남아요</b> · 처음 한 번은 폰이 카메라 허락을 물어요\n9. 카메라가 안 열리면(권한 막힘·다른 앱이 쓰는 중) 기록 칸에 까닭이 뜨고, 칸마다 「📷 찍기」·「🖼 사진첩」으로 넣어요 · 권한은 폰 설정 › 앱 › 권한 › 카메라에서 켜요 · 사진을 누르면 앱 안에서 크게 보고 좌우로 넘겨요 · 못 읽는 사진(아이폰 HEIC 등)은 「못 읽었어요 — JPG 로 바꾸거나 다시 찍어 주세요」 · 저장하지 않은 사진이 있으면 닫을 때 한 번 물어요 · 코스로드 앱(안드로이드)에서는 사진첩에서 <b>한 장씩</b> 골라요(여러 장은 브라우저에서)'},
   {role:'admin', keys:['운행기록부','세무','증빙','방문지','계기판사진'], t:'운행기록부 내보내기',
    a:'1. 기사 출근·퇴근 체크 때 계기판 km 입력이 쌓여야 해요 (관리자는 차계부 📏 계기판으로 보완)\n1-1. 「주행 전」은 그날 출근 때 넣은 값이 우선이고, 출근 입력이 없으면 직전 기록일의 값을 자동으로 써요 — 그래서 첫 사용일도 출근 값만 넣으면 빈칸 없이 채워져요\n2. 차량 관리 → 차계부 → 「📄 운행기록부 내보내기」 → 월 선택\n3. 차종·출퇴근 거리는 차량 정보에 입력해 두면 자동 반영\n4. 엑셀 없이 보고 싶으면 「📋 운행기록부 보기」 — 완성된 양식이 화면에 그대로 떠요. 과세기간 칸(▾)을 눌러 월을 바꿔요\n5. 회색 칸(부서·방문지)만 눌러 직접 입력하면 바로 저장되고, 맨 아래 칸에 월말 계기판 사진도 넣을 수 있어요 (엑셀·인쇄에 함께 나감)\n6. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n7. 인쇄물은 2쪽이에요 — 1쪽 운행기록, 2쪽 주유·정비 내역 + 계기판 사진(크게)\n※ 업무용 사용거리 = <b>출·퇴근용 + 일반 업무용</b>(국세청 운행기록부 서식) · 업무사용비율 = 업무용 ÷ 총 주행거리 · 개인적으로 탄 거리는 그날 <b>「개인 사용(km)」 칸</b>을 눌러 적어요(안 적으면 모두 업무용) · 이 서식은 <b>업무용 승용차</b> 비용을 위한 것이라 화물차에는 보통 필요 없어요 · 신고 전에 세무사와 확인하세요'},
   {role:'admin', keys:['직원','직원근태','기사외','알바','휴게','휴게시간','직원출퇴근','직원급여'], t:'기사 말고 직원 출퇴근은?',
@@ -9523,7 +9524,9 @@ function accRecOpen(id, after){
   var at = new Date(_accAt || Date.now());
   _accRec = { id: rec ? rec.id : '', carId: rec ? String(rec.carId||'') : String((car&&car.id)||''),
     date: rec ? String(rec.date||'') : localDateStr(at), time: rec ? String(rec.time||'') : (String(at.getHours()).padStart(2,'0')+':'+String(at.getMinutes()).padStart(2,'0')),
-    photos: rec ? (Array.isArray(rec.photos)?rec.photos.slice():[]) : [], pend:{}, drv: rec ? String(rec.drv||'') : String((car&&car.driver)||''), by: rec ? (rec.by||'') : (currentMode==='driver'?'driver':'admin'), after: (typeof after==='function' ? after : null) };
+    photos: rec ? (Array.isArray(rec.photos)?rec.photos.slice():[]) : [], pend:{}, bad:{}, busy:{}, camWhy:'', drv: rec ? String(rec.drv||'') : String((car&&car.driver)||''), by: rec ? (rec.by||'') : (currentMode==='driver'?'driver':'admin'), after: (typeof after==='function' ? after : null) };
+  /* ★★ 94-C(사장님 12-27 08:31): 새 기록 + 폰(앱·크롬·홈 화면 앱·아이폰) = **앱 안 카메라 화면 먼저** · PC·「보기」·둘러보기 = 기록 칸 바로 */
+  if(!rec && accIsPhone() && !(typeof isDemoMode==='function' && isDemoMode())){ accCamOpen(0, 'start'); return; }
   accRecRender(rec || {});
 }
 function accRecRender(v){
@@ -9533,21 +9536,27 @@ function accRecRender(v){
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div style="font-size:17px;font-weight:800;color:#1D2939;flex:1;">🚨 사고 기록'+(R.id?'':' 남기기')+'</div>'
     +'<button type="button" onclick="accRecClose()" style="padding:8px 14px;border:1px solid #D0D5DD;border-radius:10px;background:#fff;font-size:13px;font-weight:700;cursor:pointer;">닫기</button></div>'
     +'<div style="font-size:12px;color:#667085;margin-bottom:10px;">적은 내용은 관리자도 봐요</div>'
+    +(accPendN() ? '<div id="ar-pend" style="font-size:13px;font-weight:800;color:#B54708;background:#FFFAEB;border:1px solid #FEC84B;border-radius:10px;padding:8px 10px;margin-bottom:10px;">📷 사진 '+fmtNum(accPendN())+'장 — 아래 「저장」을 눌러야 남아요</div>' : '')   /* ★ 94-C */
     +'<div style="display:flex;gap:6px;"><input id="ar-date" type="date" value="'+e(R.date)+'" style="'+IN+'flex:1;"/><input id="ar-time" type="time" value="'+e(R.time)+'" style="'+IN+'flex:1;"/></div>'
     +'<label style="font-size:12px;font-weight:700;color:#344054;">사고 난 곳</label><input id="ar-place" value="'+e(v.place||'')+'" placeholder="예) 경부고속도로 안성휴게소 근처" style="'+IN+'"/>'
     +'<label style="font-size:12px;font-weight:700;color:#344054;">상대 차 번호</label><input id="ar-plate" value="'+e(v.plate||'')+'" placeholder="예) 12가3456" style="'+IN+'"/>'
     +'<label style="font-size:12px;font-weight:700;color:#344054;">상대 연락처</label><input id="ar-otel" data-phone="1" type="tel" value="'+e(fmtPhone(v.otel||''))+'" placeholder="010-0000-0000" style="'+IN+'"/>'
     +'<label style="font-size:12px;font-weight:700;color:#344054;">보험 접수번호</label><input id="ar-claim" value="'+e(v.claim||'')+'" placeholder="받았으면 적어 두세요" style="'+IN+'"/>'
     +'<label style="font-size:12px;font-weight:700;color:#344054;">메모</label><textarea id="ar-memo" rows="3" placeholder="어떻게 났는지 · 다친 사람 · 경찰 출동 여부" style="'+IN+'">'+e(v.memo||'')+'</textarea>';
-  ACC_PHOTO_KINDS.forEach(function(kk){
+  var _ph=accIsPhone(), _nat=accNative(), _vl=accViewList(), _vi=function(k, src, i){ for(var q=0;q<_vl.length;q++){ if(_vl[q].k===k && _vl[q].src===src && _vl[q].i===i) return q; } return 0; };
+  if(R.camWhy) h+='<div id="ar-camwhy" style="font-size:12.5px;font-weight:700;color:#B42318;background:#FEF3F2;border:1px solid #FECDCA;border-radius:10px;padding:8px 10px;margin-bottom:8px;line-height:1.5;">📷 '+e(R.camWhy)+' — 아래 「찍기」·「사진첩」으로 넣어 주세요</div>';   /* ★ 94-C: 카메라를 못 열었을 때 까닭 */
+  if(_ph && !_nat) h+='<div style="text-align:right;margin:-2px 0 6px;"><span id="ar-cam-alt" onclick="accCamOpen(0, \'form\')" style="font-size:12px;color:#1570EF;font-weight:700;text-decoration:underline;cursor:pointer;">카메라가 안 열리나요? 앱 안 카메라로 찍기 ›</span></div>';
+  ACC_PHOTO_KINDS.forEach(function(kk, ki){
     var k=kk[0], have=R.photos.filter(function(p){ return p && p.k===k; }), pend=(R.pend[k]||[]);
     h+='<div style="border:1px solid #EAECF0;border-radius:12px;padding:10px;margin-bottom:8px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><b style="font-size:13px;color:#1D2939;flex:1;">📷 '+e(kk[1])+'</b>'
-      +'<label style="padding:6px 12px;border-radius:8px;background:#1570EF;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">＋ 사진<input type="file" accept="image/*" multiple onchange="accRecPick(\''+k+'\', this)" style="display:none;"/></label></div>'
+      +accPickBtnsHtml(k, ki, _ph, _nat)+'</div>'   /* ★ 94-C: 폰 「📷 찍기」·「🖼 사진첩」 · PC 「사진 고르기」 */
+      +((R.busy && R.busy[k]) ? '<div class="ar-busy" style="font-size:12px;color:#475467;margin-bottom:6px;">사진 준비 중…</div>' : '')
+      +((R.bad && R.bad[k]) ? '<div class="ar-bad" style="font-size:12px;font-weight:700;color:#B42318;margin-bottom:6px;">사진 '+fmtNum(R.bad[k])+'장을 못 읽었어요 — JPG 로 바꾸거나 다시 찍어 주세요</div>' : '')
       +'<div id="ar-ph-'+k+'" style="display:flex;flex-wrap:wrap;gap:6px;">'
-      +have.map(function(p){ return '<a href="'+e(p.url)+'" target="_blank" rel="noopener"><img src="'+e(p.url)+'" style="width:64px;height:64px;object-fit:cover;border-radius:8px;"/></a>'; }).join('')
-      +pend.map(function(d, i){ return '<div style="position:relative;"><img src="'+d+'" style="width:64px;height:64px;object-fit:cover;border-radius:8px;opacity:.7;"/><span style="position:absolute;left:2px;bottom:2px;font-size:9px;background:#fff;border-radius:4px;padding:0 3px;">올리기 전</span>'
+      +have.map(function(p, i){ return '<img class="ar-thumb" onclick="accViewOpen('+_vi(k,'have',i)+')" src="'+e(p.url)+'" style="width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer;"/>'; }).join('')   /* ★ 94-C: 누르면 앱 안에서 크게(바깥 브라우저로 안 나감) */
+      +pend.map(function(d, i){ return '<div style="position:relative;"><img class="ar-thumb" onclick="accViewOpen('+_vi(k,'pend',i)+')" src="'+d+'" style="width:64px;height:64px;object-fit:cover;border-radius:8px;opacity:.7;cursor:pointer;"/><span style="position:absolute;left:2px;bottom:2px;font-size:9px;background:#fff;border-radius:4px;padding:0 3px;">올리기 전</span>'
         +'<button type="button" onclick="accRecUnpick(\''+k+'\','+i+')" aria-label="빼기" style="position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;border:none;background:#F04438;color:#fff;font-size:11px;cursor:pointer;">✕</button></div>'; }).join('')
-      +((!have.length && !pend.length)?'<span style="font-size:11.5px;color:#98A2B3;">아직 없어요 — 카메라·사진첩 모두 돼요</span>':'')
+      +((!have.length && !pend.length)?'<span style="font-size:11.5px;color:#98A2B3;">'+(_ph ? '아직 없어요 — 「찍기」로 바로 찍거나 「사진첩」에서 골라요' : '아직 없어요 — 「사진 고르기」로 넣어요')+'</span>':'')   /* ★ 94-C: 실제로 되는 것에 맞춘 글 */
       +'</div></div>';
   });
   h+='<div id="ar-msg" style="font-size:12.5px;font-weight:700;margin:6px 0;"></div>'
@@ -9564,11 +9573,14 @@ function accRecFormVals(){
 function accRecPick(k, input){
   var files=[].slice.call((input && input.files)||[]); if(input) input.value='';
   if(!_accRec || !files.length) return;
-  var keep=accRecFormVals(), left=files.length;
+  var keep=accRecFormVals(), left=files.length, R0=_accRec;
+  R0.bad=R0.bad||{}; R0.busy=R0.busy||{}; R0.bad[k]=0; R0.busy[k]=files.length;   /* ★ 94-C: 「사진 준비 중…」 · 못 읽은 장수 */
+  accRecRender(keep);
   files.forEach(function(file){
     compressNoticeImage(file, function(d){
-      if(d){ (_accRec.pend[k]=_accRec.pend[k]||[]).push(d); }
-      if(--left===0){ accRecRender(keep); }
+      if(_accRec!==R0) return;
+      if(d){ (_accRec.pend[k]=_accRec.pend[k]||[]).push(d); } else { R0.bad[k]=(R0.bad[k]||0)+1; }   /* 일부만 실패해도 읽은 것은 담는다 */
+      if(--left===0){ R0.busy[k]=0; accRecRender(accRecFormVals()); }
     }, 1600);
   });
 }
@@ -9576,6 +9588,7 @@ function accRecUnpick(k, i){ if(!_accRec || !_accRec.pend[k]) return; var keep=a
 function accRecUpload(d){ return new Promise(function(res){ try{ uploadDriveLogPhoto(d, function(url, why){ res(url ? {url:url} : {fail:true, why:why||''}); }); }catch(e){ res({fail:true}); } }); }
 async function accRecSave(){
   var R=_accRec; if(!R) return;
+  accCamStop();   /* ★ 94-C: 저장 때 카메라 끔 */
   var v=accRecFormVals(), msg=document.getElementById('ar-msg'), btn=document.getElementById('ar-save');
   if(typeof isDemoMode==='function' && isDemoMode()){ showToast('둘러보기에서는 저장되지 않아요'); return; }
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v.date)){ if(msg){ msg.style.color='#B42318'; msg.textContent='⚠ 날짜를 골라 주세요'; } return; }
@@ -9607,9 +9620,208 @@ async function accRecSave(){
 function accRecDelete(){
   var R=_accRec; if(!R || !R.id || currentMode!=='admin') return;
   var _af=R.after;
-  carlogDeleteRecord(R.id, function(){ accRecClose(); try{ if(_af && document.getElementById('carlog-modal')) _af(); }catch(e){} });
+  carlogDeleteRecord(R.id, function(){ accRecClose(true); try{ if(_af && document.getElementById('carlog-modal')) _af(); }catch(e){} });
 }
-function accRecClose(){ var el=document.getElementById('accrec-modal'); if(el) el.remove(); _accRec=null; }
+function accRecClose(force){
+  var n=accPendN();
+  if(!force && n && !window.confirm('사진 '+fmtNum(n)+'장을 저장하지 않았어요. 닫을까요?')) return;   /* ★ 94-C */
+  accCamStop(); accViewClose();
+  var el=document.getElementById('accrec-modal'); if(el) el.remove(); _accRec=null;
+}
+/* ══ ★★ 94-C: 사고 사진 — 앱 안 카메라 · 크게 보기 · 카메라 켜고 끄기 한 벌(바코드 스캔도 같이) ══
+   · 폰에서 「📸 사진 찍고 기록 남기기」 = 앱 안 카메라(getUserMedia · 뒤 카메라 · 소리 0) → 칸 차례 1/4~4/4 · 셔터 = 그 칸 · 「다음 ›」·칸 이름 누르기로 옮김 · 「다 찍었어요」 = 기록 칸
+   · 안드로이드 앱은 파일 고르기로 카메라가 안 열린다(앱이 createIntent 만 씀) → 「찍기」도 앱 안 카메라(앱의 onPermissionRequest 가 카메라를 허락 — 새 APK 0)
+   · 폰 브라우저 「찍기」 = input capture=environment(폰의 원래 카메라) · 그래도 사진첩이 열리면 「카메라가 안 열리나요?」 → 앱 안 카메라
+   · 못 열면(거절·없음·쓰는 중·대답 없음) 기록 칸 + 까닭 한 줄 · 사진첩은 언제나
+   · 카메라는 닫기·뒤로가기·「다 찍었어요」·화면 숨김·저장·기록 닫기·사고 화면 닫기·로그아웃(csQueueReset)에서 끈다(track.stop) · 영상은 어디에도 안 올린다
+   ★ 로그아웃 짝: 메모리 `_accCam`(카메라 화면 한 벌 · 스트림) · `_accView`(크게 보기) — accCamStop·accViewClose 가 비움 · 창 acc-cam-modal·acc-view-modal(BACK_PANEL_IDS) · 기기 칸 0 */
+var CAM_WAIT_MS = 4000;                 /* 대답 없음 문턱(권한이 이미 허락된 때) */
+var CAM_WAIT_PROMPT_MS = 60000;         /* 폰이 허락을 묻는 중이면 기다림 */
+function accIsPhone(){
+  try{ if(typeof isNativeApp==='function' && isNativeApp()) return true; }catch(e){}
+  var ua=String(navigator.userAgent||'');
+  if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+  try{ return !!(navigator.maxTouchPoints>1 && /Macintosh/.test(ua)); }catch(e){ return false; }   /* 아이패드(데스크톱 꼴) */
+}
+/* ★★ 94-C(에뮬레이터 실측): 지금 APK(0.5)는 `multiple` 파일 고르기에서 사진첩이 여러 장 결과(ClipData)로 돌려주면 앱의 parseResult 가 읽지 못해 **한 장도 안 온다**(한 장 골라도) —
+   앱 안에서는 `multiple` 을 빼 한 장씩 고르게 한다(한 장 고르기는 바로 온다 · 실측) · 브라우저·PC 는 그대로 여러 장 */
+function fileMultiAttr(){ try{ return (typeof isNativeApp==='function' && isNativeApp()) ? '' : ' multiple'; }catch(e){ return ' multiple'; } }
+function accNative(){ try{ return typeof isNativeApp==='function' && isNativeApp(); }catch(e){ return false; } }
+function accPendN(){ var R=_accRec, n=0; if(!R || !R.pend) return 0; Object.keys(R.pend).forEach(function(k){ n+=(R.pend[k]||[]).length; }); return n; }
+function camWhyText(why){
+  if(why==='denied') return '카메라 권한이 막혀 있어요 — 폰 설정 › 앱 › '+(accNative()?'코스로드':'쓰는 브라우저')+' › 권한 › 카메라를 「허용」으로 바꿔 주세요';
+  if(why==='none') return '이 기기에서 카메라를 찾지 못했어요';
+  if(why==='busy') return '다른 앱이 카메라를 쓰고 있어요 — 그 앱을 닫고 다시 해 주세요';
+  if(why==='timeout') return '카메라가 대답하지 않아요';
+  return '카메라를 열지 못했어요';
+}
+/* 카메라 켜기 — {stream} 또는 {why:'denied'|'none'|'busy'|'timeout'|'fail'} · waitMs 0 이면 기다림 문턱 없음(바코드 스캔 종전 그대로) */
+function camStart(constraints, waitMs){
+  return new Promise(function(res){
+    var done=false, tm=null;
+    var fin=function(o){ if(done) return false; done=true; if(tm) clearTimeout(tm); res(o); return true; };
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ fin({ why:'none' }); return; }
+    var go=function(ms){
+      if(ms) tm=setTimeout(function(){ fin({ why:'timeout' }); }, ms);
+      navigator.mediaDevices.getUserMedia(constraints).then(function(st){ if(!fin({ stream:st })) camStop(st); })   /* 늦게 온 카메라는 바로 끈다 */
+        .catch(function(e){ var n=String((e && e.name) || ''); fin({ why: /NotAllowed|Security|Permission/i.test(n) ? 'denied' : (/NotFound|DevicesNotFound|Overconstrained/i.test(n) ? 'none' : (/NotReadable|TrackStart|Abort/i.test(n) ? 'busy' : 'fail')) }); });
+    };
+    if(!waitMs){ go(0); return; }
+    try{
+      if(navigator.permissions && navigator.permissions.query){
+        navigator.permissions.query({ name:'camera' }).then(function(p){ go(p && p.state==='prompt' ? CAM_WAIT_PROMPT_MS : waitMs); }, function(){ go(waitMs); });
+        return;
+      }
+    }catch(e){}
+    go(waitMs);
+  });
+}
+function camStop(st){ try{ if(st) st.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} }
+var _accCam = null;
+function accCamStop(){ if(_accCam){ camStop(_accCam.stream); _accCam.stream=null; } var m=document.getElementById('acc-cam-modal'); if(m) m.remove(); _accCam=null; }
+/* from: 'start'(사고 화면에서 · 기록 칸 아직 없음) · 'form'(기록 칸의 「찍기」·「카메라가 안 열리나요?」) */
+function accCamOpen(ki, from){
+  if(!_accRec) return;
+  accCamStop();
+  if(from==='form' && document.getElementById('accrec-modal')) _accRec.keep=accRecFormVals();
+  _accCam={ ki: Math.max(0, Math.min(ACC_PHOTO_KINDS.length-1, Number(ki)||0)), from: from||'start', n:0, stream:null, seq:(Date.now()) };
+  var B='border:none;cursor:pointer;font-weight:800;';
+  var h='<div id="acc-cam-modal" style="position:fixed;inset:0;background:#000;z-index:10070;display:flex;flex-direction:column;color:#fff;">'
+    +'<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;">'
+    +'<button type="button" onclick="accCamClose()" aria-label="닫기" style="'+B+'width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.16);color:#fff;font-size:18px;">✕</button>'
+    +'<div id="acc-cam-kind" style="flex:1;text-align:center;font-size:17px;font-weight:800;"></div><div id="acc-cam-cnt" style="min-width:40px;text-align:right;font-size:13px;font-weight:700;"></div></div>'
+    +'<div id="acc-cam-chips" style="display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;"></div>'
+    +'<div style="position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;">'
+    +'<video id="acc-cam-video" autoplay playsinline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="width:100%;height:100%;object-fit:contain;background:#000;"></video>'
+    +'<div id="acc-cam-msg" style="position:absolute;left:12px;right:12px;top:45%;text-align:center;font-size:14px;font-weight:700;">카메라를 켜는 중…</div>'
+    +'<div id="acc-cam-flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s;"></div></div>'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 22px;">'
+    +'<button type="button" id="acc-cam-next" onclick="accCamNext()" style="'+B+'min-width:84px;height:44px;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;">다음 ›</button>'
+    +'<button type="button" id="acc-cam-shot" onclick="accCamShot()" aria-label="찍기" style="'+B+'width:76px;height:76px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.35);"></button>'
+    +'<button type="button" id="acc-cam-ok" onclick="accCamDone()" style="'+B+'min-width:84px;height:44px;border-radius:22px;background:#12B76A;color:#fff;font-size:14px;">다 찍었어요</button></div></div>';
+  document.body.insertAdjacentHTML('beforeend', h);
+  accCamPaint();
+  accCamLive();
+}
+function accCamLive(){
+  var C=_accCam; if(!C) return;
+  var seq=C.seq=Date.now();
+  var msg=document.getElementById('acc-cam-msg'); if(msg){ msg.style.display=''; msg.innerHTML='카메라를 켜는 중…'; }
+  camStart({ audio:false, video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 }, height:{ ideal:1080 } } }, CAM_WAIT_MS).then(function(r){
+    if(!_accCam || _accCam!==C || C.seq!==seq){ if(r.stream) camStop(r.stream); return; }
+    if(!r.stream){ accCamFail(r.why); return; }
+    C.stream=r.stream;
+    var v=document.getElementById('acc-cam-video'); if(!v){ accCamStop(); return; }
+    v.srcObject=r.stream; try{ var pp=v.play(); if(pp && pp.catch) pp.catch(function(){}); }catch(e){}
+    var m=document.getElementById('acc-cam-msg'); if(m) m.style.display='none';
+  });
+}
+/* 못 열면 막힌 화면에 두지 않고 기록 칸 + 까닭 */
+function accCamFail(why){
+  var C=_accCam; if(!C || !_accRec) return;
+  _accRec.camWhy=camWhyText(why);
+  var keep=_accRec.keep || {};
+  accCamStop();
+  if(document.getElementById('accrec-modal')) accRecRender(accRecFormVals()); else accRecRender(keep);
+}
+function accCamPaint(){
+  var C=_accCam, R=_accRec; if(!C || !R) return;
+  var kk=ACC_PHOTO_KINDS[C.ki], n=(R.pend[kk[0]]||[]).length;
+  var el=document.getElementById('acc-cam-kind'); if(el) el.textContent=(C.ki+1)+'/'+ACC_PHOTO_KINDS.length+' '+kk[1];
+  var cn=document.getElementById('acc-cam-cnt'); if(cn) cn.textContent=n ? n+'장' : '';
+  var ch=document.getElementById('acc-cam-chips');
+  if(ch) ch.innerHTML=ACC_PHOTO_KINDS.map(function(x, i){ var m=(R.pend[x[0]]||[]).length; return '<button type="button" class="acc-cam-chip" onclick="accCamKind('+i+')" style="flex-shrink:0;border:1.5px solid '+(i===C.ki?'#fff':'rgba(255,255,255,.35)')+';background:'+(i===C.ki?'#fff':'transparent')+';color:'+(i===C.ki?'#1D2939':'#fff')+';border-radius:16px;padding:5px 10px;font-size:12.5px;font-weight:800;cursor:pointer;">'+(i+1)+' '+escapeMasterHtml(x[1])+(m?' · '+m:'')+'</button>'; }).join('');
+  var nx=document.getElementById('acc-cam-next'); if(nx) nx.style.visibility=(C.ki<ACC_PHOTO_KINDS.length-1)?'visible':'hidden';
+}
+function accCamKind(i){ if(!_accCam) return; _accCam.ki=Math.max(0, Math.min(ACC_PHOTO_KINDS.length-1, i)); accCamPaint(); }
+function accCamNext(){ if(_accCam && _accCam.ki<ACC_PHOTO_KINDS.length-1) accCamKind(_accCam.ki+1); }
+/* 셔터 — 그 칸에 담는다(저절로 안 넘어감) · 받은 해상도 그대로 찍고 긴 쪽 1600 으로(고르기와 같은 크기) · 세로로 든 화면은 비디오 크기가 세로라 그대로 세로 */
+function accCamShot(){
+  var C=_accCam, R=_accRec, v=document.getElementById('acc-cam-video');
+  if(!C || !R || !v || !C.stream || !(v.videoWidth>0)) return;
+  var w=v.videoWidth, hh=v.videoHeight, sc=Math.min(1, 1600/Math.max(w, hh));
+  var cv=document.createElement('canvas'); cv.width=Math.round(w*sc); cv.height=Math.round(hh*sc);
+  var d=null; try{ cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); d=cv.toDataURL('image/jpeg', 0.6); }catch(e){ d=null; }
+  if(!d) return;
+  var k=ACC_PHOTO_KINDS[C.ki][0];
+  (R.pend[k]=R.pend[k]||[]).push(d); C.n++;
+  try{ if(navigator.vibrate) navigator.vibrate(40); }catch(e){}
+  var fl=document.getElementById('acc-cam-flash'); if(fl){ fl.style.opacity='.8'; setTimeout(function(){ fl.style.opacity='0'; }, 120); }
+  accCamPaint();
+}
+/* 「다 찍었어요」 — 사진이 담긴 기록 칸(한 장도 안 찍어도 기록 칸) */
+function accCamDone(){
+  var C=_accCam, R=_accRec; if(!R) { accCamStop(); return; }
+  var keep=R.keep || {};
+  accCamStop();
+  if(document.getElementById('accrec-modal')) accRecRender(accRecFormVals()); else accRecRender(keep);
+}
+/* ✕·뒤로가기 — 찍은 것이 없으면 사고 화면으로(기록 칸에서 왔으면 기록 칸으로) · 있으면 사진을 지닌 채 기록 칸 */
+function accCamClose(){
+  var C=_accCam;
+  if(C && C.n>0){ accCamDone(); return; }
+  var from=C ? C.from : 'start';
+  accCamStop();
+  if(from==='start' && !document.getElementById('accrec-modal')) _accRec=null;
+}
+/* 화면이 꺼지거나 숨으면 카메라를 끄고, 다시 보이면 켠다 */
+document.addEventListener('visibilitychange', function(){
+  try{
+    if(!_accCam) return;
+    if(document.visibilityState==='hidden'){ camStop(_accCam.stream); _accCam.stream=null; }
+    else if(!_accCam.stream) accCamLive();
+  }catch(e){}
+});
+/* 칸 머리 단추 — 폰: 「📷 찍기」·「🖼 사진첩」 · PC: 「사진 고르기」 */
+function accPickBtnsHtml(k, ki, ph, nat){
+  var L='padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;';
+  if(!ph) return '<label class="ar-pick" style="'+L+'background:#1570EF;color:#fff;">사진 고르기<input type="file" accept="image/*" multiple onchange="accRecPick(\''+k+'\', this)" style="display:none;"/></label>';
+  var shot = nat
+    ? '<button type="button" class="ar-shot" onclick="accCamOpen('+ki+', \'form\')" style="'+L+'border:none;background:#1570EF;color:#fff;">📷 찍기</button>'
+    : '<label class="ar-shot" style="'+L+'background:#1570EF;color:#fff;">📷 찍기<input type="file" accept="image/*" capture="environment" onchange="accRecPick(\''+k+'\', this)" style="display:none;"/></label>';
+  return '<div style="display:flex;gap:6px;">'+shot+'<label class="ar-gal" style="'+L+'background:#fff;color:#1570EF;border:1.5px solid #1570EF;">🖼 사진첩<input type="file" accept="image/*"'+fileMultiAttr()+' onchange="accRecPick(\''+k+'\', this)" style="display:none;"/></label></div>';
+}
+/* ── 크게 보기 — 올리기 전·저장한 사진 모두 · 좌우 넘기기 · 닫기 · 뒤로가기(기록 칸은 그대로) ── */
+function accViewList(){
+  var R=_accRec, out=[]; if(!R) return out;
+  ACC_PHOTO_KINDS.forEach(function(kk){
+    var k=kk[0];
+    R.photos.filter(function(p){ return p && p.k===k; }).forEach(function(p, i){ out.push({ k:k, name:kk[1], src:'have', i:i, url:p.url }); });
+    (R.pend[k]||[]).forEach(function(d, i){ out.push({ k:k, name:kk[1], src:'pend', i:i, url:d }); });
+  });
+  return out;
+}
+var _accView = null;
+function accViewOpen(idx){
+  var L=accViewList(); if(!L.length) return;
+  accViewClose();
+  _accView={ L:L, i:Math.max(0, Math.min(L.length-1, Number(idx)||0)), x0:null };
+  var B='border:none;cursor:pointer;font-weight:800;color:#fff;background:rgba(255,255,255,.16);';
+  var h='<div id="acc-view-modal" style="position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:10080;display:flex;flex-direction:column;color:#fff;" ontouchstart="accViewTs(event)" ontouchend="accViewTe(event)">'
+    +'<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;"><div id="acc-view-cap" style="flex:1;font-size:14px;font-weight:700;"></div>'
+    +'<button type="button" onclick="accViewClose()" style="'+B+'padding:8px 14px;border-radius:10px;font-size:14px;">닫기</button></div>'
+    +'<div style="position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;">'
+    +'<img id="acc-view-img" alt="사고 사진" onerror="accViewErr()" style="max-width:100%;max-height:100%;object-fit:contain;"/>'
+    +'<div id="acc-view-err" style="display:none;position:absolute;text-align:center;font-size:14px;font-weight:700;">사진을 못 불러왔어요 · <button type="button" onclick="accViewShow()" style="'+B+'padding:6px 12px;border-radius:8px;font-size:13px;">다시</button></div>'
+    +'<button type="button" id="acc-view-prev" onclick="accViewMove(-1)" aria-label="앞 사진" style="'+B+'position:absolute;left:8px;top:50%;width:40px;height:40px;border-radius:20px;font-size:18px;">‹</button>'
+    +'<button type="button" id="acc-view-next" onclick="accViewMove(1)" aria-label="다음 사진" style="'+B+'position:absolute;right:8px;top:50%;width:40px;height:40px;border-radius:20px;font-size:18px;">›</button></div></div>';
+  document.body.insertAdjacentHTML('beforeend', h);
+  accViewShow();
+}
+function accViewShow(){
+  var V=_accView; if(!V) return;
+  var it=V.L[V.i], img=document.getElementById('acc-view-img'), er=document.getElementById('acc-view-err');
+  if(er) er.style.display='none';
+  if(img){ img.style.visibility='visible'; img.src=''; img.src=it.url; }
+  var cap=document.getElementById('acc-view-cap'); if(cap) cap.textContent=(V.i+1)+'/'+V.L.length+' · '+it.name+(it.src==='pend'?' · 올리기 전':'');
+  var pv=document.getElementById('acc-view-prev'), nx=document.getElementById('acc-view-next');
+  if(pv) pv.style.display=(V.L.length>1 && V.i>0)?'':'none'; if(nx) nx.style.display=(V.L.length>1 && V.i<V.L.length-1)?'':'none';
+}
+function accViewErr(){ var img=document.getElementById('acc-view-img'), er=document.getElementById('acc-view-err'); if(img) img.style.visibility='hidden'; if(er) er.style.display=''; }
+function accViewMove(d){ var V=_accView; if(!V) return; var j=V.i+d; if(j<0 || j>=V.L.length) return; V.i=j; accViewShow(); }
+function accViewTs(ev){ try{ if(_accView) _accView.x0=ev.touches[0].clientX; }catch(e){} }
+function accViewTe(ev){ try{ var V=_accView; if(!V || V.x0==null) return; var dx=ev.changedTouches[0].clientX-V.x0; V.x0=null; if(Math.abs(dx)>50) accViewMove(dx<0 ? 1 : -1); }catch(e){} }
+function accViewClose(){ var m=document.getElementById('acc-view-modal'); if(m) m.remove(); _accView=null; }
 /* 목록 한 줄 — 관리자·기사 차계부 */
 /* ★ 92-R: 누르면 부를 함수(openFn)와 끝 칸(tail · 관리자 「삭제」)은 부르는 화면이 정한다 —
    관리자 차계부 새로 그리기(renderCarlogModal)가 기사 길에 섞이지 않게(reach257) */
@@ -9621,7 +9833,7 @@ function accRecRowHtml(r, openFn, tail){
     +'<div style="flex-shrink:0;margin-left:6px;font-size:10px;font-weight:700;"><span style="color:#7C3AED;">보기</span>'
     +(tail||'')+'</div></div>';
 }
-function accClose(){ var el=document.getElementById('acc-modal'); if(el) el.remove(); _accPos=null; _accPosSt=''; _accAt=0; }
+function accClose(){ accCamStop(); var el=document.getElementById('acc-modal'); if(el) el.remove(); _accPos=null; _accPosSt=''; _accAt=0; }
 function updateTabs(){document.querySelectorAll('.day-tab').forEach((b,i)=>{if(b)b.classList.toggle('active',DAYS[i]===currentDay);});dayTabReveal();}
 /* ★ 91-Q ②: 좁은 폰에서 고른(처음엔 오늘) 요일 탭이 오른쪽 밖이면 보이게 — 탭 줄 **자기 가로 스크롤만** 옮긴다(scrollIntoView 는 화면 위아래도 움직일 수 있어 안 씀) · 탭 가운데로 · 줄이 안 넘치면 0 */
 function dayTabReveal(){ try{ var row=document.getElementById('day-tabs'); if(!row || row.style.display==='none') return; var b=row.querySelector('.day-tab.active'); if(!b || row.scrollWidth <= row.clientWidth + 1) return; var rr=row.getBoundingClientRect(), br=b.getBoundingClientRect(), want=row.scrollLeft + (br.left - rr.left) - (row.clientWidth - br.width)/2; row.scrollLeft=Math.max(0, Math.min(want, row.scrollWidth - row.clientWidth)); }catch(e){} }
@@ -13564,7 +13776,7 @@ function renderNotice(){
 
   // 이미지 첨부
   h += '<div style="margin-top:8px;">';
-  h += '<input type="file" id="notice-image-input" accept="image/*" multiple style="display:none;" onchange="handleNoticeImages(event)"/>';
+  h += '<input type="file" id="notice-image-input" accept="image/*"'+fileMultiAttr()+' style="display:none;" onchange="handleNoticeImages(event)"/>';   /* ★ 94-C: 안드로이드 앱은 한 장씩(여러 장 고르기는 지금 APK 에서 0장이 온다) */
   h += '<button onclick="document.getElementById(\'notice-image-input\').click()" style="width:100%;padding:9px;background:#F2F4F7;color:#475467;border:1.5px dashed #D0D5DD;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">📷 사진 첨부 (최대 2장)</button>';
   h += '<div id="notice-image-preview" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>';
   h += '</div>';
@@ -21370,8 +21582,10 @@ function openBarcodeScan(){
     +'<div id="bc-msg" style="color:#fff;font-size:13px;font-weight:700;margin-top:12px;">바코드를 화면에 비춰주세요</div>'
     +'<button onclick="closeBarcodeScan()" style="margin-top:14px;padding:11px 26px;background:#fff;color:#1D2939;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;">닫기</button>';
   document.body.appendChild(m);
-  navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' } })
-    .then(function(stream){
+  camStart({ video:{ facingMode:'environment' } }, 0)   /* ★ 94-C: 사고 카메라와 같은 켜기 한 벌 */
+    .then(function(r){
+      if(!r.stream) throw new Error(r.why||'fail');
+      var stream=r.stream;
       _bcStream=stream;
       var v=document.getElementById('bc-video');
       if(!v){ closeBarcodeScan(); return; }
@@ -21407,7 +21621,7 @@ function openBarcodeScan(){
 
 function closeBarcodeScan(){
   if(_bcTimer){ clearInterval(_bcTimer); _bcTimer=null; }
-  if(_bcStream){ try{ _bcStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} _bcStream=null; }
+  if(_bcStream){ camStop(_bcStream); _bcStream=null; }   /* ★ 94-C: 끄기 한 벌 */
   var m=document.getElementById('bc-modal'); if(m) m.remove();
 }
 
@@ -29376,6 +29590,8 @@ function showAddrResults(results, targetInput, targetResult, addrOnly){
     'drv-set-modal',   /* ★ 77-G2: 기사 ⚙ 설정(위치 잠시 멈춤·동의 철회) */
     'acc-modal',   /* ★ 92-Q: 🚨 사고 났어요(닫기 = 위치 메모리 비움) */
     'accrec-modal',   /* ★ 92-R: 사고 기록(닫기 = 작성 중 메모리 비움) */
+    'acc-cam-modal',   /* ★ 94-C: 사고 사진 카메라(닫기 = 카메라 끔 · 찍은 게 있으면 기록 칸) */
+    'acc-view-modal',   /* ★ 94-C: 사진 크게 보기 */
     'inv-miss-modal',   /* ★ 92-T: 송장번호 없음 확인 */
     'odo-fill-modal',   /* ★★ 94-A: 그날 퇴근 계기판 넣기 */
     'excel-preview-modal',   /* ★ 92-J: 엑셀 올리기 미리보기(취소 = 바뀐 것 0) */
