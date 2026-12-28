@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 446;
+const APP_VERSION = 447;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8680,7 +8680,7 @@ var HELP_QA=[
   {role:'admin', keys:['날짜점검','날짜','하루전','전날','어제날짜','점검'], t:'날짜 점검 (예전 기록이 하루 전 날짜예요)',
    a:'1. 2026년 10월 하순 이전에는 앱이 오늘 날짜를 세계표준시로 만들어서, 한국 아침 9시 전에 넣은 기록이 「전날 날짜」로 들어갔을 수 있어요\n2. 설정 탭 → 데이터 → 「🗓 날짜 점검」 → 「점검」을 누르면 의심 건만 모아 보여줘요\n3. «출결»은 이렇게 찾아요 — 그날이 그 «회원»의 수업 요일이 아니고, 바로 다음 날이 수업 요일이며, 다음 날엔 기록이 없는 경우\n4. 거래명세서는 이렇게 찾아요 (거래명세서가 있는 업종만) — 만든 시각이 0~8시인데 적힌 날짜가 만든 날의 하루 전인 경우\n5. 「하루 뒤로」를 누르면 한 번 더 물어본 뒤 다음 날짜로 옮겨요 (결석 같은 다른 표시도 그대로 옮겨져요)\n6. 거래명세서는 「열기」를 누르면 그 명세서가 수정 화면으로 열려요 — 날짜만 고쳐 저장하시면 수납·세무도 같이 맞춰져요\n7. 일부러 그 날짜로 넣으신 것이면 「그대로」를 누르세요 — 그 기기에서 다시 안 보여요\n8. 세무 입력은 시각 기록이 없어서 찾을 수 없어요 — 직접 확인해 주세요'},
   {role:'driver', keys:['출근','퇴근','출퇴근','계기판','근태','출근단추','퇴근단추','둘러보기출퇴근','날씨'], t:'출근·퇴근 기록하기',
-   a:'1. 운행 화면 맨 위의 「🌅 출근」·「🌆 퇴근」 단추를 쓰세요 (PIN 을 다시 넣지 않아요 — 기사 화면에는 PIN 판이 아예 없어요)\n2. 로그인과 출근은 따로예요 — 로그인만 해 두면 출근으로 세지 않아요. 일을 시작할 때 「출근」을 눌러 주세요\n3. 시각은 서버가 한국시간으로 찍어요 — 폰 시계를 바꿔도 기록은 바뀌지 않아요\n4. 눌러서 기록되면 단추에 시각이 함께 보여요 (출근 08:30 ✓). 하루에 출근 한 번, 퇴근 한 번이에요\n5. 출근·퇴근 바로 뒤에 「계기판 km」 칸이 떠요 (선택 — 안 넣어도 출퇴근 기록은 그대로 남아요). 칸은 「저장」을 누를 때까지 그대로 있어요 — 화면이 새로 그려져도 넣던 숫자가 남아요. 비운 채 「저장」을 누르면 닫혀요\n6. 출근 때 넣은 값이 운행기록부의 「주행 전」으로 실측 기록돼요 (안 넣으면 전날 마지막 값을 자동으로 써요)\n7. 퇴근 때 넣은 값은 「주행 후」가 돼요\n8. 「지금은 들어갈 수 없어요」가 뜨면 업체 이용 기간이 끝났거나 내 PIN 이 지워진 거예요 — 관리자에게 말씀해 주세요\n9. 출근 전(·퇴근 뒤) 화면 맨 위에 오늘 날씨 카드가 떠요(업체 주소 기준) — 출근하면 사라지고, ✕ 로 닫으면 그날은 다시 안 떠요\n10. 퇴근을 잊은 날은 기본 퇴근 시각으로 자동 기록돼요(관리자 쪽) — 계기판은 안 채워져서 출근·퇴근 단추 아래 「12/26 퇴근 계기판을 안 넣었어요 · 넣기」가 떠요(내 차량 · 최근 7일 · 넣으면 사라져요)'},
+   a:'1. 운행 화면 맨 위의 「🌅 출근」·「🌆 퇴근」 단추를 쓰세요 (PIN 을 다시 넣지 않아요 — 기사 화면에는 PIN 판이 아예 없어요)\n2. 로그인과 출근은 따로예요 — 로그인만 해 두면 출근으로 세지 않아요. 일을 시작할 때 「출근」을 눌러 주세요\n3. 시각은 서버가 한국시간으로 찍어요 — 폰 시계를 바꿔도 기록은 바뀌지 않아요\n4. 눌러서 기록되면 단추에 시각이 함께 보여요 (출근 08:30 ✓). 하루에 출근 한 번, 퇴근 한 번이에요\n5. 출근·퇴근 바로 뒤에 「계기판 km」 칸이 떠요 (선택 — 안 넣어도 출퇴근 기록은 그대로 남아요). 칸은 「저장」을 누를 때까지 그대로 있어요 — 화면이 새로 그려져도 넣던 숫자가 남아요. 비운 채 「저장」을 누르면 닫혀요\n6. 출근 때 넣은 값이 운행기록부의 「주행 전」으로 실측 기록돼요 (안 넣으면 전날 마지막 값을 자동으로 써요)\n7. 퇴근 때 넣은 값은 「주행 후」가 돼요\n8. 「지금은 들어갈 수 없어요」가 뜨면 업체 이용 기간이 끝났거나 내 PIN 이 지워진 거예요 — 관리자에게 말씀해 주세요\n9. 출근 전(·퇴근 뒤) 화면 맨 위에 오늘 날씨 카드가 떠요(업체 주소 기준) — 출근하면 사라지고, ✕ 로 닫으면 그날은 다시 안 떠요\n10. 퇴근을 잊은 날은 기본 퇴근 시각으로 자동 기록돼요(관리자 쪽) — 계기판은 안 채워져서 출근·퇴근 단추 아래 「12/26 퇴근 계기판을 안 넣었어요 · 넣기」가 떠요(내 차량 · 최근 7일 · 넣으면 사라져요)\n11. 자정을 넘겨 일을 마쳤으면 「🌆 어제(12/27) 퇴근」 단추가 떠요 — 어제 출근부터 16시간 안이면 어제 퇴근으로 적혀요(새 날 출근이 되지 않아요 · 계기판 칸도 어제 날짜로). 그 밖에 오늘 출근 없이 퇴근을 누르면 「오늘 출근 기록이 없어요」라고 알려 드려요 (94-B)'},
   {role:'driver', keys:['잠시멈춤','위치멈춤','위치끄기','멈춤','동의철회','위치철회','위치동의','위치공유중','알림줄','이어갈까','30분','다시켜기','공유끝'], t:'위치 공유 잠시 멈춤 · 동의 철회',
    a:'0. 위치가 켜진 업체에서는 <b>처음 로그인할 때 위치 공유 동의 창이 한 번</b> 떠요 — 「동의하고 시작」을 누르면 이어서 폰이 위치·알림 허용을 물어요. 「나중에」를 누르면 운행 화면 맨 위 「📍 위치 공유 동의 안 함 — 동의하기」로 언제든 할 수 있어요\n1. 실시간 위치가 켜진 업체에서는 운행 화면 맨 위에 <b>「📍 위치 공유 중」</b> 한 줄이 떠요(단추 아님) — 안드로이드 앱은 알림줄에 「📍 위치 공유 중 — 코스로드」가 떠 있어요\n2. <b>잠시 멈추려면</b> 머리줄 <b>⚙</b> → 「⏸ 위치 잠시 멈춤」(앱은 알림줄의 「잠시 멈춤」도 돼요) — 멈춘 동안은 위치를 모으지도 보내지도 않고, «학부모» 화면에는 「잠시 위치를 볼 수 없어요」가 보여요\n3. 다시 켜려면 ⚙ → 「▶ 위치 다시 켜기」(앱은 알림줄 「다시 켜기」)\n4. <b>동의를 거두려면</b> ⚙ → 「위치 동의 철회」 — 지금 운행 중이면 위치 공유가 바로 끝나고, 앞으로 출발 알림은 위치 없이 가요. 철회한 뒤에는 출발 알림 때 <b>동의 창을 다시 띄우지 않아요</b> — 다시 켜려면 ⚙ 「위치 공유에 다시 동의」(기록은 서버에 남아요)\n5. 위치 공유는 <b>구간마다 30분</b>이에요 — 「출발 알림」을 보낼 때 30분 켜지고, <b>한 곳을 완료할 때마다(남은 곳이 있으면) 다시 30분</b> 켜져요(다음 곳 출발 알림이 가는 그때 · 91-O 보정) · 마지막 지점을 마치거나 퇴근·「끄기」·자정이면 그때 끝나요 · 받는 분 화면은 그 곳 완료 때 닫혀요 — 차고지로 돌아가는 길은 보이지 않아요\n5-0. 30분이 지나 꺼지면 운행 화면 맨 위에 「📍 위치 공유가 끝났어요(30분) — 다음 완료 때 다시 켜져요 · [지금 다시 켜기]」가 떠요 — 누르면 지금부터 30분 다시 켜져요(출발 알림은 다시 안 가요) · 받는 분 화면에는 「📍 위치 공유가 끝났어요 · 도착 예정 HH:MM」이 보이고(예정을 셈한 지 5분이 넘으면 「(12분 전 예정)」처럼 붙어요 · 91-P), 다시 켜지면 같은 링크에 위치가 다시 보여요\n5-1. 운행 중에 앱을 닫았다가 다시 열거나 새로고침해도 <b>묻지 않고 그대로 이어 가요</b>(같은 링크 · 동의 다시 0) — 운행 화면 맨 위 「📍 위치 공유 이어 가는 중 · 끄기」\n5-2. 기사(기기)가 바뀌면 다음 운행 때 위치 동의를 다시 받아요\n6. 도로 경로·도착 예정을 계산하려고 운행 중 이 차의 위치를 <b>티맵모빌리티(주) 길찾기</b>에 보내요 — 계산에만 쓰고, 코스로드는 그 경로만 운행 동안 둬요(처음 로그인할 때 동의한 내용이에요 · 90-O)\n7. 위치정보 관리책임자: 문준식 · 010-3660-3911\n8. 약관 전문: 홈페이지 맨 아래 「위치기반서비스 이용약관」(cosroad.com/location-terms.html · 90-Q)'},
   {role:'driver', keys:['기사로그인','업체번호','내pin','pin','로그인','기기','번호','비밀번호','탭','운전자'], t:'기사 로그인 (업체 번호 + PIN)',
@@ -17738,7 +17738,8 @@ function handleDriverPinCheckin(car){
 }
 /* 기사 출퇴근 결과 화면 — 둘러보기(앱 기록)와 관리자 패드(서버 기록)가 **같은 모양**을 쓴다.
    att 는 그 차량·그 날짜의 {in,out} (퇴근 때 근무시간 계산에만 쓴다). */
-function renderDriverPunchResult(car, kind, time, att){
+function renderDriverPunchResult(car, kind, time, att, recDate, prev){   /* ★ 94-B: recDate = 기록이 든 날 · prev = 어제 퇴근 */
+  var _rd = recDate || todayStr();
   var nm=escapeMasterHtml((car&&(car.driver||car.name))||'기사');
   var msg, color, odoAsk='';   /* '' 없음 · 'start' 출근 계기판 · 'end' 퇴근 계기판 (둘 다 선택 입력) */
   if(kind==='in'){
@@ -17746,8 +17747,8 @@ function renderDriverPunchResult(car, kind, time, att){
     color='#12B76A';
     odoAsk='start'; /* 출근 시 계기판 km 입력 (선택) — 운행기록부 「주행 전」 실측값 */
   } else if(kind==='out'){
-    var mins=(att&&att.in)?calcPayMinutes({ in:att.in, out:time }, payPersonOfCar(car), todayStr(), false):0;   /* ★ 86-B */
-    msg='🏁 '+nm+' 기사님 퇴근 ('+time+')'+(mins?(' · 근무 '+fmtWorkMinutes(mins)):'');
+    var mins=(att&&att.in)?calcPayMinutes({ in:att.in, out:time }, payPersonOfCar(car), _rd, false):0;   /* ★ 86-B */
+    msg='🏁 '+nm+' 기사님 '+(prev ? prevDayLabel(_rd)+' ' : '')+'퇴근 ('+time+')'+(mins?(' · 근무 '+fmtWorkMinutes(mins)):'');
     color='#F04438';
     odoAsk='end';   /* 퇴근 시 계기판 km 입력 (선택) — 운행기록부용 */
   } else {
@@ -17758,7 +17759,7 @@ function renderDriverPunchResult(car, kind, time, att){
   if(r) r.innerHTML='<div style="color:'+color+';font-size:15px;font-weight:700;text-align:center;padding:14px;">'+msg+'</div>'
     +(odoAsk?'<div style="display:flex;gap:6px;justify-content:center;padding:0 14px 10px;">'
       +'<input id="pin-odo" type="text" inputmode="numeric" oninput="fmtAmountInput(this)" placeholder="'+(odoAsk==='start'?'출근':'퇴근')+' 계기판 km (선택)" style="flex:1;max-width:190px;padding:9px;border:1.5px solid #EAECF0;border-radius:8px;font-size:14px;"/>'
-      +'<button onclick="savePinOdo(\''+car.id+'\',\''+odoAsk+'\')" style="padding:9px 14px;background:#0E7090;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">저장</button></div>':'');
+      +'<button onclick="savePinOdo(\''+car.id+'\',\''+odoAsk+'\',\''+_rd+'\')" style="padding:9px 14px;background:#0E7090;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">저장</button></div>':'');
   pinInput='';
   setTimeout(function(){
     var rr=document.getElementById('pin-result');
@@ -17801,10 +17802,10 @@ function handleStaffPinCheckin(st, srv){
       msg='✅ '+escapeMasterHtml(st.name)+'님 출근 ('+att[k].in+')';
       color='#12B76A';
     } else if(srv.punch==='out'){
-      att[k].out=srv.time;
+      att[k].out=srv.time; delete att[k].outAuto;   /* ★ 94-B */
       var mins2=calcPayMinutes(att[k], st, today, true);                     /* ★ 86-B */
       var note2=payBreakText(att[k], st, today);
-      msg='🏁 '+escapeMasterHtml(st.name)+'님 퇴근 ('+att[k].out+') · 근무 '+fmtWorkMinutes(mins2)+note2;
+      msg='🏁 '+escapeMasterHtml(st.name)+'님 '+(srv.prev ? prevDayLabel(today)+' ' : '')+'퇴근 ('+att[k].out+') · 근무 '+fmtWorkMinutes(mins2)+note2;
       color='#F04438';
     } else {
       msg='이미 출퇴근이 모두 기록되었습니다.';
@@ -17858,14 +17859,15 @@ function _pinOdoBusy(){
 }
 /* 출퇴근 시 계기판 저장 — 같은 차량·같은 날짜는 덮어쓰기(최신값)
    when: 'start' 출근(주행 전) · 그 외/생략은 기존과 같은 퇴근(주행 후) */
-function savePinOdo(carId, when){
+function savePinOdo(carId, when, recDate){
+  var _rd = /^\d{4}-\d{2}-\d{2}$/.test(String(recDate||'')) ? String(recDate) : todayStr();   /* ★ 94-B */
   var el=document.getElementById('pin-odo');
   var v=el?Math.trunc(numOf(el)):0;        /* ★ v301: 쉼표가 든 칸 → `numOf` */
   var r=document.getElementById('pin-result');
   if(!(v>0)){ if(r) r.innerHTML=''; renderPinDisplay(); return; }
   var isStart = when==='start';
-  if(isStart) carlogSetDailyOdoStart(carId, todayStr(), v, 'driver');
-  else carlogSetDailyOdo(carId, todayStr(), v, 'driver');
+  if(isStart) carlogSetDailyOdoStart(carId, _rd, v, 'driver');
+  else carlogSetDailyOdo(carId, _rd, v, 'driver');
   if(r) r.innerHTML='<div style="color:#12B76A;font-size:14px;font-weight:700;text-align:center;padding:12px;">📏 '+(isStart?'출근':'퇴근')+' 계기판 '+v.toLocaleString()+'km 저장!</div>';
   setTimeout(function(){ var rr=document.getElementById('pin-result'); if(rr && !_pinOdoBusy())rr.innerHTML=''; }, 2000);
 }
@@ -17874,12 +17876,29 @@ function savePinOdo(carId, when){
    서버가 쓴 값을 화면에 바로 비추기 위해 **로컬에만** 담는다.
    saveToFirebase 는 부르지 않는다 — 서버가 이미 같은 자리에 썼고(orgs/{org}/data/driverAtt),
    기사 계정은 규칙상 driverAtt 를 쓸 수 없다. 리스너가 곧 같은 값을 내려 준다. */
+/* ★★ 94-B: 자정 넘긴 퇴근 = 어제 퇴근(서버 punchPick 한 벌이 정한다 · 앱은 단추를 열고 답의 date 를 그대로 쓴다)
+   · drvPrevOpen(cid) — 오늘 출근이 없고 어제 열린 출근(출근만 · 또는 자동 퇴근)이 어제 출근부터 16시간 안이면 어제 날짜 · 아니면 ''
+   · PUNCH_PREV_MS = 서버 PREV_OUT_MS(16시간 · 묶음이 맞댄다) */
+var PUNCH_PREV_MS = 16 * 3600 * 1000;
+function prevDayLabel(ds){ var p=String(ds||'').split('-'); return p.length===3 ? '어제('+Number(p[1])+'/'+Number(p[2])+')' : '어제'; }
+function drvPrevOpen(cid){
+  try{
+    if(!cid) return '';
+    var att=loadDriverAtt(), t=todayStr(), tr=att[attKey(cid, t)];
+    if(tr && tr.in) return '';
+    var d=new Date(); d.setDate(d.getDate()-1); var y=localDateStr(d), yr=att[attKey(cid, y)];
+    if(!(yr && yr.in && (!yr.out || yr.outAuto===true))) return '';
+    var p=String(yr.in).split(':'), at=new Date(d.getFullYear(), d.getMonth(), d.getDate(), Number(p[0])||0, Number(p[1])||0).getTime();
+    var gap=Date.now()-at;
+    return (gap>=0 && gap<=PUNCH_PREV_MS) ? y : '';
+  }catch(e){ return ''; }
+}
 function driverAttLocalSet(carId, dateStr, kind, time){
   var att=loadDriverAtt();
   var k=attKey(carId, dateStr);
   if(!att[k] || typeof att[k]!=='object') att[k]={};
   if(kind==='in') att[k].in=time;
-  else if(kind==='out') att[k].out=time;
+  else if(kind==='out'){ att[k].out=time; delete att[k].outAuto; }   /* ★ 94-B: 진짜 퇴근이 자동 퇴근을 바꾼다 */
   try{ localStorage.setItem('tkd_driver_att', JSON.stringify(att)); }catch(e){}
   return att[k];
 }
@@ -18010,6 +18029,7 @@ function driverPunchBarHtml(){
   if(!cid) return '';
   var a = loadDriverAtt()[attKey(cid, todayStr())] || {};
   var inOk=!!a.in, outOk=!!a.out;
+  var prevD = drvPrevOpen(cid);   /* ★★ 94-B: 오늘 출근 전 · 어제 열린 출근(16시간 안) → 「어제 퇴근」 단추 */
   var btn=function(label,on,fn,bg){
     return '<button '+(on?('onclick="'+fn+'"'):'disabled')+' style="flex:1;padding:13px;border:none;border-radius:12px;'
       +'font-size:14px;font-weight:800;cursor:'+(on?'pointer':'default')+';'
@@ -18017,6 +18037,7 @@ function driverPunchBarHtml(){
   };
   var note = outOk ? '오늘 출근·퇴근을 모두 기록했어요'
            : (inOk ? '일을 마치면 「퇴근」을 눌러 주세요'
+           : prevD ? (prevDayLabel(prevD)+' 퇴근을 안 눌렀어요 — 어제 일을 지금 마쳤으면 「'+prevDayLabel(prevD)+' 퇴근」을 눌러 주세요')
                    : '로그인과 출근은 따로예요 — 일을 시작할 때 「출근」을 눌러 주세요');
   /* ★★ 80-B: 계기판 km 칸은 **이 함수가 그린다** — 전에는 출근 뒤 `#drv-punch-msg` 안에
      **나중에 끼워 넣어서**, 서버가 찍은 출근이 차량 기록 리스너로 돌아와 `renderDrive()` 가
@@ -18031,7 +18052,7 @@ function driverPunchBarHtml(){
     : note;
   return '<div style="padding:10px 16px 0;"><div style="display:flex;gap:6px;">'
     + btn('🌅 출근'+(inOk?(' '+a.in+' ✓'):''), !inOk, "driverPunch('checkin')", '#12B76A')
-    + btn('🌆 퇴근'+(outOk?(' '+a.out+' ✓'):''), (inOk&&!outOk), "driverPunch('checkout')", '#F04438')
+    + btn((prevD && !inOk) ? ('🌆 '+prevDayLabel(prevD)+' 퇴근') : ('🌆 퇴근'+(outOk?(' '+a.out+' ✓'):'')), ((inOk&&!outOk) || (!inOk && !!prevD)), "driverPunch('checkout')", '#F04438')
     + '</div><div id="drv-punch-msg" style="font-size:11px;color:'+(odo?'#475467':'#98A2B3')+';text-align:center;padding:6px 0 0;line-height:1.5;">'
     + msgInner + '</div>'+(isHelperAcct() ? '' : drvOdoMissHtml(cid))+'</div>';   /* ★★ 94-A: 자동 퇴근 날 계기판 */
 }
@@ -18105,12 +18126,13 @@ async function driverPunch(which, _pendOk){
          그래야 그 뒤 리스너·동기화가 `renderDrive()` 를 다시 불러도 칸이 남는다.
          상태는 **기록 반영(`driverAttLocalSet`)보다 먼저** 세운다(그 사이 다시 그리기가 와도 칸이 나온다). */
     if((j.kind==='in' || j.kind==='out') && !isHelperAcct()){
-      _drvOdo = { cid: cid, when: (j.kind==='in' ? 'start' : 'end'), date: todayStr(), val: '' };
+      _drvOdo = { cid: cid, when: (j.kind==='in' ? 'start' : 'end'), date: todayStr(), rec: (j.date||todayStr()), val: '' };   /* ★ 94-B: rec = 기록이 든 날(어제 퇴근이면 어제 · 계기판도 그날로) */
     }
     driverAttLocalSet(cid, j.date||todayStr(), j.kind, j.time);
     if(j.kind==='out') stopLive('out');                    /* ★ 77-C: 퇴근 = 위치 공유 끝 */
     try{ showToast(j.kind==='in' ? ('✅ 출근 '+j.time+' 기록했어요')
-                : j.kind==='out' ? ('🏁 퇴근 '+j.time+' 기록했어요')
+                : j.kind==='out' ? ('🏁 '+(j.prev ? prevDayLabel(j.date)+' ' : '')+'퇴근 '+j.time+' 기록했어요')
+                : j.kind==='already' ? ('오늘 출근은 이미 '+(j.time||'')+' 에 기록돼 있어요')
                 : '오늘 출퇴근은 이미 기록돼 있어요'); }catch(e){}
     try{ renderDrive(); }catch(e){}
   }catch(e){
@@ -18122,10 +18144,11 @@ function saveDriverOdo(carId, when){
   var el=document.getElementById('drv-odo');
   var v=el?Math.trunc(numOf(el)):0;        /* ★ v301: 쉼표가 든 칸 → `numOf` */
   var ob=document.getElementById('drv-punch-msg');
+  var _recD = (_drvOdo && _drvOdo.rec) || todayStr();   /* ★ 94-B: 어제 퇴근이면 어제 계기판 */
   _drvOdo = null;                           /* ★ 80-B: 저장(또는 비우고 저장)할 때만 칸을 닫는다 */
   if(!(v>0)){ if(ob){ ob.innerHTML=''; } return; }
-  if(when==='start') carlogSetDailyOdoStart(carId, todayStr(), v, 'driver');
-  else carlogSetDailyOdo(carId, todayStr(), v, 'driver');
+  if(when==='start') carlogSetDailyOdoStart(carId, _recD, v, 'driver');
+  else carlogSetDailyOdo(carId, _recD, v, 'driver');
   if(ob){ ob.style.color='#027A48';
           ob.textContent='📏 '+(when==='start'?'출근':'퇴근')+' 계기판 '+v.toLocaleString()+'km 저장!'; }
   /* ★ 80-B: 그 줄은 저장이 리스너로 돌아와 다시 그려지면 곧 안내 글로 바뀐다 → 알림으로도 한 번 */
@@ -18186,7 +18209,7 @@ async function checkPin(){
       var _kwho = (_kr.kind === 'staff') ? '' : ' 기사님';
       var _kmsg2, _kcol2, _kicon;
       if(_kPunch === 'in'){      _kmsg2 = _knm + _kwho + ' 출근';  _kcol2 = '#12B76A'; _kicon = '🌅'; }
-      else if(_kPunch === 'out'){ _kmsg2 = _knm + _kwho + ' 퇴근';  _kcol2 = '#F04438'; _kicon = '🌆'; }
+      else if(_kPunch === 'out'){ _kmsg2 = _knm + _kwho + ' ' + (_kr.prev ? prevDayLabel(_kr.date) + ' ' : '') + '퇴근';  _kcol2 = '#F04438'; _kicon = '🌆'; }   /* ★ 94-B: 어제(12/27) 퇴근 */
       else {                      _kmsg2 = '오늘은 이미 퇴근했어요'; _kcol2 = '#F79009'; _kicon = '✅'; }
       var _ke3 = document.getElementById('pin-result');
       if(_ke3) _ke3.innerHTML = '<div style="text-align:center;padding:14px;">'
@@ -18266,7 +18289,7 @@ async function checkPin(){
         var pc=null;
         for(var pi=0;pi<cars.length;pi++){ if(cars[pi].id===jp.carId){ pc=cars[pi]; break; } }
         var pa = driverAttLocalSet(jp.carId, jp.date||todayStr(), jp.kind, jp.time);
-        renderDriverPunchResult(pc||{id:jp.carId}, jp.kind, jp.time, pa);
+        renderDriverPunchResult(pc||{id:jp.carId}, jp.kind, jp.time, pa, jp.date||todayStr(), !!jp.prev);
         return;
       }
       if(jp.why!=='notdriver'){     /* 기사 PIN 이 아닐 때만 직원·회원으로 이어 본다 */

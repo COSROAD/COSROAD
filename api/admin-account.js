@@ -973,10 +973,10 @@ export default async function handler(req, res) {
           if (!s.exists) return { why: 'nouser' };
           const u = s.data() || {};
           if (u.role === 'driver' || u.role === 'helper') return { why: 'driver' };
-          if (u.withdrawn === true) return { already: true, at: Number(u.withdrawnAt) || 0 };   /* 두 번 눌러도 날짜가 밀리지 않게 */
+          if (u.withdrawn === true) return { already: true, at: Number(u.withdrawnAt) || 0, org: String(u.orgId || '') };   /* 두 번 눌러도 날짜가 밀리지 않게 */
           const now = Date.now();
           tx.update(uref, { withdrawn: true, withdrawnAt: now, withdrawTerms: 'keep' });
-          return { at: now };
+          return { at: now, org: String(u.orgId || '') };
         });
       } catch (e) {
         console.log('[admin-account] 탈퇴 쓰기 실패');
@@ -990,6 +990,12 @@ export default async function handler(req, res) {
       }
       try { await A.auth.revokeRefreshTokens(callerUid); }
       catch (e) { console.log('[admin-account] 탈퇴 뒤 로그인 끊기 실패'); }
+      /* ★★ 94-B: 그 업체에 열려 있던 위치 공유를 바로 닫는다 — 실패해도 탈퇴는 성공(로그 한 줄 · 업체·좌표 0) ·
+         다음 올리기(push·leg)도 업체가 살아 있지 않으면 받지 않는다(api/live.js orgAliveCached) */
+      if (out.org) {
+        try { const LVC = await import('../lib/live-core.js'); await LVC.closeOrgRuns(A, out.org, Date.now(), 'withdraw'); }
+        catch (e) { console.log('[admin-account] 탈퇴 뒤 위치 공유 닫기 실패'); }
+      }
       return res.status(200).json({ ok: true, withdrawnAt: out.at, already: !!out.already });
     }
     if (action === 'restoreOrg') {

@@ -1,6 +1,8 @@
 /* 94-A 「고치지 말고 재현해 보고」 — 자정 넘어 「퇴근」을 누르면 서버 punch 가 **새 날의 출근**으로 적는다 (94-B 몫)
    ★ 고치는 것 없이 **재기만** 한다 · 가짜 firebase-admin(drvenv) — 실제 쓰기 0 · 문자 0 · 운영 api 0.
    ★ 이 묶음은 「지금 서버가 그렇게 한다」를 못 박는다 — 94-B 가 고치면 기대값을 그 회차에 맞춘다. */
+/* ★ 94-B: 이 묶음은 94-A 회차 기록(고치기 전 동작을 못 박음) — 서버 글은 그 커밋(v443)으로 읽는다 · 고친 동작은 mid94b.js */
+process.env.COS_API_NEW_REF = process.env.COS_API_NEW_REF || require('./thisref.js').thisRef(443) || '8469c78';
 const E = require('./drvenv.js');
 const { SRC, makeState, call } = E;
 const crypto = require('crypto');

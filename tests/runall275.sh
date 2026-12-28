@@ -187,5 +187,7 @@ run str92d.mjs    node str92d.mjs
 run dlv92t.mjs    node dlv92t.mjs
 run punch94b.js   node punch94b.js
 run wd93b.js      node wd93b.js
+run mid94b.js     node mid94b.js
+run live94b.mjs   node live94b.mjs
 echo "────────────────────────────────────────"
-echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 171 · 171 · 0)"
+echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 173 · 173 · 0)"

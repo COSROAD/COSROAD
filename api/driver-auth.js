@@ -108,6 +108,49 @@ function kstTimeStr(ms) {
   const d = KST(ms);
   return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
 }
+/* ★★ 94-B: 자정 넘긴 퇴근은 **어제 퇴근**으로 — 판정 한 벌 `pickPunchDay` (기사 `punch` · 직원 `punchStaff` 가 같이 쓴다)
+   · mode 'checkin'  — 출근만 적는다 · 오늘 출근이 이미 있으면 `already`(그 시각만 알림 · 쓰기 0) · 퇴근을 적지 않는다
+   · mode 'checkout' — 오늘 출근이 있으면 퇴근(이미 있으면 done) · 없으면 **어제 열린 출근**(출근만 · 또는 자동 퇴근 outAuto)이
+                        어제 출근부터 16시간 안이면 어제 퇴근(outAuto 지움) · 그 밖이면 `noin`(새 날 출근으로 적지 않는다)
+   · mode 'pad'      — PIN 판·출석 기기(단추 하나 · action 없음) — 오늘 출근이 있으면 종전 그대로(퇴근·done) ·
+                        없으면 어제 열린 출근이 16시간 안이고 (지금이 새벽 5시 전 ‖ 그 사람 기본 시간이 밤샘)일 때만 어제 퇴근 · 아니면 오늘 출근(종전)
+   · 어제 = 서버 KST 날짜에서 하루 전(1월 1일 새벽은 12월 31일 — 달·해가 바뀌어도 KST 하루 빼기라 맞다) */
+const PREV_OUT_MS = 16 * 3600 * 1000;
+const PAD_NIGHT_HOUR = 5;
+function kstHour(ms) { return KST(ms).getUTCHours(); }
+function kstAtMs(dateStr, hhmm) {
+  const d = String(dateStr || '').split('-').map(Number), t = String(hhmm || '').split(':').map(Number);
+  if (d.length !== 3 || t.length < 2 || d.some(isNaN) || t.some(isNaN)) return NaN;
+  return Date.UTC(d[0], d[1] - 1, d[2], t[0], t[1]) - 9 * 3600 * 1000;
+}
+function attOpen(rec) { return !!(rec && typeof rec === 'object' && rec.in && (!rec.out || rec.outAuto === true)); }
+/* getRec(날짜) → 그날 기록 객체(없으면 만들어 돌려줌 — 쓰기는 부르는 쪽이 판단) · nightOk() → 기본 시간 밤샘인가(pad 에서만 · 필요할 때 한 번) */
+async function pickPunchDay(mode, now, peek, nightOk) {
+  const today = kstDateStr(now), yest = kstDateStr(now - 86400000), timeStr = kstTimeStr(now);
+  const tr = peek(today);
+  if (mode === 'checkin') {
+    if (tr && tr.in) return { kind: 'already', date: today, time: tr.in };
+    return { kind: 'in', date: today, time: timeStr, write: 'in' };
+  }
+  if (tr && tr.in) {
+    if (!tr.out) return { kind: 'out', date: today, time: timeStr, write: 'out' };
+    return { kind: 'done', date: today, time: tr.out };
+  }
+  const yr = peek(yest);
+  const prevOk = attOpen(yr) && (now - kstAtMs(yest, yr.in)) >= 0 && (now - kstAtMs(yest, yr.in)) <= PREV_OUT_MS;
+  if (mode === 'checkout') {
+    if (prevOk) return { kind: 'out', date: yest, time: timeStr, write: 'out', prev: true };
+    return { kind: 'noin', date: today };
+  }
+  if (prevOk && (kstHour(now) < PAD_NIGHT_HOUR || (await nightOk()))) return { kind: 'out', date: yest, time: timeStr, write: 'out', prev: true };
+  return { kind: 'in', date: today, time: timeStr, write: 'in' };
+}
+function punchApply(rec, pk) {
+  if (pk.write === 'in') rec.in = pk.time;
+  else if (pk.write === 'out') { rec.out = pk.time; delete rec.outAuto; }
+}
+function isNightBase(bi, bo) { return /^\d{2}:\d{2}$/.test(String(bi || '')) && /^\d{2}:\d{2}$/.test(String(bo || '')) && String(bo) < String(bi); }
+
 /* v275(40-C): 출퇴근이 `carState/{carId}` 안의 `att[날짜]` 로 옮겨가 **차량 접두사가 없어졌다**
    — 그래서 이 함수를 쓰는 곳이 0 이 되었다(지웠다). 차량은 **문서 자리**가 말해 준다.
    앱 쪽 `attKey()` 는 **합친 모양**(`carId_날짜`)을 만들 때 그대로 쓴다(mergeCarState). */
@@ -415,11 +458,28 @@ export default async function handler(req, res) {
        읽어서 그대로 다시 쓴다(한 칸만 고치는 셈이다).
      저장 모양은 앱과 똑같다 — { value: JSON 문자열, updatedAt }.
      반환: { ok, kind:'in'|'out'|'done', time } | { error } */
-  async function punch(org, carId) {
+  /* ★★ 94-B: `mode` — 'checkin'·'checkout'(기사 폰 단추) · 'pad'(PIN 판·출석 기기 · 비면 이것) — 판정은 `pickPunchDay` 한 벌 */
+  async function nightOfCar(org, carId) {
+    try {
+      const s0 = await A.db.collection('orgs').doc(org).collection('data').doc('driverPay').get();
+      const v = (s0.exists && s0.data()) || {}; const m = v.value ? JSON.parse(v.value) : {};
+      const p = (m && m[String(carId)]) || {}; return isNightBase(p.baseIn, p.baseOut);
+    } catch (e) { return false; }
+  }
+  async function nightOfStaff(org, staffId) {
+    try {
+      const s0 = await A.db.collection('orgs').doc(org).collection('data').doc('staff').get();
+      const v = (s0.exists && s0.data()) || {}; const list = v.value ? JSON.parse(v.value) : [];
+      const p = (Array.isArray(list) ? list : []).find((x) => x && String(x.id) === String(staffId)) || {};
+      return isNightBase(p.baseIn, p.baseOut);
+    } catch (e) { return false; }
+  }
+  async function punch(org, carId, mode) {
     const ref = A.db.collection('orgs').doc(org).collection('carState').doc(String(carId));
     const now = Date.now();
-    const dateStr = kstDateStr(now);
-    const timeStr = kstTimeStr(now);
+    mode = (mode === 'checkin' || mode === 'checkout') ? mode : 'pad';
+    let night = null;
+    const nightOk = async () => { if (night === null) night = await nightOfCar(org, carId); return night; };
     try {
       return await A.db.runTransaction(async (tx) => {
         const snap = await tx.get(ref);
@@ -439,12 +499,10 @@ export default async function handler(req, res) {
         if (!st.dropDone  || typeof st.dropDone  !== 'object') st.dropDone = {};
         if (!st.att       || typeof st.att       !== 'object') st.att = {};
 
-        if (!st.att[dateStr] || typeof st.att[dateStr] !== 'object') st.att[dateStr] = {};
-        const rec = st.att[dateStr];
-        let kind;
-        if (!rec.in)       { rec.in = timeStr;  kind = 'in'; }
-        else if (!rec.out) { rec.out = timeStr; kind = 'out'; }
-        else               { return { ok: true, kind: 'done', time: rec.out }; }
+        const pk = await pickPunchDay(mode, now, (d) => (st.att[d] && typeof st.att[d] === 'object') ? st.att[d] : null, nightOk);
+        if (!pk.write) return { ok: true, kind: pk.kind, time: pk.time || '', date: pk.date };   /* already · done · noin — 쓰기 0 */
+        if (!st.att[pk.date] || typeof st.att[pk.date] !== 'object') st.att[pk.date] = {};
+        punchApply(st.att[pk.date], pk);
         tx.set(ref, { value: JSON.stringify(st), updatedAt: now });
         /* 백업 — 앱과 같은 자리·같은 필드. `key` 는 **앱 _backupBeforeSave 와 같은 글자**
            (`carState/<carId>`) 여야 한다 — 규칙이 그 글자로 기사 백업을 가린다. */
@@ -454,7 +512,7 @@ export default async function handler(req, res) {
                    .doc('carState_' + String(carId) + '__' + now),
                  { key: bk, value: prevStr, backupAt: now });
         }
-        return { ok: true, kind: kind, time: timeStr };
+        return { ok: true, kind: pk.kind, time: pk.time, date: pk.date, prev: !!pk.prev };
       });
     } catch (e) {
       console.log('[driver-auth] 출퇴근 기록 실패');
@@ -470,12 +528,13 @@ export default async function handler(req, res) {
      ★ **트랜잭션으로 그 칸만** 고친다 — 통째로 쓰면 관리자·다른 직원 기록을 지운다
        (앱 쪽도 같은 회차에 「바뀐 칸만」으로 바꿨다: writeStaffAttPatch).
      반환: { ok, kind:'in'|'out'|'done', time } | { error } */
-  async function punchStaff(org, staffId) {
+  async function punchStaff(org, staffId, mode) {
     const ref = A.db.collection('orgs').doc(org).collection('data').doc('staffAtt');
     const now = Date.now();
-    const dateStr = kstDateStr(now);
-    const timeStr = kstTimeStr(now);
-    const key = String(staffId) + '_' + dateStr;
+    mode = (mode === 'checkin' || mode === 'checkout') ? mode : 'pad';
+    const keyOf = (d) => String(staffId) + '_' + d;
+    let night = null;
+    const nightOk = async () => { if (night === null) night = await nightOfStaff(org, staffId); return night; };
     try {
       return await A.db.runTransaction(async (tx) => {
         const snap = await tx.get(ref);
@@ -485,12 +544,12 @@ export default async function handler(req, res) {
           try { st = prevStr ? JSON.parse(prevStr) : {}; } catch (e) { st = {}; }
           if (!st || typeof st !== 'object' || Array.isArray(st)) st = {};
         }
+        const pk = await pickPunchDay(mode, now, (d) => (st[keyOf(d)] && typeof st[keyOf(d)] === 'object') ? st[keyOf(d)] : null, nightOk);
+        if (!pk.write) return { ok: true, kind: pk.kind, time: pk.time || '', date: pk.date };   /* already · done · noin — 쓰기 0 */
+        const key = keyOf(pk.date);
         if (!st[key] || typeof st[key] !== 'object') st[key] = {};
         const rec = st[key];
-        let kind;
-        if (!rec.in)       { rec.in = timeStr;  kind = 'in'; }
-        else if (!rec.out) { rec.out = timeStr; kind = 'out'; }
-        else               { return { ok: true, kind: 'done', time: rec.out }; }
+        punchApply(rec, pk);
         tx.set(ref, { value: JSON.stringify(st), updatedAt: now });
         /* ★★ 「오늘 내 출퇴근」을 **배정 문서에도 같이** 적는다 (보여 주기 전용).
            왜 — `data/staffAtt` 는 규칙상 **관리자 전용**이라 도우미 폰이 못 읽는다.
@@ -503,14 +562,14 @@ export default async function handler(req, res) {
            ★ 같은 트랜잭션에 넣어 둘이 어긋나지 않게 한다. */
         tx.set(A.db.collection('orgs').doc(org).collection('drivers')
                  .doc(helperUidOf(org, staffId)),
-               { att: { date: dateStr, in: rec.in || '', out: rec.out || '' } }, { merge: true });
+               { att: { date: pk.date, in: rec.in || '', out: rec.out || '' } }, { merge: true });   /* ★ 94-B: 어제 퇴근이면 어제 기록(같은 트랜잭션) */
         /* 백업 — 앱 `_backupBeforeSave` 와 **같은 자리·같은 꼴** */
         if (prevStr) {
           tx.set(A.db.collection('orgs').doc(org).collection('backups')
                    .doc('staffAtt__' + now),
                  { key: 'staffAtt', value: prevStr, backupAt: now });
         }
-        return { ok: true, kind: kind, time: timeStr };
+        return { ok: true, kind: pk.kind, time: pk.time, date: pk.date, prev: !!pk.prev };
       });
     } catch (e) {
       console.log('[driver-auth] 직원 출퇴근 기록 실패');
@@ -1116,13 +1175,16 @@ export default async function handler(req, res) {
         return fail(res, 403, '업체 이용 기간이 끝났어요. 관리자에게 문의해 주세요.', 'expired');
       }
       /* 기사는 차량 기록(`carState/{carId}.att`) · 도우미는 직원 근태(`data/staffAtt`) */
-      const r = who.helper ? await punchStaff(who.org, who.staffId)
-                           : await punch(who.org, who.carId);
+      const r = who.helper ? await punchStaff(who.org, who.staffId, action)
+                           : await punch(who.org, who.carId, action);
       if (r.error) return fail(res, 500, r.error);
+      /* ★★ 94-B: 퇴근인데 오늘 출근도 어제 열린 출근(16시간 안)도 없으면 새 날 출근으로 적지 않는다 */
+      if (r.kind === 'noin') return fail(res, 409, '오늘 출근 기록이 없어요. 「출근」을 먼저 눌러 주세요.', 'noin');
       await writeLogin(who.org, who.carId || '', true,
                        (who.helper ? 'punch:helper:' : 'punch:') + r.kind,
                        String(b.deviceId || ''));
-      const out = { ok: true, kind: r.kind, time: r.time, date: kstDateStr() };
+      const out = { ok: true, kind: r.kind, time: r.time, date: r.date || kstDateStr() };   /* ★ 94-B: 기록이 든 날짜(어제 퇴근이면 어제) */
+      if (r.prev) out.prev = true;
       /* 앱이 **같은 키**(`st…_날짜`)로 폰에도 적을 수 있게 알려 준다 */
       if (who.helper) out.staffId = who.staffId;
       return res.status(200).json(out);
@@ -1253,7 +1315,7 @@ export default async function handler(req, res) {
           if (sr.error) return fail(res, 500, sr.error);
           await writeLogin(org, '', true, 'kiosk:staff:' + sr.kind, '', null);
           return res.status(200).json({ ok: true, kind: 'staff', staffId: who.staffId,
-            punch: sr.kind, time: sr.time, date: kstDateStr(),
+            punch: sr.kind, time: sr.time, date: sr.date || kstDateStr(), prev: !!sr.prev,
             name: await oneName(org, 'staff', who.staffId), sent: 0 });
         }
         /* 기사 — **기기 묶기(`driverDevices`)는 건드리지 않는다**(`punch` 는 `carState` 만 쓴다) */
@@ -1261,7 +1323,7 @@ export default async function handler(req, res) {
         if (dr.error) return fail(res, 500, dr.error);
         await writeLogin(org, who.carId, true, 'kiosk:' + dr.kind, '', null);
         return res.status(200).json({ ok: true, kind: dr.kind, carId: who.carId,
-          time: dr.time, date: kstDateStr(),
+          time: dr.time, date: dr.date || kstDateStr(), prev: !!dr.prev,
           name: await oneName(org, 'driver', who.carId), sent: 0 });
       }
       /* ── 학원·공공 — 종전 그대로 «회원» 출석 ── */
@@ -1392,7 +1454,7 @@ export default async function handler(req, res) {
         if (sr.error) return fail(res, 500, sr.error);
         await writeLogin(org, '', true, 'pad:staff:' + sr.kind, '', null);
         return res.status(200).json({ ok: true, kind: 'staff', staffId: staffId,
-          punch: sr.kind, time: sr.time, date: kstDateStr() });
+          punch: sr.kind, time: sr.time, date: sr.date || kstDateStr(), prev: !!sr.prev });
       }
 
       /* ★★ 코스로드46: 여기서도 **이용 기간**을 본다 (로그인·출퇴근과 같은 함수·같은 문구).
@@ -1408,7 +1470,7 @@ export default async function handler(req, res) {
       const r = await punch(org, carId);
       if (r.error) return fail(res, 500, r.error);
       await writeLogin(org, carId, true, 'pad:' + r.kind, '', null);
-      return res.status(200).json({ ok: true, kind: r.kind, time: r.time, carId: carId, date: kstDateStr() });
+      return res.status(200).json({ ok: true, kind: r.kind, time: r.time, carId: carId, date: r.date || kstDateStr(), prev: !!r.prev });
     }
 
     return fail(res, 400, '알 수 없는 요청이에요.');

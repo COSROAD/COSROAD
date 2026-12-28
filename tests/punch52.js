@@ -6,6 +6,8 @@ const COS_ROOT = require('path').resolve(__dirname, '..').replace(/\\/g, '/');
    가짜 firebase-admin — 실제 쓰기 0 · 문자 0. */
 const cp = require('child_process');
 const crypto = require('crypto');
+/* ★ 94-B: 이 묶음은 코스로드52(v282) 회차 기록 — 「출근 없이 퇴근 = in」·「키 staffId_날짜 글자」 약속은 그 커밋 서버 글로 잰다(94-B 가 자정 퇴근 판정을 바꿈 · 지금 동작은 mid94b.js) */
+process.env.COS_API_NEW_REF = process.env.COS_API_NEW_REF || '6ffc8b6';
 const E = require('./drvenv.js');
 const { SRC, makeState, call } = E;
 const NEW_DRV = SRC.drv, NEW_ADM = SRC.admin;

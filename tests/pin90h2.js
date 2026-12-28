@@ -10,6 +10,8 @@ const COS_ROOT = require('path').resolve(__dirname, '..').replace(/\\/g, '/');
 const cp = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
+/* ★ 94-B: 이 묶음은 90-H2(v370) 회차 기록 — 「driver-auth 가 60bd162 와 바이트 같음」은 그 커밋 서버 글로 잰다(94-B 가 자정 퇴근으로 driver-auth 를 고침) */
+process.env.COS_API_NEW_REF = process.env.COS_API_NEW_REF || require('./thisref.js').thisRef(370) || '';
 const E = require('./drvenv.js');
 const { SRC, makeState, call } = E;
 const { thisRef } = require('./thisref.js');

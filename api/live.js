@@ -187,6 +187,7 @@ function legEndDoc(c, now) {
 async function doLeg(A, res, b, now) {
   if (!idOk(b.org) || !idOk(b.carId) || !LV.isKey(b.key)) return no(res, 400, 'bad', '요청이 올바르지 않아요.');
   const ref = runRef(A, b);
+  if (!(await orgAliveCached(A, String(b.org), now, true))) return orgGone(A, res, String(b.org), now);   /* ★★ 94-B: 탈퇴·기간 끝 — 다시 열지 않고 닫음 */
   const out = await A.db.runTransaction(async (tx) => {
     const s = await tx.get(ref);
     if (!s.exists) return { code: 404, why: 'ended', message: '운행이 끝났어요.' };
@@ -226,6 +227,7 @@ async function doPush(A, res, b, now) {
   const acc = Number(b.acc);
   const accV = (isFinite(acc) && acc >= 0 && acc <= 100000) ? Math.round(acc) : null;
   const ref = runRef(A, b);
+  if (!(await orgAliveCached(A, String(b.org), now, false))) return orgGone(A, res, String(b.org), now);   /* ★★ 94-B: 탈퇴·기간 끝 — 받지 않고 닫음 */
   const out = await A.db.runTransaction(async (tx) => {
     const r = checkRun(await tx.get(ref), b.key, now);
     if (!r.c) return r;
@@ -278,6 +280,23 @@ async function doPush(A, res, b, now) {
   pb.expiresAt = Number(out.run.expiresAt) || 0;   /* ★ 90-W: 앱·안드로이드가 끝 타이머를 다시 건다 */
   if (rvOut) pb.rv = rvOut;   /* ★ 90-V2: 이 push 에서 길을 다시 받았으면 다음 곳 도로 거리·예정(웹 기사 화면) */
   return send(res, 200, pb);
+}
+
+/* ★★ 94-B: 업체가 살아 있나(탈퇴·기간 끝·승인 취소면 거짓) — push 는 5초마다라 인스턴스 기억 5분(ORG_ALIVE_MS · 업체마다) ·
+   leg(완료 때 · 드묾)는 늘 새로 본다 · orgInfo 가 던지면 막지 않는다(그 안에서 삼킨 읽기 실패는 거짓으로 나온다 — 탈퇴·기간 끝과 같은 판정 · 승인 업체 판정과 같은 한 벌) */
+const ORG_ALIVE_MS = 5 * 60 * 1000;
+const _orgAlive = new Map();
+async function orgAliveCached(A, org, now, fresh) {
+  const c = _orgAlive.get(org);
+  if (!fresh && c && now - c.at < ORG_ALIVE_MS && now >= c.at) return c.alive;
+  let alive = true;
+  try { const info = await LV.orgInfo(A, org, now); alive = !!info.alive; } catch (e) { alive = true; }
+  _orgAlive.set(org, { at: now, alive: alive }); if (_orgAlive.size > 500) _orgAlive.clear();
+  return alive;
+}
+async function orgGone(A, res, org, now) {
+  try { await LV.closeOrgRuns(A, org, now, 'org'); } catch (e) {}
+  return no(res, 404, 'ended', '업체 이용이 끝나 위치 공유를 닫았어요.');   /* 앱·안드로이드: 404 = 공유 끝(stopLive('server') · endBy("server")) */
 }
 
 /* ★ 90-W 덧붙임 2: 남은 곳 0 확인 시각(인스턴스 기억 · 차량별 1분) · 운행 닫기 한 벌(stop 과 같은 꼴 · 그 runId 일 때만) */
