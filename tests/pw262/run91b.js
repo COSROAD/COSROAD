@@ -22,7 +22,7 @@ async function boot(b, biz, opt) {
     const lg = biz === 'logistics' || biz === 'delivery';
     const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide');
     document.getElementById('main-app').style.display = 'block';
-    window._userBizType = biz; window._firstSyncOk = true; window.LIVE_APP_ON = true;
+    window._userBizType = biz; window.dlvPhotoOn = function () { return false; };   /* ★ 95-A: 이 묶음은 사진 끔(종전 완료 길) — 사진 켬 길은 run95a */ window._firstSyncOk = true; window.LIVE_APP_ON = true;
     window.invMissMuted = () => true;   /* ★ 92-T: 택배 「송장번호가 없어요」 확인 창 = 「오늘은 다시 묻지 않기」 켬과 같게(이 묶음은 종전 완료 흐름을 잰다) */
     orgSettings = Object.assign({}, orgSettings || {}, { bizType: biz, destLat: 37.44, destLon: 126.65, destName: '본사', name: '시험' });
     currentMode = mode || 'driver'; window._isDriverAcct = (currentMode === 'driver'); window._driverCarId = 'car1';

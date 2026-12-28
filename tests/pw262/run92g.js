@@ -37,7 +37,7 @@ async function openPage(b, file, biz, contact, mode) {
     const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide');
     document.getElementById('main-app').style.display = 'block';
     const lg = biz === 'logistics' || biz === 'delivery';
-    window._userBizType = biz; window._firstSyncOk = true;
+    window.dlvPhotoOn = function () { return false; };   /* ★ 95-A: 이 묶음은 사진 끔(종전 완료 길) — 사진 켬 길은 run95a */ window._userBizType = biz; window._firstSyncOk = true;
     window.invMissMuted = () => true;   /* ★ 92-T: 택배 「송장번호가 없어요」 확인 창 = 「오늘은 다시 묻지 않기」 켬과 같게(이 묶음은 종전 완료 흐름을 잰다) */
     if (mode === 'driver') { window._driverOrg = biz + '_t92g'; window._isDriverAcct = true; window._driverCarId = 'car1'; window._auth = { currentUser: { uid: 'drv_x', isAnonymous: false, getIdToken: async () => 'DRV' } }; }
     else window._userOrgId = biz + '_t92g';
