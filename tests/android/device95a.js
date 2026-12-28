@@ -71,7 +71,7 @@ async function launch() {
   await p.evaluate(() => {
     const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide');
     document.getElementById('main-app').style.display = 'block';
-    window._userBizType = 'delivery'; window._firstSyncOk = true; window._driverOrg = 'delivery_t95a'; window._isDriverAcct = true; window._driverCarId = 'car1';
+    window._userBizType = 'delivery'; window._firstSyncOk = true; window.DLV_PHOTO_ORGS = ['*'];   /* ★ 95-C: 깃발 밖 업체라 전체로 엶 */ window._driverOrg = 'delivery_t95a'; window._isDriverAcct = true; window._driverCarId = 'car1';
     orgSettings = Object.assign({}, orgSettings || {}, { bizType: 'delivery', name: '시험택배' });
     currentMode = 'driver'; currentCarId = 'car1'; currentCourseId = ''; currentDay = todayDay();
     cars = [{ id: 'car1', name: '1호차', driver: '김기사', phone: '010-9000-0001' }]; courses = [];

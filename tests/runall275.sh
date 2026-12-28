@@ -190,5 +190,6 @@ run wd93b.js      node wd93b.js
 run mid94b.js     node mid94b.js
 run live94b.mjs   node live94b.mjs
 run acc95b.mjs    node acc95b.mjs
+run live95c.mjs   node live95c.mjs
 echo "────────────────────────────────────────"
-echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 174 · 174 · 0)"
+echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 175 · 175 · 0)"

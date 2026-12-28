@@ -342,16 +342,22 @@ async function doPush(A, res, b, now) {
 }
 
 /* ★★ 94-B: 업체가 살아 있나(탈퇴·기간 끝·승인 취소면 거짓) — push 는 5초마다라 인스턴스 기억 5분(ORG_ALIVE_MS · 업체마다) ·
-   leg(완료 때 · 드묾)는 늘 새로 본다 · orgInfo 가 던지면 막지 않는다(그 안에서 삼킨 읽기 실패는 거짓으로 나온다 — 탈퇴·기간 끝과 같은 판정 · 승인 업체 판정과 같은 한 벌) */
+   leg(완료 때 · 드묾)는 늘 새로 본다 · 읽기 실패는 막지 않는다(95-C — 아래) */
 const ORG_ALIVE_MS = 5 * 60 * 1000;
 const _orgAlive = new Map();
+/* ★★ 95-C: 「죽었다」와 「못 읽었다」를 가른다 — 못 읽었으면(orgInfo.readErr · 던짐) 닫지 않고 받던 대로 받으며 기억하지 않는다 ·
+   false 는 기억하지 않는다(true 만 5분 — 연장·되살리기 뒤 바로 받음) · 「죽었다」면 그 자리에서 한 번 더 새로 읽어 같은 답일 때만 거짓 */
+async function orgAliveRead(A, org, now) {
+  try { const info = await LV.orgInfo(A, org, now); return info.readErr ? 'err' : (info.alive ? 'alive' : 'dead'); } catch (e) { return 'err'; }
+}
 async function orgAliveCached(A, org, now, fresh) {
   const c = _orgAlive.get(org);
-  if (!fresh && c && now - c.at < ORG_ALIVE_MS && now >= c.at) return c.alive;
-  let alive = true;
-  try { const info = await LV.orgInfo(A, org, now); alive = !!info.alive; } catch (e) { alive = true; }
-  _orgAlive.set(org, { at: now, alive: alive }); if (_orgAlive.size > 500) _orgAlive.clear();
-  return alive;
+  if (!fresh && c && now - c.at < ORG_ALIVE_MS && now >= c.at) return true;
+  let r = await orgAliveRead(A, org, now);
+  if (r === 'dead') r = await orgAliveRead(A, org, now);
+  if (r === 'alive') { _orgAlive.set(org, { at: now }); if (_orgAlive.size > 500) _orgAlive.clear(); return true; }
+  _orgAlive.delete(org);
+  return r !== 'dead';
 }
 async function orgGone(A, res, org, now) {
   try { await LV.closeOrgRuns(A, org, now, 'org'); } catch (e) {}

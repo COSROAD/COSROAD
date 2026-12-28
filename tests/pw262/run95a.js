@@ -30,6 +30,7 @@ async function openPage(b, opt) {
     const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide');
     document.getElementById('main-app').style.display = 'block';
     window._userBizType = biz; window._firstSyncOk = true;
+    window.DLV_PHOTO_ORGS = ['*'];   /* ★ 95-C: 사진 찍기는 시험 업체만 — 이 묶음(업체 delivery_t95a)은 전체로 열어 95-A 동작을 잰다 */
     const org = biz + '_t95a';
     if (mode === 'driver') { window._driverOrg = org; window._isDriverAcct = true; window._driverCarId = 'car1'; } else window._userOrgId = org;
     orgSettings = Object.assign({}, orgSettings || {}, { bizType: biz, name: '시험택배' }, opt.org || {});

@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 449;
+const APP_VERSION = 450;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -11720,7 +11720,7 @@ function renderDrive(){
   var _sum2 = _logiDrive ? [activeSt.length, '미완료'] : (_drop ? [_doneN, '하차 완료'] : [clsSt.length-activeSt.length, '태움·뺌']);
   if(currentMode==='driver') html+=legalNoticeLine('driver');   /* ★ 91-H: 약관 변경 공고(시행일까지) */
   html+=dlvPhBandHtml();   /* ★★ 95-A: 못 올린 배송 사진(없으면 빈 글) */
-  if(dlvPhQueue().length && Date.now()-_dlvPhLast > 60000) setTimeout(dlvPhFlush, 0);
+  { var _dq=dlvPhQueue(); if(_dq.some(function(x){ return x && x.data; })) dlvPhMigrate(); else if(_dq.length && Date.now()-_dlvPhLast > 60000) setTimeout(dlvPhFlush, 0); }   /* ★★ 95-C: 옛 꼴 줄은 먼저 옮김 */
   if(currentMode==='driver') html+=liveHeadHtml();      /* ★ 77-C · 77-G2: 「📍 위치 공유 중」 한 줄 — 운행 화면 **맨 위**(단추 아님 · 꺼진 채면 빈 글) */
   if(currentMode==='driver') html+=wxDrvCardHtml();   /* ★ 86-C2: 운행 전(출근 전·퇴근 뒤)에만 날씨 카드 · 운행 중엔 빈 글 */
   html+=dropPendBandHtml(car?String(car.id):'');   /* ★ 85-B: 하차완료 잊음 띠(하원 · 오늘 · 30분 뒤) */
@@ -12117,7 +12117,15 @@ function markDeliveryDone(memberId){
 var DLV_PHOTO_SEND = 'off';
 var DLV_PHOTO_MAX = 1280, DLV_PHOTO_Q = 0.7, DLV_PHOTO_BYTES = 300*1024, DLV_PHOTO_KEEP_DAYS = 30;
 var _dlvCam = null, _dlvPhRun = false, _dlvPhLast = 0;
-function dlvPhotoOn(){ try{ return getBizType()==='delivery' && !isDemoMode() && !(orgSettings && orgSettings.dlvPhotoOn===false); }catch(e){ return false; } }
+/* ★★ 95-C(5번): 사진 찍기는 **시험 업체만 먼저** — `DLV_PHOTO_ORGS`(위치 공유 `LIVE_APP_ORGS` 와 같은 뜻 · `_test` 로 끝나는 업체 포함 · `'*'` = 전체) ·
+   목록 밖 업체는 v447 과 같다(카메라 0 · 설정 칸 0 · 같은 분 함께 완료 0) · 처리방침에 배송 사진·30일 보관을 넣어 시행한 뒤 `['*']` */
+var DLV_PHOTO_ORGS = ['_test'];
+function dlvPhotoOrgOk(){
+  if(DLV_PHOTO_ORGS.indexOf('*')>=0) return true;
+  var o=''; try{ o=String(getFbOrgId()||''); }catch(e){}
+  return !!o && (DLV_PHOTO_ORGS.indexOf(o)>=0 || /_test$/.test(o));
+}
+function dlvPhotoOn(){ try{ return getBizType()==='delivery' && !isDemoMode() && dlvPhotoOrgOk() && !(orgSettings && orgSettings.dlvPhotoOn===false); }catch(e){ return false; } }
 function dlvPhotoName(){
   var h='';
   try{ var a=new Uint8Array(16); (window.crypto||window.msCrypto).getRandomValues(a); for(var i=0;i<a.length;i++) h+=('0'+a[i].toString(16)).slice(-2); }catch(e){ h=''; }
@@ -12223,27 +12231,120 @@ function dlvCamIds(){ var C=_dlvCam; if(!C) return []; var g=document.getElement
 function dlvCamUse(){ if(_dlvCamBusy || !_dlvCam || !_dlvCam.shot) return; dlvCamFinish({ shot:_dlvCam.shot }); }
 function dlvCamSkip(){ if(_dlvCamBusy || !_dlvCam) return; dlvCamFinish({ why: _dlvCam.why || (navigator.onLine===false ? 'offline' : 'user') }); }
 function dlvCamFinish(o){
+  /* ★★ 95-C: 옛 꼴 줄(사진 몸이 기기 칸 안)이 남은 폰이면 먼저 옮겨 칸을 비운 뒤 완료한다(운행 화면이 이미 옮겼으면 바로) */
+  if(dlvPhQueue().some(function(x){ return x && x.data; })){ if(_dlvCamBusy) return; _dlvCamBusy=true; dlvPhMigrate().then(function(){ _dlvCamBusy=false; dlvCamFinish2(o); }, function(){ _dlvCamBusy=false; dlvCamFinish2(o); }); return; }
+  dlvCamFinish2(o);
+}
+function dlvCamFinish2(o){
+  /* ★★ 95-C: **완료가 먼저** — 사진 두기는 그다음(사진 쪽이 어떤 까닭으로 실패해도 완료·알림은 된다) · 전에는 사진을 먼저 폰 저장 칸에 넣어
+     칸이 차면(300KB × 13장) 완료 기록까지 함께 막혔다(재현 95-C 3번) */
+  if(_dlvCamBusy || !_dlvCam) return;
   _dlvCamBusy=true;
+  var C=_dlvCam, ids=dlvCamIds(), first=C.id, day=todayStr();
   try{
-    var C=_dlvCam, ids=dlvCamIds(), first=C.id, day=todayStr(), nm=o.shot ? dlvPhotoName() : '';
-    var rec=loadDeliveryPh();
-    ids.forEach(function(id){ var k=dlvPhKey(id, day), prev=rec[k]; if(prev && prev.n && prev.n!==nm) dlvPhDrop(prev.n); rec[k]= o.shot ? { d:day, n:nm } : { d:day, w:String(o.why||'user') }; });
-    saveDeliveryPhLocal(rec);
-    if(o.shot) dlvPhQueueAdd({ n:nm, data:o.shot, ids:ids, day:day, t:Date.now() });
     dlvCamStop();
     /* 함께 완료 — 나머지 상자는 완료 기록만(알림·다음 곳 알림 0) · 첫 건이 알림 한 번(첫 송장) */
     ids.forEach(function(id){ if(id!==first && !isDeliveryDoneToday(id)) markDeliveryDone(id); });
     sendDeliveryDone(first, true, { ph:true, n:ids.length });
-    if(o.shot) setTimeout(dlvPhFlush, 0);
   } finally { _dlvCamBusy=false; }
+  try{ dlvPhAfterDone(ids, day, o.shot || null, o.why); }catch(e){ console.log('[DLV_PH] 사진 기록 실패', e && e.message); }
 }
-/* 올리기 줄 — 기기 칸(업체 꼬리) · [{n, data, ids, day, t, tries}] */
+/* ★★ 95-C: 사진 몸은 **IndexedDB**(cosroad_dlvph · 열쇠 「업체|이름」) · 기기 칸 줄에는 이름·날짜·아이디만 · IndexedDB 를 못 쓰면 메모리에 두고 바로 올리기만
+   · 못 올린 사진이 DLV_PH_Q_MAX(100)장이면 새 사진은 두지 않고 「사진 없이」(w full) · 7일(DLV_PH_Q_DAYS) 넘은 줄은 버리고 w old
+   · 로그아웃해도 남김(95-A 그대로) · 줄 칸은 업체 꼬리라 **다른 업체로 들어오면 안 올림** · 7일 규칙으로 끝이 있다 */
+var DLV_PH_Q_MAX = 100, DLV_PH_Q_DAYS = 7;
+var _dlvPhMem = {}, _dlvIdb = null;
+function dlvIdb(){
+  if(_dlvIdb) return _dlvIdb;
+  _dlvIdb = new Promise(function(res){
+    try{
+      if(!window.indexedDB){ res(null); return; }
+      var r=window.indexedDB.open('cosroad_dlvph', 1);
+      r.onupgradeneeded=function(){ try{ r.result.createObjectStore('ph'); }catch(e){} };
+      r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ res(null); }; r.onblocked=function(){ res(null); };
+    }catch(e){ res(null); }
+  });
+  return _dlvIdb;
+}
+function dlvIdbOp(mode, fn){
+  return dlvIdb().then(function(db){
+    if(!db) throw new Error('noidb');
+    return new Promise(function(res, rej){
+      try{
+        var tx=db.transaction('ph', mode), rq=fn(tx.objectStore('ph')), out;
+        if(rq) rq.onsuccess=function(){ out=rq.result; };
+        tx.oncomplete=function(){ res(out); }; tx.onerror=function(){ rej(tx.error || new Error('idb')); }; tx.onabort=function(){ rej(tx.error || new Error('idb')); };
+      }catch(e){ rej(e); }
+    });
+  });
+}
+function dlvPhBodyKey(n){ return getFbOrgId()+'|'+String(n||''); }
+function dlvPhBodyPut(n, data){ var k=dlvPhBodyKey(n); return dlvIdbOp('readwrite', function(st){ return st.put(data, k); }).then(function(){ return 'idb'; }, function(){ _dlvPhMem[k]=data; return 'mem'; }); }
+function dlvPhBodyGet(n){ var k=dlvPhBodyKey(n); if(_dlvPhMem[k]) return Promise.resolve(_dlvPhMem[k]); return dlvIdbOp('readonly', function(st){ return st.get(k); }).then(function(v){ return v || null; }, function(){ return null; }); }
+function dlvPhBodyDel(n){ var k=dlvPhBodyKey(n); delete _dlvPhMem[k]; return dlvIdbOp('readwrite', function(st){ return st.delete(k); }).then(function(){ return true; }, function(){ return false; }); }
+/* 완료 뒤 — 기록 칸(이름 또는 까닭) · 사진 몸 두기 */
+function dlvPhAfterDone(ids, day, shot, why){
+  var nm='', w='';
+  if(shot){
+    var q=dlvPhQueue();
+    if(q.length >= DLV_PH_Q_MAX){ w='full'; try{ showToast('⚠ 못 올린 사진이 '+fmtNum(q.length)+'장이라 이번 사진은 두지 않았어요 — 배송 완료는 기록했어요'); }catch(e){} }
+    else nm=dlvPhotoName();
+  } else w=String(why || 'user');
+  var rec=loadDeliveryPh();
+  ids.forEach(function(id){ var k=dlvPhKey(id, day), prev=rec[k]; if(prev && prev.n && prev.n!==nm) dlvPhDrop(prev.n); rec[k]= nm ? { d:day, n:nm } : { d:day, w:w }; });
+  saveDeliveryPhLocal(rec);
+  try{ saveCarState(); }catch(e){}
+  if(nm) dlvPhKeep(nm, shot, ids, day);
+}
+async function dlvPhKeep(nm, data, ids, day){
+  try{
+    var where=await dlvPhBodyPut(nm, data);
+    var a=dlvPhQueue(); a.push({ n:nm, ids:ids, day:day, t:Date.now(), m: where==='mem' ? 1 : 0 });
+    if(!dlvPhQueueSave(a)){
+      await dlvPhBodyDel(nm); dlvPhMarkW(nm, 'store');
+      try{ showToast('⚠ 폰 저장 칸이 모자라 사진을 못 두었어요 — 배송 완료는 기록했어요'); }catch(e){}
+      return;
+    }
+    setTimeout(dlvPhFlush, 0);
+  }catch(e){ console.log('[DLV_PH] 사진 두기 실패', e && e.message); dlvPhMarkW(nm, 'store'); }
+}
+/* 그 사진을 못 두게 됐을 때 — 기록 칸을 「사진 없이(까닭)」로 */
+function dlvPhMarkW(nm, w){
+  try{
+    var rec=loadDeliveryPh(), ch=false;
+    Object.keys(rec).forEach(function(k){ var v=rec[k]; if(v && v.n===nm){ rec[k]={ d:v.d, w:String(w) }; ch=true; } });
+    if(ch){ saveDeliveryPhLocal(rec); try{ saveCarState(); }catch(e){} }
+  }catch(e){}
+}
+/* 올리기 줄 — 기기 칸(업체 꼬리) · [{n, ids, day, t, m, tries}] (사진 몸 0) */
 function dlvPhQKey(){ try{ return 'tkd_dlvph_q_'+getFbOrgId(); }catch(e){ return 'tkd_dlvph_q_org'; } }
 function dlvPhQueue(){ try{ var a=JSON.parse(localStorage.getItem(dlvPhQKey())||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function dlvPhQueueSave(a){ try{ localStorage.setItem(dlvPhQKey(), JSON.stringify(a||[])); return true; }catch(e){ return false; } }
-function dlvPhQueueAdd(it){
-  var a=dlvPhQueue(); a.push(it);
-  if(!dlvPhQueueSave(a)){ try{ showToast('⚠ 폰 저장 칸이 모자라 사진을 못 두었어요 — 배송 완료는 기록했어요'); }catch(e){} }
+/* ★★ 95-C: 옛 꼴 줄(v448 — 사진 몸이 기기 칸 안에)이 있으면 몸을 IndexedDB 로 옮기고 줄에서 뺀다 — 운행 화면을 그릴 때 한 번(그 사이 완료가 칸을 못 쓰는 일이 없게) ·
+   IndexedDB 를 못 쓰면 메모리로 옮긴다(기기 칸을 비움 · 그 세션 안에 올림 · 앱을 닫으면 그 사진은 lost) */
+var _dlvPhMig = false;
+async function dlvPhMigrate(){
+  if(_dlvPhMig) return; _dlvPhMig = true;
+  try{
+    var a=dlvPhQueue(); if(!a.some(function(x){ return x && x.data; })) return;
+    var moved={};
+    for(var i=0;i<a.length;i++){
+      var x=a[i]; if(!x || !x.data) continue;
+      moved[x.n] = await dlvPhBodyPut(x.n, x.data);   /* IndexedDB · 못 쓰면 메모리(그 세션 안에 올림) */
+    }
+    var cur=dlvPhQueue(); cur.forEach(function(x){ if(x && moved[x.n]){ delete x.data; if(moved[x.n]==='mem') x.m=1; } });   /* 그 사이 바뀐 줄 위에 얹음 */
+    dlvPhQueueSave(cur);
+    setTimeout(dlvPhFlush, 0);
+  } finally { _dlvPhMig = false; }
+}
+/* 7일 넘은 줄 버림(사진 몸도) — 기록 칸은 w old */
+async function dlvPhQueueClean(){
+  var a=dlvPhQueue(), lim=Date.now()-DLV_PH_Q_DAYS*86400000, keep=[], gone=[];
+  a.forEach(function(x){ if(x && x.n && !(Number(x.t) < lim)) keep.push(x); else if(x && x.n) gone.push(x.n); });
+  if(!gone.length) return 0;
+  dlvPhQueueSave(keep);
+  for(var i=0;i<gone.length;i++){ await dlvPhBodyDel(gone[i]); dlvPhMarkW(gone[i], 'old'); }
+  return gone.length;
 }
 function dlvPhBandHtml(){
   var n=dlvPhQueue().length; if(!n) return '';
@@ -12251,17 +12352,22 @@ function dlvPhBandHtml(){
 }
 function dlvPhBandSync(){ var e=document.getElementById('dlv-ph-band'), h=dlvPhBandHtml(); if(e){ if(h){ var t=document.createElement('div'); t.innerHTML=h; e.replaceWith(t.firstChild); } else e.remove(); } }
 async function dlvPhFlush(){
-  if(_dlvPhRun) return; var q=dlvPhQueue(); if(!q.length) return;
+  if(_dlvPhRun || _dlvPhMig) return; var q=dlvPhQueue(); if(!q.length) return;
   if(navigator.onLine===false) return;
   if(isDemoMode() || isReadOnlyMode() || (typeof okToWriteNow==='function' && !okToWriteNow())) return;
   if(!window._storage || !window._storageFns) return;
   _dlvPhRun=true; _dlvPhLast=Date.now();
   try{
+    await dlvPhQueueClean();   /* ★★ 95-C: 7일 넘은 줄 버림 */
     while(true){
       var a=dlvPhQueue(); if(!a.length) break;
       var it=a[0], fns=window._storageFns, url=null;
+      var body=it.data || await dlvPhBodyGet(it.n);   /* ★★ 95-C: 사진 몸은 IndexedDB(못 쓰면 메모리) */
+      if(!body){   /* 몸을 잃음(메모리에 두었다가 앱을 닫음 등) — 줄에서 빼고 기록은 「사진 없이」 */
+        dlvPhQueueSave(dlvPhQueue().filter(function(x){ return x.n!==it.n; })); dlvPhMarkW(it.n, 'lost'); continue;
+      }
       try{
-        var snap=await fns.uploadString(fns.storageRef(window._storage, dlvPhPath(it.n)), it.data, 'data_url');
+        var snap=await fns.uploadString(fns.storageRef(window._storage, dlvPhPath(it.n)), body, 'data_url');
         url=await fns.getDownloadURL(snap.ref);
       }catch(e){ url=null; console.log('[DLV_PH] 올리기 실패', e && e.code); }
       if(!url){ var b=dlvPhQueue(); if(b.length && b[0].n===it.n){ b[0].tries=(Number(b[0].tries)||0)+1; dlvPhQueueSave(b); } break; }
@@ -12269,19 +12375,59 @@ async function dlvPhFlush(){
       (it.ids||[]).forEach(function(id){ var k=dlvPhKey(id, it.day); if(rec[k] && rec[k].n===it.n){ rec[k].u=url; ch=true; } });
       if(ch){ saveDeliveryPhLocal(rec); try{ saveCarState(); }catch(e){} }
       var c=dlvPhQueue().filter(function(x){ return x.n!==it.n; }); dlvPhQueueSave(c);
+      await dlvPhBodyDel(it.n);
     }
   } finally { _dlvPhRun=false; try{ dlvPhBandSync(); }catch(e){} }
 }
 try{ window.addEventListener('online', function(){ if(dlvPhQueue().length) dlvPhFlush(); }); }catch(e){}
-/* 사진 지우기 한 벌 — 줄에 있으면 줄에서 · 올린 것은 Storage 에서(없으면 지운 것으로 본다) · 참·거짓 */
+/* 사진 지우기 한 벌 — 줄에 있으면 줄에서(몸도) · 올린 것은 Storage 에서(없으면 지운 것으로 본다) · 참·거짓 */
 async function dlvPhDrop(name){
   if(!name) return true;
   var q=dlvPhQueue(), q2=q.filter(function(x){ return x.n!==name; }); if(q2.length!==q.length) dlvPhQueueSave(q2);
+  try{ await dlvPhBodyDel(name); }catch(e){}
   try{
     if(!window._storage || !window._storageFns || !window._storageFns.deleteObject) return false;
     await window._storageFns.deleteObject(window._storageFns.storageRef(window._storage, dlvPhPath(name)));
     return true;
   }catch(e){ return !!(e && /object-not-found/.test(String(e.code||''))); }
+}
+/* ★★ 95-C(4번): 배송을 명단에서 지우면 사진도 갈 길을 정한다 — 지우고, 못 지웠으면 「지울 사진」 목록(업체 자료 data/dlvPhDel · 이름과 날짜만)에 남겨
+   30일 지우기가 마저 지운다 · 차량을 잃은 배송(차량 삭제)은 사진을 지금 지우지 않고 목록에 날짜로 남긴다(30일 지나면 지움)
+   ★ 기록 칸(delivPh)은 그 배송의 차량을 못 찾으면 차량 기록에서 빠지므로(splitCarState) 그 전에 이름을 옮겨 둔다 · 이력으로 옮긴 것은 이력 줄의 이름으로(92-U 그대로) */
+var DLV_PH_FORGET_FAIL = '배송 사진을 정리하지 못해 삭제를 멈췄어요. 잠시 뒤 다시 시도해 주세요.';
+async function dlvPhDelAdd(map){
+  var names=Object.keys(map||{}); if(!names.length) return true;
+  try{
+    if(!window._db || !window._firestore || !window._firestore.runTransaction) return false;
+    var F=window._firestore, ref=F.doc(window._db, 'orgs', getFbOrgId(), 'data', 'dlvPhDel');
+    await F.runTransaction(window._db, async function(tx){
+      var s=await tx.get(ref), o=dlvParseSnap(s, 'names');
+      var cur={ v:1, names: o ? o.names : {} };
+      names.forEach(function(n){ cur.names[n]=map[n]; });
+      tx.set(ref, { value: JSON.stringify(cur), updatedAt: Date.now() });
+    });
+    return true;
+  }catch(e){ console.log('[DLV_PH] 지울 사진 목록 실패', e && e.message); return false; }
+}
+async function dlvPhForget(ids, park){
+  if(getBizType()!=='delivery') return true;
+  var want={}; (ids||[]).forEach(function(x){ want[String(x)]=1; });
+  var rec=loadDeliveryPh(), ch=false, left={}, ok=true;
+  var ks=Object.keys(rec);
+  for(var i=0;i<ks.length;i++){
+    var k=ks[i], v=rec[k]; if(!want[String(k).split('|')[0]]) continue;
+    if(v && v.n){
+      if(park) left[v.n]={ d:String(v.d||todayStr()) };
+      else if(!(await dlvPhDrop(v.n))) left[v.n]={ d:String(v.d||todayStr()), x:1 };
+    }
+    delete rec[k]; ch=true;
+  }
+  if(Object.keys(left).length && !(await dlvPhDelAdd(left))){
+    /* 목록에도 못 적으면 지우지 않는다(이름을 잃지 않게) — 기록 칸 그대로 */
+    return false;
+  }
+  if(ch){ saveDeliveryPhLocal(rec); try{ saveCarState(); }catch(e){} }
+  return ok;
 }
 /* 다시 보기 */
 function dlvPhBtnHtml(id, day, row){
@@ -12314,6 +12460,23 @@ async function dlvPhPruneOnce(force){
   var ks=Object.keys(rec);
   for(var i=0;i<ks.length;i++){ var v=rec[ks[i]]; if(!v || !old(v.d)) continue; if(v.n && !(await dlvPhDrop(v.n))){ failed=true; continue; } delete rec[ks[i]]; ch=true; if(v.n) n++; }
   if(ch){ saveDeliveryPhLocal(rec); try{ saveCarState(); }catch(e){} }
+  /* ★★ 95-C: 「지울 사진」 목록(data/dlvPhDel) — 지운 배송(x)은 바로 · 차량을 잃은 배송은 30일 지나면 · 못 읽으면 아무것도 안 지움 */
+  var pd=await dlvReadDoc('dlvPhDel');
+  if(!pd.ok) failed=true;
+  else if(pd.exists){
+    var pn=(pd.val && pd.val.names) || {}, pgone={}, pks=Object.keys(pn);
+    for(var pi=0;pi<pks.length;pi++){ var pe=pn[pks[pi]]; if(!pe || !(pe.x || old(pe.d))) continue; if(await dlvPhDrop(pks[pi])){ pgone[pks[pi]]=1; n++; } else failed=true; }
+    if(Object.keys(pgone).length){
+      try{
+        var F0=window._firestore, pref=F0.doc(window._db, 'orgs', getFbOrgId(), 'data', 'dlvPhDel');
+        await F0.runTransaction(window._db, async function(tx){
+          var ps=await tx.get(pref), po=dlvParseSnap(ps, 'names'); if(!po) return;
+          Object.keys(pgone).forEach(function(x){ delete po.names[x]; });
+          if(Object.keys(po.names).length) tx.set(pref, { value: JSON.stringify({ v:1, names: po.names }), updatedAt: Date.now() }); else tx.delete(pref);
+        });
+      }catch(e){ failed=true; console.log('[DLV_PH] 지울 사진 목록 고치기 실패'); }
+    }
+  }
   var ix=await dlvReadDoc('dlvHistIdx');
   if(!ix.ok) failed=true;
   else {
@@ -12344,12 +12507,15 @@ async function dlvPhWipeAll(){
   var names={}, ok=true;
   Object.keys(loadDeliveryPh()).forEach(function(k){ var v=loadDeliveryPh()[k]; if(v && v.n) names[v.n]=1; });
   dlvPhQueue().forEach(function(x){ if(x && x.n) names[x.n]=1; });
+  var pd=await dlvReadDoc('dlvPhDel');   /* ★★ 95-C: 「지울 사진」 목록 */
+  if(!pd.ok) ok=false; else if(pd.exists) Object.keys((pd.val && pd.val.names) || {}).forEach(function(x){ names[x]=1; });
   var ix=await dlvReadDoc('dlvHistIdx');
   if(!ix.ok) ok=false;
   else { var keys=Object.keys((ix.val && ix.val.keys) || {}); for(var i=0;i<keys.length;i++){ var b=await dlvReadDoc(keys[i]); if(!b.ok){ ok=false; continue; } var rows=(b.val && b.val.rows) || {}; Object.keys(rows).forEach(function(rk){ var r=rows[rk]; if(r && r.ph && !r.phx) names[r.ph]=1; }); } }
   var list=Object.keys(names);
   for(var j=0;j<list.length;j++){ if(!(await dlvPhDrop(list[j]))) ok=false; }
   dlvPhQueueSave([]); saveDeliveryPhLocal({});
+  if(ok && pd.exists){ try{ var F1=window._firestore; await F1.deleteDoc(F1.doc(window._db, 'orgs', getFbOrgId(), 'data', 'dlvPhDel')); }catch(e){ ok=false; } }
   try{ localStorage.removeItem(dlvPhPruneKey()); }catch(e){}
   return ok;
 }
@@ -16375,7 +16541,7 @@ function renderSettings(){
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
           <label style="flex:1;padding:9px;background:#F3EEFF;color:#7C3AED;border:1px solid #DDD6FE;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;">🖼 도장 업로드<input type="file" accept="image/*" onchange="uploadStamp(event)" style="display:none;"/></label>
           ${orgSettings.stamp?'<img src="'+escapeMasterHtml(orgSettings.stamp)+'" style="width:44px;height:44px;object-fit:contain;border:1px solid #EAECF0;border-radius:8px;"/><button onclick="removeStamp()" style="padding:8px 10px;background:#FEF3F2;color:#F04438;border:1px solid #FECDCA;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">삭제</button>':'<span style="font-size:11px;color:#98A2B3;">미등록</span>'}
-        </div>${(getBizType()==='academy'||getBizType()==='public') ? ('<label class=\"form-label\">'+T('하원')+' 알림 보내기</label>'+'<label style=\"display:flex;align-items:center;gap:8px;padding:9px;background:#F9FAFB;border:1px solid #EAECF0;border-radius:8px;font-size:13px;font-weight:700;color:#344054;cursor:pointer;margin-bottom:4px;\">'+'<input type=\"checkbox\" id=\"org-leavenotify\" '+(orgSettings.leaveNotify===true?'checked':'')+' style=\"width:18px;height:18px;\"/>'+'<span>두 번째 PIN(하원)에 보호자에게 <b>귀가 문자</b>를 보냄</span></label>'+'<div style=\"font-size:11px;color:#98A2B3;margin-bottom:10px;line-height:1.5;\">켜면 같은 날 <b>두 번째</b> PIN 을 누를 때(출석 뒤 '+fmtNum(LEAVE_GAP_MIN)+'분 지나야 해요) 보호자에게 귀가 문자가 나가요 — <b>건당 문자 요금</b>이 들어요. 기사가 「하차 완료」를 먼저 눌렀으면 <b>한 번만</b> 나가요.</div>') : ''}${getBizType()==='delivery' ? ('<label class=\"form-label\">배송완료 사진</label>'+'<label style=\"display:flex;align-items:center;gap:8px;padding:9px;background:#F9FAFB;border:1px solid #EAECF0;border-radius:8px;font-size:13px;font-weight:700;color:#344054;cursor:pointer;margin-bottom:4px;\">'+'<input type=\"checkbox\" id=\"org-dlvphoto\" '+(orgSettings.dlvPhotoOn===false?'':'checked')+' style=\"width:18px;height:18px;\"/>'+'<span>배송완료 때 사진 찍기</span></label>'+'<div style=\"font-size:11px;color:#98A2B3;margin-bottom:10px;line-height:1.5;\">켜면 기사가 「배송완료」를 누를 때 카메라가 열려요 — 물건과 놓은 자리만 찍어요(얼굴·현관 비밀번호가 안 나오게) · 사진은 <b>30일</b> 뒤 지워져요 · 카메라가 안 되면 「사진 없이 완료」로 마칠 수 있어요</div>') : ''}
+        </div>${(getBizType()==='academy'||getBizType()==='public') ? ('<label class=\"form-label\">'+T('하원')+' 알림 보내기</label>'+'<label style=\"display:flex;align-items:center;gap:8px;padding:9px;background:#F9FAFB;border:1px solid #EAECF0;border-radius:8px;font-size:13px;font-weight:700;color:#344054;cursor:pointer;margin-bottom:4px;\">'+'<input type=\"checkbox\" id=\"org-leavenotify\" '+(orgSettings.leaveNotify===true?'checked':'')+' style=\"width:18px;height:18px;\"/>'+'<span>두 번째 PIN(하원)에 보호자에게 <b>귀가 문자</b>를 보냄</span></label>'+'<div style=\"font-size:11px;color:#98A2B3;margin-bottom:10px;line-height:1.5;\">켜면 같은 날 <b>두 번째</b> PIN 을 누를 때(출석 뒤 '+fmtNum(LEAVE_GAP_MIN)+'분 지나야 해요) 보호자에게 귀가 문자가 나가요 — <b>건당 문자 요금</b>이 들어요. 기사가 「하차 완료」를 먼저 눌렀으면 <b>한 번만</b> 나가요.</div>') : ''}${(getBizType()==='delivery' && dlvPhotoOrgOk()) ? ('<label class=\"form-label\">배송완료 사진</label>'+'<label style=\"display:flex;align-items:center;gap:8px;padding:9px;background:#F9FAFB;border:1px solid #EAECF0;border-radius:8px;font-size:13px;font-weight:700;color:#344054;cursor:pointer;margin-bottom:4px;\">'+'<input type=\"checkbox\" id=\"org-dlvphoto\" '+(orgSettings.dlvPhotoOn===false?'':'checked')+' style=\"width:18px;height:18px;\"/>'+'<span>배송완료 때 사진 찍기</span></label>'+'<div style=\"font-size:11px;color:#98A2B3;margin-bottom:10px;line-height:1.5;\">켜면 기사가 「배송완료」를 누를 때 카메라가 열려요 — 물건과 놓은 자리만 찍어요(얼굴·현관 비밀번호가 안 나오게) · 사진은 <b>30일</b> 뒤 지워져요 · 카메라가 안 되면 「사진 없이 완료」로 마칠 수 있어요</div>') : ''}
         <label class="form-label">아이콘 (이모지)</label>
         <input class="form-input" id="org-icon-input" value="${escapeMasterHtml(orgIconOf())}" placeholder="예) 🥋 🏫 🏥" style="margin-bottom:0;"/>
         <label class="form-label">도착지 이름</label>
@@ -18222,7 +18388,7 @@ function savePinOdo(carId, when, recDate){
    서버가 쓴 값을 화면에 바로 비추기 위해 **로컬에만** 담는다.
    saveToFirebase 는 부르지 않는다 — 서버가 이미 같은 자리에 썼고(orgs/{org}/data/driverAtt),
    기사 계정은 규칙상 driverAtt 를 쓸 수 없다. 리스너가 곧 같은 값을 내려 준다. */
-/* ★★ 94-B: 자정 넘긴 퇴근 = 어제 퇴근(서버 punchPick 한 벌이 정한다 · 앱은 단추를 열고 답의 date 를 그대로 쓴다)
+/* ★★ 94-B: 자정 넘긴 퇴근 = 어제 퇴근(서버 pickPunchDay 한 벌이 정한다 · 앱은 단추를 열고 답의 date 를 그대로 쓴다)
    · drvPrevOpen(cid) — 오늘 출근이 없고 어제 열린 출근(출근만 · 또는 자동 퇴근)이 어제 출근부터 16시간 안이면 어제 날짜 · 아니면 ''
    · PUNCH_PREV_MS = 서버 PREV_OUT_MS(16시간 · 묶음이 맞댄다) */
 var PUNCH_PREV_MS = 16 * 3600 * 1000;
@@ -27997,6 +28163,7 @@ function deleteCurrentCar(){
   }
   var assigned = members.filter(function(m){return m.carId===car.id || String(m.carIdDrop||'')===car.id;});
   if(assigned.length > 0){
+    try{ await dlvPhForget(assigned.filter(function(m){ return m.carId===car.id; }).map(function(m){ return m.id; }), true); }catch(e){}   /* ★★ 95-C: 차량을 잃는 배송 — 사진 이름을 「지울 사진」 목록(날짜)으로 */
     members.forEach(function(m){
       if(m.carId===car.id) m.carId='';
       if(String(m.carIdDrop||'')===car.id) m.carIdDrop='';
@@ -29618,6 +29785,7 @@ function deleteMemberById(id){
     var _m = members.find(function(x){ return x.id === parseInt(id); });
     var _w = await _memberPinWipe(_m);
     if(!_w.ok){ _memberWipeAlert(_w); return; }       /* ★ 아무것도 안 지운다 */
+    if(_m && !(await dlvPhForget([_m.id]))){ alert(DLV_PH_FORGET_FAIL); return; }   /* ★★ 95-C: 배송 사진 — 지우거나 「지울 사진」 목록에(못 하면 아무것도 안 지움) */
     members = members.filter(function(m){ return m.id !== parseInt(id); });
     saveMembers();
     if(currentTab==='member') renderMembers();
@@ -29666,6 +29834,7 @@ function bulkDeleteMembers(){
     for(var i=0;i<ids.length;i++){
       var m = members.find(function(x){ return x.id===ids[i]; });
       var w = await _memberPinWipe(m);
+      if(w.ok && m && !(await dlvPhForget([m.id]))) w={ ok:false, message:DLV_PH_FORGET_FAIL };   /* ★★ 95-C: 배송 사진 */
       if(w.ok) okIds.push(ids[i]);
       else { failIds.push(ids[i]); if(!firstErr) firstErr=w; }
     }
