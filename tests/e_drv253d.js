@@ -220,8 +220,8 @@ console.log('\n════ 6. 자리 전수 — signupUsers 를 직접 쓰는 �
       .every(l => /role\s*!==\s*'driver'/.test(l)), false);
   ck('pending·approvedList 가 orgUsers 에서 나오나',
     /var pending = orgUsers\.filter/.test(seg) && /var approvedList = orgUsers\.filter/.test(seg), true);
-  ck('masterIdLine 둘째 인자가 orgUsers (2곳)',
-    (seg.match(/masterIdLine\(u, orgUsers\)/g) || []).length, 2);
+  ck('masterIdLine 둘째 인자가 모두 orgUsers (대기·승인 + 94-D 탈퇴 묶음 = 셋)',   /* ★ 94-D: 탈퇴 업체 묶음 줄 하나 더 */
+    (seg.match(/masterIdLine\(u, orgUsers\)/g) || []).length + '/' + (seg.match(/masterIdLine\(/g) || []).length, '3/3');
   ck('   signupUsers 를 넘기는 masterIdLine 0곳',
     (NEW.match(/masterIdLine\(u, signupUsers\)/g) || []).length, 0);
 }

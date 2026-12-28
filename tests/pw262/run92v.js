@@ -14,7 +14,8 @@ const ck = (label, got, want) => { const ok = String(got) === String(want); if (
 const OLD = process.env.COS_RUN92V_OLD || '24107a1';
 const XLSX_JS = fs.readFileSync(COS_ROOT + '/tests/fixtures/vendor/xlsx-0.18.5.full.min.js');
 const fileNew = COS_ROOT + '/_run92v_new.html', fileOld = COS_ROOT + '/_run92v_old.html';
-fs.writeFileSync(fileNew, fs.readFileSync(COS_ROOT + '/index.html'));
+const NEW_REF = process.env.COS_RUN92V_NEW || require('../thisref.js').thisRef(442) || 'f8fa01d';   /* ★ 94-D: 이 묶음은 92-V 회차 기록 — 새 쪽도 그 커밋(94-D 가 「주문 같음 송장 다름」을 상자 둘로 바꿈) */
+fs.writeFileSync(fileNew, cp.execSync('git -C ' + COS_ROOT + ' show ' + NEW_REF + ':index.html', { maxBuffer: 64 << 20 }));
 fs.writeFileSync(fileOld, cp.execSync('git -C ' + COS_ROOT + ' show ' + OLD + ':index.html', { maxBuffer: 64 << 20 }));
 
 async function openPage(b, file, opt) {

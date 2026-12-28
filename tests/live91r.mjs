@@ -36,7 +36,7 @@ console.log('\n════ ① 약관 날짜 — 공고 2026-12-22 · 시행 20
   ck('  이용약관 trm0116(01-16) 그대로 · 앱·홈', /\{ id:'trm0116', until:'2027-01-16'/.test(APP) && /\{ id:'trm0116', until:'2027-01-16'/.test(HOME) && at('4dfb39f', 'home.html').split(NL).find((l) => l.indexOf("id:'trm0116'") >= 0) === HOME.split(NL).find((l) => l.indexOf("id:'trm0116'") >= 0), true);
   /* 저장소 전체 — 옛 날짜 남음 0(추적 파일 · 회차 기록 묶음·CLAUDE.md 이력 줄은 뺌) */
   const files = cp.execSync('git -C ' + COS_ROOT + ' ls-files', { encoding: 'utf8' }).split(NL).filter((f) => /\.(html|js|mjs|md|kts|kt|xml|json)$/.test(f));
-  const SKIP = /^(CLAUDE\.md|tests\/live91p\.mjs|tests\/live91r\.mjs|tests\/pw262\/run91h\.js|tests\/pw262\/run90w\.js|tests\/taxsched84a\.js|tests\/fixtures\/nts84a\.json|tests\/fixtures\/bizinfo83a\.json|tests\/pw262\/run92v\.js)$/;   /* bizinfo83a = 지원사업 공고 시험 자료(마감일 12-28 · 약관과 무관) · run92v = 택배 배송일 해 넘김 시험 날짜(12-28~01-05 · 약관과 무관 · 92-V) */
+  const SKIP = /^(CLAUDE\.md|tests\/live91p\.mjs|tests\/live91r\.mjs|tests\/pw262\/run91h\.js|tests\/pw262\/run90w\.js|tests\/taxsched84a\.js|tests\/fixtures\/nts84a\.json|tests\/fixtures\/bizinfo83a\.json|tests\/pw262\/run92v\.js|tests\/pw262\/run94d\.js)$/;   /* bizinfo83a = 지원사업 공고 시험 자료(마감일 12-28 · 약관과 무관) · run92v = 택배 배송일 해 넘김 시험 날짜(12-28~01-05 · 약관과 무관 · 92-V) */
   const hits = [];
   files.forEach((f) => { if (SKIP.test(f)) return; let t = ''; try { t = fs.readFileSync(COS_ROOT + '/' + f, 'utf8'); } catch (e) { return; } t.split(/\r?\n/).forEach((l, i) => { if (/loc1228|2026년 12월 28일|2026-12-28|공고일? 2026년 12월 21일/.test(l)) hits.push(f + ':' + (i + 1)); }); });
   ck('★ 옛 날짜(12-28 · loc1228 · 공고 12-21) 남은 곳 0 — 추적 파일 ' + files.length + '개(회차 기록 빼고)', hits.join(' ') || '0', '0');

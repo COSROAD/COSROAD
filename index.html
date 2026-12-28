@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 445;
+const APP_VERSION = 446;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -4167,6 +4167,7 @@ function buildDriverAttHtml(){
   });
   h += '</div>';
   h += '<div style="font-size:11px;color:#98A2B3;margin-top:6px;">요율은 매년 변경됩니다. 연초에 확인 후 수정하세요. (산재는 사업주 전액 — 공제 없음)</div>';
+  insYearNotes(_iym).forEach(function(n){ h += '<div class="ins-year-note" style="font-size:11px;color:#B54708;margin-top:4px;">'+INS_NAME[n.f]+' '+n.v+' — '+_iym.slice(0,4)+'년 기준은 '+(Number(n.def)%1===0 ? Number(n.def).toFixed(1) : n.def)+'이에요 · <a href="#" onclick="insUseTable(\''+n.f+'\');return false;" style="color:#3538CD;font-weight:700;">바꾸기</a></div>'; });   /* ★★ 94-D */
   if(_iym>='2026-12') h += '<div id="ins-ei-note" style="font-size:11px;color:#B54708;margin-top:4px;">고용보험은 바뀔 수 있어요 — 1월 급여 전에 확인</div>';
   h += '<button onclick="saveInsRates()" style="width:100%;padding:9px;background:#344054;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px;">'+insYmLabel(_iym)+' 급여부터 저장</button>';
   h += '</div>';
@@ -8238,7 +8239,7 @@ function drawMasterPanel(){
      이제 가입자 목록(signupUsers)에서 **기사 문서를 빼고**(role!=='driver' — 아래
      orgUsers 와 같은 기준) approved===true 를 업종별로 센다.
      승인 대기 수는 아래 「🔔 승인 대기 (N)」에 이미 있어 여기 넣지 않는다(간결). */
-  var _apprTop = signupUsers.filter(function(u){ return u && u.role!=='driver' && u.approved===true; });
+  var _apprTop = signupUsers.filter(function(u){ return u && u.role!=='driver' && u.approved===true && u.withdrawn!==true; });   /* ★★ 94-D: 탈퇴 업체 빼고(아래 「🚪 탈퇴」 묶음) */
   var _bizShort = { academy:'학원', logistics:'물류', public:'공공', delivery:'택배' };
   var _cntTop = { academy:0, logistics:0, public:0, delivery:0 };
   _apprTop.forEach(function(u){ if(_cntTop[u.bizType]!=null) _cntTop[u.bizType]++; });
@@ -8308,11 +8309,10 @@ function drawMasterPanel(){
      안 걸면 도우미마다 「승인 대기」 한 줄이 생기고 🗑 로 지울 수 있게 보인다
      (기사 문서를 v253 에 걸러 둔 것과 같은 까닭·같은 자리). */
   var orgUsers = signupUsers.filter(function(u){ return u && u.role !== 'driver' && u.role !== 'helper'; });
-  var pending = orgUsers.filter(function(u){ return u.approved!==true; });
-  var approvedList = orgUsers.filter(function(u){ return u.approved===true; });
+  var pending = orgUsers.filter(function(u){ return u.approved!==true && u.withdrawn!==true; });   /* ★★ 94-D: 탈퇴 업체는 「🚪 탈퇴」 묶음으로 따로 */
+  var approvedList = orgUsers.filter(function(u){ return u.approved===true && u.withdrawn!==true; });
   /* ★★ 93-B: 탈퇴 업체 수 — 이미 읽은 가입자 목록으로 센다(새 읽기 0) · withdrawTerms 없는 옛 탈퇴는 「예전」 */
   var _wdAll = orgUsers.filter(function(u){ return u.withdrawn===true; }), _wdOld = _wdAll.filter(function(u){ return !u.withdrawTerms; }).length;
-  if(_wdAll.length) h += '<div id="mst-wd-count" style="font-size:13px;font-weight:800;color:#B42318;margin:0 0 10px;">🚪 탈퇴 '+fmtNum(_wdAll.length)+'곳'+(_wdOld ? '(예전 '+fmtNum(_wdOld)+'곳)' : '')+'</div>';
   var bizLabel={academy:'🏫 학원',logistics:'📦 물류',public:'🏛️ 공공',delivery:'🚚 택배'};
   h += '<div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:14px;margin-bottom:16px;">';
   h += '<div style="font-size:14px;font-weight:800;color:#EA580C;margin-bottom:10px;">🔔 승인 대기 ('+pending.length+')</div>';
@@ -8386,6 +8386,22 @@ function drawMasterPanel(){
       h += '</div>';
       h += '</div>';
       h += '</div>';   /* mta-box — 확인 칸이 여기 아래에 붙는다 */
+    });
+  }
+  /* ★★ 94-D: 탈퇴 업체 묶음 — 승인 n곳·승인 대기·승인된 업체 셈에서 빠지고 여기만 · 줄에는 남은 날 대신 「탈퇴」 · 되살리기는 여기서 */
+  if(_wdAll.length){
+    h += '<div id="mst-wd-count" style="font-size:13px;font-weight:800;color:#B42318;margin:14px 0 8px;">🚪 탈퇴 '+fmtNum(_wdAll.length)+'곳'+(_wdOld ? '(예전 '+fmtNum(_wdOld)+'곳)' : '')+'</div>';
+    _wdAll.forEach(function(u){
+      h += '<div class="mst-wd-row" style="background:white;border:1px solid #FECDCA;border-radius:10px;padding:10px;margin-bottom:5px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">';
+      h += '<div style="flex:1 1 220px;min-width:0;"><span style="font-size:13px;font-weight:700;">'+escapeMasterHtml(u.orgName||'(이름없음)')+'</span> <span style="font-size:11px;color:#98A2B3;">'+(bizLabel[u.bizType]||'')+'</span>'
+        +(u.orgId?' <span class="mst-orgid" style="font-size:10px;color:#98A2B3;">· 아이디 '+escapeMasterHtml(u.orgId)+'</span>':'')
+        + masterWdLine(u)
+        +'<div style="margin-top:2px;">'+masterIdLine(u, orgUsers)+'</div>'
+        + masterBizLine(u, orgUsers)
+        +'</div>';
+      h += '<div class="mst-btns" style="display:flex;gap:4px;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;">';
+      h += '<button onclick="masterBillingLog('+jsArg(u._uid)+','+jsArg(u.orgName||'')+')" style="font-size:11px;color:#475467;background:#F2F4F7;border:1px solid #EAECF0;border-radius:6px;padding:5px 9px;cursor:pointer;font-weight:700;">🧾 기록</button>';
+      h += '</div></div>';
     });
   }
   h += '</div>';
@@ -8641,7 +8657,7 @@ var HELP_QA=[
   {role:'admin', keys:['근태','출퇴근','달력','자동퇴근','퇴근미체크','자동 퇴근','퇴근 미체크'], t:'근태 달력으로 출근 현황 보기',
    a:'1. 관리자 → 근태 화면 맨 위에 월 달력이 있어요 (◀ ▶ 로 월 이동, 「📅 달력」 버튼으로 접기/펼치기)\n2. 날짜 칸의 「3명」은 그날 출근한 기사·직원 수 — ⚠ 가 붙으면 퇴근 체크를 안 한 사람이 있다는 뜻이에요(오늘 근무중인 사람·자동 퇴근 날은 ⚠ 없이 「자동」)\n3. 날짜를 누르면 아래에 그날 상세(기사별 출근·퇴근 시각, 근무시간, 계기판 km)가 열려요. 같은 날짜를 다시 누르면 닫혀요\n4. 지난 날 퇴근이 「퇴근 미체크」로 빨갛게 뜨면 근무시간이 계산되지 않아요 — 아래 목록 「퇴근」을 누르면 그날 시각 창이 열려요(지난 날에는 지금 시각을 적지 않아요 · 앞날은 못 찍어요 · 찍힌 단추를 누르면 지울지 물어요) · 월 집계에 「퇴근 미체크 N일(시간에 안 들어감)」과 날짜가 나와요 — 누르면 그 날짜로 가요\n5. <b>자동 퇴근</b>(94-A) — 퇴근을 잊고 날이 바뀌면 그날 퇴근이 <b>기본 퇴근 시각</b>(직원 정보 창 · 차량관리 기사 급여 줄)으로 저절로 적히고 「자동」이 붙어요(2026-12-01 부터 · 밤샘 기본은 다음 날 기본 퇴근 뒤 · 토·일·공휴일도 같아요) · 기본 퇴근이 비었으면 「기본 퇴근 시각을 넣어 주세요」, 출근이 기본 퇴근보다 늦으면 「시각을 확인해 주세요」로 남겨요(짐작해서 채우지 않아요) · 「✏ 시각」으로 고치면 「자동」이 빠지고, 자동 퇴근을 지우면 다시 채우지 않아요\n6. 자동 퇴근은 계기판을 채우지 않아요 — 「📏 퇴근 계기판 미입력」의 「넣기」로 그날 km 를 넣어 주세요(그날 날짜로 저장) · 날짜 내역의 「퇴근 km」는 계기판 기록만이고, 주유·정비 때 적은 km 는 「마지막 기록 …km(주유)」로 보여요'},
   {role:'admin', keys:['급여','급여상세','시급','공제','임시공휴일','잔업','4대보험','요율','국민연금','건강보험','기본근무','기본출근','초과인정'], t:'급여상세 내보내기',
-   a:'1. 기사는 차량 정보, 직원은 근태관리 「👤 직원 근태」에 시급·식대·공제 방식(3.3%/4대보험) 입력\n2. 근태 화면 → 「📋 급여상세 보기」 → 완성된 양식이 화면에 그대로 떠요 (제목의 월 표시(▾)를 눌러 월 변경)\n3. 기본/잔업/특근 자동 분류 — 잔업·특근 모두 시급의 1.5배로 계산돼요\n3-1. <b>기본 근무시간</b>(86-B) — 직원 정보 창·차량관리 기사 급여 줄에 「기본 출근 · 기본 퇴근」을 넣으면, 기본 출근보다 일찍 찍어도 기본 출근부터, 기본 퇴근보다 늦게 찍어도 기본 퇴근까지만 급여에 세요. 지각·조퇴는 찍은 시각 그대로 덜 세요. 기록(찍은 시각)은 바뀌지 않아요 · 비우면 종전처럼 찍은 시각 그대로예요\n3-2. <b>초과 인정 — 출근 쪽·퇴근 쪽 따로</b>(v367) — 기본 출근보다 <b>1시간 넘게 일찍</b> 왔거나 기본 퇴근보다 <b>1시간 넘게 늦게</b> 남은 쪽만 근태 화면 위 <b>「⏱ 초과 인정 대기」</b>에 떠요(관리 탭 머리에 작은 숫자 · 현황에도 한 줄) — 쪽마다 <b>[인정]</b>(그 쪽은 찍은 시각 그대로) · <b>[불인정]</b>(기본 시간까지)을 눌러요 · 1시간이 안 되는 쪽은 묻지 않고 기본 시간까지 세요(일찍 40분 + 늦게 40분처럼 합치지 않아요) · 정한 것은 그 사람 줄 「✏ 시각」에서 쪽마다 바꿀 수 있어요\n3-3. <b>토·일·법정공휴일·임시공휴일</b>은 기본 근무시간을 쓰지 않고 찍은 시각 그대로 세요(특근) · 급여상세에서 기본 근무시간으로 바뀐 날은 숫자 옆 작은 ↺ 와 아래 「↺ 기본 근무시간으로 계산한 날」 줄로 보여요(시간 칸을 누르면 그날 시각 창이 열려요)\n4. 회색 칸(심야·주휴수당·명절휴가비 시간, 심야·명절휴가비 시급)만 눌러 직접 입력하면 바로 저장·재계산\n5. 법정공휴일(설·추석·대체공휴일 등 — 세무 일정과 같은 공휴일 표)은 저절로 특근이에요 · 표에 없는 쉬는 날은 하단 「임시공휴일」에 날짜를 넣으면 그날 근무가 특근으로 자동 이동 · 그해 공휴일 표가 아직 없으면 화면에 「○○년 공휴일 표 없음」이 떠요\n6. 엑셀은 「📄 급여상세 내보내기」 — 화면과 같은 값으로 만들어져요\n7. 4대보험 요율은 근태 화면 급여상세 버튼 아래 요율 칸 — <b>고른 급여 달에 쓰는 요율</b>이 보이고 「○○○○년 ○월 급여부터 저장」으로 그 달부터 바꿔요(지난달 급여는 안 바뀌어요 · 94-A) · 기본은 2026년 12월분부터 장기요양 13.14%(11월분까지는 12.95%) · 2027년 1월분부터 국민연금 5.0% · 장기요양 13.90% · 고용보험은 바뀔 수 있어 1월 급여 전에 확인해 주세요 (양식 하단엔 읽기 전용으로 보여요)\n7-1. 퇴근을 안 찍은 날은 급여상세 그 사람 줄 아래 「⚠ 퇴근 미체크 12/26 (시간에 안 들어감)」, 자동 퇴근 날은 「⏱ 자동 퇴근 12/24」로 보여요 — 엑셀·인쇄·카톡 확인창에도 같은 줄이 나와요\n8. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n9. 인쇄는 가로 A4로 나와요 (날짜가 31칸이라 세로에는 안 들어가요). 기사 한 명당 한 장씩 나오니까 각자에게 그대로 떼어 주시면 돼요 (4대보험 요율표·임시공휴일은 맨 마지막 장에)\n10. 인쇄본은 한 사람을 위아래 2단(앞 15일 / 나머지)으로 나눠 칸을 넓게 쓰고, 날짜는 「1(목)」처럼 요일까지 나와요 (토 파랑·일 빨강, 임시공휴일은 빨강+공휴)\n11. 사람마다 급여명세서를 카톡으로 보낼 수 있어요 — 아래 「급여명세서 카톡으로 보내기」 참고'},
+   a:'1. 기사는 차량 정보, 직원은 근태관리 「👤 직원 근태」에 시급·식대·공제 방식(3.3%/4대보험) 입력\n2. 근태 화면 → 「📋 급여상세 보기」 → 완성된 양식이 화면에 그대로 떠요 (제목의 월 표시(▾)를 눌러 월 변경)\n3. 기본/잔업/특근 자동 분류 — 잔업·특근 모두 시급의 1.5배로 계산돼요\n3-1. <b>기본 근무시간</b>(86-B) — 직원 정보 창·차량관리 기사 급여 줄에 「기본 출근 · 기본 퇴근」을 넣으면, 기본 출근보다 일찍 찍어도 기본 출근부터, 기본 퇴근보다 늦게 찍어도 기본 퇴근까지만 급여에 세요. 지각·조퇴는 찍은 시각 그대로 덜 세요. 기록(찍은 시각)은 바뀌지 않아요 · 비우면 종전처럼 찍은 시각 그대로예요\n3-2. <b>초과 인정 — 출근 쪽·퇴근 쪽 따로</b>(v367) — 기본 출근보다 <b>1시간 넘게 일찍</b> 왔거나 기본 퇴근보다 <b>1시간 넘게 늦게</b> 남은 쪽만 근태 화면 위 <b>「⏱ 초과 인정 대기」</b>에 떠요(관리 탭 머리에 작은 숫자 · 현황에도 한 줄) — 쪽마다 <b>[인정]</b>(그 쪽은 찍은 시각 그대로) · <b>[불인정]</b>(기본 시간까지)을 눌러요 · 1시간이 안 되는 쪽은 묻지 않고 기본 시간까지 세요(일찍 40분 + 늦게 40분처럼 합치지 않아요) · 정한 것은 그 사람 줄 「✏ 시각」에서 쪽마다 바꿀 수 있어요\n3-3. <b>토·일·법정공휴일·임시공휴일</b>은 기본 근무시간을 쓰지 않고 찍은 시각 그대로 세요(특근) · 급여상세에서 기본 근무시간으로 바뀐 날은 숫자 옆 작은 ↺ 와 아래 「↺ 기본 근무시간으로 계산한 날」 줄로 보여요(시간 칸을 누르면 그날 시각 창이 열려요)\n4. 회색 칸(심야·주휴수당·명절휴가비 시간, 심야·명절휴가비 시급)만 눌러 직접 입력하면 바로 저장·재계산\n5. 법정공휴일(설·추석·대체공휴일 등 — 세무 일정과 같은 공휴일 표)은 저절로 특근이에요 · 표에 없는 쉬는 날은 하단 「임시공휴일」에 날짜를 넣으면 그날 근무가 특근으로 자동 이동 · 그해 공휴일 표가 아직 없으면 화면에 「○○년 공휴일 표 없음」이 떠요\n6. 엑셀은 「📄 급여상세 내보내기」 — 화면과 같은 값으로 만들어져요\n7. 4대보험 요율은 근태 화면 급여상세 버튼 아래 요율 칸 — <b>고른 급여 달에 쓰는 요율</b>이 보이고 「○○○○년 ○월 급여부터 저장」으로 그 달부터 바꿔요(지난달 급여는 안 바뀌어요 · 94-A) · 기본은 2026년 12월분부터 장기요양 13.14%(11월분까지는 12.95%) · 2027년 1월분부터 국민연금 5.0% · 장기요양 13.90% · 고용보험은 바뀔 수 있어 1월 급여 전에 확인해 주세요 · 손으로 넣은 값이 그해 공식 요율과 같으면 다음 해부터는 새 기본 요율을 따르고, 공식 값이 아닌 손값은 그대로 두되 해가 바뀌면 칸 아래 「○○○○년 기준은 ○○이에요 · 바꾸기」가 떠요 (94-D) (양식 하단엔 읽기 전용으로 보여요)\n7-1. 퇴근을 안 찍은 날은 급여상세 그 사람 줄 아래 「⚠ 퇴근 미체크 12/26 (시간에 안 들어감)」, 자동 퇴근 날은 「⏱ 자동 퇴근 12/24」로 보여요 — 엑셀·인쇄·카톡 확인창에도 같은 줄이 나와요\n8. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n9. 인쇄는 가로 A4로 나와요 (날짜가 31칸이라 세로에는 안 들어가요). 기사 한 명당 한 장씩 나오니까 각자에게 그대로 떼어 주시면 돼요 (4대보험 요율표·임시공휴일은 맨 마지막 장에)\n10. 인쇄본은 한 사람을 위아래 2단(앞 15일 / 나머지)으로 나눠 칸을 넓게 쓰고, 날짜는 「1(목)」처럼 요일까지 나와요 (토 파랑·일 빨강, 임시공휴일은 빨강+공휴)\n11. 사람마다 급여명세서를 카톡으로 보낼 수 있어요 — 아래 「급여명세서 카톡으로 보내기」 참고'},
   {role:'admin', keys:['급여명세서','임금명세서','명세서카톡','급여카톡','지급일','급여공유'], t:'급여명세서 카톡으로 보내기',
    a:'1. 근태 화면 → 「📋 급여상세 보기」 → 사람 이름 칸의 「💬 카톡」을 누르세요 (인쇄·PDF·엑셀에는 이 단추가 안 나와요)\n2. 확인창에 이름·대상월·실지급액이 보이고, 그 아래 「지급일」 칸이 있어요 — 지급일은 반드시 넣어야 보내기가 열려요 (임금명세서 필수 항목이에요)\n3. 한 번 넣으면 그 \'일\'을 기억해서, 다음부터는 대상월 다음 달의 그 날짜가 기본값으로 채워져요 (그 달 말일보다 크면 말일로 맞춰요)\n4. 「💬 카톡으로 보내기」를 누르면 카카오톡이 열려요. 컴퓨터면 「🔗 링크 복사」로 복사해 붙여넣으면 돼요\n5. 카톡 카드에는 이름·대상월·지급일·기관 이름만 보여요 — 금액은 카드에 안 나와요 (단톡방 미리보기에 급여가 비치지 않게 했어요)\n6. 링크를 열면 임금명세서 양식이 나와요 — 성명(기사/직원) · 대상 기간 · 지급일 · 항목별 시간×시급과 금액 · 식대 · 지급 합계 · 공제 내역과 합계 · 실지급액 · 출근일수와 총 근로시간(출퇴근 기록 기준 — 주휴수당·명절휴가비 시간은 빠져요)\n7. 링크는 7일 뒤 자동으로 만료돼요 (급여라서 거래명세서 30일보다 짧게 뒀어요)\n8. 링크에는 그 사람 자료만 담겨요 — 연락처·PIN·차량번호나 다른 사람 급여는 들어가지 않아요 (같은 이름이 둘 이상일 때만 구분용으로 연락처 끝 4자리를 이름 뒤에 붙여요)\n9. 4대보험 공제는 요율 기준 참고 계산이에요 — 실제 고지액과 다를 수 있어요\n10. 이 양식이 법에서 정한 임금명세서 요건을 모두 갖췄는지는 앱이 판단하지 않아요 — 노무사와 한 번 확인하세요'},
   {role:'all', keys:['승인대기','승인','입금','계좌','대기','잠김'], t:'승인 대기 화면이 나와요',
@@ -8708,7 +8724,7 @@ var HELP_QA=[
   {role:'admin', keys:['배송현황','요일별배송','배송지목록'], biz:['logistics','delivery'], t:'배송현황 (물류·택배)',
    a:'1. 물류·택배는 스케줄 탭이 「📦 요일별 배송 거래처(배송지)」예요\n2. ◀ ▶ 로 날짜를 옮기거나 날짜 칸을 눌러 바꿔요\n3. 그날 요일에 해당하는 «회원»만 모아서 보여줘요 — 요일은 «회원» 등록에서 정한 값이에요'},
   {role:'all', keys:['하루 배송','오늘 하루','배송일','매주 반복','못 한 배송'], biz:['delivery'], t:'오늘 하루 배송 · 매주 반복 (택배)',
-   a:'1. 배송지 등록 창 「배송」에서 <b>「오늘 하루 배송」</b>(처음 값)이나 <b>「매주 반복」</b>을 골라요 — 하루 배송은 날짜 칸(처음 = 오늘), 매주 반복은 요일 칸\n2. 하루 배송은 <b>그 날짜에만</b> 운행 명단에 나와요 — 배송완료를 누르면 <b>그날만</b> 보이고 다음 주 같은 요일에 다시 나오지 않아요(지난 송장번호로 알림이 또 가지 않아요)\n3. 그날 못 한 배송은 <b>다음 날 오늘 명단에 저절로</b> 넘어오고 카드에 「⏰ 12/26 에 못 한 배송」이 붙어요\n4. 엑셀 올리기 「배송일」 칸 — 날짜가 있으면 하루 배송(요일 칸이 있어도 배송일이 이겨요) · 배송일이 비고 요일만 있으면 매주 반복 · 둘 다 비면 오늘 하루 배송 · 2026-12-26 · 12/26 · 12.26 모두 돼요(해를 안 적으면 오늘과 가장 가까운 해 · 92-V)\n5. 같은 분께 다음 날 새 물건이 오면 끝난 배송을 고치지 않고 <b>새로</b> 넣어요(주문번호가 같아도 끝난 배송이면 미리보기에 알려 드려요) · 같은 분께 상자가 둘이면 <b>송장번호</b>로 가려요 — 송장이 다르면 다른 상자 · 주문번호가 같은데 송장이 다르면 건너뛰고 알려 드려요(92-V)\n6. 스케줄 탭 「요일별 배송지」도 하루 배송은 <b>그 날짜</b>에만 보여요\n6-1. 끝난 지 3일 지난 하루 배송은 관리자 화면을 열 때 <b>배송 이력</b>으로 옮겨져 배송지 목록에서 빠져요(받는분·택배사·송장번호·주문번호·날짜·시각만 · 전화·주소는 안 남아요) — 스케줄 탭에서 <b>지난 날짜</b>를 고르면 「✅ 이날 끝낸 배송 n건」(차량별)과 「○월 엑셀」로 봐요 · 배송지 자료가 저장 한도의 70%를 넘으면 배송지관리 위에 「끝난 배송이 많아요」가 떠요 · 배송 이력은 <b>1년</b> 보관하고, 그보다 오래된 달은 <b>날짜·차량별 건수만</b> 남아요(지운 날은 「건수만 남아 있어요」 · 더 두려면 그 달 엑셀로 내려받아 두세요) (92-U)\n7. 송장번호가 빈 채 「배송완료」를 누르면 「송장번호가 없어요」를 한 번 물어요(「오늘은 다시 묻지 않기」) · 카드에도 「송장번호 없음」이 보여요'},
+   a:'1. 배송지 등록 창 「배송」에서 <b>「오늘 하루 배송」</b>(처음 값)이나 <b>「매주 반복」</b>을 골라요 — 하루 배송은 날짜 칸(처음 = 오늘), 매주 반복은 요일 칸\n2. 하루 배송은 <b>그 날짜에만</b> 운행 명단에 나와요 — 배송완료를 누르면 <b>그날만</b> 보이고 다음 주 같은 요일에 다시 나오지 않아요(지난 송장번호로 알림이 또 가지 않아요)\n3. 그날 못 한 배송은 <b>다음 날 오늘 명단에 저절로</b> 넘어오고 카드에 「⏰ 12/26 에 못 한 배송」이 붙어요\n4. 엑셀 올리기 「배송일」 칸 — 날짜가 있으면 하루 배송(요일 칸이 있어도 배송일이 이겨요) · 배송일이 비고 요일만 있으면 매주 반복 · 둘 다 비면 오늘 하루 배송 · 2026-12-26 · 12/26 · 12.26 모두 돼요(해를 안 적으면 오늘과 가장 가까운 해 · 92-V) · 주문번호가 같아도 송장번호가 다르면 상자 둘로 둘 다 넣어요(한쪽 송장이 비면 같은 상자)\n5. 같은 분께 다음 날 새 물건이 오면 끝난 배송을 고치지 않고 <b>새로</b> 넣어요(주문번호가 같아도 끝난 배송이면 미리보기에 알려 드려요) · 같은 분께 상자가 둘이면 <b>송장번호</b>로 가려요 — 송장이 다르면 다른 상자 · 주문번호가 같아도 송장이 다르면 상자 둘로 넣어요(94-D · 92-V 에는 건너뛰었어요)\n6. 스케줄 탭 「요일별 배송지」도 하루 배송은 <b>그 날짜</b>에만 보여요\n6-1. 끝난 지 3일 지난 하루 배송은 관리자 화면을 열 때 <b>배송 이력</b>으로 옮겨져 배송지 목록에서 빠져요(받는분·택배사·송장번호·주문번호·날짜·시각만 · 전화·주소는 안 남아요) — 스케줄 탭에서 <b>지난 날짜</b>를 고르면 「✅ 이날 끝낸 배송 n건」(차량별)과 「○월 엑셀」로 봐요 · 배송지 자료가 저장 한도의 70%를 넘으면 배송지관리 위에 「끝난 배송이 많아요」가 떠요 · 배송 이력은 <b>1년</b> 보관하고, 그보다 오래된 달은 <b>날짜·차량별 건수만</b> 남아요(지운 날은 「건수만 남아 있어요」 · 더 두려면 그 달 엑셀로 내려받아 두세요) (92-U)\n7. 송장번호가 빈 채 「배송완료」를 누르면 「송장번호가 없어요」를 한 번 물어요(「오늘은 다시 묻지 않기」) · 카드에도 「송장번호 없음」이 보여요'},
   {role:'admin', keys:['미수금','미지급','매출매입','받을돈','줄돈'], biz:['logistics'], t:'물류 수납 — 매출/매입 달력',
    a:'1. 물류는 수납관리가 「매출 (받을 돈)」·「매입 (줄 돈)」 두 단추로 나뉘어요\n2. <b>고른 단추 쪽만 보여요</b> — 매출 단추를 누르면 달력·날짜 목록에 매출만, 매입 단추를 누르면 매입만 나와요 (섞이지 않아요)\n3. 위쪽에 거래액 · 수금액(결제액) · 미수금(미지급금) 합계가 보여요\n4. 「📅 달력」을 켜면 날짜마다 거래처·금액이 거래처 색으로 찍혀요 — 날짜를 누르면 그날 내역만 봐요\n5. 거래명세서를 저장하면 자동으로 여기에 쌓여요 — 따로 입력할 필요가 없어요\n6. 거래처 카드의 「수금일(매입은 결제일)」 칸에서 날짜를 고른 뒤 수금하면 그 날짜로 기록돼요 — 옛날 거래를 뒤늦게 받을 때 쓰세요\n7. 수금(결제)한 날짜에는 달력에 초록색으로 「✓ 거래처 수금완료/부분수금 금액」이 함께 찍혀요 — 매출 달력엔 수금만, 매입 달력엔 결제만 나와요\n8. 그 날짜를 누르면 아래에 그날 거래와 함께 「수금 · 합계」 목록이 나오고, ✕ 로 잘못된 수금을 지울 수 있어요\n9. 매출과 매입을 상계한 금액은 거래명세서 탭의 「전체 총 미수」나 기간 거래내역 문서 맨 아래에서 보세요 — 수금 카드에는 상계 줄이 없어요(금액대로 받으시면 돼요)'},
   {role:'admin', keys:['수금일','수금날짜','결제일','수금처리','선수금','선급금','초과'], biz:['logistics'], t:'물류 수금 — 날짜 고르기·초과 금액',
@@ -9611,7 +9627,7 @@ function accRecPick(k, input){
       if(_accRec!==R0) return;
       if(d){ (_accRec.pend[k]=_accRec.pend[k]||[]).push(d); } else { R0.bad[k]=(R0.bad[k]||0)+1; }   /* 일부만 실패해도 읽은 것은 담는다 */
       if(--left===0){ R0.busy[k]=0; accRecRender(accRecFormVals()); }
-    }, 1600);
+    }, 1600, ACC_JPEG_Q);
   });
 }
 function accRecUnpick(k, i){ if(!_accRec || !_accRec.pend[k]) return; var keep=accRecFormVals(); _accRec.pend[k].splice(i,1); accRecRender(keep); }
@@ -9766,12 +9782,13 @@ function accCamPaint(){
 function accCamKind(i){ if(!_accCam) return; _accCam.ki=Math.max(0, Math.min(ACC_PHOTO_KINDS.length-1, i)); accCamPaint(); }
 function accCamNext(){ if(_accCam && _accCam.ki<ACC_PHOTO_KINDS.length-1) accCamKind(_accCam.ki+1); }
 /* 셔터 — 그 칸에 담는다(저절로 안 넘어감) · 받은 해상도 그대로 찍고 긴 쪽 1600 으로(고르기와 같은 크기) · 세로로 든 화면은 비디오 크기가 세로라 그대로 세로 */
+var ACC_JPEG_Q = 0.8;   /* ★★ 94-D: 사고 사진만 0.8(번호판 글자) — 찍기·고르기 둘 다 · 긴 쪽 1600 · 한 장 5MB 규칙 안 */
 function accCamShot(){
   var C=_accCam, R=_accRec, v=document.getElementById('acc-cam-video');
   if(!C || !R || !v || !C.stream || !(v.videoWidth>0)) return;
   var w=v.videoWidth, hh=v.videoHeight, sc=Math.min(1, 1600/Math.max(w, hh));
   var cv=document.createElement('canvas'); cv.width=Math.round(w*sc); cv.height=Math.round(hh*sc);
-  var d=null; try{ cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); d=cv.toDataURL('image/jpeg', 0.6); }catch(e){ d=null; }
+  var d=null; try{ cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); d=cv.toDataURL('image/jpeg', ACC_JPEG_Q); }catch(e){ d=null; }
   if(!d) return;
   var k=ACC_PHOTO_KINDS[C.ki][0];
   (R.pend[k]=R.pend[k]||[]).push(d); C.n++;
@@ -13990,7 +14007,7 @@ function handleNoticeImages(ev){
 }
 
 // 이미지 리사이즈+압축 (최대 가로/세로 800px, JPEG 0.6)
-function compressNoticeImage(file, cb, maxPx){
+function compressNoticeImage(file, cb, maxPx, q){
   var reader = new FileReader();
   reader.onload = function(e){
     var img = new Image();
@@ -14002,7 +14019,7 @@ function compressNoticeImage(file, cb, maxPx){
       var canvas = document.createElement('canvas');
       canvas.width = w; canvas.height = hgt;
       canvas.getContext('2d').drawImage(img, 0, 0, w, hgt);
-      try { cb(canvas.toDataURL('image/jpeg', 0.6)); }
+      try { cb(canvas.toDataURL('image/jpeg', (Number(q) > 0 && Number(q) <= 1) ? Number(q) : 0.6)); }   /* ★ 94-D: 사고 사진만 q */
       catch(err){ cb(null); }
     };
     img.onerror = function(){ cb(null); };
@@ -14772,7 +14789,7 @@ function downloadSampleExcel(){
       ['배송메세지','배송 메모','부재시 문앞'],
       ['상세주소','동·호수 (주소 찾기에는 안 써요 · 없으면 빈칸)','101동 202호'],
       ['배송일','그날 하루만 배송 — 2026-12-26 · 12/26 · 12.26 모두 돼요 · 배송일과 요일이 둘 다 비면 「오늘 하루 배송」 · 끝난 배송은 다음에 다시 안 나와요','2026-12-26'],
-      ['같은 배송지','주문번호가 같으면(주문번호가 없으면 받는분·주소·연락처가 모두 같으면) 그 배송지의 바뀐 칸만 고쳐요 — 올리기 전에 미리 보여 드려요 · 빈칸은 원래 값 그대로',''],
+      ['같은 배송지','주문번호가 같으면(주문번호가 없으면 받는분·주소·연락처가 모두 같으면) 그 배송지의 바뀐 칸만 고쳐요 — 올리기 전에 미리 보여 드려요 · 빈칸은 원래 값 그대로 · 주문번호가 같아도 송장번호가 다르면 상자 둘로 넣어요',''],
       ['지우는 말','요일 「없음」 (다른 칸 지우기는 배송지 수정에서)',''],
     ];
     fname=T('회원')+'명단_샘플양식.xlsx';
@@ -15079,7 +15096,7 @@ function dlvXlMatch(m, v){
   var mo=String(m.ordNo||'').trim(), vo=String(v.ordNo||'').trim(), mi=String(m.invoice||'').trim(), vi=String(v.invoice||'').trim();
   var nap=function(){ return !mo && String(v.name||'')!=='' && String(m.name||'')===String(v.name||'') && String(m.location||'').trim()===String(v.location||'').trim() && dg(m.phone)===dg(v.phone); };
   if(!DLV_YMD.test(String(m.dlv||''))){ if(vo) return mo===vo ? 'same' : 'diff'; return nap() ? 'same' : 'diff'; }
-  if(vo){ if(mo!==vo) return 'diff'; return (mi && vi && mi!==vi) ? 'ask' : 'same'; }
+  if(vo){ if(mo!==vo) return 'diff'; return (mi && vi && mi!==vi) ? 'diff' : 'same'; }   /* ★★ 94-D: 주문번호 같고 송장 다름 = 상자 둘(건너뛰지 않고 넣음) · 한쪽만 송장 빔 = 같은 것 */
   if(mo) return 'diff';
   if(mi && vi) return mi===vi ? 'same' : 'diff';
   return nap() ? 'same' : 'diff';
@@ -15299,6 +15316,7 @@ function handleExcelFile(file){
             });
             if(_ask && !_cands.length){ skip(dlvAskWhy(_ask, _vv)); return; }   /* 덮어쓰지 않고 건너뜀(물음) */
           } else _cands = name ? members.filter(function(m){ return m.name===name; }) : [];
+          if(_cands.length>1 && biz==='delivery' && String(v.invoice||'').trim()){ var _vi=String(v.invoice).trim(), _n1=_cands.filter(function(m){ return String(m.invoice||'').trim()===_vi; }); if(_n1.length===1) _cands=_n1; }   /* ★★ 94-D: 같은 송장이 이미 있으면 그것과 맞춘다 */
           if(_cands.length>1){ var _n2=_cands.filter(phEq); if(_n2.length===1) _cands=_n2; else { skip('같은 '+(biz==='delivery'&&v.ordNo?'주문번호':'이름')+'이 '+fmtNum(_cands.length)+'명이라 누구인지 못 가려요 — 고치지 않았어요 (「⬇ 데이터 다운」 파일의 번호 칸을 그대로 두고 올려 주세요)'); return; } }
           if(_cands.length===1) target=_cands[0];
         }
@@ -16125,6 +16143,11 @@ var INS_TABLE = [
   { from:'2027-01', np:5.0,  hi:3.595, ltc:13.90, ei:0.9 }
 ];
 function insTableFor(ym){ var r=INS_OLD_DEF; INS_TABLE.forEach(function(t){ if(String(ym)>=t.from) r=t; }); return { np:r.np, hi:r.hi, ltc:r.ltc, ei:r.ei }; }
+/* ★★ 94-D: 저장한 값이 **어느 해의 공식 값과 같으면**(12.95·13.14·13.90 · 4.75·5.0 …) 그 값은 저장한 해까지만 쓰고,
+   그 뒤 해에는 기본 표를 따른다(손으로 13.14 로 맞춘 업체가 2027년에도 13.14 로 셈하던 것) · 옛 insRates 는 2026년에 저장한 것으로 본다(94-A 앞) ·
+   공식 값이 아닌 손값(4.5 등)은 그대로 — 해가 바뀌면 요율 칸 아래 「2027년 기준은 5.0이에요 · 바꾸기」(insYearNotes) */
+var INS_OLD_YEAR = '2026';
+function insOfficial(f, v){ v=Number(v); if(Number(INS_OLD_DEF[f])===v) return true; return INS_TABLE.some(function(t){ return Number(t[f])===v; }); }
 function insRatesByMap(){ var b=orgSettings && orgSettings.insRatesBy; return (b && typeof b==='object' && !Array.isArray(b)) ? b : {}; }
 function insSavedFrom(ym){ var by=insRatesByMap(), best=''; Object.keys(by).forEach(function(k){ if(/^\d{4}-\d{2}$/.test(k) && k<=ym && k>best && by[k] && typeof by[k]==='object') best=k; }); return best; }
 function insRatesFor(ym){
@@ -16133,11 +16156,32 @@ function insRatesFor(ym){
   var old=(orgSettings && orgSettings.insRates && typeof orgSettings.insRates==='object') ? orgSettings.insRates : null;
   INS_KEYS.forEach(function(f){
     var v=def[f];
-    if(S){ var sv=Number(S[f]); if(sv>0 && sv!==sdef[f]) v=sv; }
-    else if(old){ var ov=Number(old[f]); if(ov>0 && ov!==INS_OLD_DEF[f]) v=ov; }
+    if(S){ var sv=Number(S[f]); if(sv>0 && sv!==sdef[f] && !(insOfficial(f,sv) && ym.slice(0,4)>sf.slice(0,4))) v=sv; }
+    else if(old){ var ov=Number(old[f]); if(ov>0 && ov!==INS_OLD_DEF[f] && !(insOfficial(f,ov) && ym.slice(0,4)>INS_OLD_YEAR)) v=ov; }
     out[f]=v;
   });
   return out;
+}
+/* 손값이 지난해 것인데 그 해 기본 표와 다를 때 — [{f, v, def}] (공식 값과 같은 손값은 위에서 이미 표를 따른다) */
+function insYearNotes(ym){
+  if(!/^\d{4}-\d{2}$/.test(String(ym||''))) return [];
+  var def=insTableFor(ym), sf=insSavedFrom(ym), S=sf ? insRatesByMap()[sf] : null, sdef=sf ? insTableFor(sf) : null, out=[];
+  var old=(orgSettings && orgSettings.insRates && typeof orgSettings.insRates==='object') ? orgSettings.insRates : null;
+  var cur=insRatesFor(ym);
+  INS_KEYS.forEach(function(f){
+    var hv=0, yr='';
+    if(S){ var sv=Number(S[f]); if(sv>0 && sv!==sdef[f]){ hv=sv; yr=sf.slice(0,4); } }
+    else if(old){ var ov=Number(old[f]); if(ov>0 && ov!==INS_OLD_DEF[f]){ hv=ov; yr=INS_OLD_YEAR; } }
+    if(hv && !insOfficial(f,hv) && ym.slice(0,4)>yr && cur[f]===hv && def[f]!==hv) out.push({ f:f, v:hv, def:def[f] });
+  });
+  return out;
+}
+var INS_NAME = { np:'국민연금', hi:'건강보험', ltc:'장기요양', ei:'고용보험' };
+function insUseTable(f){
+  var ym=insPanelYm(), d=insTableFor(ym), e=document.getElementById('ins-'+f);
+  if(!e || !(d[f]>0)) return;
+  e.value=d[f];
+  saveInsRates();
 }
 function getInsRates(){ return insRatesFor(ymNow()); }   /* 옛 이름 — 이번 달 요율 */
 function insYmLabel(ym){ return String(ym).slice(0,4)+'년 '+Number(String(ym).slice(5,7))+'월'; }

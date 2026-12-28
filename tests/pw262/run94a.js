@@ -16,6 +16,9 @@ const XLSX_JS = fs.readFileSync(COS_ROOT + '/tests/fixtures/vendor/xlsx-0.18.5.f
 const OLD_REF = process.env.COS_RUN94A_OLD || require('../thisref.js').thisRef(442) || '29acd7e';   /* 92-V 커밋 — 제목 (v442) 로 찾는다 */
 let bad = 0, n = 0;
 const say = (ok, label, got) => { n++; if (!ok) bad++; console.log('  ' + (ok ? 'o' : 'X') + ' ' + String(label).padEnd(66) + (got == null ? '' : String(got).slice(0, 110))); };
+/* ★ 94-D: 이 묶음은 94-A 회차 기록 — 새 쪽도 그 커밋(94-D 가 「공식 값과 같은 손값은 그해까지만」으로 바꿈) */
+const NEW_REF = process.env.COS_RUN94A_NEW || require('../thisref.js').thisRef(443) || '8469c78';
+const NEW_FILE = (() => { const f = require('path').join(COS_ROOT, 'tests', 'pw262', '_new94a.html'); fs.writeFileSync(f, execSync('git show ' + NEW_REF + ':index.html', { cwd: COS_ROOT, maxBuffer: 64 << 20 })); return f.replace(/\\/g, '/'); })();
 const OLD_FILE = (() => { const f = require('path').join(COS_ROOT, 'tests', 'pw262', '_old94a.html'); fs.writeFileSync(f, execSync('git show ' + OLD_REF + ':index.html', { cwd: COS_ROOT, maxBuffer: 64 << 20 })); return f.replace(/\\/g, '/'); })();
 
 function seed(biz, opt) {
@@ -68,7 +71,7 @@ async function boot(b, biz, opt) {
   await p.addInitScript(seed(biz, opt));
   await p.route('**', (r) => (r.request().url().startsWith('file://') ? r.continue() : r.abort()));
   await p.route('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: XLSX_JS }));
-  await p.goto('file:///' + (opt.old ? OLD_FILE : COS_ROOT + '/index.html'), { waitUntil: 'domcontentloaded' });
+  await p.goto('file:///' + (opt.old ? OLD_FILE : NEW_FILE), { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => typeof renderAdminTab === 'function', {}, { timeout: 25000 });
   if (!opt.old) await p.waitForFunction(() => !!window.XLSX, {}, { timeout: 25000 }).catch(() => {});
   await p.evaluate(async ({ ORG, biz, ro }) => {
@@ -275,6 +278,7 @@ const rowOf = (p, name) => p.evaluate((name) => { const h = document.getElementB
   }
   await b.close();
   try { fs.unlinkSync(OLD_FILE); } catch (e) {}
+  try { fs.unlinkSync(NEW_FILE); } catch (e) {}
   console.log('\n' + (bad ? '✘ 실패 ' + bad + ' / ' + n : '✔ ' + n + '/' + n + ' 전부 통과'));
   process.exit(bad ? 1 : 0);
 })();
