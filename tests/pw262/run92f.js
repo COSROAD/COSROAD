@@ -50,7 +50,7 @@ async function openPage(b, file, o) {
     window._userBizType = biz; window._firstSyncOk = true;
     if (o.mode === 'driver') { window._driverOrg = biz + '_t92f'; window._isDriverAcct = true; window._driverCarId = 'car1'; window._auth = { currentUser: { uid: 'drv_x', isAnonymous: false, getIdToken: async () => 'DRV' } }; }
     else window._userOrgId = biz + '_t92f';
-    orgSettings = Object.assign({}, orgSettings || {}, { bizType: biz, destLat: ORG[0], destLon: ORG[1], destName: '학원', name: '시험' }, o.final ? { finalName: '차고', finalLat: FINAL[0], finalLon: FINAL[1] } : {});
+    orgSettings = Object.assign({}, orgSettings || {}, { bizType: biz, destLat: ORG[0], destLon: ORG[1], destName: '본사', name: '시험' }   /* ★ 95-E: 「학원」은 물류·택배에서 옛 처음 값으로 읽혀 「회사」·「터미널」이 된다 — 옛 처음 값이 아닌 이름으로 견줌 */, o.final ? { finalName: '차고', finalLat: FINAL[0], finalLon: FINAL[1] } : {});
     currentMode = o.mode; currentCarId = 'car1'; currentCourseId = lg ? '' : 'c1'; currentDay = todayDay(); driveLeg = o.leg || 'pickup';
     cars = [{ id: 'car1', name: '1호차', driver: '김', phone: '010-9000-0001' }]; courses = lg ? [] : [{ id: 'c1', name: '1코스', depart: '08:00', arrive: '08:50' }];
     const D = todayDay(), n = o.n || 3;

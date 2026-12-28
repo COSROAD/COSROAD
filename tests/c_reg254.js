@@ -104,6 +104,8 @@ function norm319(s) {
   s = String(s).replace(/\s*<label class="form-label">🏢 최종 도착지[\s\S]*?id="final-lon" value="[^"]*"\/>/g, '');
   /* ★ 95-A(v448): 택배 설정 「배송완료 사진」 칸 묶음(켬/끔 · 안내 한 줄)을 일부러 더했다 — 그 묶음 하나만 지운다 */
   s = s.replace(/<label class="form-label">배송완료 사진<\/label>[\s\S]*?「사진 없이 완료」로 마칠 수 있어요<\/div>/g, '');
+  /* ★ 95-E(v451): 도착지 이름·주소 칸 묶음을 일부러 고쳤다(물류·택배 「회사(…) 이름·주소」 · 「아직 주소를 안 넣었어요」 · 옛 처음 좌표는 빈 칸) — 그 묶음 하나만 지운다 */
+  s = s.replace(/<label class="form-label">(?:도착지 이름|회사\([^)]*\) 이름)<\/label>[\s\S]*?id="dest-lon" value="[^"]*"\/>/g, '');
   return String(s).replace(
     /<label class="form-label">[^<]*알림 보내기<\/label>[\s\S]*?건당 문자 요금[\s\S]*?<\/div>/g, '');
 }
@@ -135,7 +137,7 @@ console.log('\n════ 1. 화면 HTML 바이트 비교 (업종 4 × 화면 
       };
       /* ★ 81-A(v340): 빈 자료가 칸에 「undefined」로 들어가던 것을 고쳤다 — 옛 쪽의 `value="undefined"` 를 빈 값으로,
          아이콘 칸은 기본 🚐 로 맞춰 견준다(그 두 모양만 · 나머지는 바이트 동일해야 한다 — 위 예외들과 같은 방식) */
-      const a = call(A).replace(/value="undefined"/g, 'value=""').replace(/id="org-icon-input" value=""/g, 'id="org-icon-input" value="🚐"').replace(/위도: undefined \/ 경도: undefined/g, '위도:  / 경도: '), b = norm299(call(B));
+      const a = call(A).replace(/value="undefined"/g, 'value=""').replace(/id="org-icon-input" value=""/g, 'id="org-icon-input" value="🚐"').replace(/위도: undefined \/ 경도: undefined/g, '위도:  / 경도: ').replace(/<label class="form-label">(?:도착지 이름|회사\([^)]*\) 이름)<\/label>[\s\S]*?id="dest-lon" value="[^"]*"\/>/g, ''), b = norm299(call(B));
       /* v256 보정3: 설정 화면의 회색 글자 한 곳(--gray-300 → --gray-400)만 달라진다 — 그 색은 빼고 견준다 */
       if (a === b || a.split('var(--gray-300)').join('var(--gray-400)') === b) same++;
       else {

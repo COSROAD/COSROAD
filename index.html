@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 450;
+const APP_VERSION = 451;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -1052,10 +1052,39 @@ function isKeyManager(){
 function loadOrgSettings(){
   var _saved=JSON.parse(localStorage.getItem('tkd_org')||'null');
   if(_saved) return _saved;
-  var _biz='academy'; try{ _biz=getBizType(); }catch(e){}
-  var _defDest=(_biz==='public')?'센터':'학원';
-  return { name:'COSROAD',icon:'🚐', destName:_defDest,destLat:37.4467,destLon:126.6516 };
+  /* ★★ 95-E: 새 업체 처음 값에는 도착지 좌표·이름을 두지 않는다(전에는 네 업종 모두 인천 37.4467·126.6516 + 학원/센터 — 주소를 안 넣은 업체가 엉뚱한 곳으로 셈했다) ·
+     둘러보기만 그 샘플 자리를 쓴다(날씨·길 셈이 보이게) · 이름은 `destNameOf` 가 업종별 처음 이름을 채운다 */
+  var _demo=false; try{ _demo=isDemoMode(); }catch(e){}
+  return _demo ? { name:'COSROAD',icon:'🚐', destName:'',destLat:ORG_DEF_LAT,destLon:ORG_DEF_LON } : { name:'COSROAD',icon:'🚐', destName:'' };
 }
+/* ══ ★★ 95-E(사장님 12-28 21:51 「최종 도착지를 4업종 모두 체크 · 택배에 최종 도착이 학원으로」) — 업체 도착지 한 벌 ══
+   · 「안 넣음」 판정 `orgDestSet(o)` — 좌표가 없거나, 옛 처음 값(37.4467·126.6516)이면서 주소를 검색해 넣은 흔적이 없으면 안 넣은 것
+     (흔적 = 업체 설정 destAddr · 기사 요약 orgDriver 의 destSet — 서버 lib/live-core.js destSetOf 와 같은 뜻) · 둘러보기는 그 샘플 자리를 넣은 것으로 본다
+   · 이름 `destNameOf(o)` — 업종별 처음 이름(학원·센터·회사·터미널) · 저장된 이름이 다른 업종의 옛 처음 값(물류·택배·공공의 「학원」, 물류·택배의 「센터」)이면 그 업종 이름으로 읽는다(저장 자료는 안 고침)
+   ★ 로그아웃 짝 0(상수·함수만) */
+var ORG_DEF_LAT = 37.4467, ORG_DEF_LON = 126.6516;
+var DEST_NAME_DEF = { academy:'학원', public:'센터', logistics:'회사', delivery:'터미널' };
+function destIsOldDefault(la, lo){ return Number(la)===ORG_DEF_LAT && Number(lo)===ORG_DEF_LON; }
+function orgDestSet(o){
+  o = o || {}; var la=Number(o.destLat), lo=Number(o.destLon);
+  if(!isFinite(la) || !isFinite(lo) || !la || !lo) return false;
+  if(destIsOldDefault(la, lo)){
+    var demo=false; try{ demo=isDemoMode(); }catch(e){}
+    if(!demo && !String(o.destAddr||'').trim() && o.destSet!==true) return false;
+  }
+  return true;
+}
+function orgDestPt(o){ o = o || orgSettings || {}; return orgDestSet(o) ? { lat:Number(o.destLat), lon:Number(o.destLon) } : null; }
+function destNameFix(raw, biz){
+  raw = String(raw==null?'':raw).trim(); if(raw==='undefined' || raw==='null') raw='';
+  var def = DEST_NAME_DEF[biz] || '학원';
+  if(!raw) return def;
+  if(raw==='학원' && biz!=='academy') return def;
+  if(raw==='센터' && (biz==='logistics' || biz==='delivery')) return def;
+  return raw;
+}
+function destNameShown(){ var raw=String(vs((orgSettings||{}).destName)||'').trim(), b='academy'; try{ b=getBizType(); }catch(e){} return (raw && destNameFix(raw, b)===raw) ? raw : ''; }   /* ★★ 95-E: 설정 칸 */
+function destNameOf(o){ var b='academy'; try{ b=getBizType(); }catch(e){} return destNameFix((o || orgSettings || {}).destName, b); }
 /* ── 기사용 업체 설정 요약 (v272) ────────────────────────────────────────
    왜 — `org` 에는 **입금 계좌·도장 그림·사업자번호·대표자·보험요율·발신번호**가 들어 있는데
    기사 폰이 그 문서를 통째로 내려받고 있었다(코스로드37 조사 1-㉡).
@@ -1072,6 +1101,7 @@ var ORG_DRIVER_KEYS = ['name','icon','bizType','destName','destLat','destLon','t
 function buildOrgDriver(o){
   var src = o || {}, out = {};
   ORG_DRIVER_KEYS.forEach(function(k){ if(src[k]!==undefined && src[k]!==null) out[k]=src[k]; });
+  if(destIsOldDefault(src.destLat, src.destLon) && String(src.destAddr||'').trim()) out.destSet = true;   /* ★★ 95-E: 옛 처음 좌표와 같은 곳에 정말 주소를 검색해 넣은 업체만(요약에는 destAddr 가 없다) — 서버 destSetOf·기사 orgDestSet 이 본다 · 그 밖엔 칸 0(요약 바이트 그대로) */
   return out;
 }
 /* 요약을 서버에 둔다 — 관리자·소유자만 쓴다(규칙도 그렇게 막는다) */
@@ -8624,7 +8654,7 @@ var HELP_QA=[
   {role:'all', keys:['최적화','코스','경로','순서','순서정하기','경유지','순서빼기','오늘빼기','다시넣기'], t:'코스 최적화',
    a:'1. 운행 화면 → 「🔀 최적화」\n2. T맵 실시간 교통을 반영해 최적 순서로 정렬돼요\n3. <b>위치(좌표)가 없는 지점</b>은 카드에 <b>「⚠ 위치 확인 필요」</b>로 보여요 (v326) — 그분은 최적화·T맵 안내에서 <b>빠지고</b> 「위치가 없는 N명은 빼고 계산해요」라고 알려 드려요\n4. 그 지점은 «회원» 수정 → 주소 「📍 검색」으로 위치를 잡아 주세요. <b>기관 좌표로 대신 넣지 않아요</b> — 엉뚱한 곳으로 안내되면 더 위험하니까요\n5. 요일별 장소를 쓰는 분은 <b>그 요일 장소의 위치</b>를 봐요 (고른 요일 기준)\n6. <b>순서를 직접 정할 수도 있어요</b> (90-I) — 순서 목록 머리의 「✏ 순서 정하기」 → 줄마다 ▲▼ 로 옮기고 「저장」 · 관리자·기사·동승 도우미 모두 같은 단추예요 · <b>오늘 안 갈 곳은 줄 끝 「⏸ 빼기」</b>, 아래 「⏸ 오늘 뺀 곳」에서 <b>「↩ 넣기」</b>(남은 곳 맨 끝으로 · ▲▼ 로 옮김) — 카드의 오늘 빼기·「↩ 다시 넣기」와 같은 값이고, 「저장」해야 반영 · 「취소」면 그대로 · 오늘만(내일 저절로 돌아옴) · 앞·끝 고정에서도 같아요 (91-K)\n7. 저장하면 「📌 직접 정한 순서」가 붙고 카드·T맵 길안내도 그 순서를 따라요 · 차량·코스·요일·픽업/하차마다 따로 저장되고 <b>지울 때까지 그대로</b>예요 (날이 바뀌어도)\n8. 정한 순서가 있으면 아래 단추가 「🔀 도착 예정 셈」으로 바뀌어요 — 순서는 그대로 두고 T맵으로 도착 예정만 셈해요\n9. 그날 빠진 곳은 건너뛰고, 새로 생긴 곳은 끝에 붙어요 · 다시 자동으로 하려면 「↺ 자동 순서로」\n10. <b>맨 앞·맨 끝만 고정할 수도 있어요</b> (90-J) — 「✏ 순서 정하기」 위 고르기에서 「앞·끝만 고정」 → 줄마다 [맨 앞] [맨 끝] 을 눌러 고르고 「저장」 · 「🔀 최적화」가 맨 앞 → (나머지 자동) → 맨 끝 순서로 정해요\n11. 고정과 직접 순서는 함께 쓰지 않아요 — 하나를 저장하면 다른 하나는 지워져요 · 그날 고정한 곳이 빠졌거나 끝났으면 그 고정만 건너뛰어요\n12. 정한 순서·고정이 있으면 «학부모» 위치 화면의 번호도 그 차례를 따라요'},
   {role:'all', keys:['최종도착','최종 도착','회사로','차고','회사 도착'], t:'운행 끝에 회사(최종 도착지)로',
-   a:'1. <b>하원(학원·공공)·물류·택배</b> 운행은 순서 목록·카드 맨 끝에 <b>「🏢 ○○ (최종 도착)」</b> 줄이 붙어요 — 남은·완료 수에는 안 세고 완료 단추도 없어요\n2. 「🔀 최적화」·「도착 예정 셈」·위치 공유 길 다시 받기의 <b>끝점이 회사</b>라 남은 곳을 모두 들른 뒤 회사로 가는 차례·「회사 도착 예정 HH:MM」이 나와요(위 「도착」 칸도 회사 도착 · 회사가 업체 주소와 같아도 처음 최적화부터 나와요 — 티맵은 출발지와 도착지가 같은 길을 받지 않아서, 그때는 최적화 뒤 「마지막 곳 → 회사」 길을 한 번 더 셈해요 · 셈하지 못하면 회사 줄에 「예정 못 셈」 · 91-R)\n3. 마지막 곳을 완료하면 T맵이 <b>회사로</b> 열려요\n4. 오늘 회사로 안 돌아가면 그 줄의 <b>「끄기」</b> — 마지막 곳에서 끝나요(같은 자리 「켜기」로 되돌림 · 그날만)\n5. 회사 주소는 설정 → 사용자 정보 <b>「🏢 최종 도착지」</b>(비우면 도착지 주소) · 등원(학원·공공)은 <b>학원·기관(도착지 주소) 도착</b>이에요(최종 도착지는 안 써요) — 학원 앞에서 셈해도 「마지막 집 → 학원」 길을 한 번 더 셈해 위 「도착」 칸에 나오고, 셈하지 못하면 「–」·「예정 못 셈」 (91-Q · 92-F)'},
+   a:'1. <b>하원(학원·공공)·물류·택배</b> 운행은 순서 목록·카드 맨 끝에 <b>「🏢 ○○ (최종 도착)」</b> 줄이 붙어요 — 남은·완료 수에는 안 세고 완료 단추도 없어요\n2. 「🔀 최적화」·「도착 예정 셈」·위치 공유 길 다시 받기의 <b>끝점이 회사</b>라 남은 곳을 모두 들른 뒤 회사로 가는 차례·「회사 도착 예정 HH:MM」이 나와요(위 「도착」 칸도 회사 도착 · 회사가 업체 주소와 같아도 처음 최적화부터 나와요 — 티맵은 출발지와 도착지가 같은 길을 받지 않아서, 그때는 최적화 뒤 「마지막 곳 → 회사」 길을 한 번 더 셈해요 · 셈하지 못하면 회사 줄에 「예정 못 셈」 · 91-R)\n3. 마지막 곳을 완료하면 T맵이 <b>회사로</b> 열려요\n4. 오늘 회사로 안 돌아가면 그 줄의 <b>「끄기」</b> — 마지막 곳에서 끝나요(같은 자리 「켜기」로 되돌림 · 그날만)\n5. 회사 주소는 설정 → 사용자 정보 <b>「🏢 최종 도착지」</b>(비우면 도착지 주소 · 이름을 비우면 「차고지」 · 이름·주소를 적었으면 「📍 검색」을 해야 저장돼요) · 도착지 주소를 아직 안 넣었으면 그 줄에 <b>「🏢 최종 도착지가 없어요」</b>(관리자는 「주소 넣기」 · 기사는 「관리자에게 알려 주세요」)가 나오고 셈은 마지막 곳에서 끝나요 — 출발점은 폰 위치(못 받으면 까닭을 알리고 멈춰요) · 도착지 이름을 비우면 업종 이름(학원·센터·회사·터미널)으로 나와요 (95-E) · 등원(학원·공공)은 <b>학원·기관(도착지 주소) 도착</b>이에요(최종 도착지는 안 써요) — 학원 앞에서 셈해도 「마지막 집 → 학원」 길을 한 번 더 셈해 위 「도착」 칸에 나오고, 셈하지 못하면 「–」·「예정 못 셈」 (91-Q · 92-F)'},
   {role:'all', keys:['티맵','tmap','5곳','출발','내비'], t:'T맵 5곳씩 이어가기',
    a:'1. 「T맵 출발 →」을 누르면 남은 순서의 앞 5곳만 안내돼요 (티맵 앱 제한)\n2. 도착할 때마다 완료 체크\n3. 다시 「T맵 출발」을 누르면 다음 5곳이 이어져요\n3-1. <b>기사 화면에서 완료(✅ 픽업완료 · 🏠 하차완료 · 🚚 납품·배송완료)를 누르면 T맵이 남은 앞 5곳으로 바로 다시 열려요</b> — 마지막 곳이면 「🎉 모든 지점 완료」 (90-U) · 단 <b>브라우저(웹)에서 위치 공유 중</b>이면 저절로 열지 않고 「🧭 T맵 열기」 띠가 떠요 — 누르면 열려요(T맵을 여는 동안 브라우저는 위치 공유가 멈춰요 · 코스로드 앱에서는 계속돼요) (90-U2)\n3-2. <b>T맵이 폰에 없으면</b> 앱은 설치 화면을 바로 열고, 브라우저는 「🧭 T맵이 열리지 않았어요 — 눌러서 T맵 설치」 띠가 떠요 (90-Y2)\n3-3. 운행 카드는 <b>셋으로</b> 나뉘어요 — 남은 곳(번호 1부터 · 위 순서 목록과 같은 차례) · <b>✅ 완료 n곳</b>(접힘 · 누르면 펼침 · 완료 시각) · <b>⏸ 오늘 뺀 곳 n곳</b>(토글 끔·결석 · 접힘 · 완료 단추 없이 「↩ 다시 넣기」만 · 91-B) — 차량 칸 머리에 「남은 · 완료 · 뺀」 수가 보여요 (91-A)\n3-4. 크롬·카톡 등 <b>브라우저로 쓰는 기사님</b>께는 운행 화면 위에 「📲 코스로드 앱을 쓰면 T맵을 열어도 위치 공유가 계속돼요」 띠가 하루 한 번 떠요(✕ 로 닫으면 그날은 안 떠요 · 앱 설치는 관리자에게 문의 · 91-B) · 도착 예정은 <b>위치 공유 중이면 T맵 길 위 지금 위치에서 「지금 + 남은 시간」</b>으로 15초마다 바뀌고(받는 분 화면·관리자 화면과 같은 값 · 막히면 그만큼 늦어져요), 운행 중 「🔀 도착 예정 셈」은 지금 위치에서 길을 다시 받아요 (91-L) · 「🔀 최적화」·「🔀 도착 예정 셈」(직접 정한 순서 · 앞·끝 고정 포함)은 <b>언제나 그 차의 지금 위치에서</b> 셈해요 — 출발 전이든 운행 중이든 기사님 폰 위치를 한 번 받아 「지금 + 남은 시간」(직접 정한 순서면 그 차례 그대로 · 아니면 남은 곳을 그 자리에서 다시 최적화) · 셈한 시각은 따로 적지 않고 도착 예정만 보여요 · 가장 나중에 셈한 값이 <b>관리자 화면에도 같은 값</b>으로 보여요(91-V) · 위치를 못 받으면 마지막으로 끝낸 곳 → 그것도 없으면 업체 주소 기준이고 순서 목록 위에 그 까닭이 작게 보여요 · <b>「(계획)」은 업체 주소로 셈했을 때만</b> 붙어요 · <b>관리자 화면</b>에서 누르면 관리자 기기 위치가 아니라 <b>그 차의 위치</b>로 셈해요 — 그 차가 위치 공유 중이면 차 위치 기준 도착 예정을 그대로 보여 주고, 아니면 「차 위치가 없어 업체 주소 기준」이에요 (운행 중 하루 10번 · 91-Y) · 학원·공공 <b>등원</b>은 위 「도착」(학원·기관 도착)도 T맵 길로 「지금 + 남은 시간」이에요 (91-N)\n3-5. <b>완료를 잘못 눌렀으면 5분 안에 되돌릴 수 있어요</b> — 완료 직후 「✅ 완료 n곳」 위에 「✅ ○○ 하차 완료 HH:MM [↩ 완료 취소(5분)]」 줄이 보여요 · 누르면 「완료 알림·다음 곳 출발 알림은 이미 나갔어요. 완료만 되돌립니다.」 확인 뒤 그곳이 다시 남은 곳으로 와요(순서 그대로 · «학부모» 위치 화면도 다시 보여요) · <b>이미 나간 알림은 되돌리지 않고</b>, 다시 완료해도 알림을 또 보내지 않아요 · 완료 시각에서 5분이 지나면 단추가 사라져요 (픽업완료·하차완료·납품완료·배송완료 · 91-N)\n💡 경유지에 못 갔으면 "아리아, 경유지 취소"라고 말하면 다음 지점으로 넘어가요'},
   {role:'all', keys:['공유','위치공유','카톡공유','출발알림','픽업출발','귀가출발','납품출발','배송출발'], t:'출발 알림 보내기 (옛 「📍 공유」)',
@@ -10821,6 +10851,7 @@ async function routeFixOptimize(all, active, f){
   if(!a && !z) return false;
   var mids = active.filter(function(s){ return s!==a && s!==z; });
   var base = etaStartPt();   /* ★ 91-Y: 출발점 = 그 차의 지금 위치(못 받으면 끝낸 곳 → 업체 주소) */
+  if(!base) return false;   /* ★★ 95-E: 출발점 없음(업체 주소·위치 둘 다 없음) — 부르는 쪽이 까닭을 이미 말함 */
   var co = routeEndFrom(base);   /* ★ 91-Q ①: 끝점(회사·학원 도착) — 맨 끝 고정이 있으면 그 곳까지 최적화하고 회사 구간은 아래 순서 셈이 잇는다 */
   var endPt = z || co;
   if(!endPt && mids.length){
@@ -11171,9 +11202,8 @@ function dashDropDone(id){
 var WX_API = 'https://cosroad.vercel.app/api/weather';
 var _wx = { key:'', at:0, data:null, busy:false, open:false };
 function wxCoords(){
-  var o=orgSettings||{}, la=Number(o.destLat), lo=Number(o.destLon);
-  if(!isFinite(la) || !isFinite(lo) || !la || !lo) return null;
-  if(la===37.4467 && lo===126.6516 && !(typeof isDemoMode==='function' && isDemoMode())) return null;   /* 새 업체 기본값 = 아직 주소를 안 넣은 것 · 둘러보기는 그 샘플 자리(인천)로 보여 준다 */
+  var pt=orgDestPt(orgSettings); if(!pt) return null;   /* ★★ 95-E: 「안 넣음」 판정 한 벌(orgDestSet) — 새 업체 옛 처음 값·좌표 없음 = 숨김 · 둘러보기는 샘플 자리 */
+  var la=pt.lat, lo=pt.lon;   /* 새 업체 기본값 = 아직 주소를 안 넣은 것 · 둘러보기는 그 샘플 자리(인천)로 보여 준다 */
   return { lat:la, lng:lo, key: la.toFixed(2)+','+lo.toFixed(2) };
 }
 function wxDayLabel(ds, i){ if(i===0) return '오늘'; var d=new Date(ds+'T00:00:00'); return (d.getMonth()+1)+'/'+d.getDate()+'('+['일','월','화','수','목','금','토'][d.getDay()]+')'; }
@@ -11783,7 +11813,7 @@ function renderDrive(){
     if(routeOrderNow() && !_roEdit){ var _frN = routeOrderFreshN(activeSt); if(_frN) html+=`<div style="font-size:11px;color:#667085;margin:2px 0 6px;">＋새로 추가된 곳 ${fmtNum(_frN)}곳은 끝에 붙였어요</div>`; }
     if(!_logiDrive && _drop){
       html+=`<div class="route-stop"><div class="stop-dot dest"></div>
-        <div class="stop-name" style="color:var(--primary);font-weight:700;">${getBizType()==='public'?'🏢':'🏫'} ${orgSettings.destName} 출발</div>
+        <div class="stop-name" style="color:var(--primary);font-weight:700;">${getBizType()==='public'?'🏢':'🏫'} ${escapeMasterHtml(destNameOf())} 출발</div>
         <div style="font-size:11px;color:var(--gray-400);">${course?.depart||''}</div></div>`;
     }
     /* 완료된 지점은 ✓ 취소선으로 남겨 진행 상황이 보이게 (T맵 5곳씩 이어가기) */
@@ -11796,9 +11826,9 @@ function renderDrive(){
         <div class="stop-name"><b>${i+1}.</b> ${s.name} <span style="color:var(--gray-400);font-size:11px;">— ${fullLoc(s)}</span></div>
         ${eta?`<span class="stop-eta-badge">⏱${eta}${etaTagText()?' '+etaTagText():''}</span>`:''}</div>`;
     });
-    if(!_logiDrive && !(_drop && retDest())){   /* ★ 91-Q ①: 하원은 아래 회사 줄(끄기·켜기)이 대신한다 */
+    if(!_logiDrive && !(_drop && (retDest() || retLegOk()))){   /* ★ 91-Q ①: 하원은 아래 회사 줄(끄기·켜기)이 대신한다 · ★★ 95-E: 주소가 없으면 그 줄이 「최종 도착지가 없어요」라 복귀 줄 0 */
       html+=`<div class="route-stop"><div class="stop-dot dest"></div>
-        <div class="stop-name" style="color:var(--danger);font-weight:700;">${getBizType()==='public'?'🏢':'🏫'} ${orgSettings.destName} ${_drop?'복귀':'도착'}</div>
+        <div class="stop-name" style="color:var(--danger);font-weight:700;">${(!_drop && !orgDestSet(orgSettings)) ? destMissHtml('pick') : (getBizType()==='public'?'🏢':'🏫')+' '+escapeMasterHtml(destNameOf())+' '+(_drop?'복귀':'도착')}</div>
         <div style="font-size:11px;color:var(--gray-400);">${_drop?'하차 완료 후 복귀':(etaArrFailPick()?'<span class="ret-fail" style="font-size:11px;color:#98A2B3;font-weight:700;">예정 못 셈</span>':etaSummaryArr(course))}</div></div>`;
     }
     if(!_roEdit) html+=retRowHtml(false);   /* ★ 91-Q ①: 🏢 회사(최종 도착) — 하원·물류·택배 · 남은/완료 수 0 */
@@ -12583,6 +12613,7 @@ async function optimizeRouteRun(){
   if(_dLive && routeOrderNow()) return routeSeqEta(_all, active);   /* 91-L: 공유 중 · 정한 순서 = 차 위치에서 길 다시 받기(서버) */
   _etaFrom = null; var _btn0=document.getElementById('optimize-btn'); if(_btn0){ _btn0.textContent='⏳ 도착 예정 셈 중...'; _btn0.classList.add('loading'); }
   var _from = await etaFromPick(); if(_btn0) _btn0.classList.remove('loading');
+  if(_from && _from.none){ try{ optBtnLabel(); }catch(e){} showStatus('📍 '+_from.why, 'error'); return; }   /* ★★ 95-E: 출발점이 없으면 까닭을 말하고 멈춤(엉뚱한 좌표로 셈 0) */
   if(_from.src !== 'org' && active.length >= 1 && !routeFixNow() && await etaCalcNow(_all, active, _from)) return;   /* ★ 91-Y: 지금 위치(또는 끝낸 곳)에서 — 출발 전·운행 중 모두 */
   _etaFrom = _from;   /* 앞끝 고정은 그 출발점으로 · 업체 주소면 아래 종전 길이 그대로(꼬리 「(계획)」 + 까닭) */
   if(_from.why) showToast('📍 '+_from.why+'으로 셈해요', { id:'eta-from', ms:5000 });
@@ -12596,6 +12627,7 @@ async function optimizeRouteRun(){
        도착을 기관으로 두면 중복이므로, 가장 먼 곳을 종점으로 삼습니다.
        티맵 호출은 서버(Vercel)를 거칩니다 — 키는 서버에만 둡니다. */
     const base = etaStartPt();   /* ★ 91-Y: 출발점(업체 주소면 종전 값 그대로) */
+    if(!base) throw new Error('출발점이 없어요 — 설정에서 업체 주소를 넣거나 위치를 켜 주세요');   /* ★★ 95-E */
     const _end = routeEndFrom(base);   /* ★ 91-Q ①: 끝점 = 학원 도착(등원)·회사(하원·물류·택배) — 남은 곳은 모두 경유 · 출발과 같은 곳이면 종전 */
     let far = _end || active[0], farD = -1;
     if(!_end) active.forEach(function(s){ var d = dist(base, s); if(d > farD){ farD = d; far = s; } });
@@ -12656,6 +12688,7 @@ async function routeSeqEta(all, active){
   const btn=document.getElementById('optimize-btn'); if(btn){ btn.textContent='⏳ 도착 예정 셈 중...'; btn.classList.add('loading'); }
   try{
     const _st = etaStartPt(), _end = routeEndFrom(_st);   /* ★ 91-Q ① · ★ 91-Y 출발점 */
+    if(!_st) throw new Error('출발점이 없어요 — 설정에서 업체 주소를 넣거나 위치를 켜 주세요');   /* ★★ 95-E */
     const far = _end || active[active.length-1], mids = _end ? active.slice() : active.slice(0, -1);
     const res = await fetch('https://cosroad.vercel.app/api/rc-quick', {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -12684,7 +12717,7 @@ async function routeSeqEta(all, active){
 
 function nearestNeighbor(students){
   if(students.length<=1)return students;
-  let unvisited=[...students],cur={lat:orgSettings.destLat,lon:orgSettings.destLon},result=[];
+  let unvisited=[...students],cur=orgDestPt()||_etaFrom||students[0],result=[];   /* ★★ 95-E: 업체 주소가 없으면 지금 출발점 → 첫 곳 */
   while(unvisited.length>0){let near=unvisited.reduce((p,c)=>dist(cur,c)<dist(cur,p)?c:p);result.push(near);cur=near;unvisited=unvisited.filter(s=>s.id!==near.id);}
   return result;
 }
@@ -12809,8 +12842,8 @@ function tmapLaunch(url){
 /* 출발 알림 창 「🗺 T맵으로 경로 확인」 — 업체 도착지 한 곳(옛 tmap.co.kr 404 주소 대신) */
 function tmapGoDest(){
   var o = orgSettings || {};
-  if(!(o.destLat && o.destLon)){ showToast('도착지 좌표가 없어요 — 설정에서 「📍 검색」으로 잡아 주세요'); return; }
-  tmapLaunch('tmap://route?goalname='+encodeURIComponent(vs(o.destName)||'도착지')+'&goalx='+o.destLon+'&goaly='+o.destLat+'&coordType=WGS84GEO');
+  if(!orgDestSet(o)){ showToast(currentMode==='driver' ? '도착지 주소가 없어요 — 관리자에게 알려 주세요' : '도착지 주소가 없어요 — 설정에서 「📍 검색」으로 넣어 주세요'); return; }   /* ★★ 95-E */
+  tmapLaunch('tmap://route?goalname='+encodeURIComponent(destNameOf(o))+'&goalx='+o.destLon+'&goaly='+o.destLat+'&coordType=WGS84GEO');
 }
 
 // ── 학부모 공유 ──
@@ -12903,7 +12936,7 @@ function departShareText(){
         (last?`\n${getBizType()==='delivery'?'🚚':'📦'} 마지막 곳 도착 예정: ${last}`:'')
       : course
       ? `📅 ${currentDay}요일 ${course.name} (${dep} 출발)\n`+
-        `${getBizType()==='public'?'🏢':'🏫'} ${orgSettings.destName} 도착예정: ${arr}`
+        `${getBizType()==='public'?'🏢':'🏫'} ${destNameOf()} 도착예정: ${arr}`
       : `📅 ${currentDay}요일`);
 }
 function showSharePanel(){
@@ -13034,8 +13067,8 @@ var ETA_DEST_ID = '__org';   /* ★ 91-N: 서버 lib/live-reroute.js DEST_ID 와
    ★ 로그아웃 짝: 기기 칸 하나(위) · 전역·리스너·타이머 0 */
 function retDest(){
   try{ var o = orgSettings || {}, ok = function(a, b){ return isFinite(Number(a)) && isFinite(Number(b)) && Number(a) && Number(b); };
-    if(ok(o.finalLat, o.finalLon)) return { id: ETA_DEST_ID, name: vs(o.finalName) || vs(o.destName) || '회사', lat: Number(o.finalLat), lon: Number(o.finalLon) };
-    if(ok(o.destLat, o.destLon)) return { id: ETA_DEST_ID, name: vs(o.destName) || '회사', lat: Number(o.destLat), lon: Number(o.destLon) };
+    if(ok(o.finalLat, o.finalLon)) return { id: ETA_DEST_ID, name: vs(o.finalName) || '차고지', lat: Number(o.finalLat), lon: Number(o.finalLon) };   /* ★★ 95-E: 이름이 비면 「차고지」(업체 도착지 이름을 빌리지 않는다) */
+    if(orgDestSet(o)) return { id: ETA_DEST_ID, name: destNameOf(o), lat: Number(o.destLat), lon: Number(o.destLon) };   /* ★★ 95-E: 옛 처음 좌표(안 넣음)는 없음 */
   }catch(e){} return null;
 }
 function retLegOk(){ try{ return isLogiBiz() || isDropLeg(); }catch(e){ return false; } }
@@ -13048,11 +13081,11 @@ function retOn(){ return retLegOk() && !!retDest() && !retOffToday(); }
    기본(회사 = 업체 주소)에서 업체 출발 최적화는 종전 그대로이고, 회사 구간은 운행 중 셈(폰 위치·마지막 완료 곳 출발 · 위치 서버 차 위치 출발)에서 붙는다 · 최종 도착지를 다른 곳(차고)으로 두면 처음 최적화부터 붙는다 */
 function retNear(a, b){ try{ return Math.hypot((Number(a.lat)-Number(b.lat))*111320, (Number(a.lon)-Number(b.lon))*88000) < 100; }catch(e){ return false; } }
 function routeEndFrom(st){ var e = routeEnd(); return (e && st && retNear(e, st)) ? null : e; }
-function routeEndOrg(){ return routeEndFrom({ lat: orgSettings.destLat, lon: orgSettings.destLon }); }   /* 업체 출발 요청 셋(최적화·정한 순서·앞끝 고정) */
+function routeEndOrg(){ var p=orgDestPt(); return p ? routeEndFrom(p) : routeEnd(); }   /* ★★ 95-E: 업체 주소가 없으면 출발점 비교 없이 */   /* 업체 출발 요청 셋(최적화·정한 순서·앞끝 고정) */
 /* 끝점 — 등원(학원·공공) = 업체 주소 · 하원·물류·택배 = 회사(켜져 있을 때) · 없으면 null(종전: 가장 먼 곳·마지막 곳) */
 function routeEnd(){
   try{
-    if(!isLogiBiz() && driveLeg === 'pickup'){ var o = orgSettings || {}; if(Number(o.destLat) && Number(o.destLon)) return { id: ETA_DEST_ID, name: vs(o.destName) || '도착지', lat: Number(o.destLat), lon: Number(o.destLon) }; return null; }
+    if(!isLogiBiz() && driveLeg === 'pickup'){ var o = orgSettings || {}; if(orgDestSet(o)) return { id: ETA_DEST_ID, name: destNameOf(o), lat: Number(o.destLat), lon: Number(o.destLon) }; return null; }   /* ★★ 95-E */
     return retOn() ? retDest() : null;
   }catch(e){ return null; }
 }
@@ -13101,9 +13134,28 @@ async function retLegAfterPlan(){
   return true;
 }
 /* 순서 목록·카드 끝 고정 줄 — 하원·물류·택배(회사 좌표 있을 때) · 카드 쪽은 작게(card:true) */
+/* ★★ 95-E: 주소가 없을 때 줄 한 벌 — 'final' = 「🏢 최종 도착지가 없어요」(하원·물류·택배) · 'pick' = 「🏫 도착지 주소가 없어요」(학원·공공 등원)
+   관리자 = 「주소 넣기」(설정의 그 칸으로) · 기사·도우미 = 「관리자에게 알려 주세요」 · 셈은 마지막 곳에서 끝난다 */
+function destMissHtml(kind){
+  var t = kind==='pick' ? ((getBizType()==='public'?'🏢':'🏫')+' 도착지 주소가 없어요') : '🏢 최종 도착지가 없어요';
+  var btnS = 'margin-left:6px;padding:3px 9px;border:1px solid #D0D5DD;background:#fff;border-radius:8px;font-size:11px;font-weight:700;color:#475467;cursor:pointer;white-space:nowrap;';
+  var tail = currentMode==='driver' ? '<span class="dest-miss-ask" style="font-size:11px;font-weight:600;color:#667085;margin-left:6px;">관리자에게 알려 주세요</span>'
+                                    : '<button class="dest-miss-go" onclick="destAddrGo()" style="'+btnS+'">주소 넣기</button>';
+  return '<span class="dest-miss" style="font-weight:800;color:#B54708;">'+t+'</span>'+tail;
+}
+/* 설정 → 「도착지 주소」 칸으로 */
+function destAddrGo(){
+  if(currentMode==='driver') return;   /* 관리자 단추만(기사 화면엔 단추가 없다 · reach257 이 이 줄을 본다) */
+  try{ if(typeof switchAdminTab==='function') switchAdminTab('settings'); }catch(e){}
+  setTimeout(function(){ var el=document.getElementById('dest-addr'); if(el){ try{ el.scrollIntoView({ block:'center' }); }catch(e){} try{ el.focus(); }catch(e){} } }, 150);
+}
 function retRowHtml(card){
   try{
-    if(!retLegOk()) return ''; var d = retDest(); if(!d) return '';
+    if(!retLegOk()) return ''; var d = retDest();
+    if(!d){   /* ★★ 95-E: 최종 도착지가 없으면 엉뚱한 이름·좌표 대신 그 사실 · 셈은 마지막 곳에서 끝 */
+      var mw = card ? 'margin:8px 0 0;padding:10px 12px;border:1.5px dashed #FEC84B;border-radius:12px;background:#FFFAEB;display:flex;align-items:center;gap:6px;flex-wrap:wrap;' : '';
+      return card ? '<div class="ret-row ret-miss" style="'+mw+'">'+destMissHtml('final')+'</div>' : '<div class="route-stop ret-row ret-miss"><div class="stop-dot" style="background:#FEC84B;"></div><div class="stop-name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'+destMissHtml('final')+'</div></div>';
+    }
     var btnS = 'margin-left:auto;padding:3px 9px;border:1px solid #D0D5DD;background:#fff;border-radius:8px;font-size:11px;font-weight:700;color:#475467;cursor:pointer;white-space:nowrap;';
     var wrapS = card ? 'margin:8px 0 0;padding:10px 12px;border:1.5px dashed #D0D5DD;border-radius:12px;background:#F9FAFB;display:flex;align-items:center;gap:8px;flex-wrap:wrap;'
                      : '';
@@ -13423,13 +13475,15 @@ function etaPosOnce(){
    ★ 로그아웃 짝: 메모리 `_etaFrom`(이번 셈의 출발점 · 셈마다 새로 · 새로 받기가 비움) · 계획 칸 `fw`(까닭 글 · tkd_eta_plan 안 · logout 이 이미 지움) · 새 기기 칸·리스너·타이머 0 */
 var _etaFrom = null;
 async function etaFromPick(){
-  var org = { lat: Number(orgSettings.destLat), lon: Number(orgSettings.destLon), src: 'org', name: (orgSettings.destName||'')+'(출발)', t: Date.now() };
-  if(currentMode !== 'driver'){ org.why = '차 위치가 없어 업체 주소 기준'; return org; }
+  var op = orgDestPt(), org = op ? { lat: op.lat, lon: op.lon, src: 'org', name: destNameOf()+'(출발)', t: Date.now() } : null;   /* ★★ 95-E: 업체 주소가 없으면 업체 기준 0 */
+  var none = { none: true, why: '' };
+  if(currentMode !== 'driver'){ if(org){ org.why = '차 위치가 없어 업체 주소 기준'; return org; } none.why = '업체 주소(설정 「도착지 주소」)가 없고 차 위치도 없어 셈을 멈췄어요 — 설정에서 주소를 넣어 주세요'; return none; }
   var p = await etaPosOnce(); if(p){ p.t = Date.now(); p.name = '지금 위치'; return p; }
   var l = etaLastDonePlace(); if(l){ l.t = Date.now(); l.why = '위치를 못 받아 마지막으로 끝낸 곳('+(l.name||'')+') 기준'; return l; }
-  org.why = '위치를 못 받아 업체 주소 기준'; return org;
+  if(org){ org.why = '위치를 못 받아 업체 주소 기준'; return org; }
+  none.why = '폰 위치를 못 받았고 업체 주소도 없어 셈을 멈췄어요 — 위치를 켜고 다시 눌러 주세요(업체 주소는 관리자에게 알려 주세요)'; return none;
 }
-function etaStartPt(){ return _etaFrom || { lat: Number(orgSettings.destLat), lon: Number(orgSettings.destLon), src: 'org', name: (orgSettings.destName||'')+'(출발)' }; }
+function etaStartPt(){ if(_etaFrom) return _etaFrom; var op = orgDestPt(); return op ? { lat: op.lat, lon: op.lon, src: 'org', name: destNameOf()+'(출발)' } : null; }   /* ★★ 95-E: 업체 주소가 없으면 null */
 /* 관리자 화면 · 그 차 위치 공유 중 = 서버 값(차 위치 기준) */
 function etaAdminSrv(){ return currentMode !== 'driver' && etaSrvOk(); }
 /* 마지막으로 끝낸 곳(완료 시각 가장 늦은 곳 · 좌표 있음) */
@@ -14096,8 +14150,9 @@ function openNaverMap(){
   const active=window._activeStudents||[];
   if(active.length===0){alert('오늘 운행할 '+조사(T('회원'),'이','가')+' 없습니다.');return;}
   const ordered=optimizedOrder||active;
+  if(!orgDestSet(orgSettings)){ showToast('도착지 주소가 없어요 — 설정에서 「📍 검색」으로 넣어 주세요'); return; }   /* ★★ 95-E */
   const dest=`${orgSettings.destLat},${orgSettings.destLon}`;
-  let url=`https://map.naver.com/v5/directions/-/-/${dest},${encodeURIComponent(orgSettings.destName)}/transit`;
+  let url=`https://map.naver.com/v5/directions/-/-/${dest},${encodeURIComponent(destNameOf())}/transit`;
   window.open(url,'_blank');
 }
 
@@ -16544,18 +16599,18 @@ function renderSettings(){
         </div>${(getBizType()==='academy'||getBizType()==='public') ? ('<label class=\"form-label\">'+T('하원')+' 알림 보내기</label>'+'<label style=\"display:flex;align-items:center;gap:8px;padding:9px;background:#F9FAFB;border:1px solid #EAECF0;border-radius:8px;font-size:13px;font-weight:700;color:#344054;cursor:pointer;margin-bottom:4px;\">'+'<input type=\"checkbox\" id=\"org-leavenotify\" '+(orgSettings.leaveNotify===true?'checked':'')+' style=\"width:18px;height:18px;\"/>'+'<span>두 번째 PIN(하원)에 보호자에게 <b>귀가 문자</b>를 보냄</span></label>'+'<div style=\"font-size:11px;color:#98A2B3;margin-bottom:10px;line-height:1.5;\">켜면 같은 날 <b>두 번째</b> PIN 을 누를 때(출석 뒤 '+fmtNum(LEAVE_GAP_MIN)+'분 지나야 해요) 보호자에게 귀가 문자가 나가요 — <b>건당 문자 요금</b>이 들어요. 기사가 「하차 완료」를 먼저 눌렀으면 <b>한 번만</b> 나가요.</div>') : ''}${(getBizType()==='delivery' && dlvPhotoOrgOk()) ? ('<label class=\"form-label\">배송완료 사진</label>'+'<label style=\"display:flex;align-items:center;gap:8px;padding:9px;background:#F9FAFB;border:1px solid #EAECF0;border-radius:8px;font-size:13px;font-weight:700;color:#344054;cursor:pointer;margin-bottom:4px;\">'+'<input type=\"checkbox\" id=\"org-dlvphoto\" '+(orgSettings.dlvPhotoOn===false?'':'checked')+' style=\"width:18px;height:18px;\"/>'+'<span>배송완료 때 사진 찍기</span></label>'+'<div style=\"font-size:11px;color:#98A2B3;margin-bottom:10px;line-height:1.5;\">켜면 기사가 「배송완료」를 누를 때 카메라가 열려요 — 물건과 놓은 자리만 찍어요(얼굴·현관 비밀번호가 안 나오게) · 사진은 <b>30일</b> 뒤 지워져요 · 카메라가 안 되면 「사진 없이 완료」로 마칠 수 있어요</div>') : ''}
         <label class="form-label">아이콘 (이모지)</label>
         <input class="form-input" id="org-icon-input" value="${escapeMasterHtml(orgIconOf())}" placeholder="예) 🥋 🏫 🏥" style="margin-bottom:0;"/>
-        <label class="form-label">도착지 이름</label>
-        <input class="form-input" id="dest-name" value="${escapeMasterHtml(orgSettings.destName)}" placeholder="예) ${getBizType()==='logistics'?'○○유통 창고':getBizType()==='delivery'?'○○택배 터미널':getBizType()==='public'?'○○복지관':'태권도장'}" style="margin-bottom:0;" oninput="this.dataset.touched='1'"/>
-        <label class="form-label">도착지 주소</label>
+        <label class="form-label">${isLogiBiz() ? '회사('+(getBizType()==='delivery'?'터미널':'창고')+') 이름' : '도착지 이름'}</label>
+        <input class="form-input" id="dest-name" value="${escapeMasterHtml(destNameShown())}" placeholder="예) ${getBizType()==='logistics'?'○○유통 창고':getBizType()==='delivery'?'○○택배 터미널':getBizType()==='public'?'○○복지관':'태권도장'}" style="margin-bottom:0;" oninput="this.dataset.touched='1'"/>
+        <label class="form-label">${isLogiBiz() ? '회사('+(getBizType()==='delivery'?'터미널':'창고')+') 주소 <span style="font-weight:500;color:var(--gray-400);font-size:11px;">— 출발하고 돌아오는 곳</span>' : '도착지 주소'}</label>
         <div style="display:flex;gap:6px;margin-bottom:6px;">
           <input class="form-input" id="dest-addr" value="${escapeMasterHtml(orgSettings.destAddr)}" placeholder="예) 인천시 남동구 ..." style="margin-bottom:0;flex:1;"/>
           <button onclick="searchDestAddr()" style="padding:8px 12px;background:#1A6BFF;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">📍 검색</button>
         </div>
-        <div id="dest-addr-result" style="font-size:11px;color:#12B76A;margin-bottom:6px;display:${orgSettings.destLat?'block':'none'};">✅ 위도: ${escapeMasterHtml(orgSettings.destLat)} / 경도: ${escapeMasterHtml(orgSettings.destLon)}</div>
-        <input type="hidden" id="dest-lat" value="${escapeMasterHtml(orgSettings.destLat)}"/>
-        <input type="hidden" id="dest-lon" value="${escapeMasterHtml(orgSettings.destLon)}"/>
+        <div id="dest-addr-result" style="font-size:11px;color:${orgDestSet(orgSettings)?'#12B76A':'#B54708'};margin-bottom:6px;display:block;">${orgDestSet(orgSettings) ? '✅ 위도: '+escapeMasterHtml(orgSettings.destLat)+' / 경도: '+escapeMasterHtml(orgSettings.destLon) : '아직 주소를 안 넣었어요 — 「📍 검색」으로 넣어 주세요'}</div>
+        <input type="hidden" id="dest-lat" value="${orgDestSet(orgSettings) ? escapeMasterHtml(orgSettings.destLat) : ''}"/>
+        <input type="hidden" id="dest-lon" value="${orgDestSet(orgSettings) ? escapeMasterHtml(orgSettings.destLon) : ''}"/>
         <label class="form-label">🏢 최종 도착지(회사·차고) <span style="font-weight:500;color:var(--gray-400);font-size:11px;">— 비우면 위 도착지 주소 · 운행 마지막 곳 뒤 돌아가는 곳</span></label>
-        <input class="form-input" id="final-name" value="${escapeMasterHtml(orgSettings.finalName)}" placeholder="예) 본사 차고지" style="margin-bottom:6px;"/>
+        <input class="form-input" id="final-name" value="${escapeMasterHtml(orgSettings.finalName)}" placeholder="예) 본사 차고지 (비우면 「차고지」)" style="margin-bottom:6px;"/>
         <div style="display:flex;gap:6px;margin-bottom:6px;">
           <input class="form-input" id="final-addr" value="${escapeMasterHtml(orgSettings.finalAddr)}" placeholder="비우면 도착지 주소와 같아요" style="margin-bottom:0;flex:1;" oninput="finalAddrTouched()"/>
           <button onclick="searchDestAddr('final')" style="padding:8px 12px;background:#1A6BFF;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">📍 검색</button>
@@ -16738,6 +16793,10 @@ function saveOrgInfo(){
   /* ★ v319(73-B): 「하원 알림 보내기」 — **학원·공공에만 칸이 있다.**
      칸이 없는 업종(물류·택배)에서 저장하면 **종전 값을 그대로 둔다**(지원사업 알림과 같은 태도). */
   var _prevFinal = [orgSettings && orgSettings.finalLat, orgSettings && orgSettings.finalLon].join(',');   /* ★ 91-R */
+  /* ★★ 95-E: 최종 도착지 이름·주소를 적고 「📍 검색」을 안 했으면(좌표 없음) 저장하지 않고 알린다 — 안 그러면 조용히 업체 도착지로 셈 */
+  if((gv('final-name') || gv('final-addr')) && !(isFinite(parseFloat(gv('final-lat'))) && isFinite(parseFloat(gv('final-lon'))) && gv('final-addr'))){
+    alert('최종 도착지는 주소를 「📍 검색」해야 쓰여요.\n주소를 검색해 고르거나, 쓰지 않으려면 이름·주소 칸을 비워 주세요.'); return;
+  }
   var _leaveEl = document.getElementById('org-leavenotify');
   var _leaveOn = _leaveEl ? (_leaveEl.checked === true)
                           : ((orgSettings && orgSettings.leaveNotify) === true);
@@ -21088,42 +21147,42 @@ function renderGuide(){
   if(biz==='logistics'){
     flowTitle='📦 납품 전 과정 흐름';
     steps = [
-      {icon:'📦', color:'#E6F1FB', textColor:'#0C447C', title:'상차', desc:'창고에서 물품을 차량에 싣습니다', badge:'코스로드 적재 관리'},
+      {icon:'📦', color:'#E6F1FB', textColor:'#0C447C', title:'상차', desc:'창고에서 물품을 차량에 싣습니다', badge:'오늘 납품 명단'},
       {icon:'🚚', color:'#EAF3DE', textColor:'#27500A', title:'배송 운행', desc:'기사님이 거래처별 납품 진행', badge:'납품 여부 체크'},
       {icon:'🗺️', color:'#EAF3DE', textColor:'#27500A', title:'T맵 경로 최적화 운행', desc:'실시간 교통 반영 최적 경로로 운행', badge:'T맵 API 연동'},
-      {icon:'🏢', color:'#FAECE7', textColor:'#712B13', title:'거래처 도착', desc:'거래처에 도착해 물품을 전달합니다', badge:'PIN 체크인 → 납품 자동 처리'},
-      {icon:'📱', color:'#EEEDFE', textColor:'#3C3489', title:'담당자 알림 발송', desc:'납품 완료 즉시 문자 자동 발송', badge:'카카오 알림톡'},
+      {icon:'🏢', color:'#FAECE7', textColor:'#712B13', title:'거래처 도착', desc:'거래처에 도착해 물품을 전달합니다', badge:'기사님 「납품완료」 단추'},
+      {icon:'📱', color:'#EEEDFE', textColor:'#3C3489', title:'담당자 알림 발송', desc:'납품완료를 누르면 알림톡 자동 발송(안 되면 문자)', badge:'카카오 알림톡'},
       {icon:'✅', color:'#E1F5EE', textColor:'#085041', title:'납품 완료!', desc:'납품 전 과정을 코스로드가 커버합니다', badge:''}
     ];
   } else if(biz==='delivery'){
     flowTitle='🚚 배송 전 과정 흐름';
     steps = [
-      {icon:'📦', color:'#E6F1FB', textColor:'#0C447C', title:'픽업', desc:'배송할 물품을 픽업합니다', badge:'코스로드 물량 관리'},
+      {icon:'📦', color:'#E6F1FB', textColor:'#0C447C', title:'픽업', desc:'배송할 물품을 픽업합니다', badge:'오늘 배송 명단'},
       {icon:'🚚', color:'#EAF3DE', textColor:'#27500A', title:'배송 운행', desc:'기사님이 배송지별 배송 진행', badge:'배송 여부 체크'},
       {icon:'🗺️', color:'#EAF3DE', textColor:'#27500A', title:'T맵 경로 최적화 운행', desc:'실시간 교통 반영 최적 경로로 운행', badge:'T맵 API 연동'},
       {icon:'🏠', color:'#FAECE7', textColor:'#712B13', title:'배송지 도착', desc:'배송지에 도착해 물품을 전달합니다', badge:'배송완료 단추'},
-      {icon:'📱', color:'#EEEDFE', textColor:'#3C3489', title:'받는분 알림 발송', desc:'배송 완료 즉시 알림톡 자동 발송', badge:'카카오 알림톡'},
+      {icon:'📱', color:'#EEEDFE', textColor:'#3C3489', title:'받는분 알림 발송', desc:'배송완료를 누르면 알림톡 자동 발송(안 되면 문자)', badge:'카카오 알림톡'},
       {icon:'✅', color:'#E1F5EE', textColor:'#085041', title:'배송 완료!', desc:'배송 전 과정을 코스로드가 커버합니다', badge:''}
     ];
   } else if(biz==='public'){
     flowTitle='🚐 이용 전 과정 흐름';
     steps = [
-      {icon:'🏠', color:'#E6F1FB', textColor:'#0C447C', title:'자택 출발', desc:'이용자가 자택에서 출발합니다', badge:'위치 확인'},
+      {icon:'🏠', color:'#E6F1FB', textColor:'#0C447C', title:'자택 출발', desc:'이용자가 자택에서 출발합니다', badge:'기사님 출발 알림'},
       {icon:'🚐', color:'#EAF3DE', textColor:'#27500A', title:'차량 탑승', desc:'기사님이 탑승 여부 O/X 체크', badge:'코스로드 탑승 관리'},
       {icon:'🗺️', color:'#EAF3DE', textColor:'#27500A', title:'T맵 경로 최적화 운행', desc:'실시간 교통 반영 최적 경로로 운행', badge:'T맵 API 연동'},
       {icon:'🏛️', color:'#FAECE7', textColor:'#712B13', title:'센터 도착', desc:'이용자가 센터에 도착합니다', badge:'PIN 체크인 → 출결 자동 처리'},
-      {icon:'📱', color:'#EEEDFE', textColor:'#3C3489', title:'보호자 알림 발송', desc:'PIN 체크인 즉시 문자 자동 발송', badge:'카카오 알림톡'},
+      {icon:'📱', color:'#EEEDFE', textColor:'#3C3489', title:'보호자 알림 발송', desc:'PIN 체크인 즉시 알림톡 자동 발송(안 되면 문자)', badge:'카카오 알림톡'},
       {icon:'✅', color:'#E1F5EE', textColor:'#085041', title:'보호자 안심!', desc:'이용 전 과정을 코스로드가 커버합니다', badge:''}
     ];
   } else {
     // academy(학원, 기본)
     flowTitle='🚐 등원 전 과정 흐름';
     steps = [
-      {icon:'🏠', color:'#E6F1FB', textColor:'#0C447C', title:'집 출발', desc:'자녀가 집에서 출발합니다', badge:'구글 패밀리링크로 동선 확인'},
+      {icon:'🏠', color:'#E6F1FB', textColor:'#0C447C', title:'집 출발', desc:'자녀가 집에서 출발합니다', badge:'기사님 출발 알림'},
       {icon:'🚐', color:'#EAF3DE', textColor:'#27500A', title:'차량 탑승', desc:'기사님이 탑승 여부 O/X 체크', badge:'코스로드 탑승 관리'},
       {icon:'🗺️', color:'#EAF3DE', textColor:'#27500A', title:'T맵 경로 최적화 운행', desc:'실시간 교통 반영 최적 경로로 운행', badge:'T맵 API 연동'},
       {icon:'🥋', color:'#FAECE7', textColor:'#712B13', title:'학원 도착', desc:'자녀가 학원에 도착합니다', badge:'PIN 체크인 → 출결 자동 처리'},
-      {icon:'📱', color:'#EEEDFE', textColor:'#3C3489', title:'학부모 알림 발송', desc:'PIN 체크인 즉시 문자 자동 발송', badge:'카카오 알림톡'},
+      {icon:'📱', color:'#EEEDFE', textColor:'#3C3489', title:'학부모 알림 발송', desc:'PIN 체크인 즉시 알림톡 자동 발송(안 되면 문자)', badge:'카카오 알림톡'},
       {icon:'✅', color:'#E1F5EE', textColor:'#085041', title:'부모님 안심!', desc:'등원 전 과정을 코스로드가 커버합니다', badge:''}
     ];
   }
@@ -21180,7 +21239,7 @@ function renderGuide(){
   var features = [
     {icon:'🚐', title:'차량 운행 관리', desc:'요일별·코스별·차량별 '+rideWord+' 관리'},
     {icon:'🔀', title:'T맵 경로 최적화', desc:'실시간 교통 반영 최적 '+(biz==='academy'||biz==='public'?'픽업':'방문')+' 순서'},
-    {icon:'🔢', title:'PIN 체크인', desc:'4자리 PIN으로 '+attWord+' 자동 처리'},
+    {icon:'🔢', title:'PIN 체크인', desc:(biz==='logistics'||biz==='delivery') ? '4자리 PIN으로 기사·직원 출퇴근' : '4자리 PIN으로 '+attWord+' 자동 처리'},   /* ★★ 95-E: 물류·택배 PIN 은 출퇴근(납품·배송은 기사님 완료 단추) */
     {icon:'📋', title:attWord+' 관리', desc:'달력으로 월별 '+attWord+' 현황 확인'},
     {icon:'💰', title:'수납 관리', desc:'월정액·등록비 납부 현황 관리'},
     {icon:'📊', title:'세무 관리', desc:'수입·지출 기록 및 부가세 계산'},
@@ -29945,6 +30004,7 @@ function geoBiasParam(){
   var lon = (typeof orgSettings!=='undefined' && orgSettings) ? orgSettings.destLon : null;
   var lat = (typeof orgSettings!=='undefined' && orgSettings) ? orgSettings.destLat : null;
   if(!lon || !lat || !isFinite(Number(lon)) || !isFinite(Number(lat))) return '';
+  if(!orgDestSet(orgSettings)) return '';   /* ★★ 95-E: 옛 처음 좌표(인천)로 기울이지 않는다 */
   return '&x='+encodeURIComponent(lon)+'&y='+encodeURIComponent(lat);
 }
 

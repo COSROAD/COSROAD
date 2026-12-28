@@ -187,7 +187,9 @@ ck('   PIN 모달 단추가 pinPress 다 (정적 HTML)', /onclick="pinPress\(/.t
 ck('   pinPress 는 4자리에서 checkPin 을 부른다', /checkPin\(\);/.test(FNS['pinPress'] || ''), true);
 ck('   openPinCheckin 이 그 모달을 띄운다',
   /pin-checkin-modal'\)\.classList\.add\('show'\)/.test(FNS['openPinCheckin'] || ''), true);
-const BLOCKED = ['switchTab', 'openPinCheckin'].concat(ADMIN_ONLY);
+/* ★ 95-E: 운행 화면 「🏢 최종 도착지가 없어요」의 「주소 넣기」(destAddrGo)는 관리자 단추 — 맨 앞에 기사 가드가 있음을 소스로 확인한 뒤에만 막힌 문으로 센다 */
+const DEST_GO_GUARD = /function destAddrGo\(\)\{\s*if\(currentMode==='driver'\) return;/.test(SRC);
+const BLOCKED = ['switchTab', 'openPinCheckin'].concat(ADMIN_ONLY).concat(DEST_GO_GUARD ? ['destAddrGo'] : []);
 
 console.log('\n════ 3. 기사 화면에서 **실제로 그려진** 단추를 긁어 모은다 ════');
 const entries = new Set();
@@ -241,6 +243,7 @@ ENTRIES.forEach(f => {
 hits.forEach(h => console.log('      ★ ' + h));
 ck('기사 입구 ' + ENTRIES.length + '개에서 쓰기에 닿는 길', hits.length, 0);
 
+ck('★ 95-E destAddrGo 맨 앞 기사 가드(있어야 막힌 문으로 셈)', DEST_GO_GUARD, true);
 console.log('\n════ 5. 대조 — 막힌 문을 열면 닿는다 (가드가 막고 있다는 증거) ════');
 [['switchTab', 'switchTab'], ['openPinCheckin', 'openPinCheckin'],
  ['deleteMemberById', 'deleteMemberById']].forEach(([guard, from]) => {

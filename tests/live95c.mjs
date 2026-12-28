@@ -45,8 +45,12 @@ globalThis.fetch = async () => { throw new Error('바깥 요청 0'); };
 const BASE = process.env.COS_LIVE95C_OLD || require('./thisref.js').thisRef(449) || '061a482';   /* 95-B 커밋(api = 13efa5d 와 같음) */
 const OLDR = fs.mkdtempSync(os.tmpdir().replace(/\\/g, '/') + '/c95c-').replace(/\\/g, '/');
 cp.execSync('git -C ' + COS_ROOT + ' archive ' + BASE + ' api lib | tar -x -C "' + OLDR + '"');
-const LV = await import(U(COS_ROOT, 'lib/live-core.js'));
-const LIVE = (await import(U(COS_ROOT, 'api/live.js'))).default;
+/* ★ 회차 기록 — 새 쪽도 95-C 커밋(v450)에 고정(뒷 회차 95-E 가 orgInfo 이름 칸을 고쳐 ⑤ 「옛 판과 바이트 같음」이 거짓으로 깨진다 · CLAUDE.md 검사 묶음 규칙) */
+const NEW_REF = process.env.COS_LIVE95C_NEW || require('./thisref.js').thisRef(450) || '';
+let NEWROOT = COS_ROOT;
+if (NEW_REF) { NEWROOT = fs.mkdtempSync(os.tmpdir().replace(/\\/g, '/') + '/c95cn-').replace(/\\/g, '/'); cp.execSync('git -C ' + COS_ROOT + ' archive ' + NEW_REF + ' api lib | tar -x -C "' + NEWROOT + '"'); }
+const LV = await import(U(NEWROOT, 'lib/live-core.js'));
+const LIVE = (await import(U(NEWROOT, 'api/live.js'))).default;
 const LIVE0 = (await import(U(OLDR, 'api/live.js'))).default;
 const LV0 = await import(U(OLDR, 'lib/live-core.js'));
 const mkCall = (H) => async (body, tok) => { const r = { code: 200, body: null }; r.status = (c) => { r.code = c; return r; }; r.json = (x) => { r.body = x; return r; }; r.end = () => r; r.setHeader = () => {};
@@ -199,5 +203,5 @@ console.log('\n════ ⑤ orgInfo 다른 자리의 답 — 칸을 더하�
 
 console.log('\n결과: ' + pass + ' 통과 / ' + fail + ' 실패');
 console.log(fail ? '✘ 실패 ' + fail : '✔ ' + pass + '/' + pass + ' 전부 통과');
-try { fs.rmSync(OLDR, { recursive: true, force: true }); } catch (e) {}
+try { fs.rmSync(OLDR, { recursive: true, force: true }); if (NEWROOT !== COS_ROOT) fs.rmSync(NEWROOT, { recursive: true, force: true }); } catch (e) {}
 process.exit(fail ? 1 : 0);
