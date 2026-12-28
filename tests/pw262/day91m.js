@@ -123,7 +123,7 @@ const hm = (ms) => { const d = new Date(ms + 9 * 3600e3); return String(d.getUTC
     await p.waitForFunction(() => typeof srvEtaPoll === 'function' && typeof renderDrive === 'function', {}, { timeout: 25000 });
     await p.evaluate((o) => {
       const ls = document.getElementById('login-screen'); if (ls) ls.classList.add('hide'); document.getElementById('main-app').style.display = 'block';
-      window._firstSyncOk = true; window._userBizType = o.biz;
+      window.dlvPhotoOn = function () { return false; };   /* ★ 95-A: 이 묶음은 사진 끔(종전 완료 길) — 사진 켬 길은 run95a */ window._firstSyncOk = true; window._userBizType = o.biz;
       if (o.role === 'driver') { window._driverOrg = o.org; window._isDriverAcct = true; window._driverCarId = 'car1'; currentMode = 'driver'; window._auth = { currentUser: { uid: 'drv_' + o.org + '_car1', isAnonymous: false, getIdToken: async () => 'DRV' } }; }
       else { window._userOrgId = o.org; currentMode = 'admin'; window._auth = { currentUser: { uid: 'OWNER', isAnonymous: false, getIdToken: async () => 'OWN' } }; }
       orgSettings = Object.assign({}, orgSettings || {}, { bizType: o.biz, destLat: 37.44, destLon: 126.65, destName: '본사', name: '시험' });

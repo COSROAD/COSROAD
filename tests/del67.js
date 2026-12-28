@@ -305,7 +305,7 @@ const DUMP = (over) => {
       })(), '없었다');
     /* 업체 분리 점검 — 경로를 만드는 자리가 `getFbOrgId()` 한 벌인가 */
     ck('★ 사진 경로는 `getFbOrgId()` 한 벌',
-      (NEW_SRC.match(/getFbOrgId\(\)\+'\/(notice-images|drivelog-photos)/g) || []).length, 2);
+      (NEW_SRC.match(/getFbOrgId\(\)\+'\/(notice-images|drivelog-photos)/g) || []).length, 3);   /* ★ 95-A: 배송 사진 경로 한 벌(dlvPhPath)이 하나 더 */
     ck('  업종 글자로 만드는 사진 경로 0곳',
       /(notice-images|drivelog-photos)\/'\+bizId/.test(NEW_SRC), false);
     /* 63~66 이 넣은 것이 그대로인가 */

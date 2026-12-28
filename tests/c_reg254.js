@@ -102,6 +102,8 @@ function norm309(s) {
 function norm319(s) {
   /* ★ v411(91-Q ①): 설정 화면에 「🏢 최종 도착지」 칸 묶음이 일부러 더해졌다(업종 넷) — 그 묶음 하나만 지운다(나머지는 바이트 동일) */
   s = String(s).replace(/\s*<label class="form-label">🏢 최종 도착지[\s\S]*?id="final-lon" value="[^"]*"\/>/g, '');
+  /* ★ 95-A(v448): 택배 설정 「배송완료 사진」 칸 묶음(켬/끔 · 안내 한 줄)을 일부러 더했다 — 그 묶음 하나만 지운다 */
+  s = s.replace(/<label class="form-label">배송완료 사진<\/label>[\s\S]*?「사진 없이 완료」로 마칠 수 있어요<\/div>/g, '');
   return String(s).replace(
     /<label class="form-label">[^<]*알림 보내기<\/label>[\s\S]*?건당 문자 요금[\s\S]*?<\/div>/g, '');
 }

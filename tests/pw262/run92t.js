@@ -32,7 +32,7 @@ async function openPage(b, file, opt) {
   await p.evaluate((opt) => {
     const biz = opt.biz || 'delivery', mode = opt.mode || 'admin';
     document.getElementById('login-screen').classList.add('hide'); document.getElementById('main-app').style.display = 'block';
-    window._userBizType = biz; window._firstSyncOk = true;
+    window.dlvPhotoOn = function () { return false; };   /* ★ 95-A: 이 묶음은 사진 끔(종전 완료 길) — 사진 켬 길은 run95a */ window._userBizType = biz; window._firstSyncOk = true;
     if (mode === 'driver') { window._driverOrg = biz + '_t92t'; window._isDriverAcct = true; window._driverCarId = 'car1'; } else window._userOrgId = biz + '_t92t';
     orgSettings = Object.assign({}, orgSettings || {}, { bizType: biz, name: '한빛택배', tel: '032-555-6666', destLat: 37.42, destLon: 126.67 });
     currentMode = mode; currentCarId = 'car1'; currentCourseId = (biz === 'academy' || biz === 'public') ? 'c1' : ''; currentDay = todayDay(); driveLeg = 'pickup';

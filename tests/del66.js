@@ -243,7 +243,7 @@ const HDR = [['코드', '품명', '규격', '단위', '과세구분', '메모', 
     ck('  (기록) 그 회차에서는 경로를 안 바꿨다',
       (OLD_SRC.match(/'(notice-images|drivelog-photos)\/'\+bizId/g) || []).length, paths);
     ck('★ 지금 소스는 **업체 경로**다(v308 에서 고쳤다)',
-      (NEW_SRC.match(/getFbOrgId\(\)\+'\/(notice-images|drivelog-photos)/g) || []).length, 2);
+      (NEW_SRC.match(/getFbOrgId\(\)\+'\/(notice-images|drivelog-photos)/g) || []).length, 3);   /* ★ 95-A: 배송 사진 경로 한 벌(dlvPhPath)이 하나 더 — 모두 getFbOrgId() 앞붙이 */
     console.log('      → v308(67-B)에서 `orgs/<업체>/…` 로 바꿨다 ·');
     console.log('        콘솔 Storage 규칙(1단계)이 그 경로를 업체로 막는다(`storage.rules` 기록)');
   }

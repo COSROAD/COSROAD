@@ -226,7 +226,7 @@ console.log('\n⑩ 앱이 그 경로로 올리나 — 소스 대조');
     /'orgs\/'\+getFbOrgId\(\)\+'\/drivelog-photos\/'/.test(app), true);
   ck('  업종 글자(`bizId`)로 만드는 경로가 **0곳**',
     /(notice-images|drivelog-photos)\/'\+bizId/.test(app), false);
-  ck('  업체는 `getFbOrgId()` 한 벌', (app.match(/getFbOrgId\(\)\+'\/(notice-images|drivelog-photos)/g) || []).length, 2);
+  ck('  업체는 `getFbOrgId()` 한 벌', (app.match(/getFbOrgId\(\)\+'\/(notice-images|drivelog-photos)/g) || []).length, 3);   /* ★ 95-A: 배송 사진 경로 한 벌(dlvPhPath)이 하나 더 */
   /* ★★ 2단계(71): 옛 경로 쓰기가 막혔으므로 **앱이 옛 경로를 부르는 줄이 0** 이어야 한다 —
      하나라도 남아 있으면 그 자리에서 사진 올리기가 403 이 된다. */
   const oldUp = (src) => lf(src).split('\n')
