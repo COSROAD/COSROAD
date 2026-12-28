@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 448;
+const APP_VERSION = 449;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -9466,7 +9466,7 @@ function accPosGet(){
     navigator.geolocation.getCurrentPosition(function(p){
       if(done) return; done=true; clearTimeout(t);
       var la=p&&p.coords&&p.coords.latitude, lo=p&&p.coords&&p.coords.longitude;
-      if(isFinite(la) && isFinite(lo) && document.getElementById('acc-modal')){ _accPos={lat:la, lon:lo}; _accPosSt='ok'; } else if(!_accPos) _accPosSt='fail';
+      if(isFinite(la) && isFinite(lo) && document.getElementById('acc-modal')){ _accPos={lat:la, lon:lo, acc:Number(p.coords.accuracy)||0}; _accPosSt='ok'; } else if(!_accPos) _accPosSt='fail';   /* ★ 95-B: 정확도(메모리만) */
       accPosPaint();
     }, function(){ if(done) return; done=true; clearTimeout(t); _accPosSt='fail'; accPosPaint(); }, { enableHighAccuracy:true, maximumAge:0, timeout:8000 });
   }catch(e){ _accPosSt='fail'; accPosPaint(); }
@@ -9595,7 +9595,7 @@ function accRecRender(v){
     +'<div style="font-size:12px;color:#667085;margin-bottom:10px;">적은 내용은 관리자도 봐요</div>'
     +(accPendN() ? '<div id="ar-pend" style="font-size:13px;font-weight:800;color:#B54708;background:#FFFAEB;border:1px solid #FEC84B;border-radius:10px;padding:8px 10px;margin-bottom:10px;">📷 사진 '+fmtNum(accPendN())+'장 — 아래 「저장」을 눌러야 남아요</div>' : '')   /* ★ 94-C */
     +'<div style="display:flex;gap:6px;"><input id="ar-date" type="date" value="'+e(R.date)+'" style="'+IN+'flex:1;"/><input id="ar-time" type="time" value="'+e(R.time)+'" style="'+IN+'flex:1;"/></div>'
-    +'<label style="font-size:12px;font-weight:700;color:#344054;">사고 난 곳</label><input id="ar-place" value="'+e(v.place||'')+'" placeholder="예) 경부고속도로 안성휴게소 근처" style="'+IN+'"/>'
+    +'<label style="font-size:12px;font-weight:700;color:#344054;">사고 난 곳</label><input id="ar-place" value="'+e(v.place||'')+'" placeholder="예) 경부고속도로 안성휴게소 근처"'+(ACC_ADDR_ON?' oninput="accAddrTyped()"':'')+' style="'+IN+'"/>'+(ACC_ADDR_ON ? '<div id="ar-place-note" style="font-size:12px;color:#667085;margin:-4px 0 8px;"></div>' : '')
     +'<label style="font-size:12px;font-weight:700;color:#344054;">상대 차 번호</label><input id="ar-plate" value="'+e(v.plate||'')+'" placeholder="예) 12가3456" style="'+IN+'"/>'
     +'<label style="font-size:12px;font-weight:700;color:#344054;">상대 연락처</label><input id="ar-otel" data-phone="1" type="tel" value="'+e(fmtPhone(v.otel||''))+'" placeholder="010-0000-0000" style="'+IN+'"/>'
     +'<label style="font-size:12px;font-weight:700;color:#344054;">보험 접수번호</label><input id="ar-claim" value="'+e(v.claim||'')+'" placeholder="받았으면 적어 두세요" style="'+IN+'"/>'
@@ -9622,6 +9622,73 @@ function accRecRender(v){
     +'</div></div>';
   var ex=document.getElementById('accrec-modal'); if(ex) ex.remove();
   document.body.insertAdjacentHTML('beforeend', h);
+  accAddrAuto();   /* ★★ 95-B(꺼진 채) */
+}
+/* ══ ★★ 95-B(사장님 12-28 14:35) — 「사고 난 곳」 자동 채우기 · **꺼진 채**(ACC_ADDR_ON=false = 서버 api/live.js 같은 값 · 약관 고쳐 시행일이 지나야 켬) ══
+   · 새 기록 칸이 열릴 때 「사고 난 곳」이 비어 있으면 한 번: 「찾는 중…」 → 주소 · 아래 「📍 지금 위치로 넣었어요 · 틀리면 고쳐 주세요」·「다시 찾기」
+   · 위치 = **사고 화면을 연 때** 받은 _accPos 먼저(카메라 찍고 걸어 나온 뒤가 아니라) · 없으면 그때 한 번(8초)
+   · 사람이 적은 글은 **절대 덮지 않는다**(찾는 사이 적기 시작해도) · 「보기」(옛 기록)는 안 찾음 · 회사 PC(관리자)는 안 찾음(차 위치가 아님)
+   · 위치 동의 없음·철회·잠시 멈춤이면 안 찾음(accPosBlocked 한 벌) · 오차 100m 넘으면 앞에 「대략 」 · 못 찾으면 비우고 「직접 적어 주세요」(기록은 안 막음)
+   · 저장되는 것은 주소 글뿐(좌표 0 그대로) · 서버 = api/live action:'accaddr'(로그인·업체·차량당 하루 5번 · 로그 좌표·주소 0)
+   ★ 로그아웃 짝: 메모리 _accAddr(그 기록 칸에서만 · 기록 칸이 바뀌면 새로) · 기기 칸·리스너·타이머 0 */
+var ACC_ADDR_ON = false, ACC_ADDR_APPROX_M = 100;
+var _accAddr = null;
+function accAddrOk(){
+  try{ return ACC_ADDR_ON && !!_accRec && !_accRec.id && currentMode==='driver' && !accPosBlocked() && !(typeof isDemoMode==='function' && isDemoMode()); }catch(e){ return false; }
+}
+function accAddrTyped(){ if(_accAddr && _accAddr.rec===_accRec) _accAddr.typed=true; }
+function accAddrNote(h){ var e=document.getElementById('ar-place-note'); if(e) e.innerHTML=h; }
+function accAddrAuto(){
+  if(!accAddrOk()) return;
+  if(_accAddr && _accAddr.rec===_accRec){ if(_accAddr.st) accAddrPaint(); return; }   /* 다시 그릴 때는 다시 찾지 않음 */
+  var el=document.getElementById('ar-place'); if(!el || String(el.value||'').trim()) return;
+  _accAddr={ rec:_accRec, typed:false, st:'' };
+  accAddrFind();
+}
+function accAddrPaint(){
+  var A=_accAddr; if(!A) return;
+  if(A.st==='wait') accAddrNote('📍 찾는 중…');
+  else if(A.st==='ok') accAddrNote('📍 지금 위치로 넣었어요 · 틀리면 고쳐 주세요 <button type="button" onclick="accAddrAgain()" style="margin-left:4px;padding:3px 9px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;font-size:12px;cursor:pointer;">다시 찾기</button>');
+  else if(A.st==='nf') accAddrNote('📍 주소를 못 찾았어요 — 직접 적어 주세요 <button type="button" onclick="accAddrAgain()" style="margin-left:4px;padding:3px 9px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;font-size:12px;cursor:pointer;">다시 찾기</button>');
+}
+function accAddrAgain(){
+  if(!accAddrOk() || !_accAddr) return;
+  var el=document.getElementById('ar-place');
+  if(el && String(el.value||'').trim() && !_accAddr.mine){ return; }   /* 사람이 적은 글이 있으면 다시 찾지 않음 */
+  if(el && _accAddr.mine && String(el.value||'')===_accAddr.mine) el.value='';
+  _accAddr.typed=false; _accAddr.mine='';
+  accAddrFind();
+}
+function accAddrPos(){
+  return new Promise(function(res){
+    if(_accPos && isFinite(_accPos.lat)){ res(_accPos); return; }
+    try{
+      if(!(navigator && navigator.geolocation)){ res(null); return; }
+      var done=false, t=setTimeout(function(){ if(!done){ done=true; res(null); } }, 8000);
+      navigator.geolocation.getCurrentPosition(function(p){ if(done) return; done=true; clearTimeout(t);
+        var la=p&&p.coords&&p.coords.latitude, lo=p&&p.coords&&p.coords.longitude; res(isFinite(la)&&isFinite(lo) ? { lat:la, lon:lo, acc:Number(p.coords.accuracy)||0 } : null); },
+        function(){ if(done) return; done=true; clearTimeout(t); res(null); }, { enableHighAccuracy:true, maximumAge:0, timeout:8000 });
+    }catch(e){ res(null); }
+  });
+}
+async function accAddrFind(){
+  var A=_accAddr; if(!A) return;
+  A.st='wait'; accAddrPaint();
+  var pos=await accAddrPos(), addr='';
+  if(pos){
+    try{
+      var u=window._auth && window._auth.currentUser, tok=u ? await u.getIdToken() : '';
+      var r=await fetch('https://cosroad.vercel.app/api/live', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+tok }, body: JSON.stringify({ action:'accaddr', lat:pos.lat, lon:pos.lon }) });
+      var j=await r.json(); if(j && j.ok && j.addr) addr=String(j.addr);
+    }catch(e){ addr=''; }
+  }
+  if(_accAddr!==A || _accRec!==A.rec) return;   /* 그사이 기록 칸이 바뀜 */
+  var el=document.getElementById('ar-place');
+  if(addr && el && !A.typed && !String(el.value||'').trim()){
+    var txt=((pos && pos.acc > ACC_ADDR_APPROX_M) ? '대략 ' : '')+addr;
+    el.value=txt; A.mine=txt; A.st='ok';
+  } else A.st = addr ? '' : 'nf';
+  if(A.st) accAddrPaint(); else accAddrNote('');
 }
 function accRecFormVals(){
   var g=function(id){ var el=document.getElementById(id); return el ? String(el.value||'').trim() : ''; };

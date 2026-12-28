@@ -52,7 +52,8 @@ export default async function handler(req, res) {
   const b = (req.body && typeof req.body === 'object') ? req.body : {};
   const action = String(b.action || '');
   if (gate(req, res, action)) return;
-  if (['start', 'push', 'eta', 'stop', 'view', 'provided', 'pause', 'consent', 'reroute', 'autodep', 'resume', 'runeta', 'leg'].indexOf(action) < 0) return no(res, 400, 'action', '알 수 없는 요청이에요.');
+  if (['start', 'push', 'eta', 'stop', 'view', 'provided', 'pause', 'consent', 'reroute', 'autodep', 'resume', 'runeta', 'leg', 'accaddr'].indexOf(action) < 0) return no(res, 400, 'action', '알 수 없는 요청이에요.');
+  if (action === 'accaddr') return await doAccAddr(req, res, b);   /* ★★ 95-B: 위치 공유 켜짐과 무관(사고 기록) — 아래 깃발보다 앞 · 꺼진 채(ACC_ADDR_ON) */
 
   /* ★★ 깃발 — 켜진 기관이 하나도 없으면 다섯 동작 모두 여기서 끝난다(읽기·쓰기·빈도 기록 0).
      ★ 77-G: 기관 목록이 되었다 — 본문에 기관이 있는 셋(push·eta·stop)은 **여기서** 그 기관으로 본다(읽기 0) ·
@@ -106,6 +107,64 @@ async function doProvided(A, req, res, now) {
   const items = await LV.providedToday(A, org, scope.carId, now);
   if (items === null) return no(res, 500, 'server', '잠시 뒤 다시 시도해 주세요.');
   return send(res, 200, { ok: true, count: items.length, items: items });
+}
+
+/* ══ ★★ 95-B(사장님 12-28 14:35 「사고시 사고장소 입력에 차량 현위치 자동 파악」) — 사고 기록 「사고 난 곳」 주소 찾기 ══
+   ★ **꺼진 채**(ACC_ADDR_ON=false) — 좌표를 주소로 바꾸려면 기사 위치를 티맵으로 보내야 하는데 위치 약관 제5조의2 가 맡긴 일은
+     「도로 경로·도착 예정」뿐이다 → 약관을 고쳐 공고하고 시행일이 지나야 켠다(앱 index.html ACC_ADDR_ON 과 같은 값)
+   · rc-quick reverse(로드잡도 쓰는 창구 · 로그인 0)는 **바이트 그대로** 두고 코스로드는 이 길: 허용 출처(gate) · IP 빈도(rlGuard live) ·
+     로그인(기사·도우미만 — 회사 PC 관리자는 차 위치가 아니다) · 그 업체가 살아 있음 · 차량당 하루 5번(`accAddr/{업체}_{차량}` = {day, n} · 서버 전용 · 규칙 글자 0)
+   · 좌표·주소는 로그·기록에 0 · 티맵 응답의 주소 글만 돌려준다(저장은 앱이 사고 기록 글로만) · 새 api 파일 0 · 새 env 0(RC_TMAP_KEY) */
+const ACC_ADDR_ON = false;
+const ACC_ADDR_DAY_MAX = 5;
+async function doAccAddr(req, res, b) {
+  if (!ACC_ADDR_ON) return send(res, 200, { ok: false, why: 'off', message: '사고 장소 자동 찾기는 아직 꺼져 있어요.' });
+  const rl = await rlGuard(req, 'live');
+  if (rl) return no(res, rl.code, 'rate', rl.message);
+  let A;
+  try { A = admin(); } catch (e) { return no(res, 500, 'server', '서버 설정을 확인하지 못했어요.'); }
+  const now = Date.now();
+  const caller = await whoIsCalling(A, req);
+  if (!caller || !(caller.driver || caller.helper)) return no(res, 401, 'login', '기사 로그인으로만 찾을 수 있어요.');
+  const org = String(caller.org || '');
+  const info = await LV.orgInfo(A, org, now);
+  if (!info.alive) return no(res, 403, 'expired', '업체 이용 기간이 끝났어요.');
+  if (!LV.geoOk(b.lat, b.lon)) return no(res, 400, 'geo', '위치 값이 올바르지 않아요.');
+  const scope = await callerCarScope(A, caller);
+  const unit = (scope && scope.carId) ? String(scope.carId) : ('hlp_' + String(caller.staffId || caller.uid || ''));
+  const cref = A.db.collection('accAddr').doc(org + '_' + unit), day = LV.kstDateStr(now);
+  let over = false;
+  try {
+    over = await A.db.runTransaction(async (tx) => {
+      const s0 = await tx.get(cref); const v = (s0.exists && s0.data()) || {};
+      const n = (String(v.day || '') === day) ? (Number(v.n) || 0) : 0;
+      if (n >= ACC_ADDR_DAY_MAX) return true;
+      tx.set(cref, { day: day, n: n + 1, org: org });
+      return false;
+    });
+  } catch (e) { return no(res, 500, 'server', '잠시 뒤 다시 시도해 주세요.'); }
+  if (over) return no(res, 429, 'limit', '오늘은 주소 찾기를 ' + ACC_ADDR_DAY_MAX + '번 다 썼어요 — 직접 적어 주세요.');
+  const key = RR.tmapKey();   /* 티맵 키 한 벌(lib/live-reroute · RC_TMAP_KEY · 새 env 0) */
+  if (!key) return no(res, 500, 'server', '서버 설정을 확인하지 못했어요.');
+  try {
+    const url = 'https://apis.openapi.sk.com/tmap/geo/reversegeocoding?version=1'
+      + '&lat=' + encodeURIComponent(Number(b.lat)) + '&lon=' + encodeURIComponent(Number(b.lon))
+      + '&coordType=WGS84GEO&addressType=A10';
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
+    let r;
+    try { r = await fetch(url, { headers: { appKey: key }, signal: ctl.signal }); } finally { clearTimeout(tm); }
+    if (!r || !r.ok) { console.log('[ACC_ADDR] 티맵 거절', r && r.status); return send(res, 200, { ok: false, why: 'nf', message: '주소를 찾지 못했어요.' }); }
+    const j = await r.json();
+    const a = (j && j.addressInfo) || null;
+    const full = a ? String(a.fullAddress || '') : '';
+    const parts = full.split(',').map((x) => x.trim()).filter(Boolean);
+    const addr = parts.length ? parts[0] : '';
+    if (!addr) return send(res, 200, { ok: false, why: 'nf', message: '주소를 찾지 못했어요.' });
+    return send(res, 200, { ok: true, addr: addr.slice(0, 120) });
+  } catch (e) {
+    console.log('[ACC_ADDR] 실패', (e && e.name) || '');
+    return send(res, 200, { ok: false, why: 'nf', message: '주소를 찾지 못했어요.' });
+  }
 }
 
 /* ── start ───────────────────────────────────────────────────────────────

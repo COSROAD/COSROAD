@@ -228,7 +228,8 @@ console.log(NL + '════ ④ 로그인·출퇴근 좌표 없앰');
   ck('관리자 「최근 로그인」 응답에 좌표 0', /lat: \(v\.lat|lng: \(v\.lng|acc: \(v\.acc/.test(code(AA)), false);
   /* ★ 90-Z: 로그인 때 위치 허락 창 한 번(`livePermsAsk` · 값 버림 · 올리기 0)만 getCurrentPosition 을 쓴다 — 그 함수 밖에서는 0 */
   const APPX = code(APP).replace(/function livePermsAsk\(\)\{[\s\S]*?\n\}\n/, '').replace(/function etaPosOnce\(\)\{[\s\S]*?\n\}\n/, '')   /* ★ 91-O 보정: 공유 없을 때 「도착 예정 셈」 한 번(지시문 4절 · 값은 T맵 셈 출발에만) */
-    .replace(/function accPosGet\(\)\{[\s\S]*?\n\}\n/, '');   /* ★ 92-Q: 「🚨 사고」 화면에서 기사 문자에 넣을 위치 한 번(서버·로그·기록 0 · 문자 글에만) */
+    .replace(/function accPosGet\(\)\{[\s\S]*?\n\}\n/, '')
+    .replace(/function accAddrPos\(\)\{[\s\S]*?\n\}\n/, '');   /* ★ 95-B: 사고 장소 찾기 위치 한 번(꺼진 채 · 서버는 주소만 돌려줌 · 좌표 저장 0) · ★ 92-Q: 「🚨 사고」 화면에서 기사 문자에 넣을 위치 한 번(서버·로그·기록 0 · 문자 글에만) */
   ck('앱 — driverGetLoc·getCurrentPosition(90-Z 허락 창 밖)·loc:loc 0', [/driverGetLoc\(/.test(code(APP)), /getCurrentPosition/.test(APPX), /loc:loc/.test(code(APP))].join(','), 'false,false,false');
   ck('앱 — 「📍 위치 보기」 칸 0', /📍 위치 보기/.test(code(APP)), false);
   const AND = fs.readFileSync(COS_ROOT + '/android/app/src/main/res/values/strings.xml', 'utf8');
