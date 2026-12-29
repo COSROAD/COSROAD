@@ -18,7 +18,7 @@ function env(o) {
   const fsDocs = o.fsDocs || {}; if (!fsDocs.__v) Object.defineProperty(fsDocs, '__v', { value: {}, enumerable: false });
   let online = o.online !== false;
   const ctx = {
-    console, Date, Math, JSON, Object, Array, String, Number, isFinite, Promise, setTimeout,
+    console, Date, Math, JSON, crypto: require('crypto').webcrypto, Object, Array, String, Number, isFinite, Promise, setTimeout,
     localStorage: ls, window: { addEventListener: () => {}, _db: {}, _firestore: null },
     todayStr: () => o.today || '2026-12-29',
     localDateStr: (d) => d.toISOString().slice(0, 10),
@@ -123,6 +123,15 @@ function env(o) {
     ck('두 기기 동시 — 서버에 둘 다', Object.keys(JSON.parse(shared.ledger_202612.value).rows).sort().join(','), 'p1,p2');
   }
 
+  console.log('\n⑦ 96-A 덧붙임 — 받은 곳 · 아이디 · 바깥 번호');
+  {
+    const L = [{ id: 'a', fare: 100000, vat: 'add', src: 'office' }, { id: 'b', fare: 50000, vat: 'inc', src: 'call' }, { id: 'c', fare: 30000, vat: 'free', src: 'direct' }, { id: 'd', fare: 20000, vat: 'add', src: '' }, { id: 'e', fare: 10000, vat: 'add' }, { id: 'f', fare: 5000, vat: 'add', src: 'weird' }];
+    const g = E.lgBySrc(L);
+    ck('받은 곳별 = 사무실·콜·직접·안 고름(빈칸·옛 건·모르는 값)', g.map((x) => x.src + ':' + x.n + ':' + x.gross).join(','), 'office:1:110000,call:1:50000,direct:1:30000,:3:38500');
+    ck('  넷을 더하면 전체와 같음(건수·운임·남은 돈)', [g.reduce((s, x) => s + x.n, 0), g.reduce((s, x) => s + x.gross, 0), g.reduce((s, x) => s + x.left, 0)].join(','), [E.lgSum(L).n, E.lgSum(L).gross, E.lgSum(L).left].join(','));
+    const ids = new Set(); for (let i = 0; i < 20000; i++) ids.add(E.lgNewId());
+    ck('아이디 2만 개 겹침 0', ids.size, 20000);
+  }
   console.log('\n⑥ 3,000건 · 한 달 문서 크기');
   {
     const X = env({}); const all = {};

@@ -128,6 +128,20 @@ const okConfirm = (p) => p.evaluate(() => { const m = document.getElementById('c
     await X.p.waitForTimeout(250);
     ck('  지운 뒤 1건 · 서버에 지움 표시', await X.p.evaluate((id) => [lgLive(lgAll()).length, !!lgAll()[id].del].join(' '), id2), '1 true');
 
+    console.log('\n════ ⓑ-2 받은 곳(96-A 덧붙임)');
+    await X.p.evaluate(() => { const r = lgLive(lgAll())[0]; return lgPut(Object.assign({}, r, { extNo: 'RJ-777' })); });
+    const idS = await X.p.evaluate(() => lgLive(lgAll())[0].id);
+    await X.p.evaluate((id) => lgOpen(id), idS);
+    await X.p.evaluate(() => { document.getElementById('lg-src').value = 'office'; lgSaveModal(); });
+    await okConfirm(X.p); await X.p.waitForTimeout(250);
+    ck('받은 곳 「소속 사무실」 저장 · 바깥 번호 그대로(창에 없는 칸 지킴)', await X.p.evaluate((id) => [lgAll()[id].src, lgAll()[id].extNo].join(' '), idS), 'office RJ-777');
+    await X.p.evaluate(() => { lgOpen(); document.getElementById('lg-fare').value = '40,000'; document.getElementById('lg-src').value = 'call'; lgSaveModal(); });
+    await X.p.waitForTimeout(250);
+    t = await ledgerText(X.p);
+    ck('「이번 달 받은 곳별」 — 사무실·콜', [/이번 달 받은 곳별/.test(t), /소속 사무실 1건 198,000원/.test(t), /개별 콜 1건 44,000원/.test(t)].join(' '), 'true true true');
+    ck('  목록 줄 꼬리 「· 개별 콜」', /· 개별 콜/.test(t), true);
+    await X.p.evaluate(() => { const id = lgLive(lgAll()).find((r) => r.src === 'call').id; return lgPut(Object.assign({}, lgAll()[id], { del: 1 })); });
+    await X.p.evaluate(() => renderLedger());
     console.log('\n════ ⓒ 차계부 빼기');
     await X.p.evaluate(() => { const d = loadCarlog(); d.records.push({ id: 'c1', carId: 'car1', type: 'fuel', date: todayStr(), amount: 60000 }, { id: 'c2', carId: 'car1', type: 'acc', date: todayStr(), amount: 9 }); localStorage.setItem('tkd_carlog', JSON.stringify(d)); renderLedger(); });
     ck('끔: 남은 돈 176,800 · 「(끔)」', [/이번 달 · 1건[\s\S]*남은 돈 176,800원/.test(await ledgerText(X.p)), /\(끔\)/.test(await ledgerText(X.p))].join(' '), 'true true');
