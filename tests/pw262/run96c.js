@@ -150,7 +150,7 @@ const state = (p) => p.evaluate(() => ({ rows: lgLive(lgAll()).length, modal: !!
         await new Promise((r) => setTimeout(r, 300));
         const inv1 = loadInvoices()[0];
         await lgPut(Object.assign({}, lgAll().k1, { recv: { st: 'all', date: '2026-12-25' } }));
-        switchAdminTab('invoice'); selectInvoiceMember(1); invoiceDate = '2026-12-28'; invoiceItems = [{ name: '두 번째', spec: '', unit: '건', qty: 1, price: 50000, taxType: 'free' }]; saveInvoice();
+        switchAdminTab('invoice'); selectInvoiceMember(1); invoiceDate = '2026-12-27'; invoiceItems = [{ name: '두 번째', spec: '', unit: '건', qty: 1, price: 50000, taxType: 'free' }]; saveInvoice();
         await new Promise((r) => setTimeout(r, 300));
         const inv2 = loadInvoices().find((x) => x.id !== inv1.id);
         return { owed: lgOwed(lgAll().k1), prev: calcInvoiceBalance(inv2).prevBalance, coll1: invCollected(inv1), linked: lgAll().k1.inv === inv1.id, pay: JSON.stringify(loadPayments()) === P0, html: document.getElementById('admin-content').innerHTML };
@@ -194,7 +194,7 @@ const state = (p) => p.evaluate(() => ({ rows: lgLive(lgAll()).length, modal: !!
         const t = []; const sv = window.showConfirmModal; window.showConfirmModal = function (cb, title) { t.push(title); }; deleteInvoice('x'); window.showConfirmModal = sv;
         switchTab('admin'); switchAdminTab('invoice'); selectInvoiceMember(1); invoiceDate = '2026-12-20'; invoiceItems = [{ name: '쌀', spec: '', unit: '포', qty: 2, price: 30000, taxType: 'add' }]; saveInvoice();
         const a = loadInvoices()[0]; a.payments = [{ date: '2026-12-21', method: '현금', amount: 20000 }]; saveInvoicesList(loadInvoices().map((x) => (x.id === a.id ? a : x)));
-        selectInvoiceMember(1); invoiceDate = '2026-12-28'; invoiceItems = [{ name: '보리', spec: '', unit: '포', qty: 1, price: 10000, taxType: 'free' }]; saveInvoice();
+        selectInvoiceMember(1); invoiceDate = '2026-12-27'; invoiceItems = [{ name: '보리', spec: '', unit: '포', qty: 1, price: 10000, taxType: 'free' }]; saveInvoice();
         const b2 = loadInvoices().find((x) => x.id !== a.id);
         startEditInvoice(b2.id); invoiceItems[0].price = 12000; saveInvoice();
         renderInvoice();
