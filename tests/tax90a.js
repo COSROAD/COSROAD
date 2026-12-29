@@ -109,7 +109,7 @@ console.log(NL + '════ ⑤ 같은 꼴 전수');
 {
   ck('★ 옛 `if(!data[key]) data[key]={income:[],expense:[]}` 0', (APP.match(/if\(!data\[key\]\) data\[key\]=\{income:\[\],expense:\[\]\}/g) || []).length, 0);
   ck('  앞 판에는 셋 + 결제수단 납부 하나(재현)', (OLD.match(/if\(!data\[key\]\) data\[key\]=\{income:\[\],expense:\[\]\}/g) || []).length + '/' + /if\(!taxData\[taxKey\]\) taxData\[taxKey\] = \{income:\[\],expense:\[\]\};/.test(OLD), '3/true');
-  ck('  taxMonth 정의 1 + 쓰는 자리 넷(loadTaxData·묶어 쓰기·결제수단 납부·직접 입력)', (APP.match(/taxMonth\((d|data|taxData), /g) || []).length, 5);
+  ck('  taxMonth 정의 1 + 쓰는 자리 넷(loadTaxData·묶어 쓰기·결제수단 납부·직접 입력)', (APP.match(/taxMonth\((d|data|taxData), /g) || []).length, 6);   /* ★ 96-A: 운행 장부 「세무로 가져오기」 도 taxMonth 로(같은 꼴) */
   const body = (n) => fnSrc(APP, n);
   const order = (src, a, b) => { const i = src.indexOf(a), j = src.indexOf(b); return i >= 0 && j > i; };
   ck('★ 수금 — 세무 줄 모아 먼저 쓰고 → 명세서 저장 · try/catch 알림', order(body('logiCollect'), 'try{ taxAddRows(_taxRows); saveInvoicesList(list); }', "catch(e){ alert('저장하지 못했어요") && !/addIncomeRecord|addExpenseRecord/.test(body('logiCollect')), true);

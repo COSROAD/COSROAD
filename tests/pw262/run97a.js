@@ -15,7 +15,9 @@ let pass = 0, fail = 0;
 const ck = (label, got, want) => { const ok = String(got) === String(want); if (ok) pass++; else fail++; console.log('  ' + (ok ? '✔' : '✘') + ' ' + String(label).padEnd(66) + String(got).slice(0, 170) + (ok ? '' : '  (기대 ' + want + ')')); };
 const OLD_REF = process.env.COS_RUN97A_OLD || require('../thisref.js').thisRef(451) || '1a4caf3';
 const fileNew = COS_ROOT + '/_run97a_new.html', fileOld = COS_ROOT + '/_run97a_old.html';
-fs.writeFileSync(fileNew, fs.readFileSync(COS_ROOT + '/index.html'));
+/* ★ 회차 기록 — 새 쪽도 97-A 커밋(v452)에 고정(뒷 회차 96-A 가 운행 장부 탭을 더해 「탭 8개」가 거짓으로 깨진다) · 지금 판으로 재려면 COS_RUN97A_NEW=worktree */
+const NEW_REF = process.env.COS_RUN97A_NEW || require('../thisref.js').thisRef(452) || '';
+fs.writeFileSync(fileNew, (NEW_REF && NEW_REF !== 'worktree') ? execSync('git show ' + NEW_REF + ':index.html', { cwd: COS_ROOT, maxBuffer: 64 << 20 }) : fs.readFileSync(COS_ROOT + '/index.html'));
 fs.writeFileSync(fileOld, execSync('git show ' + OLD_REF + ':index.html', { cwd: COS_ROOT, maxBuffer: 64 << 20 }));
 const SHOT = process.env.COS_RUN97A_SHOT || '';
 async function page(b, file, q) {
@@ -100,7 +102,8 @@ const navLbl = (p) => p.evaluate(() => getOrderedAdminTabs().map((t) => adminTab
       ck('오류 0', X.p.__errs.join(' / '), '');
       /* ⓒ 코스 지식 */
       console.log('\n════ ⓒ 코스 지식 (개인화물)');
-      const KB = (await import('file:///' + COS_ROOT + '/lib/helper-kb.js')).KB;
+      const kbSrc = (NEW_REF && NEW_REF !== 'worktree') ? execSync('git show ' + NEW_REF + ':lib/helper-kb.js', { cwd: COS_ROOT, maxBuffer: 64 << 20 }).toString() : fs.readFileSync(COS_ROOT + '/lib/helper-kb.js', 'utf8');
+      const KB = new Function(kbSrc.replace('export const KB =', 'return'))();   /* ★ 지식 사본도 같은 커밋 */
       const k = await X.p.evaluate(() => { _helperKnowCache = null; return helperKnowledge(); });
       ck('지식 = 서버 사본 KB.cargo (바이트)', k === KB.cargo, true);
       ck('  머리 「개인화물(1인 차주…」', /「개인화물\(1인 차주/.test(k), true);

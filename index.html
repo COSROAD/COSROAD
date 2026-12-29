@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 452;
+const APP_VERSION = 453;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8772,10 +8772,12 @@ var HELP_QA=[
    a:'1. 숫자만 치면 「-」 가 자동으로 붙어요 — 010-1234-5678 · 02-123-4567 · 031-123-4567 · 1588-1234 · 0505-123-4567\n2. 「010 1234 5678」·「010.1234.5678」·「+82 10…」을 붙여 넣어도 바로잡아요\n3. 중간 숫자를 고치거나 지워도 커서가 끝으로 튀지 않아요\n4. 엑셀로 올릴 때도 숫자만 써도 돼요 — 엑셀이 맨 앞 0 을 지운 번호(1012345678)도 되살려요\n5. 예전에 「-」 없이 넣은 번호도 화면에는 「-」 꼴로 보여요 · 알림톡·문자는 「-」 가 있든 없든 똑같이 가요'},
   {role:'all', keys:['코스야','너는누구','도우미','챗봇','이름','ai답변','ai단추','그대로물어'], t:'저는 코스예요',
    a:'1. 저는 코스로드 도우미 「코스」예요 🧭\n2. 앱 사용법을 물어보면 어느 화면에서 어떤 순서로 하는지 알려드려요\n3. 궁금한 낱말만 쳐도 돼요 — 「엑셀」, 「계기판」, 「미납」처럼요\n4. 준비된 문답에 없는 질문이면 AI로 직접 답해드려요 (하루 사용 횟수에 제한이 있어요). 「차량」·「회원」처럼 흔한 낱말 하나만 걸린 질문도 엉뚱한 문답 대신 AI가 답해요 (v358)\n4-1. AI가 답하는 범위는 셋이에요 — <b>앱 사용법</b> · <b>통학·운송 안전·운행 상식</b>(눈길·빗길 운전, 통학차량 안전 수칙, 승하차 안전, 차량 점검, 차 안에 아이 남기지 않기 등) · <b>업체 운영 일반 상식</b>(세무·급여·4대보험·자동차·복지·지원 제도·법 일반) (v362). 해마다 바뀌는 숫자(최저임금·요율·세율·과태료·지원금)는 바뀌었을 수 있어 관계 기관(국세청·고용노동부·근로복지공단 등)이나 세무사·노무사 확인을 권해요. 개별 사안의 결론은 내리지 않아요. 그 밖의 잡담은 정중히 사양해요\n4-2. 준비된 문답으로 답한 뒤에도 아래 <b>「🤖 코스에게 그대로 물어보기」</b>를 누르면 같은 질문을 AI에게 다시 물을 수 있어요 (누를 때만 AI가 써져요)\n4-3. 예시 단추와 답은 <b>지금 업종</b>에 맞춰 나와요 (v361) — 다른 업종에만 있는 기능(예: 학원에서 「거래명세서」)을 물으면 「그 기능은 물류 업종용이에요」처럼 한 줄로 알려 드려요\n5. AI 답변이 화면과 다르거나 제가 모르는 건 「✉ 문의 보내기」로 남겨 주세요 — 프리존이 직접 답해드려요'},
+  {role:'admin', keys:['운행장부','장부','운임','건당','수입','받을돈','미수','수수료'], biz:['cargo'], t:'운행 장부 (개인화물)',
+   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·알선 수수료·산재·통행료·주차·대기·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 <b>오늘 / 이번 달</b> — 건수·운임·뗀 돈·든 돈·<b>남은 돈</b> · 날짜별 → 건별 · 「맡긴 곳별」은 맡긴 곳마다 합계와 <b>못 받은 돈</b>\n4. 받은 돈은 안 받음·일부·받음 + 받은 날 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
   {role:'all', keys:['개인화물','1인차주','차주','혼자','지입'], biz:['cargo'], t:'개인화물 (1인 차주) — 혼자 쓰기',
    a:'1. 알선업체·화주에게 일을 받아 <b>직접 운행하는 차주 한 분</b>이 쓰는 업종이에요 — 가입한 계정 하나로 관리와 운행을 함께 해요\n2. 처음에 <b>관리 → 🚐 차량관리</b>에서 내 차(차량 이름·차량번호·내 휴대폰)를 한 대 넣어 주세요 — 「🛣 경로 차종」을 화물로 고르면 길 셈이 화물차 길로 돼요\n3. 맡긴 곳·싣는 곳·내리는 곳은 <b>«회원»관리</b>에 넣어요 (주소는 「📍 검색」)\n4. 위 <b>「🚐 운행」</b> 탭에서 순서 최적화 · 「T맵 출발 →」 · 완료 · <b>⛽ 차계부</b>를 써요 — 완료하면 T맵이 다음 곳으로 바로 열리고, 길 셈 출발점은 <b>지금 폰 위치</b>예요\n5. 거래명세서·세무관리는 물류와 같아요 · 근태·급여·«알림장»·수납 탭은 없어요\n6. 실시간 위치 공유·출근/퇴근은 기사 로그인(업체 번호 + PIN)으로 들어올 때만 돼요 (97-A)'},
   {role:'admin', keys:['탭','메뉴','화면구성','업종'], t:'관리자 탭 구성 (업종별 차이)',
-   a:'1. 업종에 따라 탭 구성이 달라요\n2. 학원·공공: 현황 · «회원»관리 · «출결»관리 · 차량/근태관리 · 스케줄 · 수납관리 · 세무관리 · «알림장» · 파트너 · 이용안내 · 설정\n3. 물류: 여기에 「거래명세서」가 더 있고, 스케줄은 「배송현황」, «출결»관리는 「근태관리」로 보여요\n4. 택배: 수납관리 · 세무관리 · «알림장» 탭이 아예 없어요\n4-1. 개인화물(1인 차주): 현황 · 거래처관리 · 차량관리 · 거래명세서 · 세무관리 · 파트너 · 이용안내 · 설정 — 근태·급여·«알림장»·수납·배송현황은 없어요 (97-A)\n5. 탭이 많으면 탭 줄의 토글 버튼으로 아이콘 격자 보기와 가로 스크롤 보기를 바꿀 수 있어요'},
+   a:'1. 업종에 따라 탭 구성이 달라요\n2. 학원·공공: 현황 · «회원»관리 · «출결»관리 · 차량/근태관리 · 스케줄 · 수납관리 · 세무관리 · «알림장» · 파트너 · 이용안내 · 설정\n3. 물류: 여기에 「거래명세서」가 더 있고, 스케줄은 「배송현황」, «출결»관리는 「근태관리」로 보여요\n4. 택배: 수납관리 · 세무관리 · «알림장» 탭이 아예 없어요\n4-1. 개인화물(1인 차주): 현황 · 운행 장부 · 거래처관리 · 차량관리 · 거래명세서 · 세무관리 · 파트너 · 이용안내 · 설정 — 근태·급여·«알림장»·수납·배송현황은 없어요 (97-A)\n5. 탭이 많으면 탭 줄의 토글 버튼으로 아이콘 격자 보기와 가로 스크롤 보기를 바꿀 수 있어요'},
   {role:'admin', keys:['현황','대시보드','통계','날씨','일기예보'], t:'현황(대시보드) 보는 법',
    a:'1. 관리자 → 「📊 현황」 탭\n2. 위 카드: 전체 «회원» · 오늘 «출석» · 차량별 오늘 인원 — 카드를 누르면 명단이 아래에 펼쳐져요\n3. 「오늘 «출석률»」 막대와 차량별 진행 막대로 한눈에 확인해요\n3-1. 물류·택배의 「오늘 납품완료(배송완료)」는 <b>그날 기사가 누른 완료 수</b>예요 — 아직 안 간 곳은 「미완료」로 세요 (v335)\n3-2. 학원·공공 「오늘 탑승」 카드를 눌러 펼친 명단의 <b>「❌ 미탑승」</b> 이름 옆 <b>「↩」</b>를 누르면 오늘 다시 넣어져요 — 운행 카드 「⏸ 오늘 뺀 곳」의 「↩ 다시 넣기」와 같아요 (오늘만 · 91-N)\n4. 「💰 정부 지원사업」 카드를 누르면 공고 목록이 열려요\n5. 「📑 서류·인증 도움」에는 자주 쓰는 정부 사이트 바로가기가 있어요\n6. 맨 위 날씨 줄은 <b>업체 주소</b> 기준 오늘 날씨예요 — 누르면 며칠 날씨(단기예보 · 보통 4~5일)가 펼쳐져요. 설정의 「도착지 주소」를 「📍 검색」으로 넣어야 보이고, 비·눈 오는 날은 그 줄 안에 비·눈이 내려요. 기사는 로그인 뒤 출근 전(·퇴근 뒤) 첫 화면에 오늘 날씨 카드가 떠요 — 운행 중에는 안 보여요 · 카드를 ✕ 로 닫으면 그 자리에 작은 <b>「🌤 날씨 다시 보기」</b>가 남아 다시 열 수 있어요 (91-N)'},
   {role:'admin', keys:['경로차종','경로 차종','화물차경로','화물차 경로','화물차 길','제원','1톤','2.5톤','5톤'], t:'🛣 경로 차종 (화물차 길)',
@@ -8896,7 +8898,7 @@ var HELPER_SAMPLES = {
            public:['엑셀 업로드 방법','«출결» 체크인 (PIN)','하원(귀가) 알림 켜기·끄기','증명서·영수증 발급'],
            logistics:['엑셀 업로드 방법','거래명세서 작성','물류 수납 — 매출/매입 달력','코스 최적화'],
            delivery:['엑셀 업로드 방법','배송현황 (물류·택배)','코스 최적화','급여상세 내보내기'],
-           cargo:['개인화물 (1인 차주) — 혼자 쓰기','거래명세서 작성','코스 최적화','차계부'] },
+           cargo:['운행 장부 (개인화물)','개인화물 (1인 차주) — 혼자 쓰기','거래명세서 작성','차계부'] },
   driver:{ academy:['출근·퇴근 방법','차계부 입력 방법','T맵 5곳 이어가기','하차완료 체크'],
            public:['출근·퇴근 방법','차계부 입력 방법','T맵 5곳 이어가기','하차완료 체크'],
            logistics:['출근·퇴근 방법','차계부 입력 방법','T맵 5곳 이어가기','납품완료 체크'],
@@ -12615,7 +12617,7 @@ function sendDeliveryDone(memberId, _okInv, _ph){
   renderDrive();
   // 2) 알림톡 발송 (비동기, 화면 막지 않음)
   if(!_re && !_nc){ loadAligoSettings(); sendKakaoAlimtalk(m, timeStr); }
-  tmapAfterDone();                              /* ★ 90-U */
+  if(!lgAfterDone(memberId)) tmapAfterDone();   /* ★ 90-U · ★★ 96-A: 개인화물 차주 운행 탭은 「운임 적기」를 먼저 열고 닫은 뒤 T맵 */
 }
 
 /* ★ 92-T: 송장번호 없음 확인 창 — 기기 칸 `tkd_invmiss_off_<업체>` = 그날(업체 자료 · 로그아웃에서 지움) */
@@ -14210,6 +14212,7 @@ var ADMIN_TABS=[
   {id:'invoice',ico:'🧾',label:'거래명세서'},
   {id:'tax',ico:'📊',label:'세무관리'},
   {id:'guide',ico:'📖',label:'이용안내'},
+  {id:'ledger',ico:'📒',label:'운행 장부'},   /* ★★ 96-A: 개인화물만(getOrderedAdminTabs) */
   {id:'settings',ico:'⚙',label:'설정'}
 ];
 // 업종별 탭 순서
@@ -14222,7 +14225,7 @@ function getOrderedAdminTabs(){
   } else if(biz==='logistics' && isCargo()){
     /* ★★ 97-A: 개인화물(1인 차주) — 현황·거래처·차량관리·거래명세서·세무관리·파트너·이용안내·설정 (운행 장부는 96-A)
        근태·급여·알림장·수납·배송현황은 숨김(혼자 쓰는 차주) · 뒤에 빠진 탭을 덧붙이지 않는다 */
-    order=['dashboard','members','cars','invoice','tax','shop','guide','settings'];
+    order=['dashboard','ledger','members','cars','invoice','tax','shop','guide','settings'];   /* ★★ 96-A: 운행 장부 둘째 */
   } else if(biz==='logistics'){
     order=['dashboard','members','cars','schedule','attendance','invoice','payment','tax','notice','shop','guide','settings'];
   } else {
@@ -14233,7 +14236,7 @@ function getOrderedAdminTabs(){
   order.forEach(function(id){ if(byId[id]) result.push(byId[id]); });
   // 택배가 아닐 때만, order에 없는 탭을 뒤에 추가 (택배는 숨긴 탭이 다시 나오지 않게)
   if(biz!=='delivery' && !(biz==='logistics' && isCargo())){
-    ADMIN_TABS.forEach(function(t){ if(order.indexOf(t.id)<0 && t.id!=='invoice') result.push(t); });
+    ADMIN_TABS.forEach(function(t){ if(order.indexOf(t.id)<0 && t.id!=='invoice' && t.id!=='ledger') result.push(t); });   /* ★★ 96-A: 운행 장부는 개인화물만 */
   }
   return result;
 }
@@ -14339,6 +14342,7 @@ function renderAdminTab(tab){
   else if(tab==='invoice'){renderInvoice();return;}
   else if(tab==='tax'){renderTax();return;}
   else if(tab==='guide'){renderGuide();return;}
+  else if(tab==='ledger'){renderLedger();return;}   /* ★★ 96-A */
   else if(tab==='shop'){renderShop();return;}
   else if(tab==='settings'){c.innerHTML=renderSettings();fillAligoInputs();}
 }
@@ -16831,6 +16835,7 @@ function saveOrgInfo(){
   var _prevInsBy = (orgSettings&&orgSettings.insRatesBy)||null;   /* ★★ 94-A: 달별 요율 — 이 화면에 칸이 없으므로 그대로 */
   /* 지원사업 알림 설정은 이 화면에 입력칸이 없으므로 저장 때 유실되지 않게 그대로 보존 */
   var _prevSup = (orgSettings&&orgSettings.supportAlert)||null;
+  var _prevLc = !!(orgSettings && orgSettings.ledgerCarlog===true);   /* ★★ 96-A: 장부 「차계부 빼기」 켬은 이 화면에 칸이 없어 그대로 */
   /* ★ v299(55 보정1): 주소 검색이 준 **공식 시도·시군구**를 함께 저장한다.
      칸(`#org-addr`)이 그 값을 들고 있다 — 그려질 때 저장값으로 채우고(`data-sido`),
      「📍 검색」으로 고르면 새 값이 들어가고, **손으로 고치면 비워진다**(`orgAddrTouched`).
@@ -16849,7 +16854,8 @@ function saveOrgInfo(){
   var _dpEl = document.getElementById('org-dlvphoto');   /* ★★ 95-A: 택배만 칸 · 없으면 종전 값(처음 값 = 켬) */
   var _dpOn = _dpEl ? (_dpEl.checked === true) : (orgSettings ? orgSettings.dlvPhotoOn : undefined);   /* 칸 없는 업종 = 종전 그대로(없으면 칸 0 · JSON 에서 빠짐) */
   orgSettings={name:document.getElementById('org-name').value.trim(),icon:document.getElementById('org-icon-input').value.trim(),bizType:bizTypeVal,destName:document.getElementById('dest-name').value.trim(),destAddr:document.getElementById('dest-addr').value.trim(),destLat:parseFloat(document.getElementById('dest-lat').value),destLon:parseFloat(document.getElementById('dest-lon').value),bizNo:gv('org-bizno'),ceo:gv('org-ceo'),bizCat:gv('org-bizcat'),bizItem:gv('org-bizitem'),address:gv('org-addr'),addrSido:ga('org-addr','data-sido'),addrSigungu:ga('org-addr','data-sigungu'),tel:gv('org-tel'),accName:gv('org-accname'),accTel:gv('org-acctel'),bankAccount:gv('org-bank'),stamp:_prevStamp,insRates:_prevIns,insRatesBy:_prevInsBy,supportAlert:_prevSup,leaveNotify:_leaveOn,dlvPhotoOn:_dpOn,finalName:gv('final-name'),finalAddr:gv('final-addr'),finalLat:(gv('final-addr')?parseFloat(gv('final-lat')):NaN),finalLon:(gv('final-addr')?parseFloat(gv('final-lon')):NaN)};
-  if(_cargo && bizTypeVal==='logistics') orgSettings.bizSub='cargo';   /* ★ 91-Q ①: 주소를 비우면 좌표도 비움(업체 주소로) */
+  if(_cargo && bizTypeVal==='logistics') orgSettings.bizSub='cargo';
+  if(_prevLc) orgSettings.ledgerCarlog=true;   /* ★ 91-Q ①: 주소를 비우면 좌표도 비움(업체 주소로) */
   cleanRecStr(orgSettings);   /* ★ 81-A: "undefined"·"null" 글자는 빈 값으로 */
   try{ if(String(_prevFinal) !== String([orgSettings.finalLat, orgSettings.finalLon].join(','))){ optimizedOrder = null; _etaPlan = null; etaMap = {}; localStorage.removeItem(etaPlanKey()); } }catch(e){}   /* ★ 91-R: 최종 도착지가 바뀌면 옛 끝점으로 셈한 계획 버림 */
   saveOrgSettings(orgSettings);
@@ -21295,6 +21301,7 @@ function renderGuide(){
     {icon:'🧾', title:'세무 대행 연결', desc:'세무대행 서비스 연결'}
   ];
   if(isCargo()) features = [   /* ★★ 97-A: 개인화물(1인 차주) — 이 화면에 있는 기능만 */
+    {icon:'📒', title:'운행 장부', desc:'건마다 운임·뗀 돈·든 돈·남은 돈 · 받을 돈 · 엑셀'},
     {icon:'🚐', title:'운행 순서 관리', desc:'싣는 곳·내리는 곳 순서와 완료를 한 계정으로'},
     {icon:'🔀', title:'T맵 경로 최적화', desc:'실시간 교통 반영 · 🛣 경로 차종을 화물로 고르면 화물차 길'},
     {icon:'🧾', title:'거래명세서', desc:'맡긴 곳별 거래명세서 · 기간별 모아 보기'},
@@ -22710,6 +22717,7 @@ function saveInvoice(){
     list.unshift(inv);
   }
   saveInvoicesList(list);
+  try{ lgInvSaved(inv.id); }catch(e){}   /* ★★ 96-A: 장부에서 고른 건이면 그 건에 명세서 이음(두 번 안 만들게) */
 
   // 새 청구액(수납) 반영: 새 거래처/월에 새 total 가산
   try{
@@ -28372,6 +28380,364 @@ function isDemoMode(){
   }catch(e){ return false; }
 }
 
+/* ══ ★★ 96-A(사장님 12-28 23:47 · 12-29 00:02 · 00:23 「개인화물도 건마다 배송비용과 내역을」) — 개인화물 운행 장부 ══
+   · 자리: orgs/{업체}/data/ledger_YYYYMM = { value: JSON({v:1, rows:{건아이디: 한 건}}) } — 달마다 문서 하나(규칙 0줄: 관리자 data/* · 기사는 못 읽음 = 다른 기사에게 금액 0)
+     목록 문서 data/ledgerIdx = { value: JSON({v:1, months:['YYYYMM',…]}) } — 얹을 때 같은 트랜잭션에서 적는다(컬렉션을 훑지 않는다)
+     ★ 세금 자료라 **저절로 지우지 않는다**(보관 기한 없음) · 한 달 문서 1MiB(공식 한도) ≈ 2,500건 — 하루 10건이면 300건(여유 8배)
+   · 한 건 = { id, date, client, memberId, from, to, goods, weight, fare, vat('add'|'inc'|'free'), fee, ins, toll, park, wait, etc, due, memo,
+              recv:{st:'none'|'part'|'all', amt, date}, inv(거래명세서 id), stop:{id,date}(완료에서 연 건), at(고친 시각 ms), del(지움 표시) }
+   · 두 기기: 건마다 `at` 이 큰 쪽이 이긴다(트랜잭션으로 그 건만 얹음) · 지우기는 지움 표시(되살아나지 않게) · 날짜가 달을 넘어가면 옛 달에 지움 표시
+   · 끊긴 곳: 기기 칸 대기열(tkd_ledger_q__업체)에 남겼다가 이어지면 올림(online · 장부 열 때 · 다음 저장 때)
+   · 셈(세금 계산 아님 · 합계만): 받을 총액 = 운임(+부가세 별도면 10%) · 뗀 돈 = 알선 수수료 + 산재 · 든 돈 = 통행료·주차·대기·기타 · 남은 돈 = 받을 총액 − 뗀 돈 − 든 돈(− 차계부 켬이면 기름값·정비비)
+     받을 돈(맡긴 곳이 줄 돈) = 받을 총액 − 뗀 돈 − 받은 돈
+   ★ 로그아웃 짝: 메모리 _lgRows·_lgLoaded·_lgBusy·_lgView(새로 받기가 비움) · 기기 칸 tkd_ledger__업체(장부 사본)·tkd_ledger_q__업체(못 올린 것 — 업체 자료라 **일부러 남긴다**: 지우면 끊긴 곳에서 적은 건을 잃는다 · 다음에 같은 업체로 들어오면 올라감) · 리스너·타이머 0 */
+var LG_VAT = { add:'부가세 별도', inc:'부가세 포함', free:'면세' };
+var LG_COST = [['toll','통행료'],['park','주차'],['wait','대기'],['etc','기타']];
+var _lgRows = null, _lgLoaded = false, _lgBusy = false, _lgView = { ym:'', by:'date', pick:{} };
+function lgN(v){ var n = Number(v); return isFinite(n) ? Math.round(n) : 0; }
+function lgGross(r){ var f = lgN(r && r.fare); return (r && r.vat === 'add') ? f + Math.round(f * 0.1) : f; }
+function lgTaken(r){ return lgN(r && r.fee) + lgN(r && r.ins); }
+function lgSpent(r){ return LG_COST.reduce(function(s, c){ return s + lgN(r && r[c[0]]); }, 0); }
+function lgLeft(r){ return lgGross(r) - lgTaken(r) - lgSpent(r); }
+function lgRecvAmt(r){ var v = (r && r.recv) || {}; return v.st === 'all' ? (lgGross(r) - lgTaken(r)) : (v.st === 'part' ? lgN(v.amt) : 0); }
+function lgOwed(r){ return Math.max(0, lgGross(r) - lgTaken(r) - lgRecvAmt(r)); }
+function lgYm(d){ return String(d || '').slice(0, 7); }
+function lgDocKey(ym){ return 'ledger_' + String(ym || '').replace('-', ''); }
+function lgKey(){ return 'tkd_ledger__' + getFbOrgId(); }
+function lgQKey(){ return 'tkd_ledger_q__' + getFbOrgId(); }
+function lgReadLocal(k){ try{ var v = JSON.parse(localStorage.getItem(k) || '{}'); return (v && typeof v === 'object') ? v : {}; }catch(e){ return {}; } }
+function lgWriteLocal(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+function lgAll(){ if(!_lgRows) _lgRows = lgReadLocal(lgKey()); return _lgRows; }
+/* 두 판을 건마다 합친다 — at 이 크거나 같은 쪽(같으면 들어온 쪽) */
+function lgMergeRows(base, inc){
+  var out = Object.assign({}, base || {});
+  Object.keys(inc || {}).forEach(function(id){ var a = out[id], b = inc[id]; if(!b) return; if(!a || lgN(b.at) >= lgN(a.at)) out[id] = b; });
+  return out;
+}
+function lgLive(rows){ return Object.keys(rows || {}).map(function(k){ return rows[k]; }).filter(function(r){ return r && !r.del && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')); }); }
+function lgSum(list){
+  var s = { n:0, gross:0, taken:0, spent:0, left:0, owed:0 };
+  (list || []).forEach(function(r){ s.n++; s.gross += lgGross(r); s.taken += lgTaken(r); s.spent += lgSpent(r); s.left += lgLeft(r); s.owed += lgOwed(r); });
+  return s;
+}
+/* 받을 날이 지난 못 받은 건 — 지난 날 수 */
+function lgOverdue(list, today){
+  var t = today || todayStr();
+  return (list || []).filter(function(r){ return r.due && r.due < t && lgOwed(r) > 0; }).map(function(r){ return { r:r, days: Math.round((new Date(t + 'T00:00:00') - new Date(r.due + 'T00:00:00')) / 86400000) }; });
+}
+/* 맡긴 곳별 묶음 */
+function lgByClient(list){
+  var g = {};
+  (list || []).forEach(function(r){ var k = String(r.client || '').trim() || '(맡긴 곳 없음)'; (g[k] = g[k] || []).push(r); });
+  return Object.keys(g).map(function(k){ var s = lgSum(g[k]); s.client = k; return s; }).sort(function(a, b){ return b.owed - a.owed || b.gross - a.gross; });
+}
+/* 차계부 기름값·정비비 — 그 기간(YYYY-MM-DD ~ YYYY-MM-DD) · 사고(acc)·그 밖 기록은 안 셈 */
+function lgCarlogCost(from, to){
+  try{ return (loadCarlog().records || []).filter(function(r){ return (r.type === 'fuel' || r.type === 'repair') && r.date >= from && r.date <= to; }).reduce(function(s, r){ return s + lgN(r.amount); }, 0); }catch(e){ return 0; }
+}
+function lgCarlogOn(){ return !!(orgSettings && orgSettings.ledgerCarlog === true); }
+/* ── 저장 · 올리기 ── */
+function lgPut(row){
+  if(isReadOnlyMode()){ try{ readOnlyBlocked(); }catch(e){} return Promise.resolve(false); }   /* 만료 업체는 읽기만(다른 저장과 같은 안내 · 기기에도 안 남김) */
+  var all = lgAll(), old = all[row.id];
+  row.at = Math.max(Date.now(), lgN(old && old.at) + 1);
+  var q = lgReadLocal(lgQKey());
+  if(old && !old.del && lgYm(old.date) && lgYm(old.date) !== lgYm(row.date)){   /* 달이 바뀜 — 옛 달에는 지움 표시(같은 아이디 · 옛 날짜) */
+    var tomb = { id: row.id + '~' + lgYm(old.date).replace('-', ''), date: old.date, del: 1, at: row.at, moved: row.id };
+    all[tomb.id] = tomb; q[tomb.id] = tomb;
+  }
+  all[row.id] = row; q[row.id] = row;
+  if(isDemoMode()){ _lgRows = all; demoBlockNotice(); return Promise.resolve(false); }
+  lgWriteLocal(lgKey(), all); lgWriteLocal(lgQKey(), q);
+  return lgFlush();
+}
+async function lgFlush(){
+  var q = lgReadLocal(lgQKey()), ids = Object.keys(q);
+  if(!ids.length) return true;
+  if(isDemoMode() || isReadOnlyMode() || !okToWriteNow()) return false;
+  if(!window._db || !window._firestore || !window._firestore.runTransaction) return false;
+  if(_lgBusy) return false;
+  _lgBusy = true;
+  try{
+    var byYm = {};
+    ids.forEach(function(id){ var r = q[id], ym = lgYm(r && r.date); if(ym) (byYm[ym] = byYm[ym] || {})[id] = r; });
+    var F = window._firestore, org = getFbOrgId(), okAll = true;
+    for(var ym in byYm){
+      var key = lgDocKey(ym), ref = F.doc(window._db, 'orgs', org, 'data', key), iref = F.doc(window._db, 'orgs', org, 'data', 'ledgerIdx');
+      try{
+        var merged = await F.runTransaction(window._db, async function(tx){
+          var s = await tx.get(ref), is = await tx.get(iref);
+          var cur = { v:1, rows:{} }; if(s.exists()){ try{ cur = JSON.parse(s.data().value) || cur; }catch(e){} } if(!cur.rows) cur.rows = {};
+          var ix = { v:1, months:[] }; if(is.exists()){ try{ ix = JSON.parse(is.data().value) || ix; }catch(e){} } if(!Array.isArray(ix.months)) ix.months = [];
+          cur.rows = lgMergeRows(cur.rows, byYm[ym]);
+          var m6 = ym.replace('-', '');
+          if(ix.months.indexOf(m6) < 0){ ix.months.push(m6); ix.months.sort(); tx.set(iref, { value: JSON.stringify(ix), updatedAt: Date.now() }); }
+          tx.set(ref, { value: JSON.stringify(cur), updatedAt: Date.now() });
+          return cur.rows;
+        });
+        _lgRows = lgMergeRows(lgAll(), merged); lgWriteLocal(lgKey(), _lgRows);
+        var q2 = lgReadLocal(lgQKey());
+        Object.keys(byYm[ym]).forEach(function(id){ if(q2[id] && lgN(q2[id].at) === lgN(byYm[ym][id].at)) delete q2[id]; });   /* 보낸 뒤 또 고친 건은 남김 */
+        lgWriteLocal(lgQKey(), q2);
+      }catch(e){ okAll = false; console.log('[ledger] 올리기 실패', String(e && e.message || e).slice(0, 80)); }
+    }
+    return okAll;
+  } finally { _lgBusy = false; }
+}
+/* 받아 오기 — 목록 문서의 달을 모두 읽어 건마다 합친다(못 올린 것은 그 위에 다시 얹힌다) */
+async function lgPull(){
+  if(isDemoMode()){ if(!_lgRows || !Object.keys(_lgRows).length) _lgRows = lgDemoRows(); _lgLoaded = true; return true; }
+  await lgFlush();
+  var ix = await dlvReadDoc('ledgerIdx'); if(!ix.ok) return false;
+  var months = (ix.val && ix.val.months) || [], got = {};
+  for(var i = 0; i < months.length; i++){
+    var r = await dlvReadDoc('ledger_' + months[i]); if(!r.ok) return false;
+    got = lgMergeRows(got, (r.val && r.val.rows) || {});
+  }
+  var q = lgReadLocal(lgQKey());
+  _lgRows = lgMergeRows(lgMergeRows(lgAll(), got), q); lgWriteLocal(lgKey(), _lgRows); _lgLoaded = true;
+  return true;
+}
+try{ window.addEventListener('online', function(){ try{ if(isCargo()) lgFlush().then(function(ok){ if(ok && currentAdminTab === 'ledger') renderLedger(); }); }catch(e){} }); }catch(e){}
+function lgDemoRows(){
+  var t = todayStr(), y = localDateStr(new Date(Date.now() - 86400000)), o = {};
+  [{ id:'Ld1', date:t, client:'바른로지스(알선)', from:'인천 서구 서해물산 창고', to:'송도 미래식품 물류센터', goods:'식자재 1톤', fare:180000, vat:'add', fee:18000, toll:3200, due:localDateStr(new Date(Date.now() + 7 * 86400000)), recv:{ st:'none' } },
+   { id:'Ld2', date:y, client:'바른로지스(알선)', from:'인천 남동공단', to:'부천 오정동', goods:'포장재', fare:150000, vat:'add', fee:15000, toll:2400, park:3000, due:localDateStr(new Date(Date.now() - 3 * 86400000)), recv:{ st:'part', amt:50000, date:y } },
+   { id:'Ld3', date:y, client:'한서해 화주', from:'인천항', to:'시흥 정왕동', goods:'철재 800kg', fare:220000, vat:'inc', ins:2000, wait:10000, recv:{ st:'all', date:t } }].forEach(function(r, i){ r.at = i + 1; o[r.id] = r; });
+  return o;
+}
+/* ── 화면 ── */
+function lgMonthList(ym){ return lgLive(lgAll()).filter(function(r){ return lgYm(r.date) === ym; }); }
+function lgFmtW(n){ return fmtNum(lgN(n)) + '원'; }
+function lgEsc(s){ return escapeMasterHtml(vs(s)); }
+/* 운임 안 적은 완료 — 그 달에 납품완료한 거래처 가운데 그 날짜로 이어진 건이 없는 것 */
+function lgUnwritten(ym){
+  try{
+    var done = dlvDoneMap();
+    var rows = lgLive(lgAll()), seen = {};
+    rows.forEach(function(r){ if(r.stop && r.stop.id != null) seen[String(r.stop.id) + '|' + r.stop.date] = 1; });
+    return (members || []).filter(function(m){ var d = String(done[m.id] || ''); return /^\d{4}-\d{2}-\d{2}$/.test(d) && lgYm(d) === ym && !seen[String(m.id) + '|' + d]; })
+      .map(function(m){ return { m:m, date:String(done[m.id]) }; });
+  }catch(e){ return []; }
+}
+function renderLedger(){
+  var c = document.getElementById('admin-content'); if(!c) return;
+  if(!_lgView.ym) _lgView.ym = lgYm(todayStr());
+  if(!_lgLoaded){ c.innerHTML = '<div style="padding:24px;text-align:center;color:#98A2B3;">📒 장부를 불러오는 중…</div>'; lgPull().then(function(ok){ if(!ok) _lgLoaded = true; if(!ok) showToast('장부를 서버에서 다 읽지 못했어요 — 이 기기에 있는 것만 보여요'); if(currentAdminTab === 'ledger') renderLedger(); }); return; }
+  var t = todayStr(), ym = _lgView.ym, all = lgLive(lgAll()), mon = lgMonthList(ym), day = all.filter(function(r){ return r.date === t; });
+  var sd = lgSum(day), sm = lgSum(mon), cl = lgCarlogOn(), clCost = cl ? lgCarlogCost(ym + '-01', ym + '-31') : 0, clDay = cl ? lgCarlogCost(t, t) : 0;
+  var od = lgOverdue(all, t), uw = lgUnwritten(ym), q = Object.keys(lgReadLocal(lgQKey())).length;
+  var card = function(tt, s, cc){ return '<div style="flex:1 1 150px;background:#fff;border:1px solid #EAECF0;border-radius:12px;padding:12px;">'
+    + '<div style="font-size:12px;font-weight:800;color:#475467;margin-bottom:6px;">' + tt + ' · ' + fmtNum(s.n) + '건</div>'
+    + '<div style="font-size:12px;color:#667085;line-height:1.7;">운임 ' + lgFmtW(s.gross) + '<br>뗀 돈 ' + lgFmtW(s.taken) + ' · 든 돈 ' + lgFmtW(s.spent) + (cl ? '<br>차계부 ' + lgFmtW(cc) : '') + '</div>'
+    + '<div style="font-size:16px;font-weight:800;color:#039855;margin-top:4px;">남은 돈 ' + lgFmtW(s.left - cc) + '</div></div>'; };
+  var h = '<div style="padding:12px 16px 90px;" id="ledger-wrap">';
+  h += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><div style="font-size:17px;font-weight:800;">📒 운행 장부</div>'
+    + '<div style="display:flex;align-items:center;gap:6px;"><button class="lg-ym" onclick="lgYmMove(-1)" style="padding:6px 10px;border:1px solid #D0D5DD;background:#fff;border-radius:8px;">◀</button><b style="font-size:14px;">' + ym.slice(0, 4) + '년 ' + Number(ym.slice(5, 7)) + '월</b><button class="lg-ym" onclick="lgYmMove(1)" style="padding:6px 10px;border:1px solid #D0D5DD;background:#fff;border-radius:8px;">▶</button></div></div>';
+  h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' + card('오늘', sd, clDay) + card('이번 달', sm, clCost) + '</div>';
+  h += '<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#475467;margin:2px 0 10px;"><input type="checkbox" id="lg-carlog"' + (cl ? ' checked' : '') + ' onchange="lgCarlogToggle(this.checked)"/> ⛽ 차계부 기름값·정비비를 남은 돈에서 빼기 <b style="color:' + (cl ? '#039855' : '#98A2B3') + ';">(' + (cl ? '켬' : '끔') + ')</b></label>';
+  if(q) h += '<div style="padding:9px 12px;background:#FFFAEB;border:1px solid #FEC84B;border-radius:10px;font-size:12px;font-weight:700;color:#B54708;margin-bottom:8px;">⏳ 아직 서버에 못 올린 것 ' + fmtNum(q) + '건 — 이어지면 저절로 올라가요 <button onclick="lgFlush().then(function(){renderLedger();})" style="margin-left:6px;padding:3px 8px;border:1px solid #FEC84B;background:#fff;border-radius:6px;">지금 올리기</button></div>';
+  if(od.length) h += '<div style="padding:9px 12px;background:#FEF3F2;border:1px solid #FDA29B;border-radius:10px;font-size:12px;font-weight:700;color:#B42318;margin-bottom:8px;">⏰ 받을 날 지난 것 ' + fmtNum(od.length) + '건 — ' + od.slice(0, 3).map(function(o){ return lgEsc(o.r.client || '맡긴 곳 없음') + ' ' + o.days + '일 지남(' + lgFmtW(lgOwed(o.r)) + ')'; }).join(' · ') + (od.length > 3 ? ' …' : '') + '</div>';
+  if(uw.length) h += '<div style="padding:9px 12px;background:#EFF8FF;border:1px solid #84CAFF;border-radius:10px;font-size:12px;font-weight:700;color:#175CD3;margin-bottom:8px;">💰 운임 안 적은 완료 ' + fmtNum(uw.length) + '건 — ' + uw.slice(0, 3).map(function(u){ return '<a href="javascript:void(0)" onclick="lgOpenFromStop(' + jsArg(u.m.id) + ',' + jsArg(u.date) + ')" style="color:#175CD3;">' + lgEsc(u.m.name) + '(' + u.date.slice(5) + ')</a>'; }).join(' · ') + '</div>';
+  h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">'
+    + '<button onclick="lgOpen()" style="flex:1 1 120px;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;">＋ 한 건 적기</button>'
+    + '<button onclick="lgAgain()" style="flex:1 1 120px;padding:12px;background:#fff;color:var(--primary);border:1.5px solid var(--primary);border-radius:10px;font-size:13px;font-weight:700;">↻ 지난 건 그대로</button></div>';
+  h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">'
+    + '<button onclick="lgViewBy(\'date\')" style="padding:7px 12px;border-radius:16px;border:1px solid #D0D5DD;background:' + (_lgView.by === 'date' ? '#344054;color:#fff' : '#fff;color:#344054') + ';font-size:12px;font-weight:700;">날짜별</button>'
+    + '<button onclick="lgViewBy(\'client\')" style="padding:7px 12px;border-radius:16px;border:1px solid #D0D5DD;background:' + (_lgView.by === 'client' ? '#344054;color:#fff' : '#fff;color:#344054') + ';font-size:12px;font-weight:700;">맡긴 곳별</button>'
+    + '<button onclick="lgExcel()" style="padding:7px 12px;border-radius:16px;border:1px solid #D0D5DD;background:#fff;font-size:12px;font-weight:700;">⬇ 엑셀</button>'
+    + '<button onclick="lgTaxImport()" style="padding:7px 12px;border-radius:16px;border:1px solid #D0D5DD;background:#fff;font-size:12px;font-weight:700;">📊 세무로 가져오기</button>'
+    + '<button onclick="lgInvoiceGo()" style="padding:7px 12px;border-radius:16px;border:1px solid #D0D5DD;background:#fff;font-size:12px;font-weight:700;">🧾 고른 건으로 거래명세서</button></div>';
+  if(!mon.length) h += '<div style="padding:30px 10px;text-align:center;color:#98A2B3;font-size:13px;">이 달에 적은 건이 없어요 — 「＋ 한 건 적기」로 날짜와 운임만 넣어도 돼요</div>';
+  else if(_lgView.by === 'client'){
+    lgByClient(mon).forEach(function(g){ h += '<div style="background:#fff;border:1px solid #EAECF0;border-radius:12px;padding:12px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;"><b>' + lgEsc(g.client) + '</b><span style="font-size:12px;color:#667085;">' + fmtNum(g.n) + '건</span></div>'
+      + '<div style="font-size:12px;color:#667085;margin-top:4px;">운임 ' + lgFmtW(g.gross) + ' · 뗀 돈 ' + lgFmtW(g.taken) + ' · 든 돈 ' + lgFmtW(g.spent) + ' · 남은 돈 ' + lgFmtW(g.left) + '</div>'
+      + (g.owed ? '<div style="font-size:13px;font-weight:800;color:#B42318;margin-top:4px;">못 받은 돈 ' + lgFmtW(g.owed) + '</div>' : '<div style="font-size:12px;font-weight:700;color:#039855;margin-top:4px;">다 받음</div>') + '</div>'; });
+    var allOwed = lgByClient(all).filter(function(g){ return g.owed > 0; });
+    if(allOwed.length) h += '<div style="font-size:12px;color:#475467;margin:10px 0 4px;font-weight:800;">전체 못 받은 돈(달과 상관없이)</div>' + allOwed.map(function(g){ return '<div style="font-size:12px;color:#B42318;">' + lgEsc(g.client) + ' ' + lgFmtW(g.owed) + '</div>'; }).join('');
+  } else {
+    var days = {}; mon.forEach(function(r){ (days[r.date] = days[r.date] || []).push(r); });
+    Object.keys(days).sort().reverse().forEach(function(d){
+      var s = lgSum(days[d]);
+      h += '<div style="font-size:12px;font-weight:800;color:#475467;margin:12px 0 6px;">' + d.slice(5).replace('-', '/') + ' · ' + fmtNum(s.n) + '건 · 남은 돈 ' + lgFmtW(s.left) + '</div>';
+      days[d].sort(function(a, b){ return lgN(b.at) - lgN(a.at); }).forEach(function(r){
+        var st = (r.recv || {}).st || 'none', stTxt = st === 'all' ? '<span style="color:#039855;">받음</span>' : (st === 'part' ? '<span style="color:#B54708;">일부 ' + lgFmtW(lgRecvAmt(r)) + '</span>' : '<span style="color:#B42318;">안 받음</span>');
+        h += '<div class="lg-row" style="display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #EAECF0;border-radius:12px;padding:10px 12px;margin-bottom:6px;">'
+          + '<input type="checkbox" class="lg-pick" data-id="' + lgEsc(r.id) + '"' + (_lgView.pick[r.id] ? ' checked' : '') + (r.inv ? ' disabled title="이미 거래명세서로 만들었어요"' : '') + ' onchange="lgPick(this)" style="margin-top:3px;"/>'
+          + '<div style="flex:1;min-width:0;cursor:pointer;" onclick="lgOpen(' + jsArg(r.id) + ')"><div style="display:flex;justify-content:space-between;gap:6px;"><b style="font-size:14px;">' + lgEsc(r.client || '맡긴 곳 없음') + '</b><b style="font-size:14px;">' + lgFmtW(lgGross(r)) + '</b></div>'
+          + '<div style="font-size:12px;color:#667085;margin-top:2px;">' + (r.from || r.to ? lgEsc(r.from) + ' → ' + lgEsc(r.to) : '') + (r.goods ? ' · ' + lgEsc(r.goods) : '') + '</div>'
+          + '<div style="font-size:12px;margin-top:2px;">' + stTxt + ' · 남은 돈 ' + lgFmtW(lgLeft(r)) + (r.due ? ' · 받을 날 ' + r.due.slice(5) : '') + (r.inv ? ' · 🧾' : '') + '</div></div></div>';
+      });
+    });
+  }
+  h += '</div>';
+  c.innerHTML = h;
+}
+function lgYmMove(d){ var y = Number(_lgView.ym.slice(0, 4)), m = Number(_lgView.ym.slice(5, 7)) + d; if(m < 1){ m = 12; y--; } if(m > 12){ m = 1; y++; } _lgView.ym = y + '-' + String(m).padStart(2, '0'); _lgView.pick = {}; renderLedger(); }
+function lgViewBy(b){ _lgView.by = b; renderLedger(); }
+function lgPick(el){ var id = el.getAttribute('data-id'); if(el.checked) _lgView.pick[id] = 1; else delete _lgView.pick[id]; }
+function lgCarlogToggle(on){
+  if(isDemoMode()){ demoBlockNotice(); renderLedger(); return; }
+  orgSettings.ledgerCarlog = !!on; saveOrgSettings(orgSettings); renderLedger();
+}
+/* ── 한 건 적기 창 ── */
+var _lgAfter = null;
+function lgRecent(field){ var seen = {}, out = []; lgLive(lgAll()).sort(function(a, b){ return lgN(b.at) - lgN(a.at); }).forEach(function(r){ var v = String(r[field] || '').trim(); if(v && !seen[v]){ seen[v] = 1; out.push(v); } }); return out.slice(0, 12); }
+function lgRoutes(){ var seen = {}, out = []; lgLive(lgAll()).sort(function(a, b){ return lgN(b.at) - lgN(a.at); }).forEach(function(r){ if(!r.from && !r.to) return; var k = (r.client || '') + '|' + (r.from || '') + '|' + (r.to || ''); if(!seen[k]){ seen[k] = 1; out.push(r); } }); return out.slice(0, 6); }
+function lgOpen(id, pre, after){
+  var r = id ? Object.assign({}, lgAll()[id] || {}) : Object.assign({ date: todayStr(), vat:'add', recv:{ st:'none' } }, pre || {});
+  if(id && !lgAll()[id]) return;
+  _lgAfter = typeof after === 'function' ? after : null;
+  var old = document.getElementById('ledger-modal'); if(old) old.remove();
+  var ipt = 'width:100%;padding:10px;border:1.5px solid #EAECF0;border-radius:10px;font-size:14px;box-sizing:border-box;margin:4px 0 10px;';
+  var f = function(lbl, html){ return '<label style="display:block;font-size:12px;font-weight:700;color:#475467;">' + lbl + html + '</label>'; };
+  var inp = function(k, ph, num){ return '<input id="lg-' + k + '" ' + (num ? 'inputmode="numeric" data-lgnum="1" oninput="fmtAmountInput(this)" ' : '') + 'value="' + (num ? (lgN(r[k]) ? fmtNum(lgN(r[k])) : '') : lgEsc(r[k])) + '" placeholder="' + ph + '" style="' + ipt + '"/>'; };
+  var dl = function(idd, arr){ return '<datalist id="' + idd + '">' + arr.map(function(v){ return '<option value="' + lgEsc(v) + '"></option>'; }).join('') + '</datalist>'; };
+  var clients = lgRecent('client'); (members || []).forEach(function(m){ if(clients.indexOf(m.name) < 0) clients.push(m.name); });
+  var routes = id ? [] : lgRoutes(), rv = r.recv || { st:'none' };
+  var h = '<div id="ledger-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9998;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;">'
+    + '<div style="margin:auto;background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%;box-sizing:border-box;">'
+    + '<div style="font-size:17px;font-weight:800;margin-bottom:10px;">' + (id ? '✏ 장부 고치기' : '💰 운임 적기') + '</div>'
+    + (routes.length ? '<div style="font-size:12px;color:#475467;font-weight:700;margin-bottom:4px;">자주 쓰는 구간</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' + routes.map(function(x){ return '<button type="button" onclick="lgFillRoute(' + jsArg(x.id) + ')" style="padding:6px 10px;border:1px solid #D0D5DD;background:#F9FAFB;border-radius:14px;font-size:12px;">' + lgEsc((x.client ? x.client + ' · ' : '') + (x.from || '') + '→' + (x.to || '')) + '</button>'; }).join('') + '</div>' : '')
+    + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + f('날짜 *', '<input id="lg-date" type="date" value="' + lgEsc(r.date) + '" style="' + ipt + '"/>') + '</div><div style="flex:1;">' + f('운임 *', inp('fare', '예) 180,000', true)) + '</div></div>'
+    + f('부가세', '<select id="lg-vat" style="' + ipt + '">' + Object.keys(LG_VAT).map(function(k){ return '<option value="' + k + '"' + ((r.vat || 'add') === k ? ' selected' : '') + '>' + LG_VAT[k] + '</option>'; }).join('') + '</select>')
+    + f('맡긴 곳 (알선업체·화주)', '<input id="lg-client" list="lg-dl-client" value="' + lgEsc(r.client) + '" placeholder="예) ○○로지스" style="' + ipt + '"/>' + dl('lg-dl-client', clients))
+    + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + f('싣는 곳', '<input id="lg-from" list="lg-dl-from" value="' + lgEsc(r.from) + '" style="' + ipt + '"/>' + dl('lg-dl-from', lgRecent('from'))) + '</div><div style="flex:1;">' + f('내리는 곳', '<input id="lg-to" list="lg-dl-to" value="' + lgEsc(r.to) + '" style="' + ipt + '"/>' + dl('lg-dl-to', lgRecent('to'))) + '</div></div>'
+    + '<details' + (id ? ' open' : '') + ' style="margin-bottom:10px;"><summary style="font-size:13px;font-weight:700;color:#344054;cursor:pointer;padding:6px 0;">더 적기 — 화물 · 뗀 돈 · 든 돈 · 받을 날 · 받은 돈 · 메모</summary>'
+    + '<div style="display:flex;gap:8px;"><div style="flex:2;">' + f('화물(품목)', inp('goods', '예) 식자재')) + '</div><div style="flex:1;">' + f('무게', inp('weight', '예) 1톤')) + '</div></div>'
+    + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + f('알선 수수료', inp('fee', '0', true)) + '</div><div style="flex:1;">' + f('산재 등', inp('ins', '0', true)) + '</div></div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + LG_COST.map(function(c){ return '<div style="flex:1 1 40%;">' + f(c[1], inp(c[0], '0', true)) + '</div>'; }).join('') + '</div>'
+    + '<div style="font-size:11px;color:#98A2B3;margin:-4px 0 8px;">기름값·정비비는 ⛽ 차계부에 적고 장부에서 「차계부 빼기」를 켜요(두 번 빼지 않게)</div>'
+    + f('받을 날', '<input id="lg-due" type="date" value="' + lgEsc(r.due) + '" style="' + ipt + '"/>')
+    + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + f('받은 돈', '<select id="lg-rst" style="' + ipt + '"><option value="none"' + (rv.st === 'none' ? ' selected' : '') + '>안 받음</option><option value="part"' + (rv.st === 'part' ? ' selected' : '') + '>일부</option><option value="all"' + (rv.st === 'all' ? ' selected' : '') + '>받음</option></select>') + '</div>'
+    + '<div style="flex:1;">' + f('일부 금액', '<input id="lg-ramt" inputmode="numeric" oninput="fmtAmountInput(this)" value="' + (lgN(rv.amt) ? fmtNum(lgN(rv.amt)) : '') + '" style="' + ipt + '"/>') + '</div>'
+    + '<div style="flex:1;">' + f('받은 날', '<input id="lg-rdate" type="date" value="' + lgEsc(rv.date) + '" style="' + ipt + '"/>') + '</div></div>'
+    + f('메모', '<input id="lg-memo" value="' + lgEsc(r.memo) + '" style="' + ipt + '"/>')
+    + '</details>'
+    + '<input type="hidden" id="lg-id" value="' + lgEsc(r.id || '') + '"/>'
+    + '<div style="display:flex;gap:8px;">' + (id ? '<button type="button" onclick="lgDelAsk(' + jsArg(id) + ')" style="padding:12px 14px;border:1.5px solid #FDA29B;background:#fff;color:#B42318;border-radius:10px;font-weight:700;">지우기</button>' : '')
+    + '<button type="button" onclick="closeLedgerModal()" style="flex:1;padding:12px;border:1.5px solid #D0D5DD;background:#fff;border-radius:10px;font-weight:700;">' + (_lgAfter ? '나중에' : '닫기') + '</button>'
+    + '<button type="button" onclick="lgSaveModal()" style="flex:2;padding:12px;border:none;background:var(--primary);color:#fff;border-radius:10px;font-weight:800;">저장</button></div>'
+    + '</div></div>';
+  document.body.insertAdjacentHTML('beforeend', h);
+  window.__lgPre = { stop: r.stop || null, memberId: r.memberId || '', inv: r.inv || '', id: r.id || '' };
+}
+function lgFillRoute(id){ var x = lgAll()[id]; if(!x) return; ['client', 'from', 'to', 'goods', 'weight'].forEach(function(k){ var e = document.getElementById('lg-' + k); if(e && x[k]) e.value = x[k]; }); var v = document.getElementById('lg-vat'); if(v && x.vat) v.value = x.vat; var fe = document.getElementById('lg-fare'); if(fe && !numOf(fe) && lgN(x.fare)) fe.value = fmtNum(lgN(x.fare)); }
+function closeLedgerModal(){ var m = document.getElementById('ledger-modal'); if(m) m.remove(); var a = _lgAfter; _lgAfter = null; if(a){ try{ a(); }catch(e){} } }
+function lgRowFromModal(){
+  var g = function(k){ var e = document.getElementById('lg-' + k); return e ? String(e.value || '').trim() : ''; };
+  var n = function(k){ return lgN(numOf(document.getElementById('lg-' + k))); };
+  var pre = window.__lgPre || {}, id = g('id') || ('L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+  var r = { id: id, date: g('date'), client: g('client'), from: g('from'), to: g('to'), goods: g('goods'), weight: g('weight'), fare: n('fare'), vat: g('vat') || 'add',
+            fee: n('fee'), ins: n('ins'), due: g('due'), memo: g('memo'), recv: { st: g('rst') || 'none', amt: n('ramt'), date: g('rdate') } };
+  LG_COST.forEach(function(c){ r[c[0]] = n(c[0]); });
+  var mem = (members || []).find(function(m){ return String(m.name) === r.client; }); if(mem) r.memberId = mem.id; else if(pre.memberId && !r.client) r.memberId = pre.memberId;
+  if(pre.stop) r.stop = pre.stop; if(pre.inv) r.inv = pre.inv;
+  if(r.recv.st === 'all' && !r.recv.date) r.recv.date = todayStr();
+  return r;
+}
+function lgSaveModal(){
+  if(isReadOnlyMode()){ try{ readOnlyBlocked(); }catch(e){} return; }
+  var r = lgRowFromModal();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)){ alert('날짜를 넣어 주세요.'); return; }
+  if(!(r.fare > 0)){ alert('운임을 넣어 주세요.'); return; }
+  if(r.recv.st === 'part' && !(r.recv.amt > 0)){ alert('일부 받은 금액을 넣어 주세요.'); return; }
+  var isNew = !lgAll()[r.id];
+  var go = function(){ lgPut(r).then(function(ok){ if(!isDemoMode()) showToast(ok ? '✅ 장부에 적었어요' : '⏳ 이 기기에 적었어요 — 이어지면 올라가요'); if(currentAdminTab === 'ledger') renderLedger(); }); closeLedgerModal(); };
+  if(isNew) go(); else lgConfirm('장부를 이렇게 고칠까요?', go, '고치기');
+}
+function lgDelAsk(id){
+  var r = lgAll()[id]; if(!r) return;
+  lgConfirm('이 건을 장부에서 지울까요? (' + (r.client || '맡긴 곳 없음') + ' · ' + lgFmtW(lgGross(r)) + ')', function(){
+    var t = Object.assign({}, r, { del: 1 }); lgPut(t).then(function(){ if(currentAdminTab === 'ledger') renderLedger(); }); var m = document.getElementById('ledger-modal'); if(m) m.remove(); _lgAfter = null;
+  });
+}
+/* 지난 건 그대로 — 가장 최근에 적은 건을 날짜만 오늘로(받은 돈·거래명세서·완료 이음은 비움) */
+function lgAgain(){
+  var last = lgLive(lgAll()).sort(function(a, b){ return lgN(b.at) - lgN(a.at); })[0];
+  if(!last){ lgOpen(); return; }
+  var p = Object.assign({}, last); delete p.id; delete p.at; delete p.inv; delete p.stop; p.date = todayStr(); p.recv = { st:'none' }; p.due = '';
+  lgOpen('', p);
+}
+/* 운행 완료에서 — 그 곳으로 「운임 적기」(안 적어도 완료는 이미 됨 · 닫으면 다음 일) */
+function lgOpenFromStop(memberId, date, after){
+  var m = (members || []).find(function(x){ return String(x.id) === String(memberId); }) || {};
+  var last = lgLive(lgAll()).filter(function(r){ return r.to === m.name || (r.stop && String(r.stop.id) === String(memberId)); }).sort(function(a, b){ return lgN(b.at) - lgN(a.at); })[0];
+  var p = { date: date || todayStr(), to: m.name || '', stop: { id: memberId, date: date || todayStr() }, vat:'add', recv:{ st:'none' } };
+  if(last){ ['client', 'from', 'goods', 'weight', 'vat', 'fare'].forEach(function(k){ if(last[k]) p[k] = last[k]; }); }
+  lgOpen('', p, after);
+}
+function lgAfterDone(memberId){   /* sendDeliveryDone 끝 — 개인화물 차주 운행 탭만 · 장부 창을 닫은 뒤 T맵 */
+  if(!(typeof isSoloDrive === 'function' && isSoloDrive()) || isDemoMode() || isReadOnlyMode()) return false;
+  lgOpenFromStop(memberId, todayStr(), function(){ try{ tmapAfterDone(); }catch(e){} });
+  return true;
+}
+/* ── 거래명세서 · 세무 ── */
+var _lgInvIds = null;
+function lgInvoiceGo(){
+  var ids = Object.keys(_lgView.pick).filter(function(id){ var r = lgAll()[id]; return r && !r.del && !r.inv; });
+  if(!ids.length){ alert('거래명세서로 만들 건을 목록에서 골라 주세요(☑).'); return; }
+  var rows = ids.map(function(id){ return lgAll()[id]; }).sort(function(a, b){ return a.date.localeCompare(b.date); });
+  var cs = rows.map(function(r){ return r.client || ''; }).filter(function(v, i, a){ return a.indexOf(v) === i; });
+  if(cs.length !== 1){ alert('한 거래명세서에는 같은 맡긴 곳의 건만 넣을 수 있어요.'); return; }
+  var mem = (members || []).find(function(m){ return String(m.name) === cs[0] || String(m.id) === String(rows[0].memberId); });
+  if(!mem){ alert('「' + (cs[0] || '맡긴 곳 없음') + '」을 거래처관리에 먼저 넣어 주세요 — 거래명세서는 거래처로 만들어요.'); return; }
+  _lgInvIds = ids;
+  switchAdminTab('invoice');
+  invEditId = null; invoiceKind = 'sale'; invoiceSelMember = mem.id; invoiceDate = rows[rows.length - 1].date;
+  invoiceItems = rows.map(function(r){ return { name: ((r.from || r.to) ? (r.from || '') + '→' + (r.to || '') : '운송') + (r.goods ? ' ' + r.goods : ''), spec: r.date.slice(5).replace('-', '/'), unit: '건', qty: 1, price: lgN(r.fare), taxType: r.vat || 'add' }; });
+  renderInvoice();
+  showToast('🧾 고른 ' + fmtNum(rows.length) + '건을 넣었어요 — 확인하고 「거래명세서 저장」', { ms: 4000 });
+}
+function lgInvSaved(invId){   /* saveInvoice 가 부른다 — 고른 건에 명세서 이음(두 번 안 만들게) */
+  var ids = _lgInvIds; _lgInvIds = null; if(!ids || !ids.length) return;
+  ids.forEach(function(id){ var r = lgAll()[id]; if(r && !r.del) lgPut(Object.assign({}, r, { inv: invId })); });
+}
+/* 세무로 — 그 달 합계를 수입 줄(과세·면세) 하나씩 · 뗀 돈+든 돈을 지출 줄 하나 · 두 번 눌러도 한 줄 · 바뀌면 「달라졌어요」 */
+function lgTaxRows(ym){
+  var mon = lgMonthList(ym), tx = mon.filter(function(r){ return r.vat !== 'free'; }), fr = mon.filter(function(r){ return r.vat === 'free'; });
+  var out = [];
+  var a = lgSum(tx).gross, b = lgSum(fr).gross, e = lgSum(mon).taken + lgSum(mon).spent;
+  if(a) out.push({ kind:'income', part:'tax', amount:a, name:'운행 장부 운임(' + ym + ')', taxType:'과세' });
+  if(b) out.push({ kind:'income', part:'free', amount:b, name:'운행 장부 운임 면세(' + ym + ')', taxType:'면세' });
+  if(e) out.push({ kind:'expense', part:'cost', amount:e, name:'운행 장부 뗀 돈·든 돈(' + ym + ')' });
+  return out;
+}
+function lgTaxImport(){
+  var ym = _lgView.ym, want = lgTaxRows(ym);
+  if(!want.length){ alert('이 달에 가져올 합계가 없어요.'); return; }
+  var data = loadTaxData(), key = ym.slice(0, 4) + '_' + ym.slice(5, 7), mv = taxMonth(data, key);
+  var find = function(w){ var arr = w.kind === 'income' ? mv.income : mv.expense; return arr.find(function(x){ return x && x.source === 'ledger' && x.ledgerYm === ym && x.ledgerPart === w.part; }); };
+  var diff = want.filter(function(w){ var x = find(w); return x && lgN(x.amount) !== w.amount; }), add = want.filter(function(w){ return !find(w); });
+  var gone = [].concat(mv.income, mv.expense).filter(function(x){ return x && x.source === 'ledger' && x.ledgerYm === ym && !want.some(function(w){ return w.part === x.ledgerPart; }); });
+  if(!diff.length && !add.length && !gone.length){ showToast('이미 가져왔어요 — ' + Number(ym.slice(5, 7)) + '월 합계가 세무관리와 같아요'); return; }
+  var apply = function(){
+    var last = ym + '-' + String(new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate()).padStart(2, '0');
+    add.forEach(function(w){ var rec = { name: w.name, amount: w.amount, category: w.kind === 'income' ? '운송 수입' : '운송 비용', date: last, source:'ledger', ledgerYm: ym, ledgerPart: w.part }; if(w.kind === 'income') rec.taxType = w.taxType; (w.kind === 'income' ? mv.income : mv.expense).push(rec); });
+    diff.forEach(function(w){ var x = find(w); x.amount = w.amount; x.name = w.name; });
+    gone.forEach(function(x){ x.amount = 0; });
+    saveTaxData(data);
+    showToast('📊 ' + Number(ym.slice(5, 7)) + '월 장부 합계를 세무관리에 넣었어요');
+  };
+  if(diff.length || gone.length) lgConfirm('장부 금액이 달라졌어요 — ' + diff.map(function(w){ return w.name + ' ' + fmtNum(lgN(find(w).amount)) + ' → ' + fmtNum(w.amount) + '원'; }).concat(gone.map(function(x){ return x.name + ' → 0원'; })).join(' · ') + ' — 세무관리를 바꿀까요?', apply, '바꾸기');
+  else apply();
+}
+/* 엑셀 — 그 달 · 합계 줄은 수식(SUM) */
+function lgExcel(){
+  var ym = _lgView.ym, rows = lgMonthList(ym).sort(function(a, b){ return a.date.localeCompare(b.date) || lgN(a.at) - lgN(b.at); });
+  if(!rows.length){ alert('이 달에 적은 건이 없어요.'); return; }
+  var head = ['날짜', '맡긴 곳', '싣는 곳', '내리는 곳', '화물', '무게', '운임', '부가세', '받을 총액', '뗀 돈', '든 돈', '남은 돈', '받은 돈', '받은 날', '받을 날', '메모'];
+  var aoa = [head].concat(rows.map(function(r){ return [r.date, r.client || null, r.from || null, r.to || null, r.goods || null, r.weight || null, lgN(r.fare), LG_VAT[r.vat] || '', lgGross(r), lgTaken(r), lgSpent(r), lgLeft(r), lgRecvAmt(r), (r.recv && r.recv.date) || null, r.due || null, r.memo || null]; }));
+  var n = rows.length + 1, sumRow = ['합계', null, null, null, null, null];
+  ['G', 'H', 'I', 'J', 'K', 'L', 'M'].forEach(function(col){ sumRow.push(col === 'H' ? null : { t:'n', f:'SUM(' + col + '2:' + col + n + ')' }); });
+  aoa.push(sumRow);
+  var ws = xlsxNumFmt(XLSX.utils.aoa_to_sheet(aoa));
+  ['G', 'I', 'J', 'K', 'L', 'M'].forEach(function(col){ var c = ws[col + (n + 1)]; if(c) c.z = '#,##0'; });
+  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, Number(ym.slice(5, 7)) + '월 장부');
+  XLSX.writeFile(wb, ym.slice(0, 4) + '년_' + Number(ym.slice(5, 7)) + '월_운행장부.xlsx');
+}
+function lgConfirm(msg, fn, ok){ var cm = document.getElementById('confirm-modal'); if(cm) document.body.appendChild(cm); showConfirmModal(fn, msg, ok); }   /* 공용 확인 창(장부 창 위에) */
+
 // ===== 데모 계정용 샘플 데이터 (업종별) =====
 // 방문자에게 보여줄 깔끔한 예시. 실제 데이터와 무관하게 코드에 내장.
 /* ── 둘러보기 샘플 (v327 · 79-D) ───────────────────────────────────────────────
@@ -28545,6 +28911,7 @@ function getBizTourSteps(biz){
   /* ★★ 97-A: 개인화물(1인 차주) — 이 화면에 있는 탭만(배송현황·수납 없음) */
   if(biz==='logistics' && isCargo()){
     return [
+      { tab:'ledger', title:'📒 운행 장부', body:'건마다 날짜·운임만 넣어도 돼요. 오늘·이번 달 운임·뗀 돈·든 돈·남은 돈과 못 받은 돈이 바로 보여요.' },
       { tab:'members', title:'① 거래처 관리', body:'일을 맡기는 알선업체·화주와 싣는 곳·내리는 곳을 등록해요. 주소는 「📍 검색」으로 넣으면 운행 순서에 바로 들어가요.' },
       { tab:'members', selector:'button[onclick^="openAddModal"]', title:'거래처 등록', body:'"＋ 거래처 등록"을 누르면 상호·주소·사업자번호를 넣을 수 있어요. 반짝이는 버튼을 눌러보세요.', clickAdvance:true },
       { tab:'cars', title:'② 내 차', body:'내 차 한 대를 넣어요. 「🛣 경로 차종」을 화물로 고르면 길 셈이 화물차 길로 되고, 📒 차계부에 주유·정비를 적어요.' },
@@ -30336,7 +30703,7 @@ function showAddrResults(results, targetInput, targetResult, addrOnly){
     'pv-modal', 'dlv-modal', 'sup-modal', 'sup-alert-modal',
     'prod-modal', 'settle-modal', 'receipt-modal', 'prn-guide',
     'cert-modal', 'cert-preview', 'enroll-modal', 'payreport-modal',
-    'carlog-modal', 'dcarlog-modal', 'bc-modal',
+    'carlog-modal', 'dcarlog-modal', 'bc-modal', 'ledger-modal',
     'signup-modal', 'pwr-modal', 'pwchg-modal', 'wd-modal', 'mcp-modal',
     'install-guide-modal', 'helper-modal', 'drop-pend-modal', 'att-time-modal',
     'drv-set-modal',   /* ★ 77-G2: 기사 ⚙ 설정(위치 잠시 멈춤·동의 철회) */
