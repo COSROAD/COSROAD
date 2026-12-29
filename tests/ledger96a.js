@@ -12,6 +12,8 @@ const ck = (label, got, want) => { const ok = String(got) === String(want); if (
 const SRC = fs.readFileSync(COS_ROOT + '/index.html', 'utf8').replace(/\r\n/g, '\n');
 const a = SRC.indexOf('/* ══ ★★ 96-A('), b = SRC.indexOf('// ===== 데모 계정용 샘플 데이터');
 const MOD = SRC.slice(a, b);
+/* 96-B — 깨진 문서 가드는 이력(92-V)과 같은 한 벌 dlvParseSnap 을 쓴다 → 그 함수도 떠 온다 */
+const PARSE = (() => { const i = SRC.indexOf('function dlvParseSnap('); const e = SRC.indexOf('\n}\n', i); return SRC.slice(i, e + 3); })();
 function env(o) {
   const store = {};
   const ls = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
@@ -44,7 +46,7 @@ function env(o) {
     }
   };
   vm.createContext(ctx);
-  vm.runInContext(MOD, ctx);
+  vm.runInContext(PARSE + MOD, ctx);
   ctx.__fs = fsDocs; ctx.__ls = store; ctx.__set = (v) => { online = v; };
   return ctx;
 }
@@ -144,6 +146,22 @@ function env(o) {
     ck('한 달(250건) 문서 < 1MiB/8', per < 131072, true);
     const one = JSON.stringify(all.b0).length;
     console.log('     (한 건 ' + one + '바이트 · 1MiB 한 달 문서 ≈ ' + Math.floor(1048576 / one) + '건)');
+  }
+  console.log('\n⑦ 96-B — 대기료는 더 받는 돈 · 깨진 문서는 안 씀');
+  {
+    const r = { fare: 100000, vat: 'add', wait: 10000, hand: 2000, toll: 3000, park: 1000, etc: 500, fee: 5000 };
+    ck('받을 총액 = (운임 + 대기료 + 수작업비) × 1.1', E.lgGross(r), 123200);
+    ck('든 돈 = 통행료 + 주차 + 기타(대기료 0)', E.lgSpent(r), 4500);
+    ck('남은 돈 = 총액 − 뗀 돈 − 든 돈', E.lgLeft(r), 113700);
+    ck('면세 · 대기료도 부가세 0', E.lgGross({ fare: 100000, vat: 'free', wait: 10000 }), 110000);
+    ck('포함 · 대기료 그대로', E.lgGross({ fare: 110000, vat: 'incl', wait: 10000 }), 120000);
+    const X = env({ fsDocs: { ledger_202612: { value: '{"v":1,"rows":' } } });
+    await X.lgPut({ id: 'c1', date: '2026-12-29', fare: 1000, vat: 'add' });
+    ck('깨진 그 달 문서는 그대로', X.__fs.ledger_202612.value, '{"v":1,"rows":');
+    ck('  그 건은 대기열에 남음', Object.keys(X.lgQueue()).join(','), 'c1');
+    const Y = env({ fsDocs: { ledgerIdx: { value: '{"months":5}' } } });
+    await Y.lgPut({ id: 'c2', date: '2026-12-29', fare: 1000, vat: 'add' });
+    ck('목록 문서 꼴이 틀림 → 그 달도 안 씀 · 대기열', [!!Y.__fs.ledger_202612, Object.keys(Y.lgQueue()).join(',')].join(' '), 'false c2');
   }
   console.log(fail ? '✘ 실패 ' + fail : '✔ ' + pass + '/' + pass + ' 전부 통과');
   process.exit(fail ? 1 : 0);

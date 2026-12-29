@@ -163,7 +163,7 @@ const okConfirm = (p) => p.evaluate(() => { const m = document.getElementById('c
     ck('고친 뒤 → 「달라졌어요」 확인 창', await okConfirm(X.p), true);
     ck('  바꾼 뒤 수입 220,000(한 줄)', await taxRows(), 'tax:220000,cost:21200');
     await X.p.evaluate(() => lgExcel());
-    ck('엑셀 — 머리·한 건·합계 줄 수식', await X.p.evaluate(() => { const ws = window.__xw.Sheets[window.__xw.SheetNames[0]]; return [ws.A1.v, ws.I2.v, ws.A3.v, ws.G3.f, ws.L3.f].join('|'); }), '날짜|220000|합계|SUM(G2:G2)|SUM(L2:L2)');
+    ck('엑셀 — 머리·한 건·합계 줄 수식', await X.p.evaluate(() => { const ws = window.__xw.Sheets[window.__xw.SheetNames[0]]; return [ws.A1.v, ws.J2.v, ws.A3.v, ws.G3.f, ws.M3.f].join('|'); }), '날짜|220000|합계|SUM(G2:G2)|SUM(M2:M2)');   /* 96-B — 「더 받는 돈」(H) 칸이 들어와 한 칸씩 밀림 */
 
     console.log('\n════ ⓔ 거래명세서');
     await X.p.evaluate(() => { const id = lgLive(lgAll())[0].id; _lgView.pick = {}; _lgView.pick[id] = 1; lgInvoiceGo(); });
