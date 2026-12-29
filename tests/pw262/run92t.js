@@ -15,7 +15,9 @@ const ck = (label, got, want) => { const ok = String(got) === String(want); if (
 const OLD = process.env.COS_RUN92T_OLD || '6f007de';
 const XLSX_JS = fs.readFileSync(COS_ROOT + '/tests/fixtures/vendor/xlsx-0.18.5.full.min.js');
 const fileNew = COS_ROOT + '/_run92t_new.html', fileOld = COS_ROOT + '/_run92t_old.html';
-fs.writeFileSync(fileNew, fs.readFileSync(COS_ROOT + '/index.html'));
+/* ★ 회차 기록 — 새 쪽도 92-T 커밋(v440)에 고정(뒷 회차 95-E 가 도착지 줄·이용안내 글을 일부러 바꿔 ⑥⑦ 이 거짓으로 깨졌다 · CLAUDE.md 검사 묶음 규칙) · 지금 판으로 재려면 COS_RUN92T_NEW=worktree */
+const NEW_REF = process.env.COS_RUN92T_NEW || require('../thisref.js').thisRef(440) || '';
+fs.writeFileSync(fileNew, (NEW_REF && NEW_REF !== 'worktree') ? cp.execSync('git -C ' + COS_ROOT + ' show ' + NEW_REF + ':index.html', { maxBuffer: 64 << 20 }) : fs.readFileSync(COS_ROOT + '/index.html'));
 fs.writeFileSync(fileOld, cp.execSync('git -C ' + COS_ROOT + ' show ' + OLD + ':index.html', { maxBuffer: 64 << 20 }));
 const KST = (d, hm) => new Date(d + 'T' + (hm || '10:00') + ':00+09:00');
 

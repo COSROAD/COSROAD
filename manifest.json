@@ -1,7 +1,7 @@
 {
   "name": "COSROAD 코스로드",
   "short_name": "COSROAD",
-  "description": "학원·물류·공공·택배 운행 코스 자동 최적화 앱",
+  "description": "학원·물류·공공·개인화물 운행 코스 자동 최적화 앱",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

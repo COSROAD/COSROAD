@@ -42,7 +42,11 @@ import {
 } from '../lib/otp-core.js';
 import { priceNotice } from '../lib/price.js';
 
-const BIZ = ['academy', 'public', 'logistics', 'delivery'];
+/* ★★ 97-A(사장님 12-29 00:23): 새 가입 업종 — 택배는 받지 않고 「개인화물(1인 차주)」 'cargo' 를 받는다.
+   개인화물은 **저장 업종 logistics 그대로 + 갈래 bizSub:'cargo'**(서버 여러 곳이 업종 넷만 안다 — 새 값은 학원으로 떨어진다) ·
+   이미 가입한 택배 업체·delivery_test 는 그대로(가입만 막는다) */
+const BIZ = ['academy', 'public', 'logistics', 'cargo'];
+const BIZ_STORE = { academy: 'academy', public: 'public', logistics: 'logistics', cargo: 'logistics' };
 
 /* 국세청 진위확인 주소 — 공식 Swagger 의 host + basePath + path */
 const NTS_VALIDATE = 'https://api.odcloud.kr/api/nts-businessman/v1/validate';
@@ -223,7 +227,9 @@ export default async function handler(req, res) {
       if (!/^01\d{8,9}$/.test(digits)) return fail(res, 400, '휴대폰 번호를 정확히 넣어 주세요. (예: 010-1234-5678)');
       if (!/^\d{6}$/.test(code))       return fail(res, 400, '인증번호 6자리를 넣어 주세요.');
       if (pw.length < 6)               return fail(res, 400, '비밀번호는 6자 이상이어야 해요.');
+      if (bizType === 'delivery')      return fail(res, 400, '택배 업종은 새로 가입을 받지 않아요. 「개인화물 (1인 차주)」를 골라 주세요.');
       if (BIZ.indexOf(bizType) < 0)    return fail(res, 400, '업종을 골라 주세요.');
+      const bizStore = BIZ_STORE[bizType];   /* ★★ 97-A: 저장 업종(개인화물 → logistics) */
       if (!orgName || orgName.length > 40) return fail(res, 400, '업체명을 1~40자로 넣어 주세요.');
       if (!agree)                      return fail(res, 400, '약관에 동의해 주세요.');
 
@@ -271,9 +277,9 @@ export default async function handler(req, res) {
       /* ⑥ users 문서 — 승인 대기로 시작한다(승인은 마스터가 손으로 한다) */
       const now = Date.now();
       const rec = {
-        bizType: bizType,
+        bizType: bizStore,
         orgName: orgName,
-        orgId: bizType + '_' + String(uid).slice(0, 12),
+        orgId: bizStore + '_' + String(uid).slice(0, 12),
         phone: digits,
         contact: digits,                 /* 연락처 칸은 없앴다 — 휴대폰 번호가 연락처다 */
         signupMethod: 'phone',
@@ -287,6 +293,7 @@ export default async function handler(req, res) {
         bizNoDup: bizNoDup,
         createdAt: now
       };
+      if (bizType === 'cargo') rec.bizSub = 'cargo';   /* ★★ 97-A: 갈래는 서버만 적는다(정해진 값 하나) */
       try {
         await A.db.collection('users').doc(uid).set(rec);
       } catch (e) {
@@ -303,7 +310,7 @@ export default async function handler(req, res) {
         billing = (s.exists && s.data()) || {};
       } catch (e) { billing = {}; }
 
-      const bizLabel = { academy: '학원', public: '공공', logistics: '물류', delivery: '택배' }[bizType] || bizType;
+      const bizLabel = { academy: '학원', public: '공공', logistics: '물류', cargo: '개인화물' }[bizType] || bizType;
       /* 마스터 알림 — 받는 번호는 billing.notifyPhone, 없으면 종전 번호 */
       const masterTo = phoneDigits(billing.notifyPhone) || phoneDigits(MASTER_PHONE_FALLBACK);
       /* ★★ v319(74-B): 반환값을 **본다** — 전에는 실패해도 **아무 표시가 없었다**

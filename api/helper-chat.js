@@ -114,7 +114,7 @@ const MAX_Q = 500;
 /* ★ 89-B: 앱 이름·도우미 이름도 서버가 정한다(본문 값 무시 — 규칙 블록에 남의 글이 못 들어가고, 캐시 앞부분이 늘 같다) */
 const APP_NAME = 'COSROAD(코스로드)';
 const BOT_NAME = '코스';
-const KB_NAMES = ['academy', 'public', 'logistics', 'delivery', 'home'];
+const KB_NAMES = ['academy', 'public', 'logistics', 'delivery', 'cargo', 'home'];   /* ★★ 97-A: 개인화물(1인 차주) 지식 */
 
 /* 시스템 프롬프트는 서버에 고정한다 — 클라이언트가 바꿀 수 없다.
    ★ 89-B: 이름·앱·지식은 **서버가 정한다**(APP_NAME·BOT_NAME·lib/helper-kb.js) — 전에는 화면이 보냈다(형제 앱이 복사해 쓰려면 그 셋만 바꾸면 된다).

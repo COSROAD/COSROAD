@@ -348,7 +348,8 @@ function seed(biz) {
       const nm = () => String((document.getElementById('su-name') || {}).placeholder || '');
       out.steps.push(['처음(학원)', nm()]);
       const sb = document.getElementById('su-biz');
-      ['logistics', 'public', 'delivery', 'academy'].forEach((b) => {
+      /* ★ 97-A(v452): 가입 창의 택배 → 개인화물(cargo) */
+      ['logistics', 'public', 'cargo', 'academy'].forEach((b) => {
         sb.value = b;
         sb.dispatchEvent(new Event('change', { bubbles: true }));
         out.steps.push([b, nm()]);
@@ -359,7 +360,7 @@ function seed(biz) {
       return out;
     });
     const WANT_ORG = { '처음(학원)': '예) 우리 태권도장', academy: '예) 우리 태권도장',
-      logistics: '예) 한빛물류', public: '예) ○○노인복지관', delivery: '예) ○○택배 연수지점' };
+      logistics: '예) 한빛물류', public: '예) ○○노인복지관', cargo: '예) ○○화물' };
     r.steps.forEach(([k, v]) => {
       say(v === WANT_ORG[k], tag + '[' + k + '] 업체명 보기'.padEnd(32) + v);
     });

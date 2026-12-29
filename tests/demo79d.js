@@ -40,7 +40,7 @@ function grab(src, n) {
 /* 샘플 한 벌을 **소스에서 그대로 떠서** 업종별로 받아 온다 */
 function sampleOf(biz, src) {
   const body = grab(src || CODE, 'getDemoSample');
-  const pre = 'function getBizType(){ return ' + JSON.stringify(biz) + '; }' + NL;
+  const pre = 'function getBizType(){ return ' + JSON.stringify(biz) + '; }' + NL + 'function isCargo(){ return false; }' + NL;   /* ★ 97-A: 개인화물 샘플 갈래(여기선 네 업종만) */
   // eslint-disable-next-line no-new-func
   return new Function(pre + body + NL + 'return getDemoSample();')();
 }

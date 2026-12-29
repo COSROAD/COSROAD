@@ -41,7 +41,8 @@ const say = (ok, label, got) => { n++; if (!ok) bad++; console.log('  ' + (ok ? 
   say(!/30일 체험/.test(vis.split('var HELP_QA')[0]) && !/체험이 먼저/.test(vis), '★ 화면 글에 「30일 체험」 0', '');
   say(/데모 둘러보기 →/.test(vis) && !/데모 체험/.test(vis), '★ 「데모 둘러보기」', '');
   say(/<section id="live">/.test(vis) && /실시간 위치 보기/.test(vis) && /예시 화면이에요\(가짜 자료\)/.test(vis) && /링크 하나로 실시간 위치·도착 예정/.test(vis), '★ 실시간 위치 칸 · 맨 위 한 줄 · 가짜 자료 표시', '');
-  say((vis.match(/📍 (학부모는|거래처에|보호자는|받는 분께)/g) || []).length === 4, '  업종 카드 넷에 위치 한 줄', (vis.match(/📍 (학부모는|거래처에|보호자는|받는 분께)/g) || []).length);
+  /* ★ 97-A(v452): 택배 카드 → 개인화물 카드 — 개인화물은 위치 공유가 아직 없어(관리자 계정 운행) 그 줄을 안 쓴다(아직 없는 기능 글 0) → 학원·물류·공공 셋 */
+  say((vis.match(/📍 (학부모는|거래처에|보호자는|받는 분께)/g) || []).length === 3 && !/받는 분께/.test(vis), '  업종 카드 셋(학원·물류·공공)에 위치 한 줄 · 개인화물 0', (vis.match(/📍 (학부모는|거래처에|보호자는|받는 분께)/g) || []).length);
   {
     const p = await b.newPage({ viewport: { width: 390, height: 800 } });
     await p.route('**', (r) => (r.request().url().startsWith('file://') ? r.continue() : r.abort()));

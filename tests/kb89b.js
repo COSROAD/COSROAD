@@ -53,7 +53,7 @@ async function call(body, origin) {
   console.log('════ ① 서버 사본 = 화면 문답표');
   const kb = B.buildKb();
   ck('★ 다시 만든 파일 글 = lib/helper-kb.js(바이트)', B.fileText(kb) === KBFILE, true);
-  ck('  이름 다섯', Object.keys(KB).join(','), 'academy,public,logistics,delivery,home');
+  ck('  이름 여섯(97-A 개인화물 cargo 더함)', Object.keys(KB).join(','), 'academy,public,logistics,delivery,cargo,home');
   ck('  업종 넷은 각자 다른 글(용어·머리 줄) · 홈은 짧다', new Set(['academy', 'public', 'logistics', 'delivery'].map((k) => KB[k])).size + '/' + (KB.home.length < 10000), '4/true');
   ck('  업종 넷 머리 줄에 그 업종 이름', ['학원', '공공', '물류', '택배'].every((w, i) => KB[['academy', 'public', 'logistics', 'delivery'][i]].indexOf('「' + w + '」 업종') > 0), true);
   ck('  물류 사본은 «회원» → 거래처 · 학원은 회원', /거래처/.test(KB.logistics) && !/«회원»/.test(KB.logistics) && !/«회원»/.test(KB.academy), true);
@@ -91,7 +91,7 @@ async function call(body, origin) {
   ck('  옛 「지식 길이」 문턱·clean() 없어짐(본문 지식을 안 쓰므로)', /MAX_KNOWLEDGE|function clean\(/.test(SRC), false);
 
   console.log(NL + '════ ③ 화면');
-  ck('★ 앱 — kb:getBizType() · knowledge 글 안 보냄', /kb:getBizType\(\) \}\)/.test(APP) && !/knowledge:helperKnowledge\(\)/.test(APP), true);
+  ck('★ 앱 — kb:getBizType() · knowledge 글 안 보냄', /kb:(getBizType\(\)|\(isCargo\(\)\?'cargo':getBizType\(\)\)) \}\)/.test(APP) && !/knowledge:helperKnowledge\(\)/.test(APP), true);
   ck('★ 홈 — kb:\'home\' · knowledge 글 안 보냄', /src:'home', kb:'home' \}\)/.test(HOME) && !/knowledge:homeKnowledge\(\)/.test(HOME), true);
   ck('  원본 함수는 남김(helperKnowledge · homeKnowledge)', /function helperKnowledge\(\)/.test(APP) && /function homeKnowledge\(\)/.test(HOME), true);
 
