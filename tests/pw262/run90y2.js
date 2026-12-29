@@ -121,7 +121,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     say(r.ask && r.before === 0 && r.after === 1, '★ 웹+위치 공유 → 띠 · 누르면 같은 길(tmapLaunch)', JSON.stringify(r));
     const sh = await p.evaluate(() => { showSharePanel(); const bt = [...document.querySelectorAll('#share-modal button')].find((x) => /T맵으로 경로 확인/.test(x.textContent)); const oc = bt ? bt.getAttribute('onclick') : ''; window.__nav.length = 0; _tmapLastUrl = ''; if (bt) bt.click(); return { oc, nav: window.__nav.slice(), open: window.__open.slice() }; });
     say(sh.oc === 'tmapGoDest()' && sh.nav.length === 1 && /^intent:\/\/route\?goalname=%EB%B3%B8%EC%82%AC/.test(sh.nav[0]) && sh.open.length === 0, '★ 창 단추 = tmapGoDest() → intent(본사) · 새 창(404) 0', JSON.stringify(sh).slice(0, 150));
-    const nd = await p.evaluate(() => { window.__nav.length = 0; _tmapLastUrl = ''; const sv = orgSettings.destLat; orgSettings.destLat = ''; tmapGoDest(); orgSettings.destLat = sv; return { nav: window.__nav.length, toast: [...document.querySelectorAll('div')].map((d) => d.textContent).filter((t) => /도착지 좌표가 없어요/.test(t)).length }; });
+    const nd = await p.evaluate(() => { window.__nav.length = 0; _tmapLastUrl = ''; const sv = orgSettings.destLat; orgSettings.destLat = ''; tmapGoDest(); orgSettings.destLat = sv; return { nav: window.__nav.length, toast: [...document.querySelectorAll('div')].map((d) => d.textContent).filter((t) => /도착지 (좌표|주소)가 없어요/.test(t)).length }; });
     say(nd.nav === 0 && nd.toast >= 1, '  도착지 좌표 없음 → 열지 않고 안내 한 줄', JSON.stringify(nd));
     say(p.__errs.length === 0, '  페이지 오류 0', p.__errs.join(' | '));
     await ctx.close();

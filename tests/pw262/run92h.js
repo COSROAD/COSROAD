@@ -15,7 +15,9 @@ const OLD = process.env.COS_RUN92H_OLD || '39cab6c';
 const ORG = [37.4205124958959, 126.6788953669];
 const BIZ = ['academy', 'public', 'logistics', 'delivery'];
 const fileNew = COS_ROOT + '/_run92h_new.html', fileOld = COS_ROOT + '/_run92h_old.html';
-fs.writeFileSync(fileNew, fs.readFileSync(COS_ROOT + '/index.html'));
+/* ★ 회차 기록 — 새 쪽도 이 회차 커밋(v425)에 고정(뒷 회차 95-E 가 도착지 줄을 일부러 바꿔 「운행 화면 글 바이트」가 거짓으로 깨졌다 · CLAUDE.md 검사 묶음 규칙) · 지금 판으로 재려면 COS_RUN92H_NEW=worktree */
+const NEW_REF = process.env.COS_RUN92H_NEW || require('../thisref.js').thisRef(425) || '';
+fs.writeFileSync(fileNew, (NEW_REF && NEW_REF !== 'worktree') ? cp.execSync('git -C ' + COS_ROOT + ' show ' + NEW_REF + ':index.html', { maxBuffer: 64 << 20 }) : fs.readFileSync(COS_ROOT + '/index.html'));
 fs.writeFileSync(fileOld, cp.execSync('git -C ' + COS_ROOT + ' show ' + OLD + ':index.html', { maxBuffer: 64 << 20 }));
 const isLg = (b) => b === 'logistics' || b === 'delivery';
 
