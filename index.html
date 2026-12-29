@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 455;
+const APP_VERSION = 456;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8773,7 +8773,7 @@ var HELP_QA=[
   {role:'all', keys:['코스야','너는누구','도우미','챗봇','이름','ai답변','ai단추','그대로물어'], t:'저는 코스예요',
    a:'1. 저는 코스로드 도우미 「코스」예요 🧭\n2. 앱 사용법을 물어보면 어느 화면에서 어떤 순서로 하는지 알려드려요\n3. 궁금한 낱말만 쳐도 돼요 — 「엑셀」, 「계기판」, 「미납」처럼요\n4. 준비된 문답에 없는 질문이면 AI로 직접 답해드려요 (하루 사용 횟수에 제한이 있어요). 「차량」·「회원」처럼 흔한 낱말 하나만 걸린 질문도 엉뚱한 문답 대신 AI가 답해요 (v358)\n4-1. AI가 답하는 범위는 셋이에요 — <b>앱 사용법</b> · <b>통학·운송 안전·운행 상식</b>(눈길·빗길 운전, 통학차량 안전 수칙, 승하차 안전, 차량 점검, 차 안에 아이 남기지 않기 등) · <b>업체 운영 일반 상식</b>(세무·급여·4대보험·자동차·복지·지원 제도·법 일반) (v362). 해마다 바뀌는 숫자(최저임금·요율·세율·과태료·지원금)는 바뀌었을 수 있어 관계 기관(국세청·고용노동부·근로복지공단 등)이나 세무사·노무사 확인을 권해요. 개별 사안의 결론은 내리지 않아요. 그 밖의 잡담은 정중히 사양해요\n4-2. 준비된 문답으로 답한 뒤에도 아래 <b>「🤖 코스에게 그대로 물어보기」</b>를 누르면 같은 질문을 AI에게 다시 물을 수 있어요 (누를 때만 AI가 써져요)\n4-3. 예시 단추와 답은 <b>지금 업종</b>에 맞춰 나와요 (v361) — 다른 업종에만 있는 기능(예: 학원에서 「거래명세서」)을 물으면 「그 기능은 물류 업종용이에요」처럼 한 줄로 알려 드려요\n5. AI 답변이 화면과 다르거나 제가 모르는 건 「✉ 문의 보내기」로 남겨 주세요 — 프리존이 직접 답해드려요'},
   {role:'admin', keys:['운행장부','장부','운임','건당','수입','받을돈','미수','수수료'], biz:['cargo'], t:'운행 장부 (개인화물)',
-   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 <b>오늘 / 이번 달</b> — 건수·운임·뗀 돈·든 돈·<b>남은 돈</b> · 날짜별 → 건별 · 「맡긴 곳별」은 맡긴 곳마다 합계와 <b>못 받은 돈</b>\n4. 받은 돈은 안 받음·일부·받음 + 받은 날 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음)\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
+   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 <b>오늘 / 이번 달</b> — 건수·운임·뗀 돈·든 돈·<b>남은 돈</b> · 날짜별 → 건별 · 「맡긴 곳별」은 맡긴 곳마다 합계와 <b>못 받은 돈</b>\n4. 받은 돈은 안 받음·일부·받음 + 받은 날 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
   {role:'all', keys:['개인화물','1인차주','차주','혼자','지입'], biz:['cargo'], t:'개인화물 (1인 차주) — 혼자 쓰기',
    a:'1. 알선업체·화주에게 일을 받아 <b>직접 운행하는 차주 한 분</b>이 쓰는 업종이에요 — 가입한 계정 하나로 관리와 운행을 함께 해요\n2. 처음에 <b>관리 → 🚐 차량관리</b>에서 내 차(차량 이름·차량번호·내 휴대폰)를 한 대 넣어 주세요 — 「🛣 경로 차종」을 화물로 고르면 길 셈이 화물차 길로 돼요\n3. 맡긴 곳·싣는 곳·내리는 곳은 <b>«회원»관리</b>에 넣어요 (주소는 「📍 검색」)\n4. 위 <b>「🚐 운행」</b> 탭에서 순서 최적화 · 「T맵 출발 →」 · 완료 · <b>⛽ 차계부</b>를 써요 — 완료하면 T맵이 다음 곳으로 바로 열리고, 길 셈 출발점은 <b>지금 폰 위치</b>예요\n5. 거래명세서·세무관리는 물류와 같아요 · 근태·급여·«알림장»·수납 탭은 없어요\n6. 실시간 위치 공유·출근/퇴근은 기사 로그인(업체 번호 + PIN)으로 들어올 때만 돼요 (97-A)'},
   {role:'admin', keys:['탭','메뉴','화면구성','업종'], t:'관리자 탭 구성 (업종별 차이)',
@@ -19312,10 +19312,12 @@ function xlsxNumFmt(ws){
   }catch(e){}
   return ws;
 }
-function invCollected(inv){  if(!inv.payments) return 0;
+function invCollected(inv){  if(lgInvOn(inv)) return lgInvCollected(inv);   /* ★ 96-C ②: 개인화물 — 그 명세서에 이어진 장부 건에서 */
+  if(!inv.payments) return 0;
   return inv.payments.reduce(function(s,p){ return s+(Number(p.amount)||0); }, 0);
 }
 function invUnpaid(inv){
+  if(lgInvOn(inv)) return lgInvUnpaid(inv);   /* ★ 96-C ②: 장부의 못 받은 돈(뗀 돈은 못 받은 돈 아님) · 장부에 없는 명세서는 0 */
   return (Number(inv.total)||0) - invCollected(inv);
 }
 // 특정 명세서(기준) 시점까지의 거래처 누적 미수/미지급 (kind별, 이번 건 포함)
@@ -21825,6 +21827,7 @@ function invoiceVat(){
 function renderInvoice(){
   var cont = document.getElementById('admin-content');
   if(!cont) return;
+  if(isCargo() && !_lgLoaded && !_lgInvPulling){ _lgInvPulling = true; lgPull().then(function(){ _lgLoaded = true; _lgInvPulling = false; var ae = document.activeElement; if(currentAdminTab === 'invoice' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) renderInvoice(); }); }   /* ★ 96-C ② */
   try{ loadKakaoSdk(); }catch(e){}   // 카카오톡 공유 SDK — 이 탭에서만, 내부에서 1회만 로드 (v236)
   var h = '<div style="padding:0 16px 12px;">';
   h += '<div style="position:sticky;top:0;z-index:96;background:var(--gray-100);margin:0 -16px;padding:12px 16px 6px;">';
@@ -22038,6 +22041,7 @@ function renderInvoice(){
       h += '<div style="font-size:11px;color:#98A2B3;margin-top:2px;">'+inv.date+' · 품목 '+fmtNum(inv.items.length)+'건</div></div>';
       h += '<div style="text-align:right;"><div style="font-size:15px;font-weight:800;color:#7C3AED;">'+(inv.total||0).toLocaleString()+'원</div></div>';
       h += '</div>';
+      if(lgInvOrphan(inv)) h += '<div class="inv-noledger" style="margin-top:6px;font-size:11px;font-weight:700;color:#B54708;background:#FFFAEB;border:1px solid #FEDF89;border-radius:6px;padding:5px 8px;">📒 장부에 없는 명세서 — 받은 돈·전잔액에 안 넣어요</div>';   /* ★ 96-C ② */
       // 단추가 여럿이라 360px 폭에서는 한 줄에 다 안 들어간다 → wrap 으로 접어 내린다
       // v268: 매출은 [🖨 인쇄/📄 PDF] + [💬 카톡 공유] 둘을 **하나**로 합쳤다(보기 창에서 고른다)
       h += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">';
@@ -22048,6 +22052,7 @@ function renderInvoice(){
         h += '<button onclick="openInvoiceDocView(\''+inv.id+'\')" style="flex:1 1 150px;font-size:11px;color:#1570EF;background:#EFF8FF;border:1px solid #B2DDFF;border-radius:6px;padding:7px;cursor:pointer;font-weight:700;word-break:keep-all;">📄 보기 · 인쇄 · <span style="background:var(--kakao);color:var(--kakao-ink);padding:1px 6px;border-radius:5px;font-weight:800;">💬 카톡</span></button>';
         h += '<button onclick="receiptPrintInvoice(\''+inv.id+'\')" style="flex:1 1 78px;font-size:11px;color:#B54708;background:#FFFAEB;border:1px solid #FEDF89;border-radius:6px;padding:7px;cursor:pointer;font-weight:700;white-space:nowrap;">🧾 영수증</button>';
       }
+      if(lgInvOrphan(inv)) h += '<button onclick="lgFromInvoiceAsk(\''+inv.id+'\')" style="flex:1 1 110px;font-size:11px;color:#B54708;background:#FFFAEB;border:1px solid #FEDF89;border-radius:6px;padding:7px;cursor:pointer;font-weight:700;white-space:nowrap;">📒 장부에 넣기</button>';
       h += '<button onclick="startEditInvoice(\''+inv.id+'\')" style="flex:1 1 110px;font-size:11px;color:#7C3AED;background:#F3EEFF;border:1px solid #DDD6FE;border-radius:6px;padding:7px;cursor:pointer;font-weight:700;white-space:nowrap;">✏ 날짜·품목 수정</button>';
       h += '<button onclick="deleteInvoice(\''+inv.id+'\')" style="font-size:11px;color:#F04438;background:#FEF3F2;border:1px solid #FECDCA;border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:700;">삭제</button>';
       h += '</div>';
@@ -22703,7 +22708,7 @@ function saveInvoice(){
 
   if(isEdit){
     // 기존 청구액(수납) 되돌리기: 옛 거래처/월에서 옛 total 차감
-    try{
+    if(!isCargo()) try{   /* ★ 96-C: 개인화물은 숨은 수납에 쌓지 않는다(받을 돈은 장부 하나) */
       var od = new Date(oldInv.date);
       var oyy = od.getFullYear(), omm = od.getMonth()+1;
       var pdataR = loadPayments();
@@ -22723,7 +22728,7 @@ function saveInvoice(){
   try{ lgInvSaved(inv, isEdit); }catch(e){}   /* ★★ 96-A: 장부에서 고른 건이면 그 건에 명세서 이음(두 번 안 만들게) */
 
   // 새 청구액(수납) 반영: 새 거래처/월에 새 total 가산
-  try{
+  if(!isCargo()) try{   /* ★ 96-C */
     var d = new Date(inv.date);
     var yy = d.getFullYear(), mm = d.getMonth()+1;
     var pdata = loadPayments();
@@ -22742,7 +22747,7 @@ function saveInvoice(){
 function deleteInvoice(id){
   showConfirmModal(function(){
     var target = loadInvoices().find(function(x){ return x.id===id; });
-    if(target){
+    if(target && !isCargo()){   /* ★ 96-C: 개인화물은 숨은 수납에서 뺄 것도 없다 */
       try{
         var d = new Date(target.date);
         var yy = d.getFullYear(), mm = d.getMonth()+1;
@@ -28463,7 +28468,7 @@ function lgCarlogCost(from, to){
 }
 function lgCarlogOn(){ return !!(orgSettings && orgSettings.ledgerCarlog === true); }
 /* ── 저장 · 올리기 ── */
-function lgPut(row){
+function lgPut(row, opt){
   if(isReadOnlyMode()){ try{ readOnlyBlocked(); }catch(e){} return Promise.resolve(false); }   /* 만료 업체는 읽기만(다른 저장과 같은 안내 · 기기에도 안 남김) */
   var all = lgAll(), old = all[row.id];
   row.at = Math.max(Date.now(), lgN(old && old.at) + 1);
@@ -28477,12 +28482,16 @@ function lgPut(row){
   _lgRows = all;
   lgWriteLocal(lgKey(), all);            /* 장부 사본 — 못 써도 서버·대기열이 받친다 */
   var local = lgQSave(q);                /* 대기열 — 기기 칸에 못 써도 메모리(_lgQ)로 올린다 */
+  if(opt && typeof opt.onLocal === 'function'){ try{ opt.onLocal(local); }catch(e){} }   /* ★ 96-C ①: 서버를 기다리지 않고 창을 닫을 수 있게(같은 누름 안) */
   return lgFlush().then(function(){
     var server = !(row.id in lgQueue());   /* 서버에 들어간 것을 확인(그 달 트랜잭션이 돌려준 판에 같은 at) = 대기열에서 빠짐 */
     if(!server && !local){                 /* ★ 96-B ①: 서버에도 기기에도 못 남김 — 되돌리고 알린다(메모리에만 두면 「못 했어요」 뒤에 저절로 올라감) */
-      if(old) all[row.id] = old; else delete all[row.id];
-      if(tombId) delete all[tombId];
-      lgQSave(q0);
+      var cur = lgAll(), qn = lgQueue();   /* ★ 96-C: 그 사이 같은 건을 또 적었으면(at 다름) 그것은 건드리지 않는다 */
+      [[row.id, old], [tombId, null]].forEach(function(p){ var k = p[0]; if(!k) return;
+        if(cur[k] && cur[k].at === row.at){ if(p[1]) cur[k] = p[1]; else delete cur[k]; }
+        if(qn[k] && qn[k].at === row.at){ if(q0[k]) qn[k] = q0[k]; else delete qn[k]; }
+      });
+      lgQSave(qn);
     }
     return { ok: server || local, server: server, local: local };
   });
@@ -28647,7 +28656,7 @@ function lgOpen(id, pre, after){
   var dl = function(idd, arr){ return '<datalist id="' + idd + '">' + arr.map(function(v){ return '<option value="' + lgEsc(v) + '"></option>'; }).join('') + '</datalist>'; };
   var clients = lgRecent('client'); (members || []).forEach(function(m){ if(clients.indexOf(m.name) < 0) clients.push(m.name); });
   var routes = id ? [] : lgRoutes(), rv = r.recv || { st:'none' };
-  var h = '<div id="ledger-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9998;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;">'
+  var h = '<div id="ledger-modal" data-new="' + (id ? '' : '1') + '" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9998;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;">'
     + '<div style="margin:auto;background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%;box-sizing:border-box;">'
     + '<div style="font-size:17px;font-weight:800;margin-bottom:10px;">' + (id ? '✏ 장부 고치기' : '💰 운임 적기') + '</div>'
     + (routes.length ? '<div style="font-size:12px;color:#475467;font-weight:700;margin-bottom:4px;">자주 쓰는 구간</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' + routes.map(function(x){ return '<button type="button" onclick="lgFillRoute(' + jsArg(x.id) + ')" style="padding:6px 10px;border:1px solid #D0D5DD;background:#F9FAFB;border-radius:14px;font-size:12px;">' + lgEsc((x.client ? x.client + ' · ' : '') + (x.from || '') + '→' + (x.to || '')) + '</button>'; }).join('') + '</div>' : '')
@@ -28669,10 +28678,11 @@ function lgOpen(id, pre, after){
     + '<div style="flex:1;">' + f('받은 날', '<input id="lg-rdate" type="date" value="' + lgEsc(rv.date) + '" style="' + ipt + '"/>') + '</div></div>'
     + f('메모', '<input id="lg-memo" value="' + lgEsc(r.memo) + '" style="' + ipt + '"/>')
     + '</details>'
-    + '<input type="hidden" id="lg-id" value="' + lgEsc(r.id || '') + '"/>'
+    + '<input type="hidden" id="lg-id" value="' + lgEsc(r.id || (id ? '' : lgNewId())) + '"/>'   /* ★ 96-C ①: 새 건 아이디는 창을 열 때 하나 — 두 번 눌러도 같은 건 */
+    + '<div id="lg-wait-note" style="display:none;padding:9px 12px;background:#FFFAEB;border:1px solid #FEC84B;border-radius:10px;font-size:12px;font-weight:700;color:#B54708;margin-bottom:8px;line-height:1.6;"></div>'
     + '<div style="display:flex;gap:8px;">' + (id ? '<button type="button" onclick="lgDelAsk(' + jsArg(id) + ')" style="padding:12px 14px;border:1.5px solid #FDA29B;background:#fff;color:#B42318;border-radius:10px;font-weight:700;">지우기</button>' : '')
     + '<button type="button" onclick="closeLedgerModal()" style="flex:1;padding:12px;border:1.5px solid #D0D5DD;background:#fff;border-radius:10px;font-weight:700;">' + (_lgAfter ? '나중에' : '닫기') + '</button>'
-    + '<button type="button" onclick="lgSaveModal()" style="flex:2;padding:12px;border:none;background:var(--primary);color:#fff;border-radius:10px;font-weight:800;">저장</button></div>'
+    + '<button type="button" id="lg-save" onclick="lgSaveModal()" style="flex:2;padding:12px;border:none;background:var(--primary);color:#fff;border-radius:10px;font-weight:800;">저장</button></div>'
     + '</div></div>';
   document.body.insertAdjacentHTML('beforeend', h);
   window.__lgPre = { stop: r.stop || null, memberId: r.memberId || '', inv: r.inv || '', id: r.id || '' };
@@ -28697,21 +28707,42 @@ function lgRowFromModal(){
 }
 function lgSaveModal(){
   if(isReadOnlyMode()){ try{ readOnlyBlocked(); }catch(e){} return; }
+  var md0 = document.getElementById('ledger-modal');
+  if(md0 && md0.__lgSaving) return;   /* ★ 96-C ①: 저장 중 — 또 눌러도 아무것도 안 함(같은 건 하나) */
   var r = lgRowFromModal();
   if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)){ alert('날짜를 넣어 주세요.'); return; }
   if(!(r.fare > 0)){ alert('운임을 넣어 주세요.'); return; }
   if(r.recv.st === 'part' && !(r.recv.amt > 0)){ alert('일부 받은 금액을 넣어 주세요.'); return; }
-  var isNew = !lgAll()[r.id];
-  var go = function(){ lgPut(r).then(function(res){
-    res = res || {};
-    if(res.demo){ closeLedgerModal(); return; }
-    if(!res.ok){ alert('저장하지 못했어요 — 서버에 이어지지 않았고 폰 저장 칸도 가득 찼어요.\n적은 내용은 창에 그대로 있어요. 인터넷을 확인한 뒤 다시 「저장」을 눌러 주세요.'); if(currentAdminTab === 'ledger') renderLedger(); return; }   /* ★ 96-B ① */
-    closeLedgerModal();
-    showToast(res.server ? '✅ 장부에 적었어요' : '⏳ 이 기기에 적었어요 — 이어지면 올라가요');
-    if(currentAdminTab === 'ledger') renderLedger();
-  }); };
+  var isNew = !!(md0 && md0.getAttribute('data-new') === '1');   /* ★ 96-C ①: 새 건인지는 창이 안다(한 번 저장한 뒤 또 눌러도 「고칠까요?」로 안 감) */
+  var go = function(){
+    var m = document.getElementById('ledger-modal');
+    if(m && m.__lgSaving) return;
+    if(m){ m.__lgSaving = true; lgSaveBtn(m, true); }
+    var closed = false, done = false, tipT = null, waitT = null;
+    lgPut(r, { onLocal: function(local){
+      if(local){   /* 기기에 남겼다 — 서버를 기다리지 않고 바로 닫음(운행 완료 뒤 T맵도 이 누름 안에서) */
+        closed = true; closeLedgerModal();
+        tipT = setTimeout(function(){ if(!done) showToast('⏳ 이 기기에 적었어요 — 서버에 올리는 중이에요'); }, 800);
+        return;
+      }
+      var a = _lgAfter; _lgAfter = null; if(a){ try{ a(); }catch(e){} }   /* 기기에 못 남겨 서버를 기다리는 때도 T맵은 기다리지 않는다 */
+      waitT = setTimeout(function(){ var w = m && m.querySelector('#lg-wait-note'); if(w && m.isConnected){ w.style.display = 'block'; w.textContent = '⏳ 서버 답이 ' + Math.round(LG_SAVE_WAIT_MS / 1000) + '초 넘게 늦어요 — 폰 저장 칸이 가득 차 이 기기에 남기지 못해 서버를 기다리는 중이에요. 답이 오면 저절로 닫혀요 · 지금 닫으면 적은 내용이 남지 않을 수 있어요'; lgSaveBtn(m, true, '서버 답을 기다리는 중…'); } }, LG_SAVE_WAIT_MS);
+    } }).then(function(res){
+      done = true; res = res || {}; if(tipT) clearTimeout(tipT); if(waitT) clearTimeout(waitT);
+      if(res.demo){ closeLedgerModal(); return; }
+      var still = !!(m && m.isConnected);
+      if(closed) showToast(res.server ? '✅ 장부에 적었어요' : '⏳ 이 기기에 적었어요 — 이어지면 올라가요');
+      else if(!res.ok){   /* ★ 96-B ① */
+        if(m){ m.__lgSaving = false; lgSaveBtn(m, false); var w = m.querySelector('#lg-wait-note'); if(w) w.style.display = 'none'; }
+        alert(still ? '저장하지 못했어요 — 서버에 이어지지 않았고 폰 저장 칸도 가득 찼어요.\n적은 내용은 창에 그대로 있어요. 인터넷을 확인한 뒤 다시 「저장」을 눌러 주세요.' : '저장하지 못했어요 — 서버에 이어지지 않았고 폰 저장 칸도 가득 찼어요.\n창이 닫혀 적은 내용이 남지 않았어요. 인터넷을 확인한 뒤 다시 적어 주세요.');
+      } else { if(still) closeLedgerModal(); showToast('✅ 장부에 적었어요'); }
+      if(currentAdminTab === 'ledger') renderLedger();
+    });
+  };
   if(isNew) go(); else lgConfirm('장부를 이렇게 고칠까요?', go, '고치기');
 }
+var LG_SAVE_WAIT_MS = 10000;
+function lgSaveBtn(m, on, txt){ var b = m && m.querySelector('#lg-save'); if(!b) return; b.disabled = !!on; b.style.opacity = on ? '.6' : ''; b.textContent = txt || (on ? '저장 중…' : '저장'); }
 function lgDelAsk(id){
   var r = lgAll()[id]; if(!r) return;
   lgConfirm('이 건을 장부에서 지울까요? (' + (r.client || '맡긴 곳 없음') + ' · ' + lgFmtW(lgGross(r)) + ')', function(){
@@ -28766,6 +28797,31 @@ function lgInvSaved(inv, isEdit){   /* saveInvoice 가 부른다 — 고른 건�
   var b = _lgInvIds; _lgInvIds = null; if(!b || !b.ids || !b.ids.length || !inv) return;
   if(isEdit || String(inv.memberId) !== String(b.memberId)) return;
   b.ids.forEach(function(id){ var r = lgAll()[id]; if(r && !r.del) lgPut(Object.assign({}, r, { inv: inv.id })); });
+}
+/* ★★ 96-C ②: 개인화물 매출 명세서의 받은 돈·못 받은 돈 = 그 명세서에 이어진 장부 건(받음 = 다 · 일부 = 그 금액 · 뗀 돈은 못 받은 돈 아님)
+   · invCollected·invUnpaid 두 곳이 이것을 보므로 전잔액·수금액·전체 총 미수·기간 거래내역·영수증·인쇄·엑셀이 같이 따라온다 · 물류는 종전 그대로 */
+var _lgInvPulling = false;
+function lgInvOn(inv){ return !!(inv && (inv.kind || 'sale') === 'sale' && typeof isCargo === 'function' && isCargo()); }
+function lgInvRows(inv){ if(!inv || !inv.id) return []; return lgLive(lgAll()).filter(function(r){ return r.inv === inv.id; }); }
+function lgInvUnpaid(inv){ return lgInvRows(inv).reduce(function(s, r){ return s + lgOwed(r); }, 0); }
+/* 수금액 = 합계 − 못 받은 돈 — 뗀 돈은 차감되어 받은 것으로 본다(인쇄·영수증의 「잔액 = 전잔액 + 합계 − 수금」이 장부와 맞게) · 장부에 없는 명세서는 0 */
+function lgInvCollected(inv){ var rows = lgInvRows(inv); if(!rows.length) return 0; return Math.max(0, lgN(inv.total) - lgInvUnpaid(inv)); }
+function lgInvOrphan(inv){ return lgInvOn(inv) && (_lgLoaded || isDemoMode()) && !lgInvRows(inv).length; }   /* 장부를 읽은 뒤에만 말한다 */
+/* 장부에 없는 명세서(직접 쓴 것) → 장부에 넣기 — 과세 구분마다 한 건 · 받은 돈은 「안 받음」 */
+function lgFromInvoiceAsk(invId){
+  var inv = loadInvoices().find(function(x){ return x.id === invId; }); if(!inv) return;
+  if(lgInvRows(inv).length){ alert('이 명세서는 이미 장부에 있어요.'); return; }
+  lgConfirm('이 거래명세서를 장부에 넣을까요? (' + (inv.memberName || '거래처') + ' · ' + fmtNum(lgN(inv.total)) + '원 · 받은 돈은 「안 받음」으로 — 장부에서 고쳐요)', function(){ lgFromInvoice(invId); }, '장부에 넣기');
+}
+function lgFromInvoice(invId){
+  var inv = loadInvoices().find(function(x){ return x.id === invId; }); if(!inv || lgInvRows(inv).length) return Promise.resolve(false);   /* 두 번 눌러도 한 번 */
+  var g = {}, order = [];
+  (inv.items || []).forEach(function(it){ var t = it.taxType === 'inc' ? 'inc' : (it.taxType === 'free' ? 'free' : 'add'); var a = lgN((Number(it.qty) || 0) * (Number(it.price) || 0)); if(!a) return; if(!g[t]){ g[t] = { fare:0, names:[] }; order.push(t); } g[t].fare += a; if(it.name) g[t].names.push(it.name); });
+  if(!order.length){ alert('금액이 있는 품목이 없어요.'); return Promise.resolve(false); }
+  var mem = (members || []).find(function(m){ return String(m.id) === String(inv.memberId); });
+  var ps = order.map(function(t){ var x = g[t]; return lgPut({ id: lgNewId(), date: inv.date, client: (mem && mem.name) || inv.memberName || '', memberId: inv.memberId, fare: x.fare, vat: t, goods: x.names.length ? x.names[0] + (x.names.length > 1 ? ' 외 ' + (x.names.length - 1) : '') : '', inv: inv.id, recv: { st:'none' } }); });
+  if(currentAdminTab === 'invoice') renderInvoice();
+  return Promise.all(ps).then(function(){ showToast('📒 장부에 넣었어요 — 받은 돈은 장부에서 적어요'); if(currentAdminTab === 'invoice') renderInvoice(); return true; });
 }
 /* ★ 96-B ③: 명세서를 지우면 그 명세서에 이어진 장부 건의 이음을 푼다 */
 function lgInvUnlink(invId){

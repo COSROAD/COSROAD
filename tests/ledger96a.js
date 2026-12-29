@@ -163,6 +163,21 @@ function env(o) {
     await Y.lgPut({ id: 'c2', date: '2026-12-29', fare: 1000, vat: 'add' });
     ck('목록 문서 꼴이 틀림 → 그 달도 안 씀 · 대기열', [!!Y.__fs.ledger_202612, Object.keys(Y.lgQueue()).join(',')].join(' '), 'false c2');
   }
+  console.log('\n⑧ 96-C — 명세서 받은 돈은 이어진 장부 건에서');
+  {
+    const X = env({});
+    await X.lgPut({ id: 'p1', date: '2026-12-21', fare: 100000, vat: 'add', fee: 10000, inv: 'iv1', recv: { st: 'part', amt: 30000 } });
+    await X.lgPut({ id: 'p2', date: '2026-12-21', fare: 50000, vat: 'free', inv: 'iv1', recv: { st: 'none' } });
+    await X.lgPut({ id: 'p3', date: '2026-12-21', fare: 9000, vat: 'add', inv: 'iv2', recv: { st: 'all' } });
+    const iv1 = { id: 'iv1', kind: 'sale', total: 160000 }, iv2 = { id: 'iv2', kind: 'sale', total: 9900 }, iv3 = { id: 'iv3', kind: 'sale', total: 5000 };
+    ck('못 받은 돈 = (110,000−10,000−30,000) + 50,000', X.lgInvUnpaid(iv1), 120000);
+    ck('수금액 = 합계 − 못 받은 돈(뗀 돈은 받은 것으로)', X.lgInvCollected(iv1), 40000);
+    ck('다 받음 → 못 받은 돈 0 · 수금 = 합계', [X.lgInvUnpaid(iv2), X.lgInvCollected(iv2)].join(','), '0,9900');
+    ck('장부에 없는 명세서 → 0 · 0', [X.lgInvUnpaid(iv3), X.lgInvCollected(iv3)].join(','), '0,0');
+    ck('매입 명세서는 장부 셈 안 함', X.lgInvOn({ id: 'iv1', kind: 'purchase' }), false);
+    await X.lgPut(Object.assign({}, X.lgAll().p2, { del: 1 }));
+    ck('장부 건 지움 → 그만큼 빠짐', X.lgInvUnpaid(iv1), 70000);
+  }
   console.log(fail ? '✘ 실패 ' + fail : '✔ ' + pass + '/' + pass + ' 전부 통과');
   process.exit(fail ? 1 : 0);
 })();
