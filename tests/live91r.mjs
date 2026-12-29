@@ -17,7 +17,9 @@ const LF = (x) => String(x).split(String.fromCharCode(13) + NL).join(NL);
 const rd = (p) => LF(fs.readFileSync(COS_ROOT + '/' + p, 'utf8'));
 const at = (ref, p) => LF(cp.execSync('git -C ' + COS_ROOT + ' show ' + ref + ':' + p, { encoding: 'utf8', maxBuffer: 64 << 20 }));
 const fnOf = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0, j = src.indexOf('{', i); for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}') { d--; if (!d) return src.slice(i, k + 1); } } return ''; };
-const APP = rd('index.html'), HOME = rd('home.html'), OLD = at('4dfb39f', 'index.html');
+/* ★ 97-C: 회차 기록 — 앱·홈은 이 회차 커밋(91-R v412 · 8eacbf3)에 고정(뒷 회차 97-C 가 trm0116 에 줄을 더해 거짓으로 깨졌다) · 지금 판으로 재려면 COS_LIVE91R_NEW=worktree */
+const R91R = process.env.COS_LIVE91R_NEW || '8eacbf3';
+const APP = R91R === 'worktree' ? rd('index.html') : at(R91R, 'index.html'), HOME = R91R === 'worktree' ? rd('home.html') : at(R91R, 'home.html'), OLD = at('4dfb39f', 'index.html');
 
 console.log('════ ⓪ 재현 — 4dfb39f');
 ck('★ 옛 판 — 회사 구간 경로 셈 함수 0 · 「도착」이 회사로 켬이어도 마지막 곳 시각으로 떨어짐 · 셈 기록이 회사 도착을 버림',

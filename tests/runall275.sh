@@ -196,5 +196,6 @@ run signup97a.js node signup97a.js
 run ledger96a.js node ledger96a.js
 run free97b.js node free97b.js
 run leak97c.js node leak97c.js
+run terms97c.js node terms97c.js
 echo "────────────────────────────────────────"
-echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 180 · 180 · 0)"
+echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 181 · 181 · 0)"
