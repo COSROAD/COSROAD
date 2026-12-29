@@ -21,7 +21,7 @@ const lf = (s) => String(s).split(String.fromCharCode(13) + String.fromCharCode(
 const RULES = lf(fs.readFileSync('firestore.rules', 'utf8'));
 
 /* 88-A(v356)가 더한 `sysHealth` 칸(8줄)은 빼고 센다 — 그 회차 묶음(t88a)이 641 을 잰다 */
-const RULES_NO88 = RULES.replace(/\n\n    \/\/ ── sysHealth\/\{id\}[\s\S]*?match \/sysHealth\/\{id\} \{[\s\S]*?\n    \}\n/, '\n').replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))");   /* 93-B 가 더한 탈퇴 세 칸(본인 막음 목록 끝 줄)도 빼고 센다 — t93b 가 잰다 */
+const RULES_NO88 = RULES.replace(/\n\n    \/\/ ── sysHealth\/\{id\}[\s\S]*?match \/sysHealth\/\{id\} \{[\s\S]*?\n    \}\n/, '\n').replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'(?:,[^\n]*\n\s*'bizSub','freeStart','freeMonths','approvedBy')?\]\)\)[^\n]*/, "'paidAt']))");   /* 93-B 가 더한 탈퇴 세 칸(본인 막음 목록 끝 줄)도 빼고 센다 — t93b 가 잰다 */
 
 let pass = 0, fail = 0;
 const table = {};
@@ -46,7 +46,7 @@ const PAID0 = now + 10 * DAY;          /* 승인 때 넣은 기간 */
 const PAID1 = now + 400 * DAY;         /* 서버가 **그 뒤에** 연장한 기간 */
 
 const env = await initializeTestEnvironment({
-  projectId: 'cos-72', firestore: { host: '127.0.0.1', port: 8988, rules: RULES.replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))") }   /* ★ 93-B: 이 묶음은 v315 기록(앱이 탈퇴를 직접 쓰던 때) — 93-B 앞 규칙으로 돈다 */
+  projectId: 'cos-72', firestore: { host: '127.0.0.1', port: 8988, rules: RULES.replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'(?:,[^\n]*\n\s*'bizSub','freeStart','freeMonths','approvedBy')?\]\)\)[^\n]*/, "'paidAt']))") }   /* ★ 93-B: 이 묶음은 v315 기록(앱이 탈퇴를 직접 쓰던 때) — 93-B 앞 규칙으로 돈다 */
 });
 await env.clearFirestore();            /* ★ 묶음마다 비운다 — 안 비우면 create 가 update 가 된다(t68 교훈) */
 const seed = async () => {

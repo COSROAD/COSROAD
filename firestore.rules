@@ -408,7 +408,8 @@ service cloud.firestore {
                                          'bizNo','bizCeo','bizOpenDate','bizCheckedAt','bizNoDup',
                                          'signupMethod','phone',
                                          'paidUntil','trialEnd','contractMonths','paidAt',
-                                         'withdrawn','withdrawnAt','withdrawTerms']))   // ★★ 93-B: 탈퇴는 서버(api/admin-account withdrawSelf)만 — 본인이 되돌리거나 날짜를 바꾸지 못하게
+                                         'withdrawn','withdrawnAt','withdrawTerms',
+                                         'bizSub','freeStart','freeMonths','approvedBy']))   // ★★ 97-C: 갈래·무료 기간 칸도 서버(api/signup · lib/cargo-free)만 — 본인이 지우거나 바꾸지 못하게   // ★★ 93-B: 탈퇴는 서버(api/admin-account withdrawSelf)만 — 본인이 되돌리거나 날짜를 바꾸지 못하게
                          // ★ 마스터 승인 — 승인 한 번에 네 값이 함께 바뀐다
                          //   (approved:true · status:'active' · trialStart=승인시각 · plan:'trial').
                          //   approved 하나만 허용하면 승인 자체가 막힌다(고쳐서 넓힘).

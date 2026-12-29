@@ -251,7 +251,7 @@ console.log(NL + '════ ⑤ 받는 칸 그대로 — rc-quick 응답 · �
 {
   const RC = READ('api/rc-quick.js');   /* ★ 91-J: rc-quick 이 veh 를 넘기게 바뀌었다 — 이 약속은 그 회차(v397) 글로 잰다 */
   ck('★ rc-quick 응답에 dist 0(골라 담음 · 로드잡 받는 칸 그대로)', RC === gshow(BASE2, 'api/rc-quick.js') && /const \{ order, stops, endSec, geo \} = tmapParse/.test(RC) && !/\bdist\b/.test(RC.split('tmapParse(j')[1].slice(0, 2000)), true);
-  ck('  규칙 0줄', LF(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8')).replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))") === gshow(BASE2, 'firestore.rules'), true);   /* ★ 93-B 가 더한 탈퇴 세 칸 줄은 빼고 잰다 — 이 회차의 「규칙 0줄」 약속(t93b 가 새 줄을 잰다) */
+  ck('  규칙 0줄', LF(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8')).replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'(?:,[^\n]*\n\s*'bizSub','freeStart','freeMonths','approvedBy')?\]\)\)[^\n]*/, "'paidAt']))") === gshow(BASE2, 'firestore.rules'), true);   /* ★ 93-B 가 더한 탈퇴 세 칸 줄은 빼고 잰다 — 이 회차의 「규칙 0줄」 약속(t93b 가 새 줄을 잰다) */
   const APPW = LF(fs.readFileSync(COS_ROOT + '/index.html', 'utf8'));
   ck('★ 앱 — 다음 곳 한 줄(도로 3분 안 · 그 뒤 직선 「약」) · 첫 남은 카드 · 위치 켤 때만', /function driveNextLineHtml\(s\)/.test(APPW) && /LIVE_RV_FRESH_MS = 3 \* 60 \* 1000/.test(APPW) && /\(order===1&&_live\)\?driveNextLineHtml\(s\)/.test(APPW), true);
   ck('  앱 — reroute·push 응답에서 rv 받기(운행 객체에만 · 기기 칸 0)', (APPW.match(/liveRvTake\(L, r && r\.body && r\.body\.rv\)/g) || []).length + ' ' + /L\.rv = \{/.test(APPW) + ' ' + /localStorage[^\n]*rv/.test(APPW.split('function liveRvTake')[1].slice(0, 800)), '2 true false');

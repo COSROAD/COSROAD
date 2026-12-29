@@ -120,7 +120,7 @@ console.log('\n⑤ 기사는 그대로 (49 가 아무것도 안 깨뜨렸나)');
 console.log('\n⑥ 규칙 파일은 **한 글자도 안 바뀌었다**');
 {
   const cp = await import('child_process');
-  const _no88 = (x) => String(x).split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).replace(/\n\n    \/\/ ── sysHealth\/\{id\}[\s\S]*?match \/sysHealth\/\{id\} \{[\s\S]*?\n    \}\n/, '\n').replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))");   /* 88-A(v356)가 더한 sysHealth 칸은 빼고 본다 — t88a 가 잰다 */
+  const _no88 = (x) => String(x).split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).replace(/\n\n    \/\/ ── sysHealth\/\{id\}[\s\S]*?match \/sysHealth\/\{id\} \{[\s\S]*?\n    \}\n/, '\n').replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'(?:,[^\n]*\n\s*'bizSub','freeStart','freeMonths','approvedBy')?\]\)\)[^\n]*/, "'paidAt']))");   /* 88-A(v356)가 더한 sysHealth 칸은 빼고 본다 — t88a 가 잰다 */
   const _head = cp.execSync('git -C ' + COS_ROOT + ' show HEAD:firestore.rules').toString();
   const diff = (_no88(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8')) === _no88(_head)) ? '' : cp.execSync('git -C ' + COS_ROOT + ' diff --numstat -- firestore.rules').toString().trim();
   chk('firestore.rules diff 0', diff === '', diff || '(변경 없음)');

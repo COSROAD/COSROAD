@@ -14,7 +14,9 @@ import { doc, setDoc, updateDoc, deleteField } from 'firebase/firestore';
 const lf = (s) => String(s).split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10));
 import { createRequire } from 'module';
 const OLD_REF = process.env.COS_T93B_OLD || createRequire(import.meta.url)('../thisref.js').thisRef(444) || 'fb96570';   /* 바로 앞 커밋(94-C) — 제목 (v444) 로 찾는다 */
-const RULES_NEW = lf(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8'));
+/* ★ 97-C: 회차 기록 — 새 쪽도 이 회차 커밋(93-B v445)에 고정(뒷 회차 97-C 가 같은 목록에 넷을 더해 「더한 줄 2」가 거짓으로 깨졌다) · 지금 판은 COS_T93B_NEW=worktree */
+const NEW_REF93 = process.env.COS_T93B_NEW || createRequire(import.meta.url)('../thisref.js').thisRef(445) || '';
+const RULES_NEW = (NEW_REF93 && NEW_REF93 !== 'worktree') ? lf(execSync('git show ' + NEW_REF93 + ':firestore.rules', { cwd: COS_ROOT }).toString()) : lf(fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8'));
 const RULES_OLD = lf(execSync('git show ' + OLD_REF + ':firestore.rules', { cwd: COS_ROOT }).toString());
 
 let pass = 0, fail = 0;

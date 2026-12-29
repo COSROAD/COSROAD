@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 457;
+const APP_VERSION = 458;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -12832,7 +12832,7 @@ async function rcqHeaders(body){
   var h = { 'Content-Type':'application/json' };
   try{
     var a = String((body && body.action) || '');
-    if((a === 'optimize' || a === 'sequential') && typeof isCargo === 'function' && isCargo() && !isDemoMode()){
+    if((a === 'optimize' || a === 'sequential') && ((typeof isCargo === 'function' && isCargo()) || window._userPlan === 'free') && !isDemoMode()){   /* ★ 97-C: 무료 업체면 갈래와 상관없이 */
       var u = window._auth && window._auth.currentUser;
       if(u && !u.isAnonymous) h.Authorization = 'Bearer ' + await u.getIdToken();
     }

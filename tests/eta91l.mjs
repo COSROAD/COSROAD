@@ -189,7 +189,7 @@ console.log('\n════ ⑥ 소스 — 90-V3 「늦으면 민다」 셈 없�
   ck('  _etaShiftMs·etaDoneAtMs·_etaDoneAt 0(코드)', /_etaShiftMs|etaDoneAtMs|_etaDoneAt\b/.test(CODE), false);
   ck('  routeSeqEta — 운행 중이면 reroute 로', /async function routeSeqEta\(all, active\)\{\n  \/\* ★★ 91-L[^\n]*\n  if\(currentMode==='driver' && _live && !_live\.paused && viewingToday\(\)\)\{\n    try\{\n      var _rr = await liveApi\(\{ action:'reroute'/.test(APP), true);
   ck('  15초 읽기 타이머 · runeta', /setInterval\(srvEtaPoll, SRV_ETA_MS\)/.test(APP) && /action:'runeta'/.test(APP), true);
-  ck('  규칙 0줄', (fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8').split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'\]\)\)[^\n]*/, "'paidAt']))") === cp.execSync('git -C ' + COS_ROOT + ' show ' + '1133391' + ':firestore.rules').toString()) ? 0 : 1, 0);   /* ★ 93-B 가 더한 탈퇴 세 칸 줄은 빼고 잰다 — 이 회차의 「규칙 0줄」 약속(t93b 가 새 줄을 잰다) */
+  ck('  규칙 0줄', (fs.readFileSync(COS_ROOT + '/firestore.rules', 'utf8').split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).replace(/'paidAt',\n\s*'withdrawn','withdrawnAt','withdrawTerms'(?:,[^\n]*\n\s*'bizSub','freeStart','freeMonths','approvedBy')?\]\)\)[^\n]*/, "'paidAt']))") === cp.execSync('git -C ' + COS_ROOT + ' show ' + '1133391' + ':firestore.rules').toString()) ? 0 : 1, 0);   /* ★ 93-B 가 더한 탈퇴 세 칸 줄은 빼고 잰다 — 이 회차의 「규칙 0줄」 약속(t93b 가 새 줄을 잰다) */
 }
 
 console.log(NL + '────────────────────────────────────────' + NL + '  ' + (fail ? '✘ ' : '✔ ') + pass + '/' + (pass + fail) + (fail ? ' 실패 ' + fail : ' 전부 통과'));
