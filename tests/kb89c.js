@@ -39,7 +39,7 @@ const show = (r) => r.type + (r.item ? ':' + r.item.t : r.items ? ':' + r.items.
 console.log('════ ① 문답 업종 표');
 const A = mk('academy', 'admin');
 const tagged = A.QA.filter((it) => it.biz);
-ck('★ 문답 89(+ 뒷 회차가 더한 공통 문답) · 업종 표 붙은 것 25 · 나머지 공통', (A.QA.length >= 89 ? '89+' : A.QA.length) + '/' + tagged.length, '89+/29');   /* ★ 96-A: 운행 장부 문답 하나 더 · ★ 97-A: 개인화물 문답 하나 더 */   /* ★ 95-A: 택배 전용 문답 「배송완료 사진 (택배)」 하나 더 · ★ 92-T: 택배 전용 문답 「오늘 하루 배송 · 매주 반복」 하나 → 26 */   // 90-X 가 공통 문답 하나를 더했다 — 업종 표 25 는 그대로
+ck('★ 문답 89(+ 뒷 회차가 더한 공통 문답) · 업종 표 붙은 것 25 · 나머지 공통', (A.QA.length >= 89 ? '89+' : A.QA.length) + '/' + tagged.length, '89+/30');   /* ★ 97-B: 개인화물·용달 무료 기간 문답 하나 더 */   /* ★ 96-A: 운행 장부 문답 하나 더 · ★ 97-A: 개인화물 문답 하나 더 */   /* ★ 95-A: 택배 전용 문답 「배송완료 사진 (택배)」 하나 더 · ★ 92-T: 택배 전용 문답 「오늘 하루 배송 · 매주 반복」 하나 → 26 */   // 90-X 가 공통 문답 하나를 더했다 — 업종 표 25 는 그대로
 ck('  업종 이름은 넷 + 개인화물(cargo)', tagged.every((it) => it.biz.length && it.biz.every((b) => BIZ.concat(['cargo']).indexOf(b) >= 0)), true);   /* ★ 97-A: 개인화물 문답 biz:['cargo'] */
 const T = (t) => (A.QA.find((x) => x.t === t) || {}).biz;
 ck('  거래명세서·품목·바코드·영수증 = 물류만(택배엔 그 탭이 없다)', [T('거래명세서 작성'), T('품목 관리 (물류)'), T('바코드 스캔'), T('영수증 인쇄 (감열 프린터)')].map(String).join('|'), 'logistics|logistics|logistics|logistics');

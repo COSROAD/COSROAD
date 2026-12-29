@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 456;
+const APP_VERSION = 457;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -6008,7 +6008,8 @@ function openSignupModal(presetBiz){
     +'<div style="font-size:18px;font-weight:800;color:#1A1A2E;margin-bottom:4px;">회원가입</div>'
     +'<div style="font-size:12px;color:#98A2B3;margin-bottom:14px;line-height:1.6;">사업자등록된 업체만 가입할 수 있어요.<br/>휴대폰 문자 인증과 국세청 사업자 확인을 거칩니다.</div>'
     /* v309: 업종을 고르면 **업체명 보기 글도 따라 바뀐다**(`suBizPicked`) — 한 벌 `orgNamePh` */
-    +suFieldRow('업종 선택','<select id="su-biz" onchange="suBizPicked()" style="'+ipt+'"><option value="academy">학원 (셔틀)</option><option value="logistics">물류 (배송)</option><option value="public">공공 (복지)</option><option value="cargo">개인화물 (1인 차주)</option></select>')
+    +suFieldRow('업종 선택','<select id="su-biz" onchange="suBizPicked()" style="'+ipt+'"><option value="academy">학원 (셔틀)</option><option value="logistics">물류 (배송)</option><option value="public">공공 (복지)</option><option value="cargo">개인화물·용달 (1인 차주)</option></select>')
+    +'<div id="su-free-note" style="display:none;margin:-4px 0 10px;padding:9px 11px;background:#ECFDF3;border:1px solid #A6F4C5;border-radius:10px;font-size:12px;font-weight:700;color:#027A48;line-height:1.6;"></div>'   /* ★★ 97-B: 개인화물·용달 무료 안내 — 마스터 설정 켬일 때만 */
     +suFieldRow('업체명','<input id="su-name" type="text" placeholder="'+orgNamePh(presetBiz||'academy')+'" style="'+ipt+'"/>')
     /* ② 휴대폰 — 이 번호가 로그인 아이디이자 연락처다 */
     +suFieldRow('휴대폰 번호','<input id="su-phone" type="tel" placeholder="010-1234-5678" style="'+ipt+'"/>')
@@ -6046,12 +6047,25 @@ function openSignupModal(presetBiz){
     if(sb){ try{ sb.value=presetBiz; }catch(e){} }
   }
   suBizPicked();
+  try{ loadBillingInfo().then(function(){ suFreeNote(); }); }catch(e){}   /* ★ 97-B: 무료가 켜져 있는지(가입 전에도 읽는 billing 한 칸) */
 }
 /* 가입 창에서 업종을 고르면 업체명 보기 글을 그 업종 것으로 바꾼다 (v309) */
 function suBizPicked(){
   var sb=document.getElementById('su-biz'), nm=document.getElementById('su-name');
   if(!sb || !nm) return;
   nm.placeholder = orgNamePh(String(sb.value||'academy'));
+  suFreeNote();
+}
+/* ★★ 97-B(사장님 12-29 17:59): 개인화물·용달 무료 — 켬·개월은 **마스터 설정**(billing.cargoFreeOn·cargoFreeMonths · 처음 값 끔) · 실제로 여는 것은 서버(api/signup)
+   · 금액은 아직 정하지 않아 적지 않는다 · 「평생 무료」 같은 글 0 */
+function cargoFreeOnNow(){ return !!(_billingInfo && _billingInfo.cargoFreeOn === true); }
+function cargoFreeMonthsNow(){ var n = Number((_billingInfo||{}).cargoFreeMonths); return (Number.isInteger(n) && n >= 1 && n <= 24) ? n : 6; }
+function cargoFreeText(){ return cargoFreeMonthsNow() + '개월 무료 · 모든 기능 · 자동 결제 없음 · 그 뒤 이용료는 무료 기간이 끝나기 30일 전까지 알려 드려요'; }
+function suFreeNote(){
+  var el = document.getElementById('su-free-note'), sb = document.getElementById('su-biz'); if(!el || !sb) return;
+  var on = sb.value === 'cargo' && cargoFreeOnNow();
+  el.style.display = on ? 'block' : 'none';
+  el.textContent = on ? '🎁 ' + cargoFreeText() + ' (국세청 사업자 확인이 되면 승인을 기다리지 않고 바로 시작 · 사업자마다 한 번)' : '';
 }
 
 function suClose(){
@@ -6394,7 +6408,7 @@ function doSignup(){
       suMsg('err', (j&&j.message)||'가입하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       return;
     }
-    suSignupDone(digits, pw);
+    suSignupDone(digits, pw, !!(j && j.started));
   }).catch(function(){
     if(go){ go.disabled=false; go.style.opacity='1'; }
     suMsg('err','서버에 연결하지 못했어요.');
@@ -6403,13 +6417,14 @@ function doSignup(){
 
 /* 가입이 끝났다 — 창을 닫고 로그인 칸을 채운 뒤 **평소 로그인 길**로 들여보낸다.
    승인 전이므로 loginAdmin 이 승인 대기 화면(입금 계좌 안내)을 띄운다. */
-function suSignupDone(digits, pw){
+function suSignupDone(digits, pw, started){
   suClose();
   try{
     var ae=document.getElementById('admin-email'); if(ae) ae.value=digits;
     var ap=document.getElementById('admin-pw');    if(ap) ap.value=pw;
   }catch(e){}
-  alert('✅ 관리자에게 승인 요청했습니다.\n\n'
+  if(started) alert('✅ 가입했어요 — 바로 시작해요\n\n🎁 ' + cargoFreeText() + '\n\n입금·승인을 기다리지 않아도 돼요. 이어서 앱이 열려요.\n문의: cosroad@cosroad.com');   /* ★★ 97-B: 서버가 바로 열었을 때(계좌 안내 0) */
+  else alert('✅ 관리자에게 승인 요청했습니다.\n\n'
         + '① 이어서 열리는 화면에서 입금 계좌를 안내해 드려요.\n'
         + '② 입금·확인 후 관리자가 승인하면 이용하실 수 있어요.\n'
         + '③ 승인되면 '+(priceTrialDays()>0?'체험 기간과 계약 기간':'바로 이용 기간')+' 동안 이용하실 수 있어요.\n\n문의: cosroad@cosroad.com');   /* ★ 91-D */
@@ -6779,7 +6794,8 @@ function getTrialStatus(){
     if(until<=now) return {blocked:true, banner:false, daysLeft:0, trialing:false, untilStr:untilStr, trialEndStr:trialEndStr};
     /* 남은 날 — 끝이 그날 23:59:59.999 라 올림해서 「오늘까지면 1일 남음」이 되게 한다 */
     var daysLeft=Math.ceil((until-now)/86400000);
-    return {blocked:false, banner:daysLeft<=10, daysLeft:daysLeft,
+    var free=(window._userPlan==='free' && typeof isCargo==='function' && isCargo());   /* ★★ 97-B: 개인화물·용달 무료 기간 — 30일 전부터 띠 */
+    return {blocked:false, banner:free?daysLeft<=30:daysLeft<=10, daysLeft:daysLeft, free:free,
             trialing:!!(tEnd && now<=tEnd), untilStr:untilStr, trialEndStr:trialEndStr};
   }catch(e){ return {blocked:false, banner:false, daysLeft:null, trialing:false, untilStr:'', trialEndStr:''}; }
 }
@@ -6869,13 +6885,26 @@ function showTrialBanner(daysLeft){
     var b=document.createElement('div');
     b.id='trial-banner';
     b.style.cssText='position:sticky;top:0;z-index:9998;background:#FFFAEB;border-bottom:1px solid #FEDF89;color:#B54708;padding:8px 14px;font-size:12px;font-weight:700;text-align:center;';
-    b.textContent='⏰ 이용 기간 D-'+daysLeft+(st.untilStr?(' · 이용 끝 '+st.untilStr):'')
-      +' — 연장은 관리자에게 문의해 주세요';
+    b.textContent= st.free ? ('🎁 무료 기간 D-'+daysLeft+(st.untilStr?(' · 끝 '+st.untilStr):'')+' — 자동 결제 없음 · 이어 쓰시려면 관리자에게 이용료 안내를 받아 주세요')   /* ★★ 97-B */
+      : ('⏰ 이용 기간 D-'+daysLeft+(st.untilStr?(' · 이용 끝 '+st.untilStr):'')
+      +' — 연장은 관리자에게 문의해 주세요');
+    if(st.free) cargoFreeNotice(st);
     var app=document.getElementById('main-app');
     if(app) app.insertBefore(b, app.firstChild);
   }catch(e){}
 }
 
+/* ★★ 97-B: 무료 기간 끝나기 30·7·1일 전 — 앱 안에서 한 번씩(문자·알림톡 0) · 기기 칸 tkd_freeend_seen__<업체>(그 단계 숫자)
+   ★ 로그아웃 짝: 업체 꼬리 기기 칸 — 「본 안내」 표시라 **일부러 남긴다**(tkd_support_seen 과 같은 성격 · 서버에 안 올림) */
+function cargoFreeNotice(st){
+  try{
+    var d = Number(st && st.daysLeft); if(!(d > 0)) return;
+    var stage = d <= 1 ? 1 : (d <= 7 ? 7 : (d <= 30 ? 30 : 0)); if(!stage) return;
+    var k = 'tkd_freeend_seen__' + getFbOrgId(); if(String(localStorage.getItem(k) || '') === String(stage)) return;
+    showToast('🎁 무료 기간이 ' + d + '일 남았어요' + (st.untilStr ? '(끝 ' + st.untilStr + ')' : '') + ' — 자동 결제는 없어요 · 끝나면 자료는 지우지 않고 보기만 돼요(장부 보기·엑셀 받기 됨) · 이용료를 내면 이어서 써요', { id:'free-end', ms:10000 });
+    localStorage.setItem(k, String(stage));
+  }catch(e){}
+}
 /* ── 켜 둔 채 이용 기간이 끝났을 때 (v264) ──────────────────────────────
    앱을 켜 둔 채 자정을 넘기면(이용 끝 = 그날 23:59:59 KST) 화면은 여전히 쓸 수 있는 꼴이다.
    서버 규칙은 이미 막지만(쓰기 거절), 화면이 모르면 「저장한 줄 알았는데 안 됨」이 된다.
@@ -7896,8 +7925,11 @@ async function saveBillingInfo(){
               updatedAt:Date.now() };
     /* v264 — 요금 5칸. 옛 `fee`(글자로 적던 칸)는 더 쓰지 않는다 — 저장에서도 뺐다. */
     var _p={ priceMonthly:n('bill-pm'), priceYearly:n('bill-py'),
-             promo6m:n('bill-p6'), promo12m:n('bill-p12'), trialDays:n('bill-td') };
+             promo6m:n('bill-p6'), promo12m:n('bill-p12'), trialDays:n('bill-td'),
+             cargoFreeMonths:n('bill-cf-m'), cargoFreeRouteDay:n('bill-cf-r'), cargoFreeMsgDay:n('bill-cf-s') };   /* ★★ 97-B */
     Object.keys(_p).forEach(function(k){ if(_p[k]!==null) rec[k]=_p[k]; });
+    var _cfOn=document.getElementById('bill-cf-on'); rec.cargoFreeOn = !!(_cfOn && _cfOn.checked);   /* ★★ 97-B: 통째 저장이라 늘 적는다(안 적으면 지워진다) */
+    if(_p.cargoFreeMonths!==null && !(_p.cargoFreeMonths>=1 && _p.cargoFreeMonths<=24)){ alert('무료 개월은 1~24 사이로 넣어 주세요.'); return; }
     if(_p.trialDays!==null && !(_p.trialDays>=0 && _p.trialDays<=365)){
       alert('체험 일수는 0~365 사이로 넣어 주세요.'); return;
     }
@@ -7908,6 +7940,18 @@ async function saveBillingInfo(){
   }catch(e){ alert('저장 실패: '+e.message); }
 }
 
+/* ★★ 97-B: 마스터 — 개인화물·용달 무료 표시 · 30일 안에 끝나는 곳 모아 보기 */
+function masterFreeBadge(u){
+  if(!u || u.plan !== 'free') return '';
+  return ' <span class="mst-free" style="font-size:10px;color:#027A48;background:#ECFDF3;border:1px solid #A6F4C5;border-radius:9px;padding:2px 7px;font-weight:800;">🎁 무료 ' + escapeMasterHtml(periodDayStr(u.freeStart)) + ' ~ ' + escapeMasterHtml(periodDayStr(u.paidUntil)) + '</span>';
+}
+function masterFreeSoonHtml(list){
+  var now = Date.now(), soon = (list || []).filter(function(u){ return u && u.plan === 'free' && Number(u.paidUntil) > now && Number(u.paidUntil) - now <= 30 * 86400000; })
+    .sort(function(a, b){ return Number(a.paidUntil) - Number(b.paidUntil); });
+  if(!soon.length) return '';
+  return '<div id="mst-free-soon" style="margin:12px 0 0;padding:10px 12px;background:#ECFDF3;border:1px solid #A6F4C5;border-radius:10px;font-size:12px;color:#05603A;line-height:1.7;"><b>🎁 30일 안에 무료가 끝나는 개인화물·용달 (' + soon.length + ')</b><br>'
+    + soon.map(function(u){ return escapeMasterHtml(u.orgName || '') + ' · 끝 ' + escapeMasterHtml(periodDayStr(u.paidUntil)) + ' (D-' + Math.ceil((Number(u.paidUntil) - now) / 86400000) + ')'; }).join('<br>') + '</div>';
+}
 /* 승인 대기 기한 — 이 날수가 지나면 목록에 '기한 만료'로 강조한다(자동 삭제는 하지 않는다) */
 var SIGNUP_EXPIRE_DAYS = 7;
 
@@ -8363,6 +8407,12 @@ function drawMasterPanel(){
   h += _priceRow('첫 결제 6개월', 'bill-p6', _pv('promo6m'),  String(PRICE_DEFAULT.promo6m));
   h += _priceRow('첫 결제 1년', 'bill-p12', _pv('promo12m'), String(PRICE_DEFAULT.promo12m));
   h += _priceRow('체험 일수', 'bill-td', (_b.trialDays==null||String(_b.trialDays).trim()==='')?'':String(_b.trialDays).replace(/[^0-9]/g,''), String(PRICE_DEFAULT.trialDays));
+  h += '<div style="font-size:11px;color:#6941C6;font-weight:700;margin:10px 0 6px;">🎁 개인화물·용달 무료 (가입 때 국세청 확인이 되면 바로 시작 · 사업자마다 한 번)</div>';   /* ★★ 97-B */
+  h += '<label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#475467;margin-bottom:6px;"><input type="checkbox" id="bill-cf-on"' + (_b.cargoFreeOn===true ? ' checked' : '') + '/> 켬 — 약관이 시행된 뒤에 켜요 (처음 값 끔)</label>';
+  var _cfv = function(k){ return (_b[k]==null || String(_b[k]).trim()==='') ? '' : String(_b[k]).replace(/[^0-9]/g,''); };
+  h += _priceRow('무료 개월', 'bill-cf-m', _cfv('cargoFreeMonths'), '6');
+  h += _priceRow('경로 셈/하루', 'bill-cf-r', _cfv('cargoFreeRouteDay'), '5');
+  h += _priceRow('알림·문자/하루', 'bill-cf-s', _cfv('cargoFreeMsgDay'), '10');
   h += '<div id="bill-preview" style="background:#fff;border:1px solid #E9D7FE;border-radius:8px;padding:9px;font-size:11px;color:#475467;line-height:1.7;margin:4px 0 8px;"></div>';
   h += '<textarea id="bill-note" placeholder="덧붙일 안내 (선택)" style="'+_bi+'height:52px;resize:vertical;">'+escapeMasterHtml(_b.note||'')+'</textarea>';
   /* v261 — 가입 신청 알림 문자를 받을 번호. 비우면 종전 번호(010-3660-3911)로 간다.
@@ -8424,6 +8474,7 @@ function drawMasterPanel(){
       h += '</div>';
     });
   }
+  h += masterFreeSoonHtml(approvedList);   /* ★★ 97-B: 30일 안에 무료가 끝나는 곳(없으면 빈 글) */
   h += '<div style="font-size:13px;font-weight:700;color:#344054;margin:14px 0 8px;">✅ 승인된 업체 ('+approvedList.length+')</div>';
   if(approvedList.length===0){
     h += '<div style="font-size:12px;color:#98A2B3;">없음</div>';
@@ -8438,6 +8489,7 @@ function drawMasterPanel(){
       h += '<div style="flex:1 1 220px;min-width:0;"><span style="font-size:13px;font-weight:700;">'+escapeMasterHtml(u.orgName||'')+'</span> <span style="font-size:11px;color:#98A2B3;">'+(bizLabel[userBizKey(u)]||'')+'</span>'
         +(u.orgId?' <span class="mst-orgid" style="font-size:10px;color:#98A2B3;">· 아이디 '+escapeMasterHtml(u.orgId)+'</span>':'')
         +(hasTA?' <span style="font-size:10px;color:#0E7090;background:#F0F9FF;border:1px solid #B9E6FE;border-radius:9px;padding:2px 7px;font-weight:800;">🧪 테스트 허용</span>':'')
+        + masterFreeBadge(u)   /* ★★ 97-B: 개인화물·용달 무료(시작·끝) — 무료가 아니면 빈 글 */
         /* v253 보정3: 로그인 아이디·가입일·uid 끝 6자리 (🧪 배지 **아래** 줄 — 겹치지 않게) */
         + masterWdLine(u)   /* ★ 93-B: 탈퇴 표시 · 되살리기 */
         +'<div style="margin-top:2px;">'+masterIdLine(u, orgUsers)+'</div>'
@@ -8774,7 +8826,9 @@ var HELP_QA=[
    a:'1. 저는 코스로드 도우미 「코스」예요 🧭\n2. 앱 사용법을 물어보면 어느 화면에서 어떤 순서로 하는지 알려드려요\n3. 궁금한 낱말만 쳐도 돼요 — 「엑셀」, 「계기판」, 「미납」처럼요\n4. 준비된 문답에 없는 질문이면 AI로 직접 답해드려요 (하루 사용 횟수에 제한이 있어요). 「차량」·「회원」처럼 흔한 낱말 하나만 걸린 질문도 엉뚱한 문답 대신 AI가 답해요 (v358)\n4-1. AI가 답하는 범위는 셋이에요 — <b>앱 사용법</b> · <b>통학·운송 안전·운행 상식</b>(눈길·빗길 운전, 통학차량 안전 수칙, 승하차 안전, 차량 점검, 차 안에 아이 남기지 않기 등) · <b>업체 운영 일반 상식</b>(세무·급여·4대보험·자동차·복지·지원 제도·법 일반) (v362). 해마다 바뀌는 숫자(최저임금·요율·세율·과태료·지원금)는 바뀌었을 수 있어 관계 기관(국세청·고용노동부·근로복지공단 등)이나 세무사·노무사 확인을 권해요. 개별 사안의 결론은 내리지 않아요. 그 밖의 잡담은 정중히 사양해요\n4-2. 준비된 문답으로 답한 뒤에도 아래 <b>「🤖 코스에게 그대로 물어보기」</b>를 누르면 같은 질문을 AI에게 다시 물을 수 있어요 (누를 때만 AI가 써져요)\n4-3. 예시 단추와 답은 <b>지금 업종</b>에 맞춰 나와요 (v361) — 다른 업종에만 있는 기능(예: 학원에서 「거래명세서」)을 물으면 「그 기능은 물류 업종용이에요」처럼 한 줄로 알려 드려요\n5. AI 답변이 화면과 다르거나 제가 모르는 건 「✉ 문의 보내기」로 남겨 주세요 — 프리존이 직접 답해드려요'},
   {role:'admin', keys:['운행장부','장부','운임','건당','수입','받을돈','미수','수수료'], biz:['cargo'], t:'운행 장부 (개인화물)',
    a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 <b>오늘 / 이번 달</b> — 건수·운임·뗀 돈·든 돈·<b>남은 돈</b> · 날짜별 → 건별 · 「맡긴 곳별」은 맡긴 곳마다 합계와 <b>못 받은 돈</b>\n4. 받은 돈은 안 받음·일부·받음 + 받은 날 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
-  {role:'all', keys:['개인화물','1인차주','차주','혼자','지입'], biz:['cargo'], t:'개인화물 (1인 차주) — 혼자 쓰기',
+  {role:'admin', keys:['무료','6개월','무료기간','이용료','자동결제','바로시작'], biz:['cargo'], t:'개인화물·용달 무료 기간',
+   a:'1. 개인화물·용달은 이 혜택이 열려 있을 때 가입하면(가입 창에 「🎁 6개월 무료」가 보이면 열린 것) 국세청 사업자 확인이 되는 대로 <b>승인을 기다리지 않고 바로</b> 시작해요 — <b>6개월 무료 · 모든 기능 · 자동 결제 없음</b>\n2. 그 뒤 이용료는 <b>무료 기간이 끝나기 30일 전까지</b> 알려 드려요 — 앱 위 띠와 30일·7일·1일 전 알림(문자·알림톡은 보내지 않아요)\n3. 사업자등록번호마다 <b>한 번</b>이에요 — 탈퇴 뒤 다시 가입하거나 다른 번호로 가입해도 다시 드리지 않아요\n4. 무료 기간에는 경로 셈(최적화·순서)이 하루 5번, 알림톡·문자가 하루 10건까지예요(기본 값) — 넘어도 장부·T맵 열기는 그대로 돼요\n5. 끝나면 자료는 지우지 않고 <b>보기만</b> 돼요(장부 보기·엑셀 받기 됨) — 이용료를 내면 그대로 이어서 써요 (97-B)'},
+  {role:'all', keys:['개인화물','1인차주','차주','혼자','지입'], biz:['cargo'], t:'개인화물·용달 (1인 차주) — 혼자 쓰기',
    a:'1. 알선업체·화주에게 일을 받아 <b>직접 운행하는 차주 한 분</b>이 쓰는 업종이에요 — 가입한 계정 하나로 관리와 운행을 함께 해요\n2. 처음에 <b>관리 → 🚐 차량관리</b>에서 내 차(차량 이름·차량번호·내 휴대폰)를 한 대 넣어 주세요 — 「🛣 경로 차종」을 화물로 고르면 길 셈이 화물차 길로 돼요\n3. 맡긴 곳·싣는 곳·내리는 곳은 <b>«회원»관리</b>에 넣어요 (주소는 「📍 검색」)\n4. 위 <b>「🚐 운행」</b> 탭에서 순서 최적화 · 「T맵 출발 →」 · 완료 · <b>⛽ 차계부</b>를 써요 — 완료하면 T맵이 다음 곳으로 바로 열리고, 길 셈 출발점은 <b>지금 폰 위치</b>예요\n5. 거래명세서·세무관리는 물류와 같아요 · 근태·급여·«알림장»·수납 탭은 없어요\n6. 실시간 위치 공유·출근/퇴근은 기사 로그인(업체 번호 + PIN)으로 들어올 때만 돼요 (97-A)'},
   {role:'admin', keys:['탭','메뉴','화면구성','업종'], t:'관리자 탭 구성 (업종별 차이)',
    a:'1. 업종에 따라 탭 구성이 달라요\n2. 학원·공공: 현황 · «회원»관리 · «출결»관리 · 차량/근태관리 · 스케줄 · 수납관리 · 세무관리 · «알림장» · 파트너 · 이용안내 · 설정\n3. 물류: 여기에 「거래명세서」가 더 있고, 스케줄은 「배송현황」, «출결»관리는 「근태관리」로 보여요\n4. 택배: 수납관리 · 세무관리 · «알림장» 탭이 아예 없어요\n4-1. 개인화물(1인 차주): 현황 · 운행 장부 · 거래처관리 · 차량관리 · 거래명세서 · 세무관리 · 파트너 · 이용안내 · 설정 — 근태·급여·«알림장»·수납·배송현황은 없어요 (97-A)\n5. 탭이 많으면 탭 줄의 토글 버튼으로 아이콘 격자 보기와 가로 스크롤 보기를 바꿀 수 있어요'},
@@ -8898,7 +8952,7 @@ var HELPER_SAMPLES = {
            public:['엑셀 업로드 방법','«출결» 체크인 (PIN)','하원(귀가) 알림 켜기·끄기','증명서·영수증 발급'],
            logistics:['엑셀 업로드 방법','거래명세서 작성','물류 수납 — 매출/매입 달력','코스 최적화'],
            delivery:['엑셀 업로드 방법','배송현황 (물류·택배)','코스 최적화','급여상세 내보내기'],
-           cargo:['운행 장부 (개인화물)','개인화물 (1인 차주) — 혼자 쓰기','거래명세서 작성','차계부'] },
+           cargo:['운행 장부 (개인화물)','개인화물·용달 (1인 차주) — 혼자 쓰기','거래명세서 작성','차계부'] },
   driver:{ academy:['출근·퇴근 방법','차계부 입력 방법','T맵 5곳 이어가기','하차완료 체크'],
            public:['출근·퇴근 방법','차계부 입력 방법','T맵 5곳 이어가기','하차완료 체크'],
            logistics:['출근·퇴근 방법','차계부 입력 방법','T맵 5곳 이어가기','납품완료 체크'],
@@ -9388,7 +9442,7 @@ function helperAsk(text, trusted){
   if(r.type==='weak'){ helperAskAI(text); return; }   /* ★ 89-A: 짧은 흔한 낱말 하나만 맞음 → 문답 대신 AI */
   if(r.type==='otherbiz'){   /* ★ 89-C: 다른 업종 기능 — 엉뚱한 답 대신 한 줄 */
     var _bz=[]; r.items.forEach(function(it){ (it.biz||[]).forEach(function(k){ if(_bz.indexOf(k)<0) _bz.push(k); }); });
-    helperPush('bot', (isCargo() && r.items.some(function(it){ return it.noCargo; })) ? '그 기능은 <b>개인화물(1인 차주)</b> 화면에는 없어요 🙏' : '그 기능은 <b>'+helperBizName(_bz)+'</b> 업종용이에요 — 지금 업종(「'+bizLabelNow()+'」)에는 없어요 🙏');   /* ★★ 97-A */
+    helperPush('bot', (isCargo() && r.items.some(function(it){ return it.noCargo; })) ? '그 기능은 <b>개인화물·용달(1인 차주)</b> 화면에는 없어요 🙏' : '그 기능은 <b>'+helperBizName(_bz)+'</b> 업종용이에요 — 지금 업종(「'+bizLabelNow()+'」)에는 없어요 🙏');   /* ★★ 97-A */
     var _bo=document.getElementById('helper-msgs'); if(_bo) _bo.insertAdjacentHTML('beforeend', helperInqBtnHtml());
     return;
   }
@@ -9507,7 +9561,8 @@ function initApp(){
     btn.onclick=()=>{currentDay=d;optimizedOrder=null;etaMap={};renderByTab();updateTabs();};
     tabsEl.appendChild(btn);
   });
-  switchTab('drive');
+  if(currentMode==='admin' && typeof isCargo==='function' && isCargo() && !isDemoMode()){ currentAdminTab='ledger'; switchTab('admin'); }   /* ★★ 97-B: 개인화물·용달 관리자 첫 화면 = 운행 장부 */
+  else switchTab('drive');
   requestAnimationFrame(dayTabReveal);   /* ★ 91-Q ② */
 }
 
@@ -10906,7 +10961,7 @@ async function routeFixOptimize(all, active, f){
   var btn = document.getElementById('optimize-btn'); if(btn){ btn.textContent='⏳ 최적화 중...'; btn.classList.add('loading'); }
   var midOrder = mids.slice(), optData = null, stage = 'opt';
   var post = async function(body){
-    var r = await fetch('https://cosroad.vercel.app/api/rc-quick', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    var r = await fetch('https://cosroad.vercel.app/api/rc-quick', { method:'POST', headers: await rcqHeaders(body), body: JSON.stringify(body) });
     var d = await r.json();
     if(!d || !d.ok) throw new Error((d && d.message) || 'T맵 응답 없음');
     return d;
@@ -12677,7 +12732,7 @@ async function optimizeRouteRun(){
     const mids = _end ? active.slice() : active.filter(function(s){ return s.id !== far.id; });
 
     const res = await fetch('https://cosroad.vercel.app/api/rc-quick', {
-      method:'POST', headers:{'Content-Type':'application/json'},
+      method:'POST', headers: await rcqHeaders({ action:'optimize' }),
       body: JSON.stringify({
         action:'optimize', veh: routeVehNow(),
         sx: base.lon, sy: base.lat, sname: base.name,   /* ★ 91-Y */
@@ -12734,7 +12789,7 @@ async function routeSeqEta(all, active){
     if(!_st) throw new Error('출발점이 없어요 — 설정에서 업체 주소를 넣거나 위치를 켜 주세요');   /* ★★ 95-E */
     const far = _end || active[active.length-1], mids = _end ? active.slice() : active.slice(0, -1);
     const res = await fetch('https://cosroad.vercel.app/api/rc-quick', {
-      method:'POST', headers:{'Content-Type':'application/json'},
+      method:'POST', headers: await rcqHeaders({ action:'sequential' }),
       body: JSON.stringify({ action:'sequential', veh: routeVehNow(),
         sx: _st.lon, sy: _st.lat, sname: _st.name,   /* ★ 91-Y */
         ex: far.lon, ey: far.lat, ename: far.name,
@@ -12772,6 +12827,18 @@ function dist(a,b){return Math.sqrt((a.lat-b.lat)**2+(a.lon-b.lon)**2);}
    · 실패 = 있던 차례·계획·도착 예정·도로 선 **그대로**(다시 그리기 0) · 계획이 아예 없던 🔀 최적화만 종전 직선 정렬(그때는 그릴 것이 바뀐다)
    · 안내 = 스크롤과 무관하게 보이는 토스트 `routeFailShow` · 까닭 한 줄 `tmapFailWhy`(티맵 거절 = 「T맵이 요청을 거절했어요(코드)」 · 망 = 「서버에 연결하지 못했어요」)
    · 길 넷 한 벌: 🔀 최적화 · 정한 순서 셈 · 앞끝 고정 · 지금 기준 셈 · ★ 로그아웃 짝 0(토스트 한 조각 · 7초 뒤 걷힘) */
+/* ★★ 97-B: 경로 셈 요청 머리 — 개인화물 관리자·기사만 로그인 토큰을 싣는다(서버가 무료 기간 하루 한도를 셈) · 그 밖은 종전 머리 그대로 */
+async function rcqHeaders(body){
+  var h = { 'Content-Type':'application/json' };
+  try{
+    var a = String((body && body.action) || '');
+    if((a === 'optimize' || a === 'sequential') && typeof isCargo === 'function' && isCargo() && !isDemoMode()){
+      var u = window._auth && window._auth.currentUser;
+      if(u && !u.isAnonymous) h.Authorization = 'Bearer ' + await u.getIdToken();
+    }
+  }catch(e){}
+  return h;
+}
 function tmapFailWhy(e){
   var m = String((e && e.message) || '');
   var t = /T맵 오류 \((\d+)\)\s*(\S*)/.exec(m); if(t) return 'T맵이 요청을 거절했어요(' + (t[2] || t[1]) + ')';
@@ -13557,7 +13624,7 @@ async function etaCalcNow(all, active, given){
     else { far = active[0]; var farD = -1; active.forEach(function(x){ var d = dist(from, x); if(d > farD){ farD = d; far = x; } }); mids = active.filter(function(x){ return x.id !== far.id; }); }
     if(co && active.length < 2) seq = true;
     var res = await fetch('https://cosroad.vercel.app/api/rc-quick', {
-      method:'POST', headers:{'Content-Type':'application/json'},
+      method:'POST', headers: await rcqHeaders({ action:'optimize' }),
       body: JSON.stringify({ action: seq ? 'sequential' : 'optimize', veh: routeVehNow(),
         sx: from.lon, sy: from.lat, sname: (from.src==='gps' ? '지금 위치' : (from.name||'마지막 곳')),
         ex: far.lon, ey: far.lat, ename: far.name,
@@ -28587,7 +28654,7 @@ function renderLedger(){
     + '<div style="font-size:12px;font-weight:800;color:#475467;margin-bottom:6px;">' + tt + ' · ' + fmtNum(s.n) + '건</div>'
     + '<div style="font-size:12px;color:#667085;line-height:1.7;">운임 ' + lgFmtW(s.gross) + '<br>뗀 돈 ' + lgFmtW(s.taken) + ' · 든 돈 ' + lgFmtW(s.spent) + (cl ? '<br>차계부 ' + lgFmtW(cc) : '') + '</div>'
     + '<div style="font-size:16px;font-weight:800;color:#039855;margin-top:4px;">남은 돈 ' + lgFmtW(s.left - cc) + '</div></div>'; };
-  var h = '<div style="padding:12px 16px 90px;" id="ledger-wrap">';
+  var h = '<div style="padding:12px 16px 90px;" id="ledger-wrap">' + cargoCarHintHtml().replace('margin:0 16px 10px;', 'margin:0 0 10px;');   /* ★ 97-B: 첫 화면이 장부라 「내 차를 먼저」 띠도 여기 */
   h += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><div style="font-size:17px;font-weight:800;">📒 운행 장부</div>'
     + '<div style="display:flex;align-items:center;gap:6px;"><button class="lg-ym" onclick="lgYmMove(-1)" style="padding:6px 10px;border:1px solid #D0D5DD;background:#fff;border-radius:8px;">◀</button><b style="font-size:14px;">' + ym.slice(0, 4) + '년 ' + Number(ym.slice(5, 7)) + '월</b><button class="lg-ym" onclick="lgYmMove(1)" style="padding:6px 10px;border:1px solid #D0D5DD;background:#fff;border-radius:8px;">▶</button></div></div>';
   h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' + card('오늘', sd, clDay) + card('이번 달', sm, clCost) + '</div>';

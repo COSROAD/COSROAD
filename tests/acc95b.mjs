@@ -106,7 +106,8 @@ ck('★ 로그 ' + LOGS.length + '줄 — 좌표·주소 글 없음', LOGS.some(
 console.log('\n════ ④ rc-quick reverse 바이트 그대로');
 {
   const base = require('./thisref.js').thisRef(448) || 'HEAD';
-  let diff = ''; try { diff = cp.execSync('git -C ' + COS_ROOT + ' diff ' + base + ' -- api/rc-quick.js', { encoding: 'utf8' }); } catch (e) { diff = 'ERR'; }
+  let diff = ''; try { const end = require('./thisref.js').thisRef(449) || '';   /* ★ 97-B: 회차 기록 — 새 쪽도 이 회차 커밋(95-B)에 고정(뒷 회차가 rc-quick 을 고치면 거짓으로 깨졌다) */
+  diff = cp.execSync('git -C ' + COS_ROOT + ' diff ' + base + (end ? ' ' + end : '') + ' -- api/rc-quick.js', { encoding: 'utf8' }); } catch (e) { diff = 'ERR'; }
   ck('★ api/rc-quick.js 0줄(바로 앞 커밋과)', diff.trim().length, 0);
   const RQ = (await import(U(COS_ROOT, 'api/rc-quick.js'))).default;
   TM = { n: 0, mode: 'ok' };

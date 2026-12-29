@@ -27,6 +27,7 @@ import { buildAlimtalkMessage, alimtalkForm, postAlimtalk, atOk, tplLiveFor, liv
 /* ★★ 77-D: 출발 알림 일괄 발송(`mode:'depart'`) — 위치 토큰 발급·하루 한 번 표시는 `lib/live-core.js` 한 벌 */
 import * as LV from '../lib/live-core.js';
 import { postSms, smsOk } from '../lib/sms-core.js';
+import { cargoMsgGate } from '../lib/cargo-free.js';   /* ★★ 97-B */
 import { departSendCore } from '../lib/depart-core.js';   /* ★ 90-P: 출발 알림 보내기 한 벌 */
 
 /* ★★ v319(73-B): **하차 알림톡은 그날 하원 알림이 이미 갔으면 보내지 않는다.**
@@ -194,6 +195,8 @@ export default async function handler(req, res) {
 
     const over = await rateHit(A, 'org.' + sha256(org), orgLimits(), 1);
     if (over) return fail(res, 429, over);
+    const cfOver = await cargoMsgGate(A.db, can.owner, org, 1);   /* ★ 97-B: 무료 기간 업체만 */
+    if (cfOver) return fail(res, 429, cfOver);
 
     const apikey    = process.env.ALIGO_KEY;
     const userid    = process.env.ALIGO_USER_ID;

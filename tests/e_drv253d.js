@@ -137,7 +137,10 @@ console.log('\n════ 3. 기사가 없을 때는 전과 **바이트 동일
     .replace(/<input id="bill-fee"[^>]*\/>/g, '')
     /* 새 쪽 — 요금 제목 · 다섯 줄 · 미리보기 */
     .replace(/<div style="font-size:11px;color:#6941C6;font-weight:700;margin:10px 0 6px;">💰[^<]*<\/div>/g, '')
-    .replace(/<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="flex:0 0 108px;[\s\S]*?<input id="bill-(?:pm|py|p6|p12|td)"[\s\S]*?\/><\/div>/g, '')
+    .replace(/<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="flex:0 0 108px;[\s\S]*?<input id="bill-(?:pm|py|p6|p12|td|cf-m|cf-r|cf-s)"[\s\S]*?\/><\/div>/g, '')
+    /* ★ 97-B: 개인화물·용달 무료 설정 칸(제목·켬·개월·한도 둘)도 요금칸처럼 뺀다 */
+    .replace(/<div style="font-size:11px;color:#6941C6;font-weight:700;margin:10px 0 6px;">🎁[^<]*<\/div>/g, '')
+    .replace(/<label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#475467;margin-bottom:6px;"><input type="checkbox" id="bill-cf-on"[^>]*\/>[^<]*<\/label>/g, '')
     .replace(/<div id="bill-preview"[\s\S]*?<\/div>/g, '')
     /* ★ 77-H(v364): 맨 끝 「📍 위치 확인자료」 한 칸(마스터) — 일부러 더한 자리 · 그 회차 묶음은 live77h·run77h */
     .replace(/<div id="mlr-card"[\s\S]*$/, '')

@@ -12,16 +12,28 @@ const TMAP = (process.env.RC_TMAP_KEY || process.env.TMAP_KEY || '').trim();
    없이 열려 있어 남이 마구 부르면 **사장님 티맵 사용량이 깎인다**(v267 이 로그인 없는 진단
    창구를 지운 것과 **같은 꼴**). 숫자·까닭은 `lib/rate-limit.js` 에 모아 두었다.
    ★ **CORS `'*'` 는 그대로 둔다** — 바로 아래 쪽지대로 카톡 인앱 브라우저 때문이다. */
-import { rlGuard } from '../lib/rate-limit.js';
+import { rlGuard, rlDb } from '../lib/rate-limit.js';
+import { cargoRouteGate } from '../lib/cargo-free.js';   /* ★★ 97-B: 개인화물 무료 기간 경로 셈 하루 한도(토큰 있을 때만 · 로드잡·다른 업종 그대로) */
 import { tmapStartTime, tmapRouteFetchSafe, tmapParse, tmapSize } from '../lib/tmap-route.js';   /* ★ 91-U: 화물 거절 → 승용 한 번 다시(한 벌) */
 import { vehBody } from '../lib/route-veh.js';   /* ★ 91-S 정정3: 거절 기록에 실제로 보낸 차종 칸(searchOption·carType 등)을 남기려고 — 계산만 · 보내는 본문은 tmapRouteFetch 그대로 */   /* ★ 90-O: 최적화·다중 경유지 한 벌(보내기·읽기 · 90-L 도로 선 포함) — 위치 서버 다시 받기와 같이 쓴다 */
+
+/* ★ 97-B: 토큰 확인은 firebase-admin 을 **필요할 때만** 부른다(lib/rate-limit.js rlDb 와 같은 앱) */
+async function routeGateDeps() {
+  const db = await rlDb();
+  if (!db) return null;
+  try {
+    const { getAuth } = await import('firebase-admin/auth');
+    const auth = getAuth();
+    return { db: db, verify: async (tok) => { const t = await auth.verifyIdToken(tok); return { uid: t.uid, anonymous: !!(t.firebase && t.firebase.sign_in_provider === 'anonymous') }; } };
+  } catch (e) { return null; }
+}
 
 export default async function handler(req, res) {
   /* 카카오톡 인앱 브라우저는 origin을 다르게 보내 허용목록 방식이 CORS로 막힌다.
      쿠키·인증을 안 쓰는 공개 API라 전체 허용(*)이 안전하다. */
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');   /* ★ 97-B: 개인화물 앱이 경로 셈에 토큰을 싣는다 */
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ ok: false, message: 'POST만 허용' });
 
@@ -106,6 +118,8 @@ export default async function handler(req, res) {
        ★ 응답 꼴은 `optimize` 와 같다(order 는 보낸 차례 그대로 0,1,2…) · `optimize` 응답 바이트는 그대로다. */
     if (action === 'optimize' || action === 'sequential') {
       const seq = (action === 'sequential');
+      const cfMsg = String((req.headers && req.headers.authorization) || '').startsWith('Bearer ') ? await cargoRouteGate(req, await routeGateDeps()) : null;   /* ★ 97-B: 넘으면 티맵을 부르지 않는다 */
+      if (cfMsg) return res.status(429).json({ ok: false, message: cfMsg, why: 'cargo_free_limit' });
       const { sx, sy, sname, ex, ey, ename, vias } = req.body;
       if (!sx || !sy || !ex || !ey || !Array.isArray(vias)) {
         return res.status(400).json({ ok: false, message: '좌표 또는 경유지 누락' });

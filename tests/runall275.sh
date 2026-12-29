@@ -194,5 +194,6 @@ run live95c.mjs   node live95c.mjs
 run live95e.mjs   node live95e.mjs
 run signup97a.js node signup97a.js
 run ledger96a.js node ledger96a.js
+run free97b.js node free97b.js
 echo "────────────────────────────────────────"
-echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 178 · 178 · 0)"
+echo "돈 묶음 $N 개 · 통과 $OK · 문제 $BAD   (기대: 179 · 179 · 0)"

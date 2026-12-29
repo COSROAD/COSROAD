@@ -236,7 +236,8 @@ function makeHandler(src, S) {
   if (DC_IMP.test(src)) {
     pre += read('lib/depart-core.js').replace(/^import .*$/mg, '/* 위에 붙였다 */').replace(/^export /mg, '') + String.fromCharCode(10);
   }
-  const code = pre + src
+  const _cf = require('./cfglue.js')(COS_ROOT, src);   /* ★ 97-B: lib/cargo-free.js 를 괄호 안에 가둬 붙인다 */
+  const code = pre + _cf.pre + _cf.src
     .replace(DC_IMP, '/* lib/depart-core.js 는 위에 붙였다 */')
     .replace(LV_IMP, '/* lib/live-core.js 는 위에 붙였다 */')
     .replace(AT_IMP, '/* lib/alimtalk-core.js 는 위에 붙였다 */')

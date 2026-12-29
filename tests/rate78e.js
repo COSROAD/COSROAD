@@ -222,6 +222,11 @@ const T0 = Date.UTC(2026, 10, 29, 3, 0, 0);     /* 2026-11-29 12:00 KST */
   console.log(NL + '════ ⑥ 로그인(ID 토큰)은 **안 넣었다** — 로그인 없는 길이 안 깨지게');
   {
     APIS.forEach((a) => {
+      /* ★ 97-B: rc-quick 은 개인화물 무료 기간 하루 한도에 **토큰이 있을 때만** 확인한다(없으면 종전 그대로 통과 · 401 0) */
+      if (a === 'rc-quick' && /startsWith\('Bearer '\) \? await cargoRouteGate/.test(codeOnly(SRC[a]))) {
+        ck('[' + a + '] 토큰은 있을 때만(없으면 그대로) · 401 0', (codeOnly(SRC[a]).match(/status\(401\)/g) || []).length, 0);
+        return;
+      }
       ck('[' + a + '] `verifyIdToken` 0회', (codeOnly(SRC[a]).match(/verifyIdToken/g) || []).length, 0);
     });
     /* 까닭 — 로그인 없이 쓰는 길이 실제로 있다(전수) */

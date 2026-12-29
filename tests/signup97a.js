@@ -44,7 +44,7 @@ const strip = (rec) => { const o = Object.assign({}, rec); delete o.createdAt; d
     ck('저장 업종 logistics', u.bizType, 'logistics');
     ck('갈래 bizSub cargo(화면 값 무시)', u.bizSub, 'cargo');
     ck('orgId = logistics_ + uid 12자', u.orgId, 'logistics_' + String(uid).slice(0, 12));
-    ck('마스터 알림 「(개인화물)」', /김차주 화물 \(개인화물\)/.test(((S.aligo[0] || {}).form || {}).msg || ''), true);
+    ck('마스터 알림 「(개인화물)」(97-B 부터 「개인화물·용달」)', /김차주 화물 \(개인화물(·용달)?\)/.test(((S.aligo[0] || {}).form || {}).msg || ''), true);
     ck('칸 = 물류 칸 + bizSub', Object.keys(u).sort().join(','), ['approved','bizCeo','bizCheckedAt','bizNo','bizNoDup','bizOpenDate','bizSub','bizType','contact','createdAt','orgId','orgName','phone','plan','signupMethod','status'].join(','));
   }
   { const S0 = st(); const r0 = await call(SRC_OLD, S0, body({ bizType: 'cargo' }));

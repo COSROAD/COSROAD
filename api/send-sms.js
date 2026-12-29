@@ -25,6 +25,7 @@ import {
    서버가 직접 보내는 하원 알림(`api/driver-auth.js`)과 **같은 코드·같은 표**를 쓰기 위한 것이다.
    ★ 여기서도 본문·제목이 그 한 벌을 지난다 — 앱이 빠뜨린 자리를 서버가 한 번 더 막는다. */
 import { postSms } from '../lib/sms-core.js';
+import { cargoMsgGate } from '../lib/cargo-free.js';   /* ★★ 97-B: 개인화물 무료 기간 하루 한도 */
 
 export default async function handler(req, res) {
   if (openGate(req, res)) return;
@@ -107,6 +108,8 @@ export default async function handler(req, res) {
       /* 업체별 상한 — 받는 **사람 수**로 센다 */
       const over = await rateHit(A, 'org.' + sha256(org), orgLimits(), rcvList.length);
       if (over) return fail(res, 429, over);
+      const cfOver = await cargoMsgGate(A.db, can.owner, org, rcvList.length);   /* ★ 97-B: 무료 기간 업체만(그 밖 읽기 0) */
+      if (cfOver) return fail(res, 429, cfOver);
     }
 
     /* ── 알리고로 — **한 벌**(`lib/sms-core.js`)이 보낸다 (v319) ─────────── */

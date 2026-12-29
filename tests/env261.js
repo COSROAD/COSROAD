@@ -218,7 +218,8 @@ function makeHandler(SRC_ENTRY, S) {
     .replace(/^export default async function handler/m, 'module.exports.handler = async function handler')
     .replace(/^export /mg, '');
 
-  const code = core + '\n' + price + '\n' + entry
+  const _cf = require('./cfglue.js')(COS_ROOT, entry);   /* ★ 97-B: lib/cargo-free.js 를 괄호 안에 가둬 붙인다 */
+  const code = core + '\n' + price + '\n' + _cf.pre + _cf.src
     + "\nif (typeof bizNoChecksumOk === 'function') module.exports.bizNoChecksumOk = bizNoChecksumOk;"
     + "\nif (typeof checkBiz === 'function') module.exports.checkBiz = checkBiz;"
     + "\nreturn module.exports;";

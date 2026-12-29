@@ -41,6 +41,7 @@ import {
   ALLOWED, admin, phoneDigits, phoneLoginId, clientIp, fail, otpCore, aligoSend, sha256
 } from '../lib/otp-core.js';
 import { priceNotice } from '../lib/price.js';
+import { cargoFreeCfg, startCargoFree } from '../lib/cargo-free.js';   /* ★★ 97-B: 개인화물·용달 바로 시작(마스터 설정 켬일 때만) */
 
 /* ★★ 97-A(사장님 12-29 00:23): 새 가입 업종 — 택배는 받지 않고 「개인화물(1인 차주)」 'cargo' 를 받는다.
    개인화물은 **저장 업종 logistics 그대로 + 갈래 bizSub:'cargo'**(서버 여러 곳이 업종 넷만 안다 — 새 값은 학원으로 떨어진다) ·
@@ -227,7 +228,7 @@ export default async function handler(req, res) {
       if (!/^01\d{8,9}$/.test(digits)) return fail(res, 400, '휴대폰 번호를 정확히 넣어 주세요. (예: 010-1234-5678)');
       if (!/^\d{6}$/.test(code))       return fail(res, 400, '인증번호 6자리를 넣어 주세요.');
       if (pw.length < 6)               return fail(res, 400, '비밀번호는 6자 이상이어야 해요.');
-      if (bizType === 'delivery')      return fail(res, 400, '택배 업종은 새로 가입을 받지 않아요. 「개인화물 (1인 차주)」를 골라 주세요.');
+      if (bizType === 'delivery')      return fail(res, 400, '택배 업종은 새로 가입을 받지 않아요. 「개인화물·용달 (1인 차주)」를 골라 주세요.');
       if (BIZ.indexOf(bizType) < 0)    return fail(res, 400, '업종을 골라 주세요.');
       const bizStore = BIZ_STORE[bizType];   /* ★★ 97-A: 저장 업종(개인화물 → logistics) */
       if (!orgName || orgName.length > 40) return fail(res, 400, '업체명을 1~40자로 넣어 주세요.');
@@ -310,7 +311,16 @@ export default async function handler(req, res) {
         billing = (s.exists && s.data()) || {};
       } catch (e) { billing = {}; }
 
-      const bizLabel = { academy: '학원', public: '공공', logistics: '물류', cargo: '개인화물' }[bizType] || bizType;
+      /* ★★ 97-B: 개인화물·용달 — 국세청 확인(위 ③)을 통과했고 마스터 설정 cargoFreeOn 이 참이면 **서버가 바로 연다**
+         · 사업자번호마다 한 번(bizFreeTrial) · 기간은 서버 시각으로 · 앱이 보낸 기간·승인 값은 읽지 않는다
+         · 못 열면(끔·이미 받음·쓰기 실패) 종전대로 승인 기다림 · 국세청 확인이 안 되면 위에서 이미 가입이 멈춘다(종전 그대로) */
+      let started = null;
+      if (bizType === 'cargo') {
+        const cfg = cargoFreeCfg(billing);
+        if (cfg.on) started = await startCargoFree(A.db, uid, biz.info.bizNo, cfg, Date.now());
+      }
+      const startedOk = !!(started && started.ok);
+      const bizLabel = { academy: '학원', public: '공공', logistics: '물류', cargo: '개인화물·용달' }[bizType] || bizType;
       /* 마스터 알림 — 받는 번호는 billing.notifyPhone, 없으면 종전 번호 */
       const masterTo = phoneDigits(billing.notifyPhone) || phoneDigits(MASTER_PHONE_FALLBACK);
       /* ★★ v319(74-B): 반환값을 **본다** — 전에는 실패해도 **아무 표시가 없었다**
@@ -318,14 +328,14 @@ export default async function handler(req, res) {
          ★ 가입을 막지는 않는다(문자가 안 가도 계정은 이미 만들어졌다) — 기록만 남긴다.
          ★ 번호·본문은 적지 않는다. */
       const mSent = await aligoSend(masterTo,
-        '[코스로드] 가입 신청 ' + orgName + ' (' + bizLabel + ') ' + digits, 'signup');
+        (startedOk ? '[코스로드] 가입 · 무료 바로 시작 ' : '[코스로드] 가입 신청 ') + orgName + ' (' + bizLabel + ') ' + digits, 'signup');
       if (!mSent || !mSent.ok) console.log('[signup] 마스터 알림 문자 실패', (mSent && mSent.why) || '');
 
       /* 신청자 계좌 안내 — 계좌는 코드에 박지 않고 billing 에서 읽는다 */
       const bank = String(billing.bank || '').trim();
       const acct = String(billing.account || '').trim();
       const holder = String(billing.holder || '').trim();
-      if (bank && acct) {
+      if (bank && acct && !startedOk) {   /* ★★ 97-B: 바로 시작한 개인화물에는 계좌·할인 문자를 보내지 않는다 */
         /* v264 — 금액은 **billing 값**으로 만든다(lib/price.js 한 벌). 코드에 금액을 적지 않는다.
            입금자명은 업체명으로 해 주셔야 확인이 빠르다. */
         /* ★ v319(74-B): 여기도 **기록 한 줄** — 조용히 안 가던 자리다(가입은 막지 않는다) */
@@ -338,7 +348,7 @@ export default async function handler(req, res) {
       }
 
       /* 응답에 비밀번호·토큰·uid 를 담지 않는다 — 화면이 같은 번호·비번으로 로그인한다 */
-      return res.status(200).json({ ok: true });
+      return res.status(200).json(startedOk ? { ok: true, started: true } : { ok: true });   /* ★ 97-B: 바로 시작했는지만(기간·uid 0) */
     }
 
     return fail(res, 400, '알 수 없는 요청이에요.');
