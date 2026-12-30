@@ -155,7 +155,7 @@ console.log('\n════ ② 앱 예정(eta)만 있을 때 · 예정 없을 �
 console.log('\n════ ③ 날짜 — 공고 2026-12-22 · 시행 2026-12-29(91-R 에 하루 밂 · 작업트리 글)');
 {
   const APP = LF(fs.readFileSync(COS_ROOT + '/index.html', 'utf8')), HOME = LF(fs.readFileSync(COS_ROOT + '/home.html', 'utf8'));
-  const LT = LF(fs.readFileSync(COS_ROOT + '/location-terms.html', 'utf8')), PV = LF(fs.readFileSync(COS_ROOT + '/privacy.html', 'utf8')), FX = LF(fs.readFileSync(COS_ROOT + '/tests/fixtures/location77g3.md', 'utf8'));
+  const LT = LF(fs.readFileSync(COS_ROOT + '/location-terms.html', 'utf8')), PV = LF(fs.readFileSync(COS_ROOT + (fs.existsSync(COS_ROOT + '/privacy_20261229.html') ? '/privacy_20261229.html' : '/privacy.html'), 'utf8'))   /* ★ 100-A3: 12-29 시행 판은 종전 사본으로 옮겨 감 */, FX = LF(fs.readFileSync(COS_ROOT + '/tests/fixtures/location77g3.md', 'utf8'));
   ck('★ 위치 약관 부칙 — 12-29 시행 · 공고 12-22', LT.indexOf('이 약관은 2026년 12월 29일부터 시행합니다. (공고일 2026년 12월 22일 · 최초 시행 2026년 12월 15일') >= 0, true);
   ck('  위치 약관 맨 아래', LT.indexOf('공고일: 2026년 12월 22일 / 시행일: 2026년 12월 29일 (최초 시행 2026년 12월 15일)') >= 0, true);
   ck('  처리방침 맨 아래', PV.indexOf('공고일: 2026년 12월 22일 / 시행일: 2026년 12월 29일 (최초 시행 2026년 8월 1일)') >= 0, true);

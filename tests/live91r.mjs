@@ -27,7 +27,7 @@ ck('★ 옛 판 — 회사 구간 경로 셈 함수 0 · 「도착」이 회사�
 
 console.log('\n════ ① 약관 날짜 — 공고 2026-12-22 · 시행 2026-12-29');
 {
-  const LT = rd('location-terms.html'), PV = rd('privacy.html'), FX = rd('tests/fixtures/location77g3.md');
+  const LT = rd('location-terms.html'), PV = rd(fs.existsSync(COS_ROOT + '/privacy_20261229.html') ? 'privacy_20261229.html' : 'privacy.html')   /* ★ 100-A3: 12-29 시행 판은 종전 사본으로 */, FX = rd('tests/fixtures/location77g3.md');
   ck('★ 위치 약관 부칙', LT.indexOf('이 약관은 2026년 12월 29일부터 시행합니다. (공고일 2026년 12월 22일 · 최초 시행 2026년 12월 15일') >= 0, true);
   ck('  위치 약관 맨 아래', LT.indexOf('공고일: 2026년 12월 22일 / 시행일: 2026년 12월 29일 (최초 시행 2026년 12월 15일)') >= 0, true);
   ck('  처리방침 맨 아래(최초 시행 8월 1일 그대로)', PV.indexOf('공고일: 2026년 12월 22일 / 시행일: 2026년 12월 29일 (최초 시행 2026년 8월 1일)') >= 0, true);
