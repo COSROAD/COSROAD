@@ -1,4 +1,4 @@
-/* 코스로드99-A(v461) 스텁 — 운행 장부 「오더 글 붙이기」 셈(lgParseOrder) — index.html 의 그 덩어리를 그대로 떠서 돌린다
+/* 코스로드99-A(v461) · 99-A2(v462) 스텁 — 운행 장부 「오더 글 붙이기」 셈(lgParseOrder) — index.html 의 그 덩어리를 그대로 떠서 돌린다
    ★ 기준: **틀리게 채운 것 0** — 표에 없는 칸이 채워지면 「틀리게 채움」으로 센다 · 비운 것은 있어도 됨(표의 「비움」)
    ★ 보기 글은 모두 만든 것(사람 이름·번호는 가짜) · 실제 콜 앱 모양이라고 하지 않는다 · 오늘 = 2026-12-30 */
 const fs = require('fs');
@@ -18,7 +18,7 @@ const CASES = [
   ['상)인천 남동공단 하)부천 오정동 12만5천', { from: '인천 남동공단', to: '부천 오정동', fare: 125000 }],
   ['운임 15 인천→김포', { from: '인천', to: '김포' }, 150000],
   ['12.5만 인천 남동→안산 단원', { from: '인천 남동', to: '안산 단원', fare: 125000 }],
-  ['1톤 12 인천 → 부평', { weight: '1톤', from: '인천', to: '부평' }],
+  ['1톤 12 인천 → 부평', { from: '인천', to: '부평' }],   /* 99-A2: 그냥 「1톤」은 차 크기 — 무게 안 채움 */
   ['010-1234-5678 김기사\n인천→부천 120,000원', { from: '인천', to: '부천', fare: 120000 }],
   ['김기사 인천→부천 120,000원', { from: '인천', to: '부천', fare: 120000 }],
   ['오늘 인천 서구 → 김포 대곶 15만 부가세 별도', { date: T, from: '인천 서구', to: '김포 대곶', fare: 150000, vat: 'add' }],
@@ -38,12 +38,11 @@ const CASES = [
   ['<script>alert(1)</script> 인천→부천 "10만"', { from: '인천', to: '부천', fare: 100000 }],
   ['인수증 도착 후 7일 입금 / 인천→부천 / 12만', { memo: '인수증 도착 후 7일 입금', from: '인천', to: '부천', fare: 120000 }],
   ['화물: 식자재 / 무게 1톤 / 인천→부천 / 13만', { goods: '식자재', weight: '1톤', from: '인천', to: '부천', fare: 130000 }],
-  ['3.5톤 인천→대전 35만', { weight: '3.5톤', from: '인천', to: '대전', fare: 350000 }],
+  ['3.5톤 인천→대전 35만', { from: '인천', to: '대전', fare: 350000 }],   /* 99-A2: 차 크기 */
   ['500kg 부천→인천 7만', { weight: '500kg', from: '부천', to: '인천', fare: 70000 }],
   ['운임 15만 인천→김포 대기료 2만', { fare: 150000, from: '인천', to: '김포' }],
   ['인천→부천 12만 / 인천→김포 9만', {}, null, [120000, 90000]],
   ['1) 인천→부천 12만\n2) 인천→김포 9만', { from: '인천', to: '부천', fare: 120000 }, null, null, 2],
-  ['인천→부천\n\n김포→일산 15만', { from: '인천', to: '부천' }, null, null, 2],
   ['12만 인천 부천', { fare: 120000 }],
   ['인천 남동구 고잔동 → 경기 시흥시 정왕동 12만', { from: '인천 남동구 고잔동', to: '경기 시흥시 정왕동', fare: 120000 }],
   ['2026년 12월 31일 인천→부천 120000', { date: '2026-12-31', from: '인천', to: '부천', fare: 120000 }],
@@ -86,7 +85,7 @@ console.log('\n③ 헷갈리는 글 — 비워도 되고 틀리게만 안 채우
     ['상차 인천남동 오후3시 하차 부천 오정 내일 오전 9시 12만', { date: '2026-12-31', from: '인천남동', to: '부천 오정', fare: 120000 }],
     ['배차 완료 인천 부천 120000원 010-1111-2222', { fare: 120000 }],
     ['하차: 시흥시 정왕동 1234-5 상차: 인천', { from: '인천', to: '시흥시 정왕동' }],
-    ['1톤 카고 인천 → 부천 운임 9만 착불', { weight: '1톤', from: '인천', to: '부천', fare: 90000 }],
+    ['1톤 카고 인천 → 부천 운임 9만 착불', { from: '인천', to: '부천', fare: 90000 }],   /* 99-A2: 「1톤 카고」는 차 크기 */
     ['"인천"→"부천" 12만 \'x\'', { from: '인천', to: '부천', fare: 120000 }],
     ['결제 30일 후 입금 인천→부천 12만', { from: '인천', to: '부천', fare: 120000, memo: '30일 후 입금' }],
     ['오더번호 A-20261230 상차 인천 하차 부천 8만', { from: '인천', to: '부천', fare: 80000 }],
@@ -103,6 +102,72 @@ console.log('\n③ 헷갈리는 글 — 비워도 되고 틀리게만 안 채우
   });
   ck('헷갈리는 글 ' + HARD.length + '개 — 틀리게 채운 칸 0', w2 + (bads.length ? ' ' + bads.join(' | ') : ''), '0');
   wrong += w2;
+}
+
+console.log('\n④ 99-A2 — 한 오더 안 빈 줄 · 붙여 쓴 날짜 · 부가세 낱말 · 차 크기 톤');
+{
+  /* [글, 채울 칸(정확히), 알림 글에 들어갈 낱말(없으면 알림 0), 부가세 고르기?, 「몇 건인가요?」 n(0 = 안 물음), 건 수] */
+  const A2 = [
+    ['상차: 인천 남동 / 하차: 부천 오정\n\n운임 12만원', { from: '인천 남동', to: '부천 오정', fare: 120000 }, '', false, 0, 1],
+    ['상차: 인천 남동\n하차: 부천 오정\n\n\n운임: 12만원\n부가세 별도', { from: '인천 남동', to: '부천 오정', fare: 120000, vat: 'add' }, '', false, 0, 1],
+    ['운임 12만원\n\n인천 → 부천', { from: '인천', to: '부천', fare: 120000 }, '', false, 0, 1],
+    ['인천→부천\n\n김포→일산 15만', {}, '', false, 2, 0],
+    ['인천→부천 12만\n\n김포→일산', {}, '', false, 2, 0],
+    ['인천→부천 12만\n\n인천→김포 9만', { from: '인천', to: '부천', fare: 120000 }, '', false, 0, 2],
+    ['12만\n\n13만\n\n인천→부천', {}, '', false, 3, 0],
+    ['내일상차 인천→부천 12만', { date: '2026-12-31', from: '인천', to: '부천', fare: 120000 }, '', false, 0, 1],
+    ['오늘상차 내일하차 인천→부천 12만', { date: '2026-12-30', from: '인천', to: '부천', fare: 120000 }, '', false, 0, 1],
+    ['익일착 인천→부천 12만', { from: '인천', to: '부천', fare: 120000 }, '내리는 날(12/31)만', false, 0, 1],
+    ['내일하차 인천→부천 12만', { from: '인천', to: '부천', fare: 120000 }, '내리는 날(12/31)만', false, 0, 1],
+    ['하차일 1/3 상차 인천 하차 부천 9만', { from: '인천', to: '부천', fare: 90000 }, '내리는 날(1/3)만', false, 0, 1],
+    ['상차일: 12/31 하차일: 1/2 인천→부천 9만', { date: '2026-12-31', from: '인천', to: '부천', fare: 90000 }, '', false, 0, 1],
+    ['모레상차 익일착 인천→부천 9만', { date: '2027-01-01', from: '인천', to: '부천', fare: 90000 }, '', false, 0, 1],
+    ['오늘 내일 인천→부천 9만', { from: '인천', to: '부천', fare: 90000 }, '날짜가 여럿', false, 0, 1],
+    ['오늘착불 인천→부천 5만', { from: '인천', to: '부천', fare: 50000 }, '', false, 0, 1],
+    ['인천→부천 12만 부가세 미포함', { from: '인천', to: '부천', fare: 120000, vat: 'add' }, '', false, 0, 1],
+    ['인천→부천 12만 VAT 불포함', { from: '인천', to: '부천', fare: 120000, vat: 'add' }, '', false, 0, 1],
+    ['인천→부천 12만 부가세 포함 안 됨', { from: '인천', to: '부천', fare: 120000, vat: 'add' }, '', false, 0, 1],
+    ['인천→부천 12만 VAT포함안됨', { from: '인천', to: '부천', fare: 120000, vat: 'add' }, '', false, 0, 1],
+    ['인천→부천 12만 부가세는 별도', { from: '인천', to: '부천', fare: 120000, vat: 'add' }, '', false, 0, 1],
+    ['인천→부천 12만 부가세포함', { from: '인천', to: '부천', fare: 120000, vat: 'inc' }, '', false, 0, 1],
+    ['인천→부천 12만 부가세 10%', { from: '인천', to: '부천', fare: 120000 }, '', true, 0, 1],
+    ['인천→부천 12만 VAT 문의', { from: '인천', to: '부천', fare: 120000 }, '', true, 0, 1],
+    ['인천→부천 12만 유류비 미포함', { from: '인천', to: '부천', fare: 120000 }, '', false, 0, 1],
+    ['5톤 카고 인천→부천 25만', { from: '인천', to: '부천', fare: 250000 }, '', false, 0, 1],
+    ['1톤 차 인천→부천 9만', { from: '인천', to: '부천', fare: 90000 }, '', false, 0, 1],
+    ['1톤 탑차 / 무게 500kg / 인천→부천 9만', { weight: '500kg', from: '인천', to: '부천', fare: 90000 }, '', false, 0, 1],
+    ['5톤 윙 중량 3톤 인천→평택 30만', { weight: '3톤', from: '인천', to: '평택', fare: 300000 }, '', false, 0, 1],
+    ['2.5톤 인천→부천 15만', { from: '인천', to: '부천', fare: 150000 }, '', false, 0, 1]
+  ];
+  let w3 = 0, bad3 = [];
+  A2.forEach(([txt, want, noteWord, vatPick, ambN, nBlk], i) => {
+    const r = E.lgParseOrder(txt, T);
+    const got = {}; KEYS.forEach((k) => { if (r.f[k] != null && r.f[k] !== '') got[k] = r.f[k]; });
+    const bad = Object.keys(got).filter((k) => String(got[k]) !== String(want[k]));
+    const miss = Object.keys(want).filter((k) => got[k] == null);
+    w3 += bad.length;
+    const notes = (r.notes || []).join(' | ');
+    const noteOk = noteWord ? notes.indexOf(noteWord) >= 0 : !notes;
+    const vatOk = !!(r.pick && r.pick.vat) === vatPick;
+    const ambOk = ambN ? (r.ambig && r.ambig.n === ambN) : !r.ambig;
+    const nOk = (r.blocks || []).length === nBlk;
+    if (bad.length) bad3.push(txt + ' ' + bad.map((k) => k + '=' + got[k]).join(','));
+    ck((i + 1) + '. ' + JSON.stringify(txt).slice(0, 44), [bad.length ? 'X:' + bad.map((k) => k + '=' + got[k]).join(',') : 'o', miss.length ? 'miss:' + miss.join(',') : '', noteOk ? '' : 'note?' + notes, vatOk ? '' : 'vat?', ambOk ? '' : 'amb?', nOk ? '' : 'n=' + (r.blocks || []).length].join(' ').trim(), 'o');
+  });
+  ck('99-A2 보기 글 ' + A2.length + '개 — 틀리게 채운 칸 0', w3 + (bad3.length ? ' ' + bad3.join(' | ') : ''), '0');
+  wrong += w3;
+  /* 묻기 단추가 고르는 두 길 — 「한 건」은 합쳐 읽은 값 · 「n건」은 덩어리마다 */
+  const r = E.lgParseOrder('인천→부천\n\n김포→일산 15만', T);
+  ck('「한 건」 = 합쳐 읽음(첫 화살표 줄) · 「2건」 = 덩어리 둘', [r.ambig.one.f.from, r.ambig.one.f.to, r.ambig.one.f.fare, r.ambig.many.length, r.ambig.many[1].f.from, r.ambig.many[1].f.fare].join('|'), '인천|부천|150000|2|김포|150000');
+  /* 대조 — a8eb7d7 판은 같은 글들을 틀리게 채웠다(이 묶음이 그것을 잡는다) */
+  try {
+    const OLD = require('child_process').execSync('git -C ' + COS_ROOT + ' show a8eb7d7:index.html', { maxBuffer: 1 << 28 }).toString().replace(/\r\n/g, '\n');
+    const oa = OLD.indexOf('/* ══ ★★ 99-A('), ob = OLD.indexOf('function lgFillRoute(', oa);
+    const O = new Function('fmtNum', OLD.slice(oa, ob) + '\nreturn { lgParseOrder };')((n) => String(n));
+    let ow = 0; A2.forEach(([txt, want]) => { const o = O.lgParseOrder(txt, T); KEYS.forEach((k) => { if (o.f[k] != null && o.f[k] !== '' && String(o.f[k]) !== String(want[k])) ow++; }); });
+    ck('[대조] a8eb7d7 판은 같은 보기 글에서 틀린 칸이 있었다', ow > 0, true);
+    console.log('     (a8eb7d7 판 틀린 칸 ' + ow + ')');
+  } catch (e) { ck('[대조] a8eb7d7 판 읽기', String(e.message).slice(0, 80), 'ok'); }
 }
 
 console.log('\n② 경계');
