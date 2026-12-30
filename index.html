@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 467;
+const APP_VERSION = 468;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8767,7 +8767,7 @@ var HELP_QA=[
   {role:'admin', keys:['출결','체크인','출석','결석','중복','두 번','또 눌'], biz:['academy','public'], t:'«출결» 체크인 (PIN)',
    a:'1. «회원» 등록 화면의 「출석 PIN 번호 (4자리)」에 사람마다 다른 번호를 넣어 두세요 — <b>PIN 은 서버에만 안전하게 보관돼요</b> (v296) · 한 번 정하면 화면에 다시 보이지 않고 「PIN 설정됨」으로만 나와요. 잊으셨으면 수정 창에서 새 번호를 적으면 돼요 (비워 두고 저장하면 그대로예요)\n1-1. 명단 위에 <b>「🔢 옛 «회원» PIN 옮기기」</b> 노란 칸이 보이면 한 번 눌러 주세요 — 예전에 업체 자료에 그대로 들어 있던 PIN 을 서버로 옮겨요 (출석은 그대로 돼요)\n1-2. <b>출석 전용 기기</b>를 둘 수 있어요 (v297) — 「📋 «출결»관리」 탭의 「🎫 출석 전용 기기」에서 코드를 만들고 (v313 — 전에는 차량관리 탭에 있었어요), 태블릿·폰에서 로그인 화면의 <b>「🎫 출석 기기」</b>에 업체 번호 + 그 코드를 넣으세요. 그 기기는 <b>PIN 판만</b> 보이고 관리 화면이 열리지 않아요 (명단도 내려가지 않아요 · 알림톡은 서버가 보내요)\n1-3. <b>물류·택배는 그 기기가 「출퇴근 전용」이에요</b> (v314) — 「근태관리」 탭의 「🎫 출퇴근 전용 기기」에서 코드를 만들고, 기기에서 <b>기사·직원이 자기 PIN 4자리</b>를 누르면 출근·퇴근이 찍혀요. 관리자 기기의 「🔢 PIN 출퇴근 체크」·기사 폰·직원 폰과 <b>같은 근태</b>로 들어가요 (학원·공공 기기는 «회원» 출석만 받고, 물류·택배 기기는 «회원» 출석을 받지 않아요)\n2. 관리자 → 「📋 «출결»관리」 탭 → 「🔢 PIN 체크인 모드 열기」 — 이 판은 <b>«회원» 출석 PIN 만</b> 받아요 (v293)\n3. 본인이 자기 PIN 4자리를 직접 누르면 그 자리에서 «출석» 처리되고, 사진·이름과 함께 「출석 완료!」가 떠요 — <b>시각은 서버 시간</b>으로 남아요 (v295 · 기기 시계를 바꿔도 기록은 안 흔들려요)\n3-1. <b>같은 날 두 번 눌러도 괜찮아요</b> (v298) — 두 번째부터는 「<b>이미 출석했어요</b>」와 함께 <b>처음 찍은 시각</b>이 떠요. 기록은 처음 것이 그대로 남고 <b>알림톡도 다시 나가지 않아요</b> (출석 전용 기기도 같아요)\n3-2. <b>같은 날 두 번째로 누르면 「하원」이에요</b> (v319) — 「🏠 하원 처리됐어요 (시각)」이 뜨고, 업체가 켜 두었으면 «학부모»에게 <b>귀가 알림톡</b>이 나가요 (알림톡이 안 되면 문자로 다시 보내요 · v321). 세 번째부터는 「이미 하원했어요 (처음 하원 시각)」이고 <b>기록도 알림도 다시 안 나가요</b>\n3-3. <b>출석하고 30분은 지나야 하원이 돼요</b> — 실수로 두 번 누른 것이 하원이 되지 않게요. 그 안에 누르면 「이미 출석했어요 — 하원은 ○분 뒤부터」가 떠요 (기록 0 · 문자 0)\n3-4. 기사가 운행 화면에서 「하차 완료」를 <b>먼저</b> 눌렀으면 하원 알림은 <b>나가지 않아요</b> — 하루 한 분에게 <b>한 번만</b> 가요. 반대로 하원을 먼저 찍었으면 기사가 「하차 완료」를 눌러도 알림톡이 다시 안 나가요 (「이미 하원 알림이 갔어요」가 떠요)\n3-5. 하원 시각은 «출결»관리 이름 아래(🏠 17:05)와 «출결» 엑셀 칸(✅ 08:30 / 🏠 17:05)에 나와요 — <b>학원·공공만</b> 쓰는 기능이에요\n4. 처음 찍을 때 «학부모»에게 카카오 알림톡이 자동으로 나가요 (알림톡이 안 되면 문자로 다시 보내요)\n5. 「📊 «출결» 현황 보기」를 누르면 이번 달 「총 «출석»」·「총 «결석»」·「«출석률»」, 「📋 이번 달 «출결» 다운로드」 엑셀, 「📅 연속 «결석» «회원» (3일 이상)」 목록이 나와요\n6. 날짜는 「📅 날짜 선택」으로 바꾸고, 위 단추로 코스별로 걸러 볼 수 있어요\n7. «출석» 시각이 «출결»관리 화면 이름 아래(🕘 08:30 PIN / 🕘 09:12 관리자)와 «출결» 엑셀 칸(✅ 08:30)에 나와요 — 관리자 단추는 오늘 날짜를 체크할 때만 시각이 남아요\n8. 기사·직원 출퇴근과는 <b>판이 달라요</b> (v293) — 이 판에서 「기사 PIN」·「직원 PIN」을 누르면 「🚚 기사·직원 PIN 이에요」가 뜨고 <b>«출결»에도 근태에도 기록되지 않아요</b>. 근태관리의 「🔢 PIN 출퇴근 체크」에서 찍어 주세요\n   · 그래도 «회원»·기사·직원 PIN 은 서로 다른 번호로 정하세요 — <b>저장할 때 서버가 «회원»·기사·직원 PIN 과 겹치는지 보고, 겹치면 저장을 막고 누가 쓰는 번호인지 알려 줘요</b> (v323)\n9. 기사 화면에는 PIN 판이 없어요 (둘러보기도 같아요) — «회원» 출석 PIN 은 여기 관리자 화면의 「🔢 PIN 체크인 모드」에서만 써요. 기사 자신의 출퇴근은 기사 운행 화면의 「🌅 출근 / 🌆 퇴근」 단추로 해요\n※ 출결 통계·엑셀은 통계 칸 오른쪽에서 <b>달을 골라</b> 볼 수 있어요(처음 = 이번 달) · 출석률은 다니는 요일 가운데 <b>오늘까지</b>(지난달은 그 달 끝까지)로 셈하고, 다니는 요일이 아닌 날 기록은 「(보강)」으로 보이고 출석 수·출석률에는 넣지 않고 <b>따로</b> 세요 — 통계 칸 아래 「보강 · 김민준 보강 1회」 · 엑셀 맨 끝 「보강」 칸 (92-S · 공공은 「추가 이용」 · 92-S2)'},
   {role:'admin', keys:['세무','부가세','수입','지출','매출'], biz:['academy','public','logistics'], t:'세무 관리 (수입·지출·부가세)',
-   a:'1. 관리자 → 「📊 세무관리」 탭 (택배 업종에는 이 탭이 없어요)\n2. 「📋 수입/지출」 → 「＋ 수입/지출 입력」을 펼쳐 수입·지출, 항목명, 금액, 결제수단을 넣고 「추가」\n3. 「📅 달력」을 켜면 날짜별 수입·지출 합계가 보이고, 날짜를 누르면 그날 내역이 열려요. 날짜를 고른 채로 입력하면 그날로 기록돼요 (안 고르면 오늘)\n4. 거래명세서에서 수금·결제하면 「매출 대금」·「매입 대금」으로, 수납에서 납부처리하면 «수강료» 항목으로 자동으로 들어와요 — 두 번 적을 필요 없어요\n5. 예전 거래가 빠졌으면 「🔄 거래내역 세무 동기화 (누락분 채우기)」\n6. 「🧾 세금계산」은 수입을 1기(1~6월)·2기(7~12월)로 나눠 부가세를 어림잡아 줘요 (금액을 1.1로 나눈 공급가액 기준 · 신고기간 7월 25일, 다음해 1월 25일)\n7. 「엑셀 출력」으로 월별 수입·지출·순이익·부가세를 받을 수 있어요\n8. 어림수예요 — 실제 신고액과 다를 수 있으니 신고 전 세무사와 확인하세요\n※ 세무내역 엑셀의 「결제수단」 칸이 채워져요(옛 줄은 항목 이름 끝 괄호에서 읽어요) · 세무요약 엑셀 맨 아래에 「합계」 줄이 있어요'},
+   a:'1. 관리자 → 「📊 세무관리」 탭 (택배 업종에는 이 탭이 없어요)\n2. 「📋 수입/지출」 → 「＋ 수입/지출 입력」을 펼쳐 수입·지출, 항목명, 금액, 결제수단을 넣고 「추가」\n3. 「📅 달력」을 켜면 날짜별 수입·지출 합계가 보이고, 날짜를 누르면 그날 내역이 열려요. 날짜를 고른 채로 입력하면 그날로 기록돼요 (안 고르면 오늘 — 단 지난달·다음 달을 보고 있으면 「날짜를 골라 주세요」로 멈춰요 · 줄은 늘 날짜의 달에 들어가요 · 예전에 날짜 없이 적어 다른 달 칸에 들어간 줄은 「⚠ 다른 달 날짜」로 보여요) (100-A2)\n4. 거래명세서에서 수금·결제하면 「매출 대금」·「매입 대금」으로, 수납에서 납부처리하면 «수강료» 항목으로 자동으로 들어와요 — 두 번 적을 필요 없어요\n5. 예전 거래가 빠졌으면 「🔄 거래내역 세무 동기화 (누락분 채우기)」 — 개인화물은 장부에 이어진 명세서의 수금을 건너뛰어요(운임은 장부 「📊 세무로 가져오기」로 · 이미 따로 들어간 줄은 보여 주고 지울지 물어요) · 개인화물은 수입을 적을 때 과세/면세를 골라요\n6. 「🧾 세금계산」은 수입을 1기(1~6월)·2기(7~12월)로 나눠 부가세를 어림잡아 줘요 (금액을 1.1로 나눈 공급가액 기준 · 신고기간 7월 25일, 다음해 1월 25일)\n7. 「엑셀 출력」으로 월별 수입·지출·순이익·부가세를 받을 수 있어요\n8. 어림수예요 — 실제 신고액과 다를 수 있으니 신고 전 세무사와 확인하세요\n※ 세무내역 엑셀의 「결제수단」 칸이 채워져요(옛 줄은 항목 이름 끝 괄호에서 읽어요) · 세무요약 엑셀 맨 아래에 「합계」 줄이 있어요'},
   {role:'admin', keys:['증명서','납입증명','재원증명'], biz:['academy','public'], t:'증명서·영수증 발급',
    a:'1. 학원·공공 업종에서만 쓰는 기능이에요 (물류·택배에는 없어요)\n2. 관리자 → 수납 탭을 아래로 내리면 「📄 교육비 납입증명서」(공공은 「장기요양급여비 납부확인서」) 칸이 있어요\n2-1. 증명서·재원증명·영수증 창의 대상자 칸은 <b>글자를 치면 걸러져요</b> (86-A2) — 이름·전화 숫자로 찾고, 첫 글자 자음(ㄱㄴㄷ)만 쳐도 돼요. 처음에는 명단 첫 분이 골라져 있어요\n3. 「증명서 발급」(공공은 「납부확인서 발급」) → 대상 연도·대상자, 주민등록번호(또는 생년월일), 신청인 성명·관계를 넣어요\n4. 「👁 미리보기」로 확인한 뒤 「PDF 발급」 — 그해 납부 완료 내역이 자동으로 집계돼요\n5. 「재원증명서」는 재원(재학) 사실 증명서, 「납부 영수증」은 납부 건별 영수증이에요\n6. 상호·사업자번호·대표자·도장은 설정 탭에 넣어 둔 값을 가져다 써요 — 발급 전에 미리 채워 두세요\n7. 발급한 내역은 그 아래에 이력으로 남아요 — 서버에 함께 저장돼서 다른 기기로 로그인해도 같은 이력이 보여요'},
   {role:'all', keys:['차계부','주유','정비'], t:'차계부',
@@ -8827,7 +8827,7 @@ var HELP_QA=[
   {role:'all', keys:['코스야','너는누구','도우미','챗봇','이름','ai답변','ai단추','그대로물어'], t:'저는 코스예요',
    a:'1. 저는 코스로드 도우미 「코스」예요 🧭\n2. 앱 사용법을 물어보면 어느 화면에서 어떤 순서로 하는지 알려드려요\n3. 궁금한 낱말만 쳐도 돼요 — 「엑셀」, 「계기판」, 「미납」처럼요\n4. 준비된 문답에 없는 질문이면 AI로 직접 답해드려요 (하루 사용 횟수에 제한이 있어요). 「차량」·「회원」처럼 흔한 낱말 하나만 걸린 질문도 엉뚱한 문답 대신 AI가 답해요 (v358)\n4-1. AI가 답하는 범위는 셋이에요 — <b>앱 사용법</b> · <b>통학·운송 안전·운행 상식</b>(눈길·빗길 운전, 통학차량 안전 수칙, 승하차 안전, 차량 점검, 차 안에 아이 남기지 않기 등) · <b>업체 운영 일반 상식</b>(세무·급여·4대보험·자동차·복지·지원 제도·법 일반) (v362). 해마다 바뀌는 숫자(최저임금·요율·세율·과태료·지원금)는 바뀌었을 수 있어 관계 기관(국세청·고용노동부·근로복지공단 등)이나 세무사·노무사 확인을 권해요. 개별 사안의 결론은 내리지 않아요. 그 밖의 잡담은 정중히 사양해요\n4-2. 준비된 문답으로 답한 뒤에도 아래 <b>「🤖 코스에게 그대로 물어보기」</b>를 누르면 같은 질문을 AI에게 다시 물을 수 있어요 (누를 때만 AI가 써져요)\n4-3. 예시 단추와 답은 <b>지금 업종</b>에 맞춰 나와요 (v361) — 다른 업종에만 있는 기능(예: 학원에서 「거래명세서」)을 물으면 「그 기능은 물류 업종용이에요」처럼 한 줄로 알려 드려요\n5. AI 답변이 화면과 다르거나 제가 모르는 건 「✉ 문의 보내기」로 남겨 주세요 — 프리존이 직접 답해드려요'},
   {role:'admin', keys:['운행장부','장부','운임','건당','수입','받을돈','미수','수수료'], biz:['cargo'], t:'운행 장부 (개인화물)',
-   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 큰 숫자 = <b>오늘 / 이번 달 들어온 돈</b>(입금일 기준) · 그 아래 <b>이번 달 일한 금액</b>(내린 날 기준 · 건수·운임·뗀 돈·든 돈·남은 돈)과 <b>못 받은 돈</b>(달과 상관없이) · 목록은 「일한 것」·「들어온 돈」·「맡긴 곳별」 · 한 건에 <b>싣는 날·내리는 날</b>(밤에 싣고 다음 날 내리면 「다음 날」 단추 · 다르면 목록에 「12/30 → 12/31」)\n3-1. 「📅 날짜 선택 ▼ 달력 열기」 = 달력 — 칸에는 <b>금액만</b> — <b>내린 날</b> 칸에 일한 것 「11만」 · <b>입금일</b> 칸에 초록 「+3만」 · 아직 못 받은 건은 <b>받을 날</b> 칸에 빨강 「받을 8만」(다 받으면 사라짐 · 한 날에 여러 건이면 갈래마다 합계 한 줄) · 날짜를 누르면 그날 일한 것·입금·받을 돈이 아래에(줄을 누르면 그 건 · 한 번 더 누르면 풀림)\n4. 받은 돈은 <b>입금 줄</b>(입금일·금액)로 적어요 — 나눠 받았으면 줄을 더하고 「다 받음」은 남은 돈을 오늘 입금으로 · 입금일을 안 적으면 오늘(노랑 점선) · 뗀 돈은 받은 돈이 아니에요 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요(명세서에 적어 둔 수금은 날짜·금액 그대로 장부 입금 줄로 옮겨요 · 월말 정산은 장부 입금으로 한 번만 셈) · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 운임은 <b>세금계산서 작성일자의 달</b>(계산서에 적힌 날 · 끊은 날 아님 · 카드·현금영수증 등 「안 끊는 거래」는 내린 날) · 뗀 돈·든 돈은 내린 날 · 계산서를 「아직」으로 둔 건은 「계산서 안 끊은 건 ○건」으로 먼저 물어요(내리는 날로 넣기 / 이번엔 빼기 · 안 끊은 운임도 신고에서 빠지면 안 돼요 · 신고는 세무사와 확인) — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n7-1. 건마다 <b>세금계산서</b>(면세는 계산서) 칸 — 아직 / 끊음 + 작성일자 / 안 끊는 거래 · 목록에서 ☑ 고르고 「🧾 계산서 끊음」으로 여러 건을 한 번에(작성일자 처음 값 = 내린 날이 한 날이면 그 날, 여러 날이면 그 달 말일 · 「아직으로 되돌리기」로 취소) · 내린 달 다음 달 10일 5일 전부터 「계산서 안 끊은 건」 띠 · 홈택스 발행은 홈택스에서 해요\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요 — 붙여서 먼저 적은 건이 있으면 「이미 적은 건이 있어요 — 이 건인가요?」로 물어 그 건에 이어요(두 번 안 적게 · 이름이 달라도 싣는 날~내리는 날 다음 날 안의 건이면 보여 줘요 — 「같은 지역」·「오늘 내리는 다른 건」 표시 · 저절로 잇지 않아요)(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n9-2. 자정을 넘겨 일해도 운행 화면은 그 운행 날 그대로예요(출발 알림·첫 완료부터 그날 곳을 다 마치거나 다음 날 낮 12시까지 · 앱을 껐다 켜도 같음) · 완료·장부 날짜는 실제 누른 날로 적혀요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
+   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 큰 숫자 = <b>오늘 / 이번 달 들어온 돈</b>(입금일 기준) · 그 아래 <b>이번 달 일한 금액</b>(내린 날 기준 · 건수·운임·뗀 돈·든 돈·남은 돈)과 <b>못 받은 돈</b>(달과 상관없이) · 목록은 「일한 것」·「들어온 돈」·「맡긴 곳별」 · 한 건에 <b>싣는 날·내리는 날</b>(밤에 싣고 다음 날 내리면 「다음 날」 단추 · 다르면 목록에 「12/30 → 12/31」)\n3-1. 「📅 날짜 선택 ▼ 달력 열기」 = 달력 — 칸에는 <b>금액만</b> — <b>내린 날</b> 칸에 일한 것 「11만」 · <b>입금일</b> 칸에 초록 「+3만」 · 아직 못 받은 건은 <b>받을 날</b> 칸에 빨강 「받을 8만」(다 받으면 사라짐 · 한 날에 여러 건이면 갈래마다 합계 한 줄) · 날짜를 누르면 그날 일한 것·입금·받을 돈이 아래에(줄을 누르면 그 건 · 한 번 더 누르면 풀림)\n4. 받은 돈은 <b>입금 줄</b>(입금일·금액)로 적어요 — 나눠 받았으면 줄을 더하고 「다 받음」은 남은 돈을 오늘 입금으로 · 입금일을 안 적으면 오늘(노랑 점선) · 뗀 돈은 받은 돈이 아니에요 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요(명세서에 적어 둔 수금은 날짜·금액 그대로 장부 입금 줄로 옮겨요 · 월말 정산은 장부 입금으로 한 번만 셈) · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 운임은 <b>세금계산서 작성일자의 달</b>(계산서에 적힌 날 · 끊은 날 아님 · 카드·현금영수증 등 「안 끊는 거래」는 내린 날) · 뗀 돈·든 돈은 내린 날 · 계산서를 「아직」으로 둔 건은 「계산서 안 끊은 건 ○건」으로 먼저 물어요(내리는 날로 넣기 / 이번엔 빼기 · 안 끊은 운임도 신고에서 빠지면 안 돼요 · 신고는 세무사와 확인) — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요) · 장부를 서버에서 다 못 읽었으면 「장부를 다 읽은 뒤에 해 주세요 · 다시 읽기」로 멈춰요\n7-1. 건마다 <b>세금계산서</b>(면세는 계산서) 칸 — 아직 / 끊음 + 작성일자 / 안 끊는 거래 · 목록에서 ☑ 고르고 「🧾 계산서 끊음」으로 여러 건을 한 번에(작성일자 처음 값 = 내린 날이 한 날이면 그 날, 여러 날이면 그 달 말일 · 「아직으로 되돌리기」로 취소) · 내린 달 다음 달 10일 5일 전부터 「계산서 안 끊은 건」 띠 · 홈택스 발행은 홈택스에서 해요\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요 — 붙여서 먼저 적은 건이 있으면 「이미 적은 건이 있어요 — 이 건인가요?」로 물어 그 건에 이어요(두 번 안 적게 · 이름이 달라도 싣는 날~내리는 날 다음 날 안의 건이면 보여 줘요 — 「같은 지역」·「오늘 내리는 다른 건」 표시 · 저절로 잇지 않아요)(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n9-2. 자정을 넘겨 일해도 운행 화면은 그 운행 날 그대로예요(출발 알림·첫 완료부터 그날 곳을 다 마치거나 다음 날 낮 12시까지 · 앱을 껐다 켜도 같음) · 완료·장부 날짜는 실제 누른 날로 적혀요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
   {role:'admin', keys:['무료','6개월','무료기간','이용료','자동결제','바로시작'], biz:['cargo'], t:'개인화물·용달 무료 기간',
    a:'1. 개인화물·용달은 이 혜택이 열려 있을 때 가입하면(가입 창에 「🎁 6개월 무료」가 보이면 열린 것) 국세청 사업자 확인이 되는 대로 <b>승인을 기다리지 않고 바로</b> 시작해요 — <b>6개월 무료 · 모든 기능 · 자동 결제 없음</b>\n2. 그 뒤 이용료는 <b>무료 기간이 끝나기 30일 전까지</b> 알려 드려요 — 앱 위 띠와 30일·7일·1일 전 알림(문자·알림톡은 보내지 않아요)\n3. 사업자등록번호마다 <b>한 번</b>이에요 — 탈퇴 뒤 다시 가입하거나 다른 번호로 가입해도 다시 드리지 않아요\n4. 무료 기간에는 경로 셈(최적화·순서)이 하루 5번, 알림톡·문자가 하루 10건까지예요(기본 값) — 넘어도 장부·T맵 열기는 그대로 돼요\n5. 끝나면 자료는 지우지 않고 <b>보기만</b> 돼요(장부 보기·엑셀 받기 됨) — 이용료를 내면 그대로 이어서 써요 (97-B)'},
   {role:'all', keys:['개인화물','1인차주','차주','혼자','지입'], biz:['cargo'], t:'개인화물·용달 (1인 차주) — 혼자 쓰기',
@@ -20431,6 +20431,15 @@ function removeIncomeByRef(invId, payIdx){
 
 // 거래명세서 결제내역 중 세무에 누락된 건을 채우는 1회성 동기화
 function syncInvoicesToTax(){
+  /* ★★ 100-A2(사장님 12-30 「건너뛰기」): 개인화물은 운임 수입의 원본이 장부(세무로 가져오기) — 장부에 이어진 명세서의 수금은 수입으로 넣지 않음(99-F 월말 정산과 같은 생각)
+     · 장부를 다 읽어야 「이어졌는지」를 안다 → 못 읽었으면 멈춤 · 이미 들어간 그 줄은 저절로 지우지 않고 끝에 보여 주고 물음 · 물류·학원·공공은 종전 그대로 */
+  var _cg = (typeof isCargo === 'function' && isCargo());
+  if(_cg && (!(_lgLoaded || isDemoMode()) || _lgPartial)){
+    showToast('📒 장부를 다 읽은 뒤에 해 주세요 — 지금 읽는 중이에요');
+    lgPull().then(function(ok){ _lgLoaded = true; showToast(ok ? '✅ 장부를 다 읽었어요 — 다시 눌러 주세요' : '장부를 다 읽지 못했어요 — 연결을 확인하고 다시 해 주세요'); });
+    return;
+  }
+  var _lgLinked = function(iv){ return _cg && lgInvOn(iv) && lgInvRows(iv).length > 0; };
   var list = loadInvoices();
   var data = loadTaxData();
   // 거래명세서 id → 거래처 id 매핑 (linkMemberId 보정용)
@@ -20455,9 +20464,13 @@ function syncInvoicesToTax(){
   });
   if(fixed>0) saveTaxData(data);
 
-  var added = 0;
+  var added = 0, skipped = 0;
+  var _dup = [];   /* ★ 100-A2: 장부에 이어진 명세서인데 이미 세무 수입에 들어간 수금 줄 */
+  var _lgInvIds = {}; list.forEach(function(iv){ if(_lgLinked(iv)) _lgInvIds[iv.id] = true; });
+  Object.keys(data).forEach(function(key){ (data[key] && Array.isArray(data[key].income) ? data[key].income : []).forEach(function(rec){ if(rec && rec.source === 'payment' && rec.linkInvId != null && _lgInvIds[rec.linkInvId]) _dup.push({ key: key, rec: rec }); }); });
   list.forEach(function(iv){
     if(!iv.payments || iv.payments.length===0) return;
+    if(_lgLinked(iv)){ skipped += iv.payments.filter(function(p, pi){ return !existing[iv.id+'__'+pi] && (Number(p.amount)||0) > 0; }).length; return; }   /* ★ 100-A2: 건너뜀 */
     iv.payments.forEach(function(p, pi){
       var refKey = iv.id+'__'+pi;
       if(existing[refKey]) return; // 이미 세무에 있음 → 건너뜀
@@ -20481,11 +20494,25 @@ function syncInvoicesToTax(){
   var msgs = [];
   if(added>0) msgs.push('누락된 거래 '+fmtNum(added)+'건 반영');
   if(fixed>0) msgs.push('거래처 색 정보 '+fmtNum(fixed)+'건 보정');
+  if(_dup.length){   /* ★ 100-A2: 두 번 들어간 줄 — 보여 주고 물음(지우기는 고른 때만) */
+    var _ds = _dup.reduce(function(a, x){ return a + (Number(x.rec.amount)||0); }, 0);
+    var _dl = _dup.slice(0, 5).map(function(x){ return (x.rec.date||'') + ' ' + (x.rec.name||'') + ' ' + fmtNum(Number(x.rec.amount)||0) + '원'; }).join(' · ') + (_dup.length > 5 ? ' 외 ' + fmtNum(_dup.length - 5) + '줄' : '');
+    if(typeof renderTax==='function') renderTax();
+    lgConfirm((msgs.length ? '✅ '+msgs.join(', ')+'했어요. ' : '') + (skipped ? '장부에 이어진 명세서 수금 '+fmtNum(skipped)+'건은 건너뛰었어요(운임은 「📊 세무로 가져오기」로). ' : '') + '⚠ 장부에 이어진 명세서의 수금 줄 '+fmtNum(_dup.length)+'개('+fmtNum(_ds)+'원)가 세무 수입에 따로 들어가 있어요 — 장부에서 가져온 운임과 두 번 셀 수 있어요: '+_dl+' · 이 줄들을 지울까요?', function(){
+      var d2 = loadTaxData(), n = 0;
+      _dup.forEach(function(x){ var mv = d2[x.key]; if(!mv || !Array.isArray(mv.income)) return; var i = mv.income.findIndex(function(r){ return r && r.source === 'payment' && r.linkInvId === x.rec.linkInvId && r.linkPayIdx === x.rec.linkPayIdx; }); if(i >= 0){ mv.income.splice(i, 1); n++; } });
+      if(n) saveTaxData(d2);
+      showToast('🗑 두 번 들어간 수금 줄 '+fmtNum(n)+'개를 지웠어요');
+      if(typeof renderTax==='function') renderTax();
+    }, '지우기');
+    return;
+  }
+  var _skipTxt = skipped ? '\n장부에 이어진 명세서 수금 '+fmtNum(skipped)+'건은 건너뛰었어요 — 개인화물 운임은 장부의 「📊 세무로 가져오기」로 넣어요.' : '';   /* ★ 100-A2 */
   if(msgs.length>0){
-    alert('✅ '+msgs.join(', ')+'했어요.');
+    alert('✅ '+msgs.join(', ')+'했어요.'+_skipTxt);
     if(typeof renderTax==='function') renderTax();
   } else {
-    alert('이미 모든 거래가 세무에 반영되어 있어요.');
+    alert((skipped ? '더 넣을 거래가 없어요.' : '이미 모든 거래가 세무에 반영되어 있어요.')+_skipTxt);
   }
 }
 
@@ -20512,7 +20539,15 @@ function taxMoveMonth(delta){
   taxSelDate = null;
   renderTax();
 }
-function taxSelectDate(d){ taxSelDate = (taxSelDate===d)?null:d; renderTax(); }
+function taxSelectDate(d){ taxSelDate = (taxSelDate===d)?null:d; taxDraftKeep(renderTax); }
+/* ★ 100-A2: 다시 그려도 적던 칸(수입/지출·항목·금액·결제수단·과세)을 지킨다 — 「날짜를 골라 주세요」 뒤 달력에서 날을 눌러도 다시 안 적게 */
+function taxDraftKeep(fn){
+  var ids = ['tax-type-select','tax-name','tax-amount','tax-method','tax-vat-type'], v = {};
+  ids.forEach(function(id){ var el = document.getElementById(id); if(el) v[id] = el.value; });
+  fn();
+  ids.forEach(function(id){ var el = document.getElementById(id); if(el && v[id] != null) el.value = v[id]; });
+  try{ updateTaxInputStyle(); }catch(e){}
+}
 // 세무 달력: 날짜별 수입·지출 합계 표시
 function renderTaxCalendar(y, mo, md){
   function _fmt(v){ return Number(v).toLocaleString(); }
@@ -20945,9 +20980,10 @@ function renderTax(){
     h += '</div>';
     h += '<div style="display:flex;gap:6px;">';
     h += '<select id="tax-method" style="flex:1;padding:8px;border:1.5px solid #EAECF0;border-radius:8px;font-size:12px;"><option>현금</option><option>카드</option><option>계좌이체</option></select>';
+    if(isCargo()) h += '<select id="tax-vat-type" title="수입 과세·면세" style="flex:0 0 70px;padding:8px 4px;border:1.5px solid #EAECF0;border-radius:8px;font-size:12px;"><option>과세</option><option>면세</option></select>';   /* ★ 100-A2: 개인화물만 */
     h += '<button id="tax-add-btn" onclick="addTaxRecordUnified()" style="padding:8px 18px;background:#12B76A;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">추가</button>';
     h += '</div>';
-    h += '<div style="font-size:10px;color:#7C3AED;margin-top:6px;">'+(taxSelDate?('📅 '+taxSelDate+'로 기록돼요'):'📅 위 「📅 달력」에서 날짜를 고르면 그날로 기록돼요 (안 고르면 오늘)')+'</div>';
+    h += '<div style="font-size:10px;color:#7C3AED;margin-top:6px;">'+(taxSelDate?('📅 '+taxSelDate+'로 기록돼요'):(todayStr().slice(0,7)===(taxViewYear2+'-'+String(taxViewMonth2).padStart(2,'0'))?'📅 위 「📅 달력」에서 날짜를 고르면 그날로 기록돼요 (안 고르면 오늘)':'📅 '+taxViewMonth2+'월은 이번 달이 아니라 <b>날짜를 골라야</b> 적혀요 — 위 「📅 달력」에서 날을 눌러 주세요'))+'</div>';   /* ★ 100-A2 */
     h += '</div>';
     }
     h += '</div>';
@@ -20962,6 +20998,10 @@ function renderTax(){
     h += '<button onclick="exportTaxExcel();" style="padding:5px 12px;background:var(--success);color:white;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">엑셀 출력</button>';
     h += '</div></div>';
     // 필터 탭 제거됨
+    /* ★ 100-A2: 손으로 적은 줄(source 없음) 가운데 **달 칸과 날짜가 다른 옛 줄** — 저절로 옮기지 않고 보이기만(수금·납부 줄은 청구월 귀속이라 셈에서 뺌) */
+    var _misOf = function(r){ return !!(r && !r.source && r.date && String(r.date).slice(0,4)+'_'+String(r.date).slice(5,7) !== key3); };
+    var _mis = md2.income.filter(_misOf).length + md2.expense.filter(_misOf).length;
+    if(_mis) h += '<div id="tax-mis" style="background:#FFFAEB;border:1px solid #FEDF89;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:11px;color:#92400E;line-height:1.5;">⚠ 달과 날짜가 다른 줄 '+fmtNum(_mis)+'개 — 예전에 날짜를 안 고르고 적어 이 달 칸에 들어간 줄이에요. 저절로 옮기지 않아요(맞는 달에 다시 적고 지워 주세요)</div>';
     var allRecords = [];
     md2.income.forEach(function(r,i){ if(!taxSelDate || r.date===taxSelDate) allRecords.push({type:'income',idx:i,data:r}); });
     md2.expense.forEach(function(r,i){ if(!taxSelDate || r.date===taxSelDate) allRecords.push({type:'expense',idx:i,data:r}); });
@@ -20974,7 +21014,7 @@ function renderTax(){
         h += '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F2F4F7;">';
         h += '<span style="font-size:11px;background:'+(rec.type==='income'?'#ECFDF3':'#FEF3F2')+';color:'+(rec.type==='income'?'#12B76A':'#F04438')+';padding:2px 7px;border-radius:10px;font-weight:700;white-space:nowrap;">'+(rec.type==='income'?'수입':'지출')+'</span>';
         h += '<div style="flex:1;"><div style="font-size:13px;font-weight:600;">'+r.name+'</div>';
-        h += '<div style="font-size:10px;color:#98A2B3;">'+(r.date?r.date+' · ':'')+r.category+(r.taxType?' · '+r.taxType:'')+'</div></div>';
+        h += '<div style="font-size:10px;color:#98A2B3;">'+(r.date?r.date+' · ':'')+r.category+(r.taxType?' · '+r.taxType:'')+(_misOf(r)?' · <b style="color:#B54708;">⚠ 다른 달 날짜</b>':'')+'</div></div>';
         h += '<div style="font-size:13px;font-weight:700;color:'+(rec.type==='income'?'#12B76A':'#F04438')+';">'+(rec.type==='income'?'+':'-')+r.amount.toLocaleString()+'원</div>';
         h += '<button onclick="deleteTaxRecord(\''+rec.type+'\','+rec.idx+')" style="padding:3px 7px;border:1px solid #EAECF0;border-radius:5px;font-size:10px;color:#98A2B3;background:white;cursor:pointer;">삭제</button>';
         h += '</div>';
@@ -21109,6 +21149,7 @@ function updateTaxInputStyle(){
   sel.style.color = isIncome ? '#12B76A' : '#F04438';
   sel.style.borderColor = isIncome ? '#12B76A' : '#F04438';
   nameEl.placeholder = isIncome ? ('항목명 ('+T('수강료')+', 기타수입...)') : '항목명 (임대료, 인건비...)';
+  var vt = document.getElementById('tax-vat-type'); if(vt) vt.style.display = isIncome ? '' : 'none';   /* ★ 100-A2: 과세/면세는 수입일 때만 */
 }
 
 function addTaxRecordUnified(){
@@ -21123,13 +21164,22 @@ function addTaxRecordUnified(){
   var method = methodEl ? methodEl.value : '';
   if(!name || !amount){ showToast('⚠ 항목명과 금액을 입력해주세요'); return; }
   var recordName = name + (method ? '('+method+')' : '');
-  var recDate = taxSelDate || todayStr();
+  /* ★★ 100-A2(사장님 12-30 「4업종 모두 · 승인」): 날짜를 안 골랐을 때 보고 있는 달이 **이번 달이면 오늘** · 다른 달이면 **저장하지 않고 「날짜를 골라 주세요」**(앱이 날을 짐작하지 않음)
+     · 저장은 늘 **날짜의 달 칸** — 전에는 보고 있는 달 칸에 오늘 날짜로 적혀 11월 칸에 12월 날짜 줄이 생겼다(결과_100A1 3절 재현) */
+  var _today = todayStr(), _viewYm = taxViewYear2+'-'+String(taxViewMonth2).padStart(2,'0');
+  if(!taxSelDate && _today.slice(0,7) !== _viewYm){
+    showToast('📅 날짜를 골라 주세요 — '+taxViewMonth2+'월은 이번 달이 아니라 위 달력에서 날을 눌러야 적혀요');
+    if(!taxCalOpen){ taxCalOpen = true; var _sc0 = document.getElementById('admin-content'), _p0 = _sc0 ? _sc0.scrollTop : 0; taxDraftKeep(renderTax); if(_sc0) requestAnimationFrame(function(){ _sc0.scrollTop = _p0; }); }
+    return;
+  }
+  var recDate = taxSelDate || _today;
+  var _vtEl = document.getElementById('tax-vat-type');   /* ★ 100-A2: 개인화물만 과세/면세를 고름(다른 업종은 칸이 없어 종전대로 과세) */
   try{   /* ★ 90-A: 한쪽 배열만 있는 달도 채워 쓰고 · 오류면 알린다 */
     var data = loadTaxData();
-    var key = taxViewYear2+'_'+String(taxViewMonth2).padStart(2,'0');
+    var key = recDate.slice(0,4)+'_'+recDate.slice(5,7);
     var mv = taxMonth(data, key);
     if(type === 'income'){
-      var _ri={name:recordName, amount:amount, category:name, date:recDate, taxType:'과세'}; if(method) _ri.method=method; mv.income.push(_ri);   /* ★ 92-O: 결제수단 칸 */
+      var _ri={name:recordName, amount:amount, category:name, date:recDate, taxType:((isCargo() && _vtEl && _vtEl.value==='면세') ? '면세' : '과세')}; if(method) _ri.method=method; mv.income.push(_ri);   /* ★ 92-O: 결제수단 칸 */
     } else {
       var _re={name:recordName, amount:amount, category:name, date:recDate}; if(method) _re.method=method; mv.expense.push(_re);
     }
@@ -25517,7 +25567,7 @@ function renderCarlogModal(){
     h+='<input id="cl-item-etc" type="text" placeholder="정비 항목 직접 입력" value="'+(editRec&&!_std?escapeMasterHtml(_it):'')+'" style="display:'+((editRec&&!_std)||false?'block':'none')+';width:100%;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;box-sizing:border-box;margin-bottom:6px;"/>';
   }
   if(carlogType==='etc'){
-    h+='<input id="cl-item-text" type="text" placeholder="내용 (세차·통행료 등)" value="'+(editRec?escapeMasterHtml(editRec.item||''):'')+'" style="width:100%;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;box-sizing:border-box;margin-bottom:6px;"/>';
+    h+='<input id="cl-item-text" type="text" placeholder="'+(isCargo()?'내용 (세차·소모품 등 · 통행료는 장부 건에)':'내용 (세차·통행료 등)')+'" value="'+(editRec?escapeMasterHtml(editRec.item||''):'')+'" style="width:100%;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;box-sizing:border-box;margin-bottom:6px;"/>';
   }
   h+='<div style="display:flex;gap:5px;">';
   if(carlogType!=='odo'){
@@ -27237,7 +27287,7 @@ function renderDriverCarlog(){
   });
   h+='</div>';
   if(driverCarlogType!=='fuel'){
-    h+='<input id="dcl-item" type="text" placeholder="'+(driverCarlogType==='repair'?'정비 항목 (예: 엔진오일)':'내용 (세차·통행료 등)')+'" style="width:100%;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;box-sizing:border-box;margin-bottom:6px;"/>';
+    h+='<input id="dcl-item" type="text" placeholder="'+(driverCarlogType==='repair'?'정비 항목 (예: 엔진오일)':(isCargo()?'내용 (세차·소모품 등 · 통행료는 장부 건에)':'내용 (세차·통행료 등)'))+'" style="width:100%;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;box-sizing:border-box;margin-bottom:6px;"/>';
   }
   h+='<div style="display:flex;gap:5px;">';
   h+='<input id="dcl-amount" type="text" inputmode="numeric" placeholder="금액(원)" oninput="fmtAmountInput(this)" style="flex:1.2;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;min-width:0;"/>';
@@ -28903,7 +28953,9 @@ async function lgFlush(){
   } finally { _lgBusy = false; }
 }
 /* 받아 오기 — 목록 문서의 달을 모두 읽어 건마다 합친다(못 올린 것은 그 위에 다시 얹힌다) */
-async function lgPull(){
+var _lgPartial = false;   /* ★ 100-A2: 마지막 lgPull 이 서버를 다 못 읽었나(일부 달만 있는 채) — 세무로 가져오기를 막는 문지기 · ★ 로그아웃 짝: 메모리(새로 받기가 비움) */
+async function lgPull(){ var ok = await lgPullOnce(); _lgPartial = !ok; return ok; }
+async function lgPullOnce(){
   if(isDemoMode()){ if(!_lgRows || !Object.keys(_lgRows).length) _lgRows = lgDemoRows(); _lgLoaded = true; return true; }
   await lgFlush();
   var ix = await dlvReadDoc('ledgerIdx'); if(!ix.ok) return false;
@@ -29370,8 +29422,8 @@ function lgParseOne(t, today){
       rest = nx.length ? after.slice(Math.min.apply(null, nx)) : '';
     }
   });
-  if(kwBad){ froms = []; tos = []; }
-  else if(!froms.length && !tos.length){
+  if(kwBad){ froms = []; tos = []; }   /* ★ 100-A2: 비운 뒤에도 화살표 줄이 있으면 아래에서 화살표로 읽음 */
+  if(!froms.length && !tos.length){
     for(var li = 0; li < lines.length; li++){
       var L = lines[li].replace(/0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}/g, ' ');
       if(L.indexOf('→') < 0) continue;
@@ -29384,7 +29436,7 @@ function lgParseOne(t, today){
   }
   if(froms.length === 1) f.from = froms[0];
   if(tos.length) f.to = uniq(tos).join(' · ');
-  if(!f.from && !f.to && /[가-힣]\s*(?:→|[-–—~]\s)/.test(t)) notes.push('구간을 확인해 주세요 — 싣는 곳·내리는 곳을 못 읽었어요');   /* ★★ 99-F */
+  if(!f.from && !f.to && /[가-힣]\s*(?:→|[-–—~]\s)|[가-힣]-[가-힣]|\d\s+[-–—~]\s+[가-힣]/.test(t)) notes.push('구간을 확인해 주세요 — 싣는 곳·내리는 곳을 못 읽었어요');   /* ★★ 99-F · ★ 100-A2: 붙여 쓴 대시·번지 뒤 대시도 */
   /* ⑦ 화물 */
   var gm = /(?:화물|품목|물품|짐)\s*[:=)]\s*([^\n,\/|]{1,24})/.exec(t);
   if(gm){ var g = lgPlaceClean(gm[1], 'right') || String(gm[1]).replace(/<[^>]*>/g, ' ').replace(/[\[\]{}()<>"'\u0060]/g, '').trim(); g = g.replace(/0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}/g, '').trim(); if(g && !/\d{3,}/.test(g)) f.goods = g.slice(0, 24); }
@@ -29426,7 +29478,8 @@ function lgDayAdd(day, n){ var d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.
 function lgParseOrder(text, today){
   var t = String(text || '').slice(0, LG_PASTE_MAX).replace(/\r/g, '').replace(/[\u3000\u00a0]/g, ' ').replace(/，/g, ',').replace(/：/g, ':')
                 .replace(/[～〜]/g, '~').replace(/->|=>|>>|[⇒➡▶►➔→]/g, '→')
-                .replace(/([가-힣]+)(\s+[-–—]\s+|\s*~\s*)(?=[가-힣])/g, function(all, w, sep){ return /(?:상차|하차|출발|도착|상차지|하차지|출발지|도착지|착)$/.test(w) ? all : w + '→'; });   /* ★★ 99-F: 「인천 - 대전」·「인천~대전」 = 구간 */
+                .replace(/([가-힣]+(?:\s+\d{1,4}(?:-\d{1,4})?)?)(\s+[-–—]\s+|\s*~\s*)(?=[가-힣])/g, function(all, w, sep){ return /(?:상차|하차|출발|도착|상차지|하차지|출발지|도착지|착)$/.test(w) ? all : w + '→'; })   /* ★★ 99-F: 「인천 - 대전」·「인천~대전」 = 구간 · ★ 100-A2: 앞에 번지가 붙은 「정왕동 12-3 - 천안」도 */
+                .replace(/(^|[^가-힣\d])([가-힣]{2,})-(?=[가-힣]{2,})/g, function(all, pre, w){ return /(?:상차|하차|출발|도착|상차지|하차지|출발지|도착지|착)$/.test(w) ? all : pre + w + '→'; });   /* ★ 100-A2: 붙여 쓴 「서울-부산」 = 구간(한글 두 글자 이상끼리만 · 숫자·번지·전화는 그대로) */
   var parts = t.split(/\n\s*\n|\n(?=\s*(?:\d{1,2}[.)]\s|[①②③④⑤⑥⑦⑧⑨⑩]))/).map(function(s){ return s.trim(); }).filter(Boolean);
   /* ★ 99-A2: 덩어리마다 운임과 곳이 함께 있을 때만 여러 건 · 한쪽만 있으면 한 건으로 합쳐 읽음 · 곳(또는 운임)이 두 덩어리 넘게 흩어져 있으면 묻는다 */
   var parsed = parts.map(function(p){ return lgParseOne(p, today); });
@@ -29923,7 +29976,16 @@ function lgTaxRows(ym, withNone){
   return out;
 }
 /* 아직 안 끊은 건이 있으면 조용히 빼지 않고 먼저 물음 */
+/* ★ 100-A2: 장부를 서버에서 다 못 읽었으면 가져오기 막음 — 일부 달만 있는 채로 세면 앞서 넣은 다른 달을 「→ 0원」으로 고치자고 물을 수 있다 */
+function lgTaxPartialBlock(){
+  if(!_lgPartial) return false;
+  lgConfirm('📒 장부를 서버에서 다 읽지 못했어요 — 장부를 다 읽은 뒤에 해 주세요. (이 기기에 있는 것만으로 세면 다른 달 합계가 틀리게 고쳐질 수 있어요)', function(){
+    lgPull().then(function(ok){ if(currentAdminTab === 'ledger') renderLedger(); showToast(ok ? '✅ 장부를 다 읽었어요 — 다시 「📊 세무로 가져오기」를 눌러 주세요' : '아직 다 읽지 못했어요 — 연결을 확인하고 다시 해 주세요'); });
+  }, '다시 읽기');
+  return true;
+}
 function lgTaxImport(){
+  if(lgTaxPartialBlock()) return;
   var ym = _lgView.ym, none = lgBillNone(ym);
   if(none.length){ lgBillAskOpen(ym, none); return; }
   lgTaxImportGo(ym, true);
@@ -29946,6 +30008,7 @@ function lgBillAskOpen(ym, none){
   document.body.insertAdjacentHTML('beforeend', h);
 }
 function lgTaxImportGo(ym, withNone){
+  if(lgTaxPartialBlock()) return;
   var want = lgTaxRows(ym, withNone);
   if(!want.length){ alert('이 달에 가져올 합계가 없어요.'); return; }
   var data = loadTaxData(), key = ym.slice(0, 4) + '_' + ym.slice(5, 7), mv = taxMonth(data, key);
