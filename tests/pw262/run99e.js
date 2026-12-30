@@ -56,7 +56,7 @@ const outDims = (p) => p.evaluate(() => new Promise((res) => { const u = odoPhOu
   try {
     console.log('════ ① 묻는 때 — 말일 3일 전~말일');
     const A = await page(b, fileNew, '2026-12-30T10:00:00+09:00'); await asAdmin(A.p);
-    ck('28일 달(2027-02) 25일 o · 24일 x / 29일 달(2028-02) 26 o · 25 x / 30일 달(2027-04) 27 o · 26 x / 31일 달 28 o · 27 x', await A.p.evaluate(() => [['2027-02-25', '2027-02-24'], ['2028-02-26', '2028-02-25'], ['2027-04-27', '2027-04-26'], ['2026-12-28', '2026-12-27']].map((x) => odoPhInWindow(x[0]) + '/' + odoPhInWindow(x[1])).join(' ')), 'true/false true/false true/false true/false');
+    ck('28일 달(2027-02) 25일 o · 24일 x / 29일 달(2028-02) 26 o · 25 x / 30일 달(2027-04) 27 o · 26 x / 31일 달 28 o · 27 x', await A.p.evaluate(() => [['2027-02-25', '2027-02-24'], ['2028-02-26', '2028-02-25'], ['2027-04-27', '2027-04-26'], ['2027-01-28', '2027-01-27']].map((x) => odoPhInWindow(x[0]) + '/' + odoPhInWindow(x[1])).join(' ')), 'true/false true/false true/false true/false');
     console.log('\n════ ② 퇴근 계기판 저장 바로 뒤 · 「나중에」');
     await A.p.evaluate(() => { odoFillOpen('car1', '2026-12-30', true); document.getElementById('odo-fill-v').value = '123,456'; saveOdoFillAdmin('car1', '2026-12-30'); });
     ck('저장 → km 먼저 저장 · 「📷 이 달 마지막 계기판 사진을 남길까요?」 · 방금 적은 km 크게', await A.p.evaluate(() => { const m = document.getElementById('odoph-modal'); return [odoPhRec('car1', '2026-12-30').odo, !!m && /이 달 마지막 계기판 사진을 남길까요/.test(m.textContent), document.getElementById('odoph-km').textContent].join(' | '); }), '123456 | true | 123,456 km');

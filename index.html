@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 466;
+const APP_VERSION = 467;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -843,7 +843,7 @@ function verSaving(){
 }
 function verDriving(){
   try{
-    if(currentMode !== 'driver') return false;
+    if(currentMode !== 'driver') return cargoRunDay() !== '';   /* ★★ 99-F: 개인화물 관리자 혼자 운행 중(그 밖 업종은 늘 '' → 종전 false) */
     if(!(window._isDriverAcct || isHelperAcct() || (typeof isDemoMode === 'function' && isDemoMode()))) return false;
     return !wxDrvBeforeRun();
   }catch(e){ return false; }
@@ -8827,7 +8827,7 @@ var HELP_QA=[
   {role:'all', keys:['코스야','너는누구','도우미','챗봇','이름','ai답변','ai단추','그대로물어'], t:'저는 코스예요',
    a:'1. 저는 코스로드 도우미 「코스」예요 🧭\n2. 앱 사용법을 물어보면 어느 화면에서 어떤 순서로 하는지 알려드려요\n3. 궁금한 낱말만 쳐도 돼요 — 「엑셀」, 「계기판」, 「미납」처럼요\n4. 준비된 문답에 없는 질문이면 AI로 직접 답해드려요 (하루 사용 횟수에 제한이 있어요). 「차량」·「회원」처럼 흔한 낱말 하나만 걸린 질문도 엉뚱한 문답 대신 AI가 답해요 (v358)\n4-1. AI가 답하는 범위는 셋이에요 — <b>앱 사용법</b> · <b>통학·운송 안전·운행 상식</b>(눈길·빗길 운전, 통학차량 안전 수칙, 승하차 안전, 차량 점검, 차 안에 아이 남기지 않기 등) · <b>업체 운영 일반 상식</b>(세무·급여·4대보험·자동차·복지·지원 제도·법 일반) (v362). 해마다 바뀌는 숫자(최저임금·요율·세율·과태료·지원금)는 바뀌었을 수 있어 관계 기관(국세청·고용노동부·근로복지공단 등)이나 세무사·노무사 확인을 권해요. 개별 사안의 결론은 내리지 않아요. 그 밖의 잡담은 정중히 사양해요\n4-2. 준비된 문답으로 답한 뒤에도 아래 <b>「🤖 코스에게 그대로 물어보기」</b>를 누르면 같은 질문을 AI에게 다시 물을 수 있어요 (누를 때만 AI가 써져요)\n4-3. 예시 단추와 답은 <b>지금 업종</b>에 맞춰 나와요 (v361) — 다른 업종에만 있는 기능(예: 학원에서 「거래명세서」)을 물으면 「그 기능은 물류 업종용이에요」처럼 한 줄로 알려 드려요\n5. AI 답변이 화면과 다르거나 제가 모르는 건 「✉ 문의 보내기」로 남겨 주세요 — 프리존이 직접 답해드려요'},
   {role:'admin', keys:['운행장부','장부','운임','건당','수입','받을돈','미수','수수료'], biz:['cargo'], t:'운행 장부 (개인화물)',
-   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 큰 숫자 = <b>오늘 / 이번 달 들어온 돈</b>(입금일 기준) · 그 아래 <b>이번 달 일한 금액</b>(내린 날 기준 · 건수·운임·뗀 돈·든 돈·남은 돈)과 <b>못 받은 돈</b>(달과 상관없이) · 목록은 「일한 것」·「들어온 돈」·「맡긴 곳별」 · 한 건에 <b>싣는 날·내리는 날</b>(밤에 싣고 다음 날 내리면 「다음 날」 단추 · 다르면 목록에 「12/30 → 12/31」)\n3-1. 「📅 날짜 선택 ▼ 달력 열기」 = 달력 — <b>내린 날</b> 칸에 맡긴 곳 운임 · <b>입금일</b> 칸에 초록 「✓ 입금완료/일부입금」 · 아직 못 받은 건은 <b>받을 날</b> 칸에 빨강 「받을 돈」(다 받으면 사라짐) · 날짜를 누르면 그날 일한 것·입금·받을 돈이 아래에(줄을 누르면 그 건 · 한 번 더 누르면 풀림)\n4. 받은 돈은 <b>입금 줄</b>(입금일·금액)로 적어요 — 나눠 받았으면 줄을 더하고 「다 받음」은 남은 돈을 오늘 입금으로 · 입금일을 안 적으면 오늘(노랑 점선) · 뗀 돈은 받은 돈이 아니에요 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요 · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 운임은 <b>세금계산서 작성일자의 달</b>(계산서에 적힌 날 · 끊은 날 아님 · 카드·현금영수증 등 「안 끊는 거래」는 내린 날) · 뗀 돈·든 돈은 내린 날 · 계산서를 「아직」으로 둔 건은 「계산서 안 끊은 건 ○건」으로 먼저 물어요(내리는 날로 넣기 / 이번엔 빼기 · 안 끊은 운임도 신고에서 빠지면 안 돼요 · 신고는 세무사와 확인) — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n7-1. 건마다 <b>세금계산서</b>(면세는 계산서) 칸 — 아직 / 끊음 + 작성일자 / 안 끊는 거래 · 목록에서 ☑ 고르고 「🧾 계산서 끊음」으로 여러 건을 한 번에(작성일자 처음 값 = 내린 날이 한 날이면 그 날, 여러 날이면 그 달 말일 · 「아직으로 되돌리기」로 취소) · 내린 달 다음 달 10일 5일 전부터 「계산서 안 끊은 건」 띠 · 홈택스 발행은 홈택스에서 해요\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요 — 붙여서 먼저 적은 건이 있으면 「이미 적은 건이 있어요 — 이 건인가요?」로 물어 그 건에 이어요(두 번 안 적게)(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
+   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 큰 숫자 = <b>오늘 / 이번 달 들어온 돈</b>(입금일 기준) · 그 아래 <b>이번 달 일한 금액</b>(내린 날 기준 · 건수·운임·뗀 돈·든 돈·남은 돈)과 <b>못 받은 돈</b>(달과 상관없이) · 목록은 「일한 것」·「들어온 돈」·「맡긴 곳별」 · 한 건에 <b>싣는 날·내리는 날</b>(밤에 싣고 다음 날 내리면 「다음 날」 단추 · 다르면 목록에 「12/30 → 12/31」)\n3-1. 「📅 날짜 선택 ▼ 달력 열기」 = 달력 — 칸에는 <b>금액만</b> — <b>내린 날</b> 칸에 일한 것 「11만」 · <b>입금일</b> 칸에 초록 「+3만」 · 아직 못 받은 건은 <b>받을 날</b> 칸에 빨강 「받을 8만」(다 받으면 사라짐 · 한 날에 여러 건이면 갈래마다 합계 한 줄) · 날짜를 누르면 그날 일한 것·입금·받을 돈이 아래에(줄을 누르면 그 건 · 한 번 더 누르면 풀림)\n4. 받은 돈은 <b>입금 줄</b>(입금일·금액)로 적어요 — 나눠 받았으면 줄을 더하고 「다 받음」은 남은 돈을 오늘 입금으로 · 입금일을 안 적으면 오늘(노랑 점선) · 뗀 돈은 받은 돈이 아니에요 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요(명세서에 적어 둔 수금은 날짜·금액 그대로 장부 입금 줄로 옮겨요 · 월말 정산은 장부 입금으로 한 번만 셈) · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 운임은 <b>세금계산서 작성일자의 달</b>(계산서에 적힌 날 · 끊은 날 아님 · 카드·현금영수증 등 「안 끊는 거래」는 내린 날) · 뗀 돈·든 돈은 내린 날 · 계산서를 「아직」으로 둔 건은 「계산서 안 끊은 건 ○건」으로 먼저 물어요(내리는 날로 넣기 / 이번엔 빼기 · 안 끊은 운임도 신고에서 빠지면 안 돼요 · 신고는 세무사와 확인) — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n7-1. 건마다 <b>세금계산서</b>(면세는 계산서) 칸 — 아직 / 끊음 + 작성일자 / 안 끊는 거래 · 목록에서 ☑ 고르고 「🧾 계산서 끊음」으로 여러 건을 한 번에(작성일자 처음 값 = 내린 날이 한 날이면 그 날, 여러 날이면 그 달 말일 · 「아직으로 되돌리기」로 취소) · 내린 달 다음 달 10일 5일 전부터 「계산서 안 끊은 건」 띠 · 홈택스 발행은 홈택스에서 해요\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요 — 붙여서 먼저 적은 건이 있으면 「이미 적은 건이 있어요 — 이 건인가요?」로 물어 그 건에 이어요(두 번 안 적게 · 이름이 달라도 싣는 날~내리는 날 다음 날 안의 건이면 보여 줘요 — 「같은 지역」·「오늘 내리는 다른 건」 표시 · 저절로 잇지 않아요)(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n9-2. 자정을 넘겨 일해도 운행 화면은 그 운행 날 그대로예요(출발 알림·첫 완료부터 그날 곳을 다 마치거나 다음 날 낮 12시까지 · 앱을 껐다 켜도 같음) · 완료·장부 날짜는 실제 누른 날로 적혀요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
   {role:'admin', keys:['무료','6개월','무료기간','이용료','자동결제','바로시작'], biz:['cargo'], t:'개인화물·용달 무료 기간',
    a:'1. 개인화물·용달은 이 혜택이 열려 있을 때 가입하면(가입 창에 「🎁 6개월 무료」가 보이면 열린 것) 국세청 사업자 확인이 되는 대로 <b>승인을 기다리지 않고 바로</b> 시작해요 — <b>6개월 무료 · 모든 기능 · 자동 결제 없음</b>\n2. 그 뒤 이용료는 <b>무료 기간이 끝나기 30일 전까지</b> 알려 드려요 — 앱 위 띠와 30일·7일·1일 전 알림(문자·알림톡은 보내지 않아요)\n3. 사업자등록번호마다 <b>한 번</b>이에요 — 탈퇴 뒤 다시 가입하거나 다른 번호로 가입해도 다시 드리지 않아요\n4. 무료 기간에는 경로 셈(최적화·순서)이 하루 5번, 알림톡·문자가 하루 10건까지예요(기본 값) — 넘어도 장부·T맵 열기는 그대로 돼요\n5. 끝나면 자료는 지우지 않고 <b>보기만</b> 돼요(장부 보기·엑셀 받기 됨) — 이용료를 내면 그대로 이어서 써요 (97-B)'},
   {role:'all', keys:['개인화물','1인차주','차주','혼자','지입'], biz:['cargo'], t:'개인화물·용달 (1인 차주) — 혼자 쓰기',
@@ -10225,7 +10225,27 @@ function onDate(m, ds){ if(!m) return false; var day=dayOfDate(ds); if(getBizTyp
 /* 지난날 못 한 배송(카드 「⏰ 12/26 에 못 한 배송」) */
 function dlvLate(m){ return !!m && getBizType()==='delivery' && DLV_YMD.test(String(m.dlv||'')) && String(m.dlv)<todayStr() && !dlvDoneOk(m, dlvDoneMap()[m.id]); }
 /* 지금 **오늘 요일**을 보고 있나 */
-function viewingToday(){ return String(currentDay)===todayDay(); }
+function viewingToday(){ if(String(currentDay)===todayDay()) return true; var _run=cargoRunDay(); return !!_run && String(currentDay)===dayOfStr(_run); }   /* ★★ 99-F: 개인화물 혼자 운행 중이면 그 운행 날 요일도 「오늘」 */
+/* ★★ 99-F(사장님 12-30 19:35 「개인화물 혼자 운행도 운행 중」 · 결과_99B 3절): 개인화물 관리자 혼자 운행 — 자정에 운행 화면 요일을 넘기지 않음
+   · 시작 = 그날 출발 알림 · 첫 완료(isSoloDrive) · 끝 = 그날 곳을 다 완료(🎉) · 다음 날 낮 12시
+   · 완료 기록·장부 날짜는 **실제 누른 날** 그대로(todayStr) — 넘기지 않는 것은 화면의 요일·「오늘」 판정뿐
+   · 상태 = 기기 칸 tkd_solorun__<업체> = { day } → 앱을 껐다 켜도 이어짐 · 개인화물이 아니면 늘 '' → 물류·학원·공공·택배 동작 그대로
+   ★ 로그아웃 짝: 기기 칸(업체 꼬리 · 운행 상태라 남겨도 다음 날 12시에 저절로 끝) · 메모리 0 */
+function cargoRunKey(){ return 'tkd_solorun__' + getFbOrgId(); }
+function cargoRunDay(){
+  try{
+    if(currentMode === 'driver' || !(typeof isCargo === 'function' && isCargo())) return '';
+    var o = JSON.parse(localStorage.getItem(cargoRunKey()) || 'null'); if(!o || !/^\d{4}-\d{2}-\d{2}$/.test(String(o.day || ''))) return '';
+    var t = todayStr(); if(o.day > t) return '';
+    if(t > o.day){ var nx = lgDayAdd(o.day, 1); if(t > nx || new Date().getHours() >= 12){ localStorage.removeItem(cargoRunKey()); return ''; } }
+    return o.day;
+  }catch(e){ return ''; }
+}
+function cargoRunStart(){ try{ if(!(typeof isSoloDrive === 'function' && isSoloDrive()) || cargoRunDay()) return; localStorage.setItem(cargoRunKey(), JSON.stringify({ day: todayStr(), at: Date.now() })); }catch(e){} }
+function cargoRunEnd(){ try{ localStorage.removeItem(cargoRunKey()); }catch(e){} try{ dayRollCheck(); }catch(e){} }
+function cargoRunDone(v){ var run = cargoRunDay(); return !!run && /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) && v >= run && v <= todayStr(); }
+/* 앱을 껐다 켜면 날짜가 새로 잡힌다 — 운행 중이면 그 운행 날로 되돌림(운행이 끝나면 dayRollCheck 가 오늘로 넘김) */
+function cargoRunSync(){ var run = cargoRunDay(); if(run && todayStr() !== run && _dayNow !== run){ _dayNow = run; currentDay = dayOfStr(run); } }
 /* ★★ 보완 D — 오늘이 아닌 요일을 보고 있으면 **보내기·완료를 막는다**(4업종 공통).
    왜 — 요일 탭으로 어제·내일 명단을 열 수 있고, 그 명단으로 알림이 나가면 **되돌릴 수 없다**.
    보기(명단·지도·최적화·티맵)는 **그대로 된다** — 막는 것은 「나가는 것」과 「완료 기록」뿐이다.
@@ -11759,6 +11779,7 @@ function rdDefer(){
 function renderDrive(){
   if(rdDefer()) return;   /* ★ 91-Q ④ */
   _rdPend = false;
+  try{ cargoRunSync(); }catch(e){}   /* ★★ 99-F: 개인화물 혼자 운행 — 껐다 켜도 운행 날 그대로 */
   try{ etaPlanRestore(); }catch(e){}   /* ★ 91-C: 다시 열면 오늘 계획 되살림 */
   try{ if(etaCalcRec() && !etaSrvOk()) etaRecalc(); }catch(e){}   /* ★ 91-P: 차량 기록의 지금 기준 셈(관리자·다른 기기) */
   cars=loadCars(); members=loadMembers(); courses=loadCourses();
@@ -11938,6 +11959,7 @@ function renderDrive(){
   } else if(clsSt.length>0 && clsSt.every(s=>isStopCompleted(s.id))){
     /* 전부 완료 — T맵 출발 대신 완료 안내 (5곳씩 이어가기 마무리) */
     if(_live) setTimeout(function(){ stopLive('done'); }, 0);    /* ★ 77-C: 모든 지점 완료 = 위치 공유 끝 */
+    if(cargoRunDay()) setTimeout(cargoRunEnd, 0);                 /* ★★ 99-F: 개인화물 혼자 운행 끝 → 날이 넘어갔으면 이제 넘김 */
     html+=`<div class="route-preview" style="text-align:center;padding:20px 16px;">
       <div style="font-size:16px;font-weight:800;color:#12B76A;">🎉 모든 지점 완료!</div>
       <div style="font-size:12px;color:var(--gray-400);margin-top:4px;">오늘 운행을 마쳤습니다. (완료 ${clsSt.length}곳)</div></div>`;
@@ -12222,7 +12244,7 @@ function deliveryDoneKey(){ try{ return 'tkd_delivery_done_'+getFbOrgId(); }catc
 function loadDeliveryDone(){ try{ return JSON.parse(localStorage.getItem(deliveryDoneKey())||'{}'); }catch(e){ return {}; } }
 function isDeliveryDoneToday(memberId){
   var d=loadDeliveryDone();
-  return d[memberId]===todayStr();
+  return d[memberId]===todayStr() || cargoRunDone(d[memberId]);   /* ★★ 99-F: 개인화물 혼자 운행이 자정을 넘으면 그 운행에서 끝낸 곳도 완료(그 밖 업종은 늘 거짓) */
 }
 function markDeliveryDone(memberId){
   var d=loadDeliveryDone();
@@ -14205,6 +14227,7 @@ function sendDepartNotify(_okd){
   /* ★★ 77-D2: 위치가 켜지기 전에는 단추가 없다 — 남은 길(옛 화면·콘솔)도 여기서 멈춘다(요청 0) */
   if(!LIVE_APP_ON && !isDropLeg()){ showToast('출발 알림은 실시간 위치가 켜지면 열려요'); return; }   /* ★ 85-A: 하원 단계(학원·공공)는 위치가 꺼져 있어도 보낸다 */
   if(notTodayBlocked()) return;                /* ★ v326(79-C · 보완 D) */
+  try{ cargoRunStart(); }catch(e){}   /* ★★ 99-F: 개인화물 혼자 운행 시작(출발 알림을 누름 · 머리 문지기 둘 뒤 — 79-C 「첫 줄에서 막는다」 그대로) */
   if(!departTplCode()){ showToast('아직 알림톡 승인 전이에요 — 승인되면 켜집니다'); return; }
   if(typeof isDemoMode==='function' && isDemoMode()){ showToast('둘러보기에서는 보내지 않아요'); return; }
   if(isReadOnlyMode()){ readOnlyBlocked(); return; }
@@ -23151,8 +23174,11 @@ function buildSettlementData(ym){
       lgInvRows(iv).forEach(function(r){ lgPays(r).forEach(function(p){ if(lgPayDate(r, p).slice(0,7)===ym) slot(iv.memberId, mname).paid += lgN(p.amt); }); });   /* ★ 99-B: 입금 줄마다 그 입금일 달 */
       if(mo===ym){ var _sp9 = lgInvSplit(iv, invCollected(iv)); if(_sp9) slot(iv.memberId, mname).taken += _sp9.taken; }
     }
-    /* 입금: 매출 명세서의 수금 기록 중 해당 월 date (과거 명세서 수금 포함) */
-    if(kind==='sale' && Array.isArray(iv.payments)){
+    /* 입금: 매출 명세서의 수금 기록 중 해당 월 date (과거 명세서 수금 포함)
+       ★★ 99-F(사장님 12-30 19:35 「① + ②」): 장부에 이어진 개인화물 명세서는 **장부 입금 줄이 원본** — 명세서 수금 기록(iv.payments)은 안 셈
+       · 다만 이어진 장부 건에 입금 줄이 하나도 없으면(옮기기 전 옛 자료) 명세서 수금을 셈 — 돈이 사라져 보이지 않게 · 물류는 늘 종전대로 */
+    var _lgSkipIvPay = kind==='sale' && lgInvOn(iv) && lgInvRows(iv).some(function(r){ return lgPays(r).length > 0; });
+    if(kind==='sale' && Array.isArray(iv.payments) && !_lgSkipIvPay){
       iv.payments.forEach(function(p){
         if(String(p.date||'').slice(0,7)===ym){
           slot(iv.memberId, mname).paid+=(Number(p.amount)||0);
@@ -29020,7 +29046,7 @@ function lgPayDone(r, p){
 function lgCalHtml(ym, cd){
   var y = Number(ym.slice(0, 4)), mo = Number(ym.slice(5, 7));
   var startDow = new Date(y, mo - 1, 1).getDay(), daysInMonth = new Date(y, mo, 0).getDate(), sel = _lgView.sel;
-  var ln = function(cls, amt, clr, txt){ return '<div class="' + cls + '" data-amt="' + lgN(amt) + '" style="font-size:10px;font-weight:700;color:' + clr + ';line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + txt + '</div>'; };
+  var ln = function(cls, amt, clr, txt){ return '<div class="' + cls + '" data-amt="' + lgN(amt) + '" style="font-size:10px;font-weight:800;color:' + clr + ';line-height:1.25;letter-spacing:-0.2px;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;">' + txt + '</div>'; };
   var c = '<div id="lg-cal" style="background:white;border-radius:12px;border:1px solid #EAECF0;padding:8px;">';
   c += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;">';
   ['일','월','화','수','목','금','토'].forEach(function(d, i){ c += '<div style="text-align:center;font-size:10px;font-weight:700;color:' + (i === 0 ? '#F04438' : (i === 6 ? '#1570EF' : '#98A2B3')) + ';padding:3px 0;">' + d + '</div>'; });
@@ -29033,15 +29059,22 @@ function lgCalHtml(ym, cd){
     c += '<div style="font-size:13px;font-weight:700;color:' + (isSel ? 'white' : calDayColor(ds, '#344054')) + ';flex-shrink:0;">' + d + '</div>';
     if(any){
       c += '<div style="flex:1;overflow-y:auto;min-height:0;">';
-      W.forEach(function(r){ c += ln('lg-cw', lgGross(r), isSel ? 'white' : lgCalColor(r), lgEsc(r.client || '맡긴 곳 없음') + ' ' + fmtNum(lgGross(r))); });
-      P.forEach(function(x){ c += ln('lg-cp', x.p.amt, isSel ? '#D1FADF' : '#027A48', '✓ ' + lgEsc(x.r.client || '맡긴 곳 없음') + ' ' + (lgPayDone(x.r, x.p) ? '입금완료' : '일부입금') + ' ' + fmtNum(lgN(x.p.amt))); });
-      O.forEach(function(r){ c += ln('lg-co', lgOwed(r), isSel ? '#FEE4E2' : '#D92D20', lgEsc(r.client || '맡긴 곳 없음') + ' 받을 돈 ' + fmtNum(lgOwed(r))); });
+      /* ★★ 99-F(대조 12-30 19:40 「360px 에서 금액이 잘림」): 칸에는 **금액 먼저 · 갈래마다 합계 한 줄**(많아야 세 줄) — 일한 것 「11만」 · 들어온 돈 초록 「+3만」 · 받을 돈 빨강 「받을 8만」
+         · 정확한 금액·맡긴 곳은 날짜를 누르면 아래에(그대로) · 합계 견줌은 원 단위 data-amt · 물류 달력은 안 고침 */
+      var wSum = W.reduce(function(a, r){ return a + lgGross(r); }, 0), pSum = P.reduce(function(a, x){ return a + lgN(x.p.amt); }, 0), oSum = O.reduce(function(a, r){ return a + lgOwed(r); }, 0);
+      var wOne = W.length && W.every(function(r){ return (r.client || '') === (W[0].client || ''); });
+      if(W.length) c += ln('lg-cw', wSum, isSel ? 'white' : (wOne ? lgCalColor(W[0]) : '#344054'), lgManShort(wSum) + (W.length > 1 ? ' <span style="font-weight:600;opacity:.75;white-space:nowrap;">·' + W.length + '</span>' : ''));
+      if(P.length) c += ln('lg-cp', pSum, isSel ? '#D1FADF' : '#027A48', '+' + lgManShort(pSum));
+      if(O.length) c += ln('lg-co', oSum, isSel ? '#FEE4E2' : '#D92D20', '받을 ' + lgManShort(oSum));
       c += '</div>';
     }
     c += '</div>';
   }
   return c + '</div></div>';
 }
+/* 달력 칸 짧은 금액 — 110,000 → 「11만」 · 115,000 → 「11.5만」 · 100만 넘으면 소수 없이(1,234,000 → 「123만」 · 360px 칸 폭 35px) · 1만 원보다 작으면 원 그대로(「8,000」)
+   · 정확한 금액은 날짜를 누르면 아래에 · 합계 견줌은 원 단위 data-amt */
+function lgManShort(v){ v = lgN(v); if(Math.abs(v) < 10000) return fmtNum(v); if(Math.abs(v) >= 1000000) return fmtNum(Math.round(v / 10000)) + '만'; var x = Math.round(v / 1000) / 10; return (Number.isInteger(x) ? fmtNum(x) : String(x)) + '만'; }
 function lgCalBlockHtml(ym){
   var cd = lgCalData(ym), sel = _lgView.sel, h = '';
   h += '<div id="lg-calbar" onclick="lgCalToggle()" style="display:flex;justify-content:space-between;align-items:center;background:white;border:1px solid #EAECF0;border-radius:10px;padding:11px 14px;cursor:pointer;margin-bottom:8px;">'
@@ -29229,6 +29262,7 @@ function lgParseOne(t, today){
   var DRX = /(^|[^가-힣])(오늘|금일|당일|내일|낼|익일|모레)(?=$|[^가-힣]|상차|상\)|출발|싣|픽업|하차|하\)|도착|착(?!불)|배송)/g;
   while((dx = DRX.exec(m))){
     var di = dx.index + dx[1].length, rl = roleAt(di, dx[2].length);
+    if((dx[2] === '익일' || dx[2] === '당일') && /(하차|도착)\s*$/.test(m.slice(0, di))) rl = 'drop';   /* ★★ 99-F: 「하차 익일 오전 8시」 */
     if(rl === 'drop' && (dx[2] === '익일' || dx[2] === '당일')){ relDrop.push(dx[2] === '익일' ? 1 : 0); continue; }   /* 「익일착」 = 싣는 날 다음 날 */
     dates.push({ d: lgDayAdd(today, DW[dx[2]]), role: rl });
   }
@@ -29242,6 +29276,16 @@ function lgParseOne(t, today){
       if(new Date(ds + 'T00:00:00Z').getUTCDate() === dd) dates.push({ d: ds, role: roleAt(at, dx.index + dx[0].length - at) });
     }
   }
+  /* ★★ 99-F: 「31일 상차 1일 하차」 — 달 없이 날만 · 바로 뒤가 상차·하차일 때만 · 싣는 날 = 오늘에서 가까운 날(±15일) · 내리는 날 = 싣는 날 뒤 첫 그 날 */
+  var DOX = /(^|[^\d\/.월])(\d{1,2})\s*일(?=\s*(?:상차|하차|출발|도착|착(?!불)|싣|배송))/g, dayOnly = [];
+  while((dx = DOX.exec(m))){ if(/월\s*$/.test(m.slice(0, dx.index + dx[1].length))) continue; var dn = Number(dx[2]), drl = roleAt(dx.index + dx[1].length, dx[0].length - dx[1].length); if(dn >= 1 && dn <= 31 && drl) dayOnly.push({ n: dn, role: drl }); }
+  var dayNear = function(n, base, after){
+    var y = Number(base.slice(0, 4)), mo = Number(base.slice(5, 7)), bd = Number(base.slice(8, 10));
+    var mk = function(yy, mm){ if(mm < 1){ mm = 12; yy--; } if(mm > 12){ mm = 1; yy++; } var ds = yy + '-' + String(mm).padStart(2, '0') + '-' + String(n).padStart(2, '0'); return new Date(ds + 'T00:00:00Z').getUTCDate() === n ? ds : ''; };
+    if(after){ var c0 = mk(y, mo); return (c0 && c0 >= base) ? c0 : mk(y, mo + 1); }
+    return n < bd - 15 ? mk(y, mo + 1) : (n > bd + 15 ? mk(y, mo - 1) : mk(y, mo));
+  };
+  dayOnly.forEach(function(x){ if(x.role === 'pick'){ var pd = dayNear(x.n, today, false); if(pd) dates.push({ d: pd, role: 'pick' }); } });
   var dOf = function(role){ return dates.filter(function(x){ return x.role === role; }).map(function(x){ return x.d; }).filter(function(v, i, a){ return a.indexOf(v) === i; }); };
   var dPick = dOf('pick'), dAny = dOf(''), dDrop = dOf('drop'), mdOf = function(d){ return Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)); };
   if(dPick.length === 1) f.date = dPick[0];
@@ -29250,6 +29294,7 @@ function lgParseOne(t, today){
   else if(dAny.length > 1) notes.push('날짜가 여럿으로 보여요(' + dAny.map(mdOf).join(' · ') + ') — 날짜를 확인해 주세요');
   /* ★★ 99-B 내리는 날 — 날짜로 적힌 것 + 「익착·익일착」(싣는 날 기준 · 싣는 날을 모르면 오늘 기준) */
   var dBase = f.date || today;
+  dayOnly.forEach(function(x){ if(x.role === 'drop'){ var dd0 = dayNear(x.n, dBase, true); if(dd0 && dDrop.indexOf(dd0) < 0) dDrop.push(dd0); } });
   relDrop.forEach(function(o){ var x = lgDayAdd(dBase, o); if(dDrop.indexOf(x) < 0) dDrop.push(x); });
   if(dDrop.length === 1 && dDrop[0] >= dBase) f.ddate = dDrop[0];
   else if(dDrop.length === 1) notes.push('내리는 날(' + mdOf(dDrop[0]) + ')이 싣는 날보다 앞이에요 — 날짜를 확인해 주세요');
@@ -29339,6 +29384,7 @@ function lgParseOne(t, today){
   }
   if(froms.length === 1) f.from = froms[0];
   if(tos.length) f.to = uniq(tos).join(' · ');
+  if(!f.from && !f.to && /[가-힣]\s*(?:→|[-–—~]\s)/.test(t)) notes.push('구간을 확인해 주세요 — 싣는 곳·내리는 곳을 못 읽었어요');   /* ★★ 99-F */
   /* ⑦ 화물 */
   var gm = /(?:화물|품목|물품|짐)\s*[:=)]\s*([^\n,\/|]{1,24})/.exec(t);
   if(gm){ var g = lgPlaceClean(gm[1], 'right') || String(gm[1]).replace(/<[^>]*>/g, ' ').replace(/[\[\]{}()<>"'\u0060]/g, '').trim(); g = g.replace(/0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}/g, '').trim(); if(g && !/\d{3,}/.test(g)) f.goods = g.slice(0, 24); }
@@ -29346,14 +29392,28 @@ function lgParseOne(t, today){
   /* ★ 99-B: 시각은 메모에만 — 「18:00 상차 · 08:00 하차」 · 시각 바로 뒤 상차·하차(앞이 줄 처음·날짜·구분 기호일 때) 또는 상차·하차 바로 뒤 시각 */
   var tms = [], tx;
   var hm = function(w, h, mm, m2, half){ var H = Number(h), M = mm != null ? Number(mm) : (m2 != null ? Number(m2) : (half ? 30 : 0)); if((w === '오후' || w === '저녁' || w === '밤') && H < 12) H += 12; if(w === '낮' && H < 6) H += 12; return (H > 24 || M > 59) ? '' : String(H).padStart(2, '0') + ':' + String(M).padStart(2, '0'); };
-  var TA = /(?:(오전|오후|아침|저녁|밤|새벽|낮)\s*)?(\d{1,2})\s*(?::\s*(\d{2})|시(?:\s*(\d{1,2})\s*분|\s*(반))?)\s*(상차|하차|도착|출발|착(?!불))/g;
-  while((tx = TA.exec(t))){
-    var before = t.slice(0, tx.index);
-    if(!/(^|[\n\/|,·]|오늘|금일|당일|내일|낼|익일|모레|\d{1,2}\s*\/\s*\d{1,2}|\d{1,2}\s*월\s*\d{1,2}\s*일)\s*$/.test(before)) continue;
-    var v1 = hm(tx[1], tx[2], tx[3], tx[4], tx[5]); if(v1) tms.push({ i: tx.index, s: v1 + ' ' + (/상차|출발/.test(tx[6]) ? '상차' : '하차') });
+  /* ★★ 99-F(대조 12-30 19:40 「상차 1/2 09:00 하차 1/2 14:00」 → 「09:00 하차」로 거꾸로 적힘): 한 글에서 이름표가 시각 앞(상차 09:00)인지 뒤(09:00 상차)인지 먼저 정함
+     · 시각마다 앞 이름표(상차·하차 + 날짜·「:」 같은 사이 글만) · 뒤 이름표(바로 뒤)를 봄 → 한쪽만 있는 시각들이 모두 같은 쪽이면 그쪽 · 섞이거나 못 정하면 메모에 적지 않고 알림
+     · 틀린 시각을 적는 것보다 비우는 것이 나음 · 뒤 이름표는 앞이 줄 처음·날짜·구분 기호이거나 그 시각에 앞 이름표도 있을 때만(「인천남동 오후3시 하차」는 안 읽음 · 99-B 그대로) */
+  var TM = /(?:(오전|오후|아침|저녁|밤|새벽|낮)\s*)?(\d{1,2})\s*(?::\s*(\d{2})|시(?:\s*(\d{1,2})\s*분|\s*(반))?)(?=$|[^가-힣\d]|상차|하차|도착|출발|착(?!불))/g;
+  var LBF = /(상차|하차|도착|출발)\s*(?:시간|시각)?\s*[:=]?\s*(?:(?:오늘|금일|당일|내일|낼|익일|모레|\d{1,2}\s*\/\s*\d{1,2}|\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\s*일)\s*)*$/;
+  var LAF = /^\s*(상차|하차|도착|출발|착(?!불))/;
+  var PRE = /(^|[\n\/|,·]|오늘|금일|당일|내일|낼|익일|모레|\d{1,2}\s*\/\s*\d{1,2}|\d{1,2}\s*월\s*\d{1,2}\s*일)\s*$/;
+  var tws = [];
+  while((tx = TM.exec(t))){
+    if(tx.index > 0 && /[\d:\/.]/.test(t.charAt(tx.index - 1))) continue;   /* 「1/2」의 2·「12:30」의 30 따위 */
+    var v0 = hm(tx[1], tx[2], tx[3], tx[4], tx[5]); if(!v0) continue;
+    var bef0 = t.slice(0, tx.index), aft0 = t.slice(tx.index + tx[0].length);
+    var la = LBF.exec(bef0), lb = LAF.exec(aft0);
+    var A = la ? la[1] : '', B = (lb && (PRE.test(bef0) || la)) ? lb[1] : '';
+    if(A || B) tws.push({ i: tx.index, v: v0, A: A, B: B });
   }
-  var TB = /(상차|하차)\s*(?:시간|시각)?\s*[:=]?\s*(?:(오전|오후|아침|저녁|밤|새벽|낮)\s*)?(\d{1,2})\s*(?::\s*(\d{2})|시(?:\s*(\d{1,2})\s*분|\s*(반))?)(?![가-힣\d])/g;   /* 「하차2 시흥」의 「2 시」는 시각이 아님 */
-  while((tx = TB.exec(t))){ var v2 = hm(tx[2], tx[3], tx[4], tx[5], tx[6]); if(v2) tms.push({ i: tx.index, s: v2 + ' ' + tx[1] }); }
+  var side = function(w){ return /상차|출발/.test(w) ? '상차' : '하차'; };
+  var onlyA = tws.filter(function(x){ return x.A && !x.B; }).length, onlyB = tws.filter(function(x){ return x.B && !x.A; }).length, ori = '';
+  if(onlyA && !onlyB) ori = 'A'; else if(onlyB && !onlyA) ori = 'B';
+  else if(!onlyA && !onlyB && tws.length === 1) ori = 'A';
+  if(tws.length && !ori) notes.push('시각을 확인해 주세요 — 상차·하차 시각을 가리지 못해 메모에 안 적었어요');
+  else tws.forEach(function(x){ var w = ori === 'A' ? x.A : x.B; if(w) tms.push({ i: x.i, s: x.v + ' ' + side(w) }); });
   tms.sort(function(a, b){ return a.i - b.i; }).forEach(function(x){ if(memo.indexOf(x.s) < 0) memo.push(x.s); });
   if(/왕복/.test(m)) memo.push('왕복');
   var dueM = /인수증[^\n,\/|]{0,24}?(?:입금|지급|결제|\d+\s*일\s*(?:후|뒤|이내))/.exec(m) || /(?:익월|다음\s*달)\s*(?:말|\d{1,2}\s*일)?\s*(?:입금|지급|결제)?|월말\s*(?:입금|지급|결제)|\d{1,3}\s*일\s*(?:후|뒤|이내)\s*(?:입금|지급|결제)/.exec(m);
@@ -29365,7 +29425,8 @@ function lgDayAdd(day, n){ var d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.
 /* 붙인 글 전체 → { f, ask, pick, blocks:[{f}] } · 여러 건이면 blocks 가 둘 이상(번호 줄·빈 줄로 나뉜 덩어리마다 운임이나 곳이 있을 때) */
 function lgParseOrder(text, today){
   var t = String(text || '').slice(0, LG_PASTE_MAX).replace(/\r/g, '').replace(/[\u3000\u00a0]/g, ' ').replace(/，/g, ',').replace(/：/g, ':')
-                .replace(/[～〜]/g, '~').replace(/->|=>|>>|[⇒➡▶►➔→]/g, '→');
+                .replace(/[～〜]/g, '~').replace(/->|=>|>>|[⇒➡▶►➔→]/g, '→')
+                .replace(/([가-힣]+)(\s+[-–—]\s+|\s*~\s*)(?=[가-힣])/g, function(all, w, sep){ return /(?:상차|하차|출발|도착|상차지|하차지|출발지|도착지|착)$/.test(w) ? all : w + '→'; });   /* ★★ 99-F: 「인천 - 대전」·「인천~대전」 = 구간 */
   var parts = t.split(/\n\s*\n|\n(?=\s*(?:\d{1,2}[.)]\s|[①②③④⑤⑥⑦⑧⑨⑩]))/).map(function(s){ return s.trim(); }).filter(Boolean);
   /* ★ 99-A2: 덩어리마다 운임과 곳이 함께 있을 때만 여러 건 · 한쪽만 있으면 한 건으로 합쳐 읽음 · 곳(또는 운임)이 두 덩어리 넘게 흩어져 있으면 묻는다 */
   var parsed = parts.map(function(p){ return lgParseOne(p, today); });
@@ -29673,14 +29734,26 @@ function lgOpenFromStopNew(memberId, date, after){
   if(last){ ['client', 'from', 'goods', 'weight', 'vat', 'fare', 'src'].forEach(function(k){ if(last[k]) p[k] = last[k]; }); }
   lgOpen('', p, after);
 }
-/* 같은 내리는 곳(또는 맡긴 곳) · 아직 완료와 안 이어짐 · 싣는 날이 최근 3일 안 */
+/* 「이 건인가요?」 후보 — 아직 완료와 안 이어진 건만
+   · 99-B: 이름(내리는 곳·맡긴 곳)이 같고 싣는 날이 최근 3일 안
+   · ★★ 99-F(대조 12-30 19:40): 오더 글에는 상호보다 지역이 오는 일이 많아 이름이 달라도 — 싣는 날~내리는 날(+1일)에 오늘이 드는 건이면 후보
+     차례 = 이름 같음(0) → 이름이 서로 들어 있음(1) → 내리는 곳의 낱말(시·군·구·동)이 그 곳 주소에 들어 있음(2) → 나머지(3 · 「오늘 내리는 다른 건」) · 저절로 잇지 않음 */
+function lgDupRank(r, m, memberId){
+  var nm = String((m && m.name) || '').trim(), to = String(r.to || '').trim(), cl = String(r.client || '').trim();
+  if((nm && (to === nm || cl === nm)) || (r.memberId != null && String(r.memberId) === String(memberId))) return 0;
+  var has = function(a, b){ return a.length >= 2 && b.length >= 2 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0); };
+  if(nm && (has(to, nm) || has(cl, nm))) return 1;
+  var addr = String((m && (fullLoc(m) || m.location)) || '');
+  if(addr && to.split(/[\s·,\/()]+/).some(function(w){ return w.length >= 2 && /[가-힣]/.test(w) && addr.indexOf(w) >= 0; })) return 2;
+  return 3;
+}
 function lgDupCands(memberId, m, d){
-  var from = lgDayAdd(d, -3), nm = String((m && m.name) || '');
-  return lgLive(lgAll()).filter(function(r){
-    if(r.stop) return false;
-    var same = (nm && (r.to === nm || r.client === nm)) || (r.memberId != null && String(r.memberId) === String(memberId));
-    return same && r.date >= from && r.date <= d;
-  }).sort(function(a, b){ return lgN(b.at) - lgN(a.at); }).slice(0, 5);
+  var from = lgDayAdd(d, -3);
+  return lgLive(lgAll()).filter(function(r){ return !r.stop; }).map(function(r){
+    var rk = lgDupRank(r, m, memberId), inWin = d >= r.date && d <= lgDayAdd(lgDropDate(r), 1);
+    if(rk === 0 && r.date >= from && r.date <= d) return { r: r, k: 0 };
+    return inWin ? { r: r, k: rk } : null;
+  }).filter(Boolean).sort(function(a, b){ return a.k - b.k || lgN(b.r.at) - lgN(a.r.at); }).slice(0, 5).map(function(x){ return Object.assign({}, x.r, { __dupK: x.k }); });   /* 복사본 — 저장되는 건에 표시를 붙이지 않음 */
 }
 var _lgDup = null;   /* ★ 로그아웃 짝: 메모리 — 창을 닫으면 비움 */
 function lgDupAsk(memberId, d, after, cand){
@@ -29693,7 +29766,7 @@ function lgDupAsk(memberId, d, after, cand){
   cand.forEach(function(r, i){
     h += '<div class="lg-dup-row" style="border:1px solid #EAECF0;border-radius:12px;padding:10px 12px;margin-bottom:8px;">'
       + '<div style="display:flex;justify-content:space-between;gap:6px;"><b style="font-size:14px;">' + lgEsc(r.client || r.to || '맡긴 곳 없음') + '</b><b style="font-size:14px;">' + lgFmtW(lgGross(r)) + '</b></div>'
-      + '<div style="font-size:12px;color:#667085;margin:2px 0 6px;">' + lgDateSpan(r) + (r.from || r.to ? ' · ' + lgEsc(r.from) + ' → ' + lgEsc(r.to) : '') + '</div>'
+      + '<div style="font-size:12px;color:#667085;margin:2px 0 6px;">' + lgDateSpan(r) + (r.from || r.to ? ' · ' + lgEsc(r.from) + ' → ' + lgEsc(r.to) : '') + (r.__dupK === 3 ? ' · <span class="lg-dup-other" style="color:#B54708;font-weight:700;">오늘 내리는 다른 건</span>' : (r.__dupK === 2 ? ' · <span style="color:#175CD3;font-weight:700;">같은 지역</span>' : '')) + '</div>'
       + '<button type="button" onclick="lgDupPick(' + i + ')" style="width:100%;padding:10px;border:none;background:var(--primary);color:#fff;border-radius:10px;font-weight:800;">이 건이에요</button></div>';
   });
   h += '<div style="display:flex;gap:8px;margin-top:4px;"><button type="button" onclick="closeLgDup()" style="flex:1;padding:12px;border:1.5px solid #D0D5DD;background:#fff;border-radius:10px;font-weight:700;">나중에</button>'
@@ -29715,6 +29788,7 @@ function lgDupPick(i){
 }
 function lgAfterDone(memberId){   /* sendDeliveryDone 끝 — 개인화물 차주 운행 탭만 · 장부 창을 닫은 뒤 T맵 */
   if(!(typeof isSoloDrive === 'function' && isSoloDrive()) || isDemoMode() || isReadOnlyMode()) return false;
+  cargoRunStart();   /* ★★ 99-F: 첫 완료 = 혼자 운행 시작 */
   lgOpenFromStop(memberId, todayStr(), function(){ try{ tmapAfterDone(); }catch(e){} });
   return true;
 }
@@ -29768,7 +29842,8 @@ function lgInvOrphan(inv){ return lgInvOn(inv) && (_lgLoaded || isDemoMode()) &&
 function lgFromInvoiceAsk(invId){
   var inv = loadInvoices().find(function(x){ return x.id === invId; }); if(!inv) return;
   if(lgInvRows(inv).length){ alert('이 명세서는 이미 장부에 있어요.'); return; }
-  lgConfirm('이 거래명세서를 장부에 넣을까요? (' + (inv.memberName || '거래처') + ' · ' + fmtNum(lgN(inv.total)) + '원 · 받은 돈은 「안 받음」으로 — 장부에서 고쳐요)', function(){ lgFromInvoice(invId); }, '장부에 넣기');
+  var _pv = (Array.isArray(inv.payments) ? inv.payments : []).filter(function(x){ return lgN(x && x.amount) > 0; }), _ps = _pv.reduce(function(a, x){ return a + lgN(x.amount); }, 0);   /* ★ 99-F ② */
+  lgConfirm('이 거래명세서를 장부에 넣을까요? (' + (inv.memberName || '거래처') + ' · ' + fmtNum(lgN(inv.total)) + '원 · ' + (_pv.length ? '명세서에 적힌 수금 ' + fmtNum(_pv.length) + '번(' + fmtNum(_ps) + '원)은 장부 입금 줄로 옮겨요 — 날짜·금액 그대로' : '받은 돈은 「안 받음」으로 — 장부에서 고쳐요') + ')', function(){ lgFromInvoice(invId); }, '장부에 넣기');
 }
 function lgFromInvoice(invId){
   var inv = loadInvoices().find(function(x){ return x.id === invId; }); if(!inv || lgInvRows(inv).length) return Promise.resolve(false);   /* 두 번 눌러도 한 번 */
@@ -29776,9 +29851,33 @@ function lgFromInvoice(invId){
   (inv.items || []).forEach(function(it){ var t = it.taxType === 'inc' ? 'inc' : (it.taxType === 'free' ? 'free' : 'add'); var a = lgN((Number(it.qty) || 0) * (Number(it.price) || 0)); if(!a) return; if(!g[t]){ g[t] = { fare:0, names:[] }; order.push(t); } g[t].fare += a; if(it.name) g[t].names.push(it.name); });
   if(!order.length){ alert('금액이 있는 품목이 없어요.'); return Promise.resolve(false); }
   var mem = (members || []).find(function(m){ return String(m.id) === String(inv.memberId); });
-  var ps = order.map(function(t){ var x = g[t]; return lgPut({ id: lgNewId(), date: inv.date, client: (mem && mem.name) || inv.memberName || '', memberId: inv.memberId, fare: x.fare, vat: t, goods: x.names.length ? x.names[0] + (x.names.length > 1 ? ' 외 ' + (x.names.length - 1) : '') : '', inv: inv.id, recv: { st:'none' } }); });
+  var rows = order.map(function(t){ var x = g[t]; return { id: lgNewId(), date: inv.date, client: (mem && mem.name) || inv.memberName || '', memberId: inv.memberId, fare: x.fare, vat: t, goods: x.names.length ? x.names[0] + (x.names.length > 1 ? ' 외 ' + (x.names.length - 1) : '') : '', inv: inv.id, recv: { st:'none' }, pays: [] }; });
+  var moved = lgInvPaysMove(inv, rows);
+  rows.forEach(function(r){ r.recv = lgRecvSummary(r); });
+  var ps = rows.map(function(r){ return lgPut(r); });
   if(currentAdminTab === 'invoice') renderInvoice();
-  return Promise.all(ps).then(function(){ showToast('📒 장부에 넣었어요 — 받은 돈은 장부에서 적어요'); if(currentAdminTab === 'invoice') renderInvoice(); return true; });
+  return Promise.all(ps).then(function(){ showToast(moved.n ? '📒 장부에 넣었어요 — 명세서의 수금 ' + fmtNum(moved.n) + '번(' + lgFmtW(moved.sum) + ')을 장부 입금 줄로 옮겼어요' : '📒 장부에 넣었어요 — 받은 돈은 장부에서 적어요'); if(currentAdminTab === 'invoice') renderInvoice(); return true; });
+}
+/* ★★ 99-F ②: 명세서의 옛 수금 기록(iv.payments)을 새 장부 건 입금 줄로 — 날짜·금액 그대로 · 건마다 받을 돈만큼 앞에서부터 채우고 남으면 마지막 건에
+   · 아이디 ivp_<명세서>_<차례> — 같은 명세서를 다시 넣어도(이음이 풀린 뒤) 같은 아이디라 장부에서 겹치지 않음 */
+function lgInvPaysMove(inv, rows){
+  var out = { n: 0, sum: 0 }, list = Array.isArray(inv && inv.payments) ? inv.payments : [];
+  if(!list.length || !rows.length) return out;
+  var ri = 0, room = function(r){ return Math.max(0, lgGross(r) - lgTaken(r) - lgRecvAmt(r)); };
+  list.forEach(function(p, i){
+    var amt = lgN(p && p.amount); if(!(amt > 0)) return;
+    var d = /^\d{4}-\d{2}-\d{2}$/.test(String((p && p.date) || '')) ? p.date : '';
+    var left = amt, k = 0;
+    while(left > 0){
+      while(ri < rows.length - 1 && room(rows[ri]) <= 0) ri++;
+      var r = rows[ri], put = ri < rows.length - 1 ? Math.min(left, room(r)) : left;
+      if(!(put > 0)){ put = left; }
+      r.pays.push({ id: 'ivp_' + inv.id + '_' + i + (k ? '_' + k : ''), date: d, amt: put, at: Date.now(), from: 'inv' });
+      left -= put; k++;
+    }
+    out.n++; out.sum += amt;
+  });
+  return out;
 }
 /* ★ 96-B ③: 명세서를 지우면 그 명세서에 이어진 장부 건의 이음을 푼다 */
 function lgInvUnlink(invId){
