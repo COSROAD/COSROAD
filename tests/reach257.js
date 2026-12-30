@@ -192,7 +192,9 @@ const DEST_GO_GUARD = /function destAddrGo\(\)\{\s*if\(currentMode==='driver'\) 
 /* ★ 96-A: 납품완료 끝의 「운임 적기」(lgAfterDone)는 개인화물 **관리자** 운행 탭만 — 맨 앞이 isSoloDrive() 가드이고, isSoloDrive 는 기사(currentMode==='driver')면 거짓임을 소스로 확인한 뒤에만 막힌 문으로 센다 */
 const LEDGER_GUARD = /function lgAfterDone\(memberId\)\{[^\n]*\n\s*if\(!\(typeof isSoloDrive === 'function' && isSoloDrive\(\)\)/.test(SRC)
   && /function isSoloDrive\(\)\{\s*try\{ return currentMode!=='driver' &&/.test(SRC);
-const BLOCKED = ['switchTab', 'openPinCheckin'].concat(ADMIN_ONLY).concat(DEST_GO_GUARD ? ['destAddrGo'] : []).concat(LEDGER_GUARD ? ['lgAfterDone'] : []);
+/* ★ 99-E: 월말 계기판 사진을 올린 뒤 관리자 차계부 창을 다시 그리는 odoPhAdminRefresh — 맨 앞 기사 가드가 있음을 소스로 확인한 뒤에만 막힌 문으로 센다 */
+const ODOPH_GUARD = /function odoPhAdminRefresh\(\)\{ if\(currentMode==='driver'\) return;/.test(SRC);
+const BLOCKED = ['switchTab', 'openPinCheckin'].concat(ADMIN_ONLY).concat(DEST_GO_GUARD ? ['destAddrGo'] : []).concat(LEDGER_GUARD ? ['lgAfterDone'] : []).concat(ODOPH_GUARD ? ['odoPhAdminRefresh'] : []);
 
 console.log('\n════ 3. 기사 화면에서 **실제로 그려진** 단추를 긁어 모은다 ════');
 const entries = new Set();
@@ -248,6 +250,7 @@ ck('기사 입구 ' + ENTRIES.length + '개에서 쓰기에 닿는 길', hits.le
 
 ck('★ 95-E destAddrGo 맨 앞 기사 가드(있어야 막힌 문으로 셈)', DEST_GO_GUARD, true);
 ck('★ 96-A lgAfterDone 맨 앞 isSoloDrive 가드 · isSoloDrive 는 기사면 거짓(있어야 막힌 문으로 셈)', LEDGER_GUARD, true);
+ck('★ 99-E odoPhAdminRefresh 맨 앞 기사 가드(있어야 막힌 문으로 셈)', ODOPH_GUARD, true);
 console.log('\n════ 5. 대조 — 막힌 문을 열면 닿는다 (가드가 막고 있다는 증거) ════');
 [['switchTab', 'switchTab'], ['openPinCheckin', 'openPinCheckin'],
  ['deleteMemberById', 'deleteMemberById']].forEach(([guard, from]) => {

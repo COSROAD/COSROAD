@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 465;
+const APP_VERSION = 466;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -2499,6 +2499,7 @@ function _csSyncEnd(){
 function csQueueReset(){
   try{ accCamStop(); accViewClose(); }catch(e){}   /* ★ 94-C: 사고 카메라·크게 보기 — 로그아웃 짝 */
   try{ dlvCamStop(); closeDlvPhView(); }catch(e){}   /* ★★ 95-A: 배송 사진 카메라·보기 */
+  try{ odoPhClose(); }catch(e){}   /* ★★ 99-E: 월말 계기판 사진 창·카메라 */
   try{ if(typeof stopLive==='function') stopLive(currentMode==='driver' ? 'switch' : 'logout'); }catch(e){}   /* ★ 77-C: 위치 공유도 거둔다 */
   _csSaveAgain = false; _csSaveRun = null; _csSyncing = false; _csSyncDepth = 0;
   _csBase = {}; _saBase = null;              /* 기준본 — 다음 업체에 얹히지 않게 */
@@ -5070,6 +5071,7 @@ function odoFillSave(carId, ds){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(ds||'')) || ds>todayStr()) return false;
   carlogSetDailyOdo(String(carId), ds, v, currentMode==='driver' ? 'driver' : 'admin');   /* 그날 날짜로 · 운행기록부 셈 규칙 그대로 */
   closeOdoFill();
+  odoPhAfterSave(String(carId), ds, v);   /* ★★ 99-E */
   try{ showToast('📏 '+attMd(ds)+' 퇴근 계기판 '+fmtNum(v)+'km 저장했어요'); }catch(e){}
   return true;
 }
@@ -8779,7 +8781,7 @@ var HELP_QA=[
   {role:'all', keys:['사고','교통사고','접촉사고','사고났','보험사','사고담당','사고 담당','119'], t:'사고 났어요 (🚨 사고 단추)',
    a:'1. 운행 화면 <b>요일 탭 줄 오른쪽 끝</b>의 빨간 「🚨 사고」를 누르면 사고 화면이 열려요(기사·동승 도우미·관리자 운행 화면)\n2. <b>먼저 몸부터 피하세요</b> — 비상등을 켜고 도로 밖에서 전화하세요\n3. 「119 · 다친 사람·불」 · 「112 · 경찰 신고」 · 「내 보험사」 · 「한국도로공사 1588-2504」 — 누르면 <b>폰의 전화 앱이 번호가 찍힌 채 열려요</b>. 앱이 스스로 걸거나 신고하지 않아요(<b>119 자동 신고가 아니에요</b>)\n4. 「사고 담당에게 위치 문자 보내기」 — <b>내 폰의 문자창</b>이 위치 지도 주소가 들어간 채 열려요. 확인하고 보내세요 · 위치는 우리 서버로 가지 않아요\n5. 사고 담당(이름·전화)은 관리자 <b>설정 → 업체 정보</b> · 보험사·사고 접수 전화는 <b>차량관리 → 차량 카드 「🚨 보험사 · 사고 접수 전화」</b>에 넣어요 — 비어 있으면 사고 화면에 관리자는 「내 보험사 · 번호 넣기」·「사고 담당 넣기」(그 자리로 바로 가요), 기사·도우미는 「보험사 번호가 없어요 — 관리자에게 물어보세요」가 보여요 · 사고 담당이 없어도 문자창은 받는 분 없이 열려요 (92-Q2)\n6. 학원·공공은 「지금 탄 ○○」에 기록으로 센 인원이 보여요 — 틀릴 수 있으니 차 안을 직접 세어 119에 알려 주세요\n7. 급하지 않을 때 「📸 사진 찍고 기록 남기기」 — 사고 난 곳(직접 적기 · 위치 좌표는 안 남아요) · 상대 차 번호·연락처 · 보험 접수번호 · 메모 · 사진 네 칸(멀리서 전체 · 부딪힌 곳 · 상대 차 번호판 · 도로·신호등) · 차계부에 「🚨 사고」로 남아요(관리자도 봐요) · 지우기는 관리자만 · 동승 도우미는 전화·문자까지만\n8. 폰에서 「📸 사진 찍고 기록 남기기」를 누르면 <b>카메라가 바로 열려요</b>(94-C) — 위에 「1/4 멀리서 전체」처럼 지금 찍을 칸이 보이고, 셔터를 누를 때마다 그 칸에 담겨요 · 같은 칸을 더 찍어도 되고 「다음 ›」이나 칸 이름을 눌러 옮겨요 · 「다 찍었어요」를 누르면 기록 칸이 열려요 — <b>아래 「저장」을 눌러야 남아요</b> · 처음 한 번은 폰이 카메라 허락을 물어요\n9. 카메라가 안 열리면(권한 막힘·다른 앱이 쓰는 중) 기록 칸에 까닭이 뜨고, 칸마다 「📷 찍기」·「🖼 사진첩」으로 넣어요 · 권한은 폰 설정 › 앱 › 권한 › 카메라에서 켜요 · 사진을 누르면 앱 안에서 크게 보고 좌우로 넘겨요 · 못 읽는 사진(아이폰 HEIC 등)은 「못 읽었어요 — JPG 로 바꾸거나 다시 찍어 주세요」 · 저장하지 않은 사진이 있으면 닫을 때 한 번 물어요 · 코스로드 앱(안드로이드)에서는 사진첩에서 <b>한 장씩</b> 골라요(여러 장은 브라우저에서)'},
   {role:'admin', keys:['운행기록부','세무','증빙','방문지','계기판사진'], t:'운행기록부 내보내기',
-   a:'1. 기사 출근·퇴근 체크 때 계기판 km 입력이 쌓여야 해요 (관리자는 차계부 📏 계기판으로 보완)\n1-1. 「주행 전」은 그날 출근 때 넣은 값이 우선이고, 출근 입력이 없으면 직전 기록일의 값을 자동으로 써요 — 그래서 첫 사용일도 출근 값만 넣으면 빈칸 없이 채워져요\n2. 차량 관리 → 차계부 → 「📄 운행기록부 내보내기」 → 월 선택\n3. 차종·출퇴근 거리는 차량 정보에 입력해 두면 자동 반영\n4. 엑셀 없이 보고 싶으면 「📋 운행기록부 보기」 — 완성된 양식이 화면에 그대로 떠요. 과세기간 칸(▾)을 눌러 월을 바꿔요\n5. 회색 칸(부서·방문지)만 눌러 직접 입력하면 바로 저장되고, 맨 아래 칸에 월말 계기판 사진도 넣을 수 있어요 (엑셀·인쇄에 함께 나감)\n6. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n7. 인쇄물은 2쪽이에요 — 1쪽 운행기록, 2쪽 주유·정비 내역 + 계기판 사진(크게)\n※ 업무용 사용거리 = <b>출·퇴근용 + 일반 업무용</b>(국세청 운행기록부 서식) · 업무사용비율 = 업무용 ÷ 총 주행거리 · 개인적으로 탄 거리는 그날 <b>「개인 사용(km)」 칸</b>을 눌러 적어요(안 적으면 모두 업무용) · 이 서식은 <b>업무용 승용차</b> 비용을 위한 것이라 화물차에는 보통 필요 없어요 · 신고 전에 세무사와 확인하세요'},
+   a:'1. 기사 출근·퇴근 체크 때 계기판 km 입력이 쌓여야 해요 (관리자는 차계부 📏 계기판으로 보완)\n1-1. 「주행 전」은 그날 출근 때 넣은 값이 우선이고, 출근 입력이 없으면 직전 기록일의 값을 자동으로 써요 — 그래서 첫 사용일도 출근 값만 넣으면 빈칸 없이 채워져요\n2. 차량 관리 → 차계부 → 「📄 운행기록부 내보내기」 → 월 선택\n3. 차종·출퇴근 거리는 차량 정보에 입력해 두면 자동 반영\n4. 엑셀 없이 보고 싶으면 「📋 운행기록부 보기」 — 완성된 양식이 화면에 그대로 떠요. 과세기간 칸(▾)을 눌러 월을 바꿔요\n5. 회색 칸(부서·방문지)만 눌러 직접 입력하면 바로 저장되고, 맨 아래 칸에 월말 계기판 사진도 넣을 수 있어요 (엑셀·인쇄에 함께 나감)\n5-1. 기사가 그 달 마지막 3일 안에 퇴근 계기판을 저장하면 「📷 이 달 마지막 계기판 사진을 남길까요?」가 떠요 — 찍고 90도 돌리기·자르기 뒤 그날 계기판 기록에 붙고 운행기록부 월말 칸에 저절로 들어가요(가장 늦은 날 사진 · 아래에 「찍은 날 · 적은 km」) · 관리자가 직접 넣은 사진이 있으면 그것이 먼저 · 차계부 계기판 줄의 📷 로 언제든 넣어요\n6. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n7. 인쇄물은 2쪽이에요 — 1쪽 운행기록, 2쪽 주유·정비 내역 + 계기판 사진(크게)\n※ 업무용 사용거리 = <b>출·퇴근용 + 일반 업무용</b>(국세청 운행기록부 서식) · 업무사용비율 = 업무용 ÷ 총 주행거리 · 개인적으로 탄 거리는 그날 <b>「개인 사용(km)」 칸</b>을 눌러 적어요(안 적으면 모두 업무용) · 이 서식은 <b>업무용 승용차</b> 비용을 위한 것이라 화물차에는 보통 필요 없어요 · 신고 전에 세무사와 확인하세요'},
   {role:'admin', keys:['직원','직원근태','기사외','알바','휴게','휴게시간','직원출퇴근','직원급여'], noCargo:1, t:'기사 말고 직원 출퇴근은?',
    a:'1. 직원은 차량과 별개예요 — 근태 화면의 「👤 직원 근태」에서 「＋ 직원 추가」로 등록해요\n2. 넣는 값: 이름(필수)·연락처·PIN 4자리·시급·식대·공제방식(3.3%/4대보험)·「휴게시간 자동 차감」\n3. <b>PIN 이 있는 직원은 자기 폰으로 찍어요</b> (v294) — 로그인 화면 「🚐 기사 로그인」에서 업체 번호 6자리 + 자기 PIN 4자리로 들어오면 「🌅 출근」·「🌆 퇴근」만 있는 화면이 나와요 (동승 차량 배정이 없어도 돼요)\n3-1. 폰이 없거나 고장일 때는 <b>관리자 기기에서</b> 찍어요 — 직원 카드의 「출근/퇴근」 단추를 관리자가 눌러도 되고, 「🔢 PIN 출퇴근 체크」 판에서 직원이 자기 PIN 4자리를 눌러도 돼요. 이 판은 <b>기사·직원 PIN 만</b> 받아요 (v293) — «회원» 출석 PIN 을 누르면 안내만 뜨고 기록되지 않아요\n3-2. 판으로 찍어도 <b>그 사람 폰에 바로 보여요</b> (v294) — 어느 쪽으로 찍든 같은 근태로 들어가요\n3-3. <b>출퇴근 시각이 틀렸으면</b> 근태 화면 그 사람 줄의 <b>「✏ 시각」</b> — 그날 출근·퇴근 시각과, 기본 근무시간보다 1시간 넘게 일찍·늦게 일한 쪽의 「초과 인정」만 고치는 작은 창이에요 (86-B · 90-F · 기사 줄에도 있어요). 이름·연락처·PIN·시급·식대·공제·휴게·기본 근무시간은 그 창 아래 <b>「👤 직원 정보 고치기 ›」</b>(등록 창)에서 고쳐요 · 기사 정보는 차량관리에서요\n   · PIN 은 <b>저장할 때 서버가 겹치는지 봐요</b> (v323) — «회원»·기사·직원 가운데 누가 쓰는 번호면 저장을 막고 알려 줘요. 그러니 겹칠 걱정 없이 정하시면 돼요\n4. 기사와는 방식이 달라요 — 기사는 자기 폰 운행 화면의 「🌅 출근」·「🌆 퇴근」 단추로 찍어요 (기사 화면에는 PIN 판이 없어요)\n4-1. <b>동승 도우미</b>(차량에 함께 타는 직원)는 거기에 더해 그 차량의 운행·«회원» 화면도 보여요 — 출퇴근은 위 3번과 같아요 (v294부터 <b>배정이 없는 직원도</b> 자기 폰으로 출퇴근만 할 수 있어요)\n5. 휴게시간 자동 차감(기본 켬): 출퇴근 차이가 8시간 이상이면 1시간, 4시간 이상이면 30분을 빼요. 4시간 미만은 안 빼요 — 직원마다 끌 수 있어요\n6. 기사는 휴게를 빼지 않아요 (종전 그대로)\n7. 근무시간 옆에 「(휴게 1시간 제외)」처럼 작게 적어 줘요\n8. 급여상세(화면·엑셀)에 기사 다음 순서로 직원도 함께 나와요 — 기본/잔업/특근 분류·시급·공제 계산은 기사와 같아요\n9. PIN은 기사·«회원»과 겹치면 안 돼요 — 겹치면 저장할 때 알려 줘요\n9-1. <b>PIN 은 서버에만 안전하게 보관돼요</b> — 직원이 잊었으면 직원 수정 창 「🔢 PIN 설정됨」 옆 <b>「👁 PIN 보기」</b>로 10초 볼 수 있어요 (90-H · 업체 관리자·마스터만). 「예전에 정한 PIN 이라 보이지 않아요」가 나오면 새 번호로 한 번 다시 정하시면 그다음부터 보여요\n9-2. 근태 화면 위에 <b>「🔢 옛 직원 PIN 옮기기」</b> 노란 칸이 보이면 한 번 눌러 주세요 (v313부터 네 업종 모두 <b>근태 화면</b>에서 보여요 — 물류·택배는 전에 차량관리 탭에 있었어요) — 예전에 업체 자료 안에 그대로 있던 PIN 을 서버로 옮깁니다 (PIN 판 출퇴근은 그대로 돼요)\n10. 직원을 지워도 출퇴근 기록은 남아요. 화면·급여상세에서만 빠져요\n10-1. PIN 이 있는 직원을 지울 때는 <b>서버에서 PIN 을 먼저 지워요</b> (v300) — 그래야 그 사람이 더는 로그인할 수 없어요. 인터넷이 끊겼거나 서버가 응답하지 않으면 <b>삭제를 멈추고</b> 「서버에서 이 직원의 PIN 을 지우지 못해 삭제를 멈췄어요」라고 알려 드려요. 그때는 명단에 그대로 남아 있으니 <b>잠시 뒤 다시</b> 지우시면 돼요\n10-2. 이용 기간이 끝난 업체는 직원 삭제도 막혀요 — 연장하시면 바로 됩니다\n10-3. <b>동승 도우미로 배정된 직원은 먼저 배정을 해제해 주세요</b> (v304) — 「○○님은 1호차 동승 도우미예요. 차량관리에서 동승 도우미 배정을 먼저 해제해 주세요」가 떠요. 전에는 말없이 배정을 비웠는데, 어느 차량인지 보이도록 바꿨어요 (출퇴근 기록은 그대로 남아요)'},
   {role:'admin', keys:['근태','출퇴근','달력','자동퇴근','퇴근미체크','자동 퇴근','퇴근 미체크'], noCargo:1, t:'근태 달력으로 출근 현황 보기',
@@ -8808,7 +8810,7 @@ var HELP_QA=[
   {role:'admin', keys:['날짜점검','날짜','하루전','전날','어제날짜','점검'], t:'날짜 점검 (예전 기록이 하루 전 날짜예요)',
    a:'1. 2026년 10월 하순 이전에는 앱이 오늘 날짜를 세계표준시로 만들어서, 한국 아침 9시 전에 넣은 기록이 「전날 날짜」로 들어갔을 수 있어요\n2. 설정 탭 → 데이터 → 「🗓 날짜 점검」 → 「점검」을 누르면 의심 건만 모아 보여줘요\n3. «출결»은 이렇게 찾아요 — 그날이 그 «회원»의 수업 요일이 아니고, 바로 다음 날이 수업 요일이며, 다음 날엔 기록이 없는 경우\n4. 거래명세서는 이렇게 찾아요 (거래명세서가 있는 업종만) — 만든 시각이 0~8시인데 적힌 날짜가 만든 날의 하루 전인 경우\n5. 「하루 뒤로」를 누르면 한 번 더 물어본 뒤 다음 날짜로 옮겨요 (결석 같은 다른 표시도 그대로 옮겨져요)\n6. 거래명세서는 「열기」를 누르면 그 명세서가 수정 화면으로 열려요 — 날짜만 고쳐 저장하시면 수납·세무도 같이 맞춰져요\n7. 일부러 그 날짜로 넣으신 것이면 「그대로」를 누르세요 — 그 기기에서 다시 안 보여요\n8. 세무 입력은 시각 기록이 없어서 찾을 수 없어요 — 직접 확인해 주세요'},
   {role:'driver', keys:['출근','퇴근','출퇴근','계기판','근태','출근단추','퇴근단추','둘러보기출퇴근','날씨'], t:'출근·퇴근 기록하기',
-   a:'1. 운행 화면 맨 위의 「🌅 출근」·「🌆 퇴근」 단추를 쓰세요 (PIN 을 다시 넣지 않아요 — 기사 화면에는 PIN 판이 아예 없어요)\n2. 로그인과 출근은 따로예요 — 로그인만 해 두면 출근으로 세지 않아요. 일을 시작할 때 「출근」을 눌러 주세요\n3. 시각은 서버가 한국시간으로 찍어요 — 폰 시계를 바꿔도 기록은 바뀌지 않아요\n4. 눌러서 기록되면 단추에 시각이 함께 보여요 (출근 08:30 ✓). 하루에 출근 한 번, 퇴근 한 번이에요\n5. 출근·퇴근 바로 뒤에 「계기판 km」 칸이 떠요 (선택 — 안 넣어도 출퇴근 기록은 그대로 남아요). 칸은 「저장」을 누를 때까지 그대로 있어요 — 화면이 새로 그려져도 넣던 숫자가 남아요. 비운 채 「저장」을 누르면 닫혀요\n6. 출근 때 넣은 값이 운행기록부의 「주행 전」으로 실측 기록돼요 (안 넣으면 전날 마지막 값을 자동으로 써요)\n7. 퇴근 때 넣은 값은 「주행 후」가 돼요\n8. 「지금은 들어갈 수 없어요」가 뜨면 업체 이용 기간이 끝났거나 내 PIN 이 지워진 거예요 — 관리자에게 말씀해 주세요\n9. 출근 전(·퇴근 뒤) 화면 맨 위에 오늘 날씨 카드가 떠요(업체 주소 기준) — 출근하면 사라지고, ✕ 로 닫으면 그날은 다시 안 떠요\n10. 퇴근을 잊은 날은 기본 퇴근 시각으로 자동 기록돼요(관리자 쪽) — 계기판은 안 채워져서 출근·퇴근 단추 아래 「12/26 퇴근 계기판을 안 넣었어요 · 넣기」가 떠요(내 차량 · 최근 7일 · 넣으면 사라져요)\n11. 자정을 넘겨 일을 마쳤으면 「🌆 어제(12/27) 퇴근」 단추가 떠요 — 어제 출근부터 16시간 안이면 어제 퇴근으로 적혀요(새 날 출근이 되지 않아요 · 계기판 칸도 어제 날짜로). 그 밖에 오늘 출근 없이 퇴근을 누르면 「오늘 출근 기록이 없어요」라고 알려 드려요 (94-B)'},
+   a:'1. 운행 화면 맨 위의 「🌅 출근」·「🌆 퇴근」 단추를 쓰세요 (PIN 을 다시 넣지 않아요 — 기사 화면에는 PIN 판이 아예 없어요)\n2. 로그인과 출근은 따로예요 — 로그인만 해 두면 출근으로 세지 않아요. 일을 시작할 때 「출근」을 눌러 주세요\n3. 시각은 서버가 한국시간으로 찍어요 — 폰 시계를 바꿔도 기록은 바뀌지 않아요\n4. 눌러서 기록되면 단추에 시각이 함께 보여요 (출근 08:30 ✓). 하루에 출근 한 번, 퇴근 한 번이에요\n5. 출근·퇴근 바로 뒤에 「계기판 km」 칸이 떠요 (선택 — 안 넣어도 출퇴근 기록은 그대로 남아요). 칸은 「저장」을 누를 때까지 그대로 있어요 — 화면이 새로 그려져도 넣던 숫자가 남아요. 비운 채 「저장」을 누르면 닫혀요\n6. 출근 때 넣은 값이 운행기록부의 「주행 전」으로 실측 기록돼요 (안 넣으면 전날 마지막 값을 자동으로 써요)\n7. 퇴근 때 넣은 값은 「주행 후」가 돼요\n8. 「지금은 들어갈 수 없어요」가 뜨면 업체 이용 기간이 끝났거나 내 PIN 이 지워진 거예요 — 관리자에게 말씀해 주세요\n9. 출근 전(·퇴근 뒤) 화면 맨 위에 오늘 날씨 카드가 떠요(업체 주소 기준) — 출근하면 사라지고, ✕ 로 닫으면 그날은 다시 안 떠요\n10. 퇴근을 잊은 날은 기본 퇴근 시각으로 자동 기록돼요(관리자 쪽) — 계기판은 안 채워져서 출근·퇴근 단추 아래 「12/26 퇴근 계기판을 안 넣었어요 · 넣기」가 떠요(내 차량 · 최근 7일 · 넣으면 사라져요)\n11. 자정을 넘겨 일을 마쳤으면 「🌆 어제(12/27) 퇴근」 단추가 떠요 — 어제 출근부터 16시간 안이면 어제 퇴근으로 적혀요(새 날 출근이 되지 않아요 · 계기판 칸도 어제 날짜로). 그 밖에 오늘 출근 없이 퇴근을 누르면 「오늘 출근 기록이 없어요」라고 알려 드려요 (94-B)\n· 그 달 마지막 3일 안에 퇴근 계기판을 저장하면 「📷 이 달 마지막 계기판 사진을 남길까요?」 — 「찍기」(사진첩도 됨) → 돌리기·자르기 → 「이 사진 쓰기」면 운행기록부에 저절로 들어가요 · 「나중에」는 그날 다시 안 물어요 · 차계부 계기판 줄의 📷 로 언제든 · 사진이 안 올라가도 km 는 저장돼요(「다시 올리기」)'},
   {role:'driver', keys:['잠시멈춤','위치멈춤','위치끄기','멈춤','동의철회','위치철회','위치동의','위치공유중','알림줄','이어갈까','30분','다시켜기','공유끝'], t:'위치 공유 잠시 멈춤 · 동의 철회',
    a:'0. 위치가 켜진 업체에서는 <b>처음 로그인할 때 위치 공유 동의 창이 한 번</b> 떠요 — 「동의하고 시작」을 누르면 이어서 폰이 위치·알림 허용을 물어요. 「나중에」를 누르면 운행 화면 맨 위 「📍 위치 공유 동의 안 함 — 동의하기」로 언제든 할 수 있어요\n1. 실시간 위치가 켜진 업체에서는 운행 화면 맨 위에 <b>「📍 위치 공유 중」</b> 한 줄이 떠요(단추 아님) — 안드로이드 앱은 알림줄에 「📍 위치 공유 중 — 코스로드」가 떠 있어요\n2. <b>잠시 멈추려면</b> 머리줄 <b>⚙</b> → 「⏸ 위치 잠시 멈춤」(앱은 알림줄의 「잠시 멈춤」도 돼요) — 멈춘 동안은 위치를 모으지도 보내지도 않고, «학부모» 화면에는 「잠시 위치를 볼 수 없어요」가 보여요\n3. 다시 켜려면 ⚙ → 「▶ 위치 다시 켜기」(앱은 알림줄 「다시 켜기」)\n4. <b>동의를 거두려면</b> ⚙ → 「위치 동의 철회」 — 지금 운행 중이면 위치 공유가 바로 끝나고, 앞으로 출발 알림은 위치 없이 가요. 철회한 뒤에는 출발 알림 때 <b>동의 창을 다시 띄우지 않아요</b> — 다시 켜려면 ⚙ 「위치 공유에 다시 동의」(기록은 서버에 남아요)\n5. 위치 공유는 <b>구간마다 30분</b>이에요 — 「출발 알림」을 보낼 때 30분 켜지고, <b>한 곳을 완료할 때마다(남은 곳이 있으면) 다시 30분</b> 켜져요(다음 곳 출발 알림이 가는 그때 · 91-O 보정) · 마지막 지점을 마치거나 퇴근·「끄기」·자정이면 그때 끝나요 · 받는 분 화면은 그 곳 완료 때 닫혀요 — 차고지로 돌아가는 길은 보이지 않아요\n5-0. 30분이 지나 꺼지면 운행 화면 맨 위에 「📍 위치 공유가 끝났어요(30분) — 다음 완료 때 다시 켜져요 · [지금 다시 켜기]」가 떠요 — 누르면 지금부터 30분 다시 켜져요(출발 알림은 다시 안 가요) · 받는 분 화면에는 「📍 위치 공유가 끝났어요 · 도착 예정 HH:MM」이 보이고(예정을 셈한 지 5분이 넘으면 「(12분 전 예정)」처럼 붙어요 · 91-P), 다시 켜지면 같은 링크에 위치가 다시 보여요\n5-1. 운행 중에 앱을 닫았다가 다시 열거나 새로고침해도 <b>묻지 않고 그대로 이어 가요</b>(같은 링크 · 동의 다시 0) — 운행 화면 맨 위 「📍 위치 공유 이어 가는 중 · 끄기」\n5-2. 기사(기기)가 바뀌면 다음 운행 때 위치 동의를 다시 받아요\n6. 도로 경로·도착 예정을 계산하려고 운행 중 이 차의 위치를 <b>티맵모빌리티(주) 길찾기</b>에 보내요 — 계산에만 쓰고, 코스로드는 그 경로만 운행 동안 둬요(처음 로그인할 때 동의한 내용이에요 · 90-O)\n7. 위치정보 관리책임자: 문준식 · 010-3660-3911\n8. 약관 전문: 홈페이지 맨 아래 「위치기반서비스 이용약관」(cosroad.com/location-terms.html · 90-Q)'},
   {role:'driver', keys:['기사로그인','업체번호','내pin','pin','로그인','기기','번호','비밀번호','탭','운전자'], t:'기사 로그인 (업체 번호 + PIN)',
@@ -8825,7 +8827,7 @@ var HELP_QA=[
   {role:'all', keys:['코스야','너는누구','도우미','챗봇','이름','ai답변','ai단추','그대로물어'], t:'저는 코스예요',
    a:'1. 저는 코스로드 도우미 「코스」예요 🧭\n2. 앱 사용법을 물어보면 어느 화면에서 어떤 순서로 하는지 알려드려요\n3. 궁금한 낱말만 쳐도 돼요 — 「엑셀」, 「계기판」, 「미납」처럼요\n4. 준비된 문답에 없는 질문이면 AI로 직접 답해드려요 (하루 사용 횟수에 제한이 있어요). 「차량」·「회원」처럼 흔한 낱말 하나만 걸린 질문도 엉뚱한 문답 대신 AI가 답해요 (v358)\n4-1. AI가 답하는 범위는 셋이에요 — <b>앱 사용법</b> · <b>통학·운송 안전·운행 상식</b>(눈길·빗길 운전, 통학차량 안전 수칙, 승하차 안전, 차량 점검, 차 안에 아이 남기지 않기 등) · <b>업체 운영 일반 상식</b>(세무·급여·4대보험·자동차·복지·지원 제도·법 일반) (v362). 해마다 바뀌는 숫자(최저임금·요율·세율·과태료·지원금)는 바뀌었을 수 있어 관계 기관(국세청·고용노동부·근로복지공단 등)이나 세무사·노무사 확인을 권해요. 개별 사안의 결론은 내리지 않아요. 그 밖의 잡담은 정중히 사양해요\n4-2. 준비된 문답으로 답한 뒤에도 아래 <b>「🤖 코스에게 그대로 물어보기」</b>를 누르면 같은 질문을 AI에게 다시 물을 수 있어요 (누를 때만 AI가 써져요)\n4-3. 예시 단추와 답은 <b>지금 업종</b>에 맞춰 나와요 (v361) — 다른 업종에만 있는 기능(예: 학원에서 「거래명세서」)을 물으면 「그 기능은 물류 업종용이에요」처럼 한 줄로 알려 드려요\n5. AI 답변이 화면과 다르거나 제가 모르는 건 「✉ 문의 보내기」로 남겨 주세요 — 프리존이 직접 답해드려요'},
   {role:'admin', keys:['운행장부','장부','운임','건당','수입','받을돈','미수','수수료'], biz:['cargo'], t:'운행 장부 (개인화물)',
-   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 큰 숫자 = <b>오늘 / 이번 달 들어온 돈</b>(입금일 기준) · 그 아래 <b>이번 달 일한 금액</b>(내린 날 기준 · 건수·운임·뗀 돈·든 돈·남은 돈)과 <b>못 받은 돈</b>(달과 상관없이) · 목록은 「일한 것」·「들어온 돈」·「맡긴 곳별」 · 한 건에 <b>싣는 날·내리는 날</b>(밤에 싣고 다음 날 내리면 「다음 날」 단추 · 다르면 목록에 「12/30 → 12/31」)\n3-1. 「📅 날짜 선택 ▼ 달력 열기」 = 달력 — <b>내린 날</b> 칸에 맡긴 곳 운임 · <b>입금일</b> 칸에 초록 「✓ 입금완료/일부입금」 · 아직 못 받은 건은 <b>받을 날</b> 칸에 빨강 「받을 돈」(다 받으면 사라짐) · 날짜를 누르면 그날 일한 것·입금·받을 돈이 아래에(줄을 누르면 그 건 · 한 번 더 누르면 풀림)\n4. 받은 돈은 <b>입금 줄</b>(입금일·금액)로 적어요 — 나눠 받았으면 줄을 더하고 「다 받음」은 남은 돈을 오늘 입금으로 · 입금일을 안 적으면 오늘(노랑 점선) · 뗀 돈은 받은 돈이 아니에요 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요 · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 운임은 <b>세금계산서 작성일자의 달</b>(계산서에 적힌 날 · 끊은 날 아님 · 카드·현금영수증 등 「안 끊는 거래」는 내린 날) · 뗀 돈·든 돈은 내린 날 · 계산서를 「아직」으로 둔 건은 「계산서 안 끊은 건 ○건」으로 먼저 물어요(내리는 날로 넣기 / 이번엔 빼기 · 안 끊은 운임도 신고에서 빠지면 안 돼요 · 신고는 세무사와 확인)\n7-1. 건마다 <b>세금계산서</b>(면세는 계산서) 칸 — 아직 / 끊음 + 작성일자 / 안 끊는 거래 · 목록에서 ☑ 고르고 「🧾 계산서 끊음」으로 여러 건을 한 번에(작성일자 처음 값 = 내린 날이 한 날이면 그 날, 여러 날이면 그 달 말일 · 「아직으로 되돌리기」로 취소) · 내린 달 다음 달 10일 5일 전부터 「계산서 안 끊은 건」 띠 · 홈택스 발행은 홈택스에서 해요 — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요 — 붙여서 먼저 적은 건이 있으면 「이미 적은 건이 있어요 — 이 건인가요?」로 물어 그 건에 이어요(두 번 안 적게)(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
+   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 큰 숫자 = <b>오늘 / 이번 달 들어온 돈</b>(입금일 기준) · 그 아래 <b>이번 달 일한 금액</b>(내린 날 기준 · 건수·운임·뗀 돈·든 돈·남은 돈)과 <b>못 받은 돈</b>(달과 상관없이) · 목록은 「일한 것」·「들어온 돈」·「맡긴 곳별」 · 한 건에 <b>싣는 날·내리는 날</b>(밤에 싣고 다음 날 내리면 「다음 날」 단추 · 다르면 목록에 「12/30 → 12/31」)\n3-1. 「📅 날짜 선택 ▼ 달력 열기」 = 달력 — <b>내린 날</b> 칸에 맡긴 곳 운임 · <b>입금일</b> 칸에 초록 「✓ 입금완료/일부입금」 · 아직 못 받은 건은 <b>받을 날</b> 칸에 빨강 「받을 돈」(다 받으면 사라짐) · 날짜를 누르면 그날 일한 것·입금·받을 돈이 아래에(줄을 누르면 그 건 · 한 번 더 누르면 풀림)\n4. 받은 돈은 <b>입금 줄</b>(입금일·금액)로 적어요 — 나눠 받았으면 줄을 더하고 「다 받음」은 남은 돈을 오늘 입금으로 · 입금일을 안 적으면 오늘(노랑 점선) · 뗀 돈은 받은 돈이 아니에요 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요 · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 운임은 <b>세금계산서 작성일자의 달</b>(계산서에 적힌 날 · 끊은 날 아님 · 카드·현금영수증 등 「안 끊는 거래」는 내린 날) · 뗀 돈·든 돈은 내린 날 · 계산서를 「아직」으로 둔 건은 「계산서 안 끊은 건 ○건」으로 먼저 물어요(내리는 날로 넣기 / 이번엔 빼기 · 안 끊은 운임도 신고에서 빠지면 안 돼요 · 신고는 세무사와 확인) — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n7-1. 건마다 <b>세금계산서</b>(면세는 계산서) 칸 — 아직 / 끊음 + 작성일자 / 안 끊는 거래 · 목록에서 ☑ 고르고 「🧾 계산서 끊음」으로 여러 건을 한 번에(작성일자 처음 값 = 내린 날이 한 날이면 그 날, 여러 날이면 그 달 말일 · 「아직으로 되돌리기」로 취소) · 내린 달 다음 달 10일 5일 전부터 「계산서 안 끊은 건」 띠 · 홈택스 발행은 홈택스에서 해요\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요 — 붙여서 먼저 적은 건이 있으면 「이미 적은 건이 있어요 — 이 건인가요?」로 물어 그 건에 이어요(두 번 안 적게)(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
   {role:'admin', keys:['무료','6개월','무료기간','이용료','자동결제','바로시작'], biz:['cargo'], t:'개인화물·용달 무료 기간',
    a:'1. 개인화물·용달은 이 혜택이 열려 있을 때 가입하면(가입 창에 「🎁 6개월 무료」가 보이면 열린 것) 국세청 사업자 확인이 되는 대로 <b>승인을 기다리지 않고 바로</b> 시작해요 — <b>6개월 무료 · 모든 기능 · 자동 결제 없음</b>\n2. 그 뒤 이용료는 <b>무료 기간이 끝나기 30일 전까지</b> 알려 드려요 — 앱 위 띠와 30일·7일·1일 전 알림(문자·알림톡은 보내지 않아요)\n3. 사업자등록번호마다 <b>한 번</b>이에요 — 탈퇴 뒤 다시 가입하거나 다른 번호로 가입해도 다시 드리지 않아요\n4. 무료 기간에는 경로 셈(최적화·순서)이 하루 5번, 알림톡·문자가 하루 10건까지예요(기본 값) — 넘어도 장부·T맵 열기는 그대로 돼요\n5. 끝나면 자료는 지우지 않고 <b>보기만</b> 돼요(장부 보기·엑셀 받기 됨) — 이용료를 내면 그대로 이어서 써요 (97-B)'},
   {role:'all', keys:['개인화물','1인차주','차주','혼자','지입'], biz:['cargo'], t:'개인화물·용달 (1인 차주) — 혼자 쓰기',
@@ -18842,6 +18844,7 @@ function saveDriverOdo(carId, when){
   if(!(v>0)){ if(ob){ ob.innerHTML=''; } return; }
   if(when==='start') carlogSetDailyOdoStart(carId, _recD, v, 'driver');
   else carlogSetDailyOdo(carId, _recD, v, 'driver');
+  if(when!=='start') odoPhAfterSave(carId, _recD, v);   /* ★★ 99-E: 말일 3일 전~말일이면 월말 계기판 사진 */
   if(ob){ ob.style.color='#027A48';
           ob.textContent='📏 '+(when==='start'?'출근':'퇴근')+' 계기판 '+v.toLocaleString()+'km 저장!'; }
   /* ★ 80-B: 그 줄은 저장이 리스너로 돌아와 다시 그려지면 곧 안내 글로 바뀐다 → 알림으로도 한 번 */
@@ -25439,6 +25442,7 @@ function renderCarlogModal(){
   h+='<select onchange="carlogSelCar=this.value;carlogEditId=null;renderCarlogModal();" style="width:100%;padding:10px;border:1.5px solid #0E7090;border-radius:10px;font-size:14px;font-weight:700;color:#0E7090;box-sizing:border-box;margin-bottom:8px;">';
   cars.forEach(function(c){ h+='<option value="'+c.id+'"'+(c.id===carlogSelCar?' selected':'')+'>'+escapeMasterHtml(c.name)+(c.driver?' ('+escapeMasterHtml(c.driver)+')':'')+'</option>'; });
   h+='</select>';
+  h+=odoPhPrevNote(carlogSelCar);   /* ★★ 99-E: 새 달 3일까지 지난달 계기판 사진 없으면 한 줄 */
   // 소모품 배지
   var badges=carlogPlanBadges(carlogSelCar);
   if(badges.length){
@@ -25535,7 +25539,7 @@ function renderCarlogModal(){
                   : (_os>0 ? ('출근 '+_os.toLocaleString()+'km') : (_oe||0).toLocaleString()+'km');
       h+='<div style="display:flex;justify-content:space-between;align-items:center;border:1px dashed #EAECF0;border-radius:8px;padding:5px 10px;margin-bottom:5px;">'
         +'<span style="font-size:11px;color:#475467;">📏 계기판 '+_odoTxt+(r.by==='driver'?' <span style="font-size:9px;color:#98A2B3;">기사</span>':'')+'</span>'
-        +'<span style="font-size:10px;color:#98A2B3;">'+r.date
+        +'<span style="font-size:10px;color:#98A2B3;">'+r.date+odoPhRowBtn(r)
         +' <span onclick="editCarlogEntry(\''+r.id+'\')" style="color:#7C3AED;cursor:pointer;font-weight:700;">수정</span>'
         +' <span onclick="carlogDeleteRecord(\''+r.id+'\', renderCarlogModal)" style="color:#F04438;cursor:pointer;font-weight:700;">삭제</span></span></div>';
       return;
@@ -25585,11 +25589,11 @@ function saveCarlogEntry(){
        전에는 저장이 두세 번 따로 돌아, 끝나는 순서가 뒤집히면 그 기록이 사라졌다(실측). */
     _carlogHold = { touched:false };
     try{
-      var keepOdo=null, keepStart=null;
+      var keepOdo=null, keepStart=null, keepPhoto=null;   /* ★ 99-E: 사진도 챙김(지우고 다시 넣는 수정이라) */
       if(carlogEditId){
         var d0=loadCarlog();
         var old0=d0.records.find(function(r){ return r.id===carlogEditId; });
-        if(old0){ if(Number(old0.odo)>0) keepOdo=Number(old0.odo); if(Number(old0.odoStart)>0) keepStart=Number(old0.odoStart); }
+        if(old0){ if(Number(old0.odo)>0) keepOdo=Number(old0.odo); if(Number(old0.odoStart)>0) keepStart=Number(old0.odoStart); if(old0.photo) keepPhoto={ ph:old0.photo, date:old0.date }; }
         d0.records=d0.records.filter(function(r){ return r.id!==carlogEditId; });
         saveCarlog(d0);
         carlogEditId=null;
@@ -25601,12 +25605,14 @@ function saveCarlogEntry(){
         carlogSetDailyOdo(carlogSelCar, date, ov, 'admin');
         if(keepStart!=null) carlogSetDailyOdoStart(carlogSelCar, date, keepStart, 'admin');
       }
+      if(keepPhoto && keepPhoto.date===date){ var _dp=loadCarlog(), _rp=_dp.records.find(function(r){ return r.type==='odo' && r.carId===carlogSelCar && r.date===date; }); if(_rp && !_rp.photo){ _rp.photo=keepPhoto.ph; saveCarlog(_dp); } }
     } finally {
       var _t = _carlogHold && _carlogHold.touched;
       _carlogHold = null;
       if(_t) saveCarState();            /* 모은 것을 **한 번** 올린다 */
     }
     renderCarlogModal();
+    if(carlogOdoWhen!=='start') odoPhAfterSave(carlogSelCar, date, ov);   /* ★★ 99-E */
     return;
   }
   var amount=Number((((document.getElementById('cl-amount')||{}).value)||'').replace(/[^0-9]/g,''))||0;
@@ -25958,7 +25964,11 @@ function buildDriveLogData(carId, ym){
     expenseRows.push({date:r.date, row:[r.date, Number(r.odo)||'', '', '', '', String(r.item||''), Number(r.amount)||0]});
   });
   expenseRows.sort(function(a,b){ return a.date<b.date?-1:1; });
+  /* ★★ 99-E: 관리자가 직접 넣은 사진이 먼저 · 없으면 그 달 계기판 기록에 붙은 사진(가장 늦은 날) */
+  var photoAuto=null;
+  if(!man.odoPhoto){ photoAuto=odoPhAuto(carId, ym); if(photoAuto) man=Object.assign({}, man, { odoPhoto:photoAuto.url }); }
   return { car:car, org:org, ym:ym, year:year, mon:mon, lastDay:lastDay, bizName:bizName, expenseRows:expenseRows,
+    photoAuto:photoAuto,
     dept:dept, manual:man, dows:요일, body:body, dayDows:dayDows, dayHol:dayHol, driveDays:driveDays,
     totalPersonal:totalPersonal, totalCommute:totalCommute, totalGeneral:totalGeneral, clipped:clipped, commute:commute,   /* ★ 92-P */
     totalKm:totalKm, totalBiz:totalBiz, fuelRecs:fuelRecs, repRecs:repRecs,
@@ -26001,7 +26011,7 @@ function exportDriveLogbook(carId, ym){
      (사진이 없으면 행을 늘리지 않아 기존 양식 그대로) */
   var photoUrl=D.manual.odoPhoto||'';
   var photoRow=-1;
-  if(photoUrl){ s1.push([]); s1.push(['📷 월말 계기판 사진']); photoRow=s1.length; }
+  if(photoUrl){ s1.push([]); s1.push(['📷 월말 계기판 사진'+(D.photoAuto ? ' — '+odoPhCaption(D.photoAuto) : '')]); photoRow=s1.length; }   /* ★ 99-E */
 
   /* ── 시트2: 주유·정비 통합 표 + 기본 15행 입력칸 ── */
   var s2=[['주유·지출 내역 — '+ym],
@@ -26278,7 +26288,11 @@ function dlvFormHtml(D, mode, photoSrc, part){
   if(ps){
     /* 인쇄 2쪽에서는 사진이 주인공이라 가로 최대로 키운다 (세로는 쪽 안에 들어가게) */
     h+='<div style="border:1px solid #B0B7C3;padding:6px;display:inline-block;"><img src="'+esc(ps)+'" style="max-width:'+(scr?'320px':'700px')+';max-height:'+(scr?'240px':'470px')+';display:block;"/></div>';
-    if(scr){
+    if(D.photoAuto && !(scr && typeof isDemoMode==='function' && isDemoMode() && dlvDemoPhoto)) h+='<div class="dlv-ph-cap" style="font-size:'+HS+'px;color:#475467;margin-top:4px;">'+esc(odoPhCaption(D.photoAuto))+'</div>';   /* ★★ 99-E: 찍은 날 · 적은 km */
+    if(scr && D.photoAuto && !(typeof isDemoMode==='function' && isDemoMode() && dlvDemoPhoto)){
+      h+='<div style="font-size:11px;color:#98A2B3;margin-top:4px;">차계부 계기판 기록에서 저절로 넣었어요 · 관리자가 사진을 넣으면 그것이 먼저예요</div>'
+        +'<div style="display:flex;gap:6px;margin-top:6px;"><button onclick="dlvPickPhoto()" style="padding:7px 12px;background:#EFF8FF;color:#1570EF;border:1px solid #B2DDFF;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🔄 다른 사진 넣기</button></div>';
+    } else if(scr){
       h+='<div style="display:flex;gap:6px;margin-top:6px;">'
         +'<button onclick="dlvPickPhoto()" style="padding:7px 12px;background:#EFF8FF;color:#1570EF;border:1px solid #B2DDFF;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🔄 사진 교체</button>'
         +'<button onclick="dlvDeletePhoto()" style="padding:7px 12px;background:white;color:#F04438;border:1px solid #F04438;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🗑 사진 삭제</button></div>';
@@ -26436,6 +26450,212 @@ function dlvDeletePhoto(){
     renderDriveLogView();
     showToast('계기판 사진을 삭제했어요');
   }, '월말 계기판 사진을 삭제할까요?');
+}
+/* ══ ★★ 99-E(사장님 12-30 17:46 「계기판 기록 마지막 저장하는 날에 사진찍어 편집후 자동넣기」): 월말 계기판 사진 — 찍기 → 다듬기 → 그날 계기판 기록에 붙임 ══
+   · 묻는 때: 퇴근 계기판을 저장한 바로 뒤 · 그 기록 날짜가 그 달 말일 3일 전~말일(ODOPH_DAYS) · 「나중에」는 그날 다시 안 물음
+   · 붙이는 곳: 그날 계기판 기록(carlog type:'odo')의 photo = { url, d(찍은 날 그대로), at } — 기사 폰은 drivelogManual 을 못 쓰므로 계기판 기록에 둔다
+     (차량 기록 carState 한 벌로 오감 → 규칙·서버 0줄 · Storage 는 orgs/{업체}/drivelog-photos/ — 기사·도우미 토큰 쓰기 허용인 자리)
+   · 운행기록부 월말 칸 = 관리자가 직접 넣은 사진 → 없으면 그 달 사진 붙은 계기판 기록 가운데 가장 늦은 날 것(odoPhAuto) · 화면·엑셀·인쇄 같음
+   · 다듬기 = 90도 돌리기 · 네모로 자르기 · 다시 찍기 — 숫자 고치기·덧그리기 0 · 긴 쪽 1600 · 캔버스로 다시 그려 숨은 자료(위치 등) 0
+   · km 는 사람이 적은 그대로(사진에서 읽지 않음) · km 저장이 먼저 · 사진이 실패해도 km 는 남고 「다시 올리기」
+   ★ 로그아웃 짝: 메모리 _odoPh(창 한 벌 · 그림 · 못 올린 사진 · 카메라) — odoPhClose 가 비움(창 닫기·csQueueReset) · 기기 칸 tkd_odoph_later__<업체>(그날 「나중에」 = 날짜 하나 · 기기 편의) · 창 odoph-modal(BACK_PANEL_IDS) */
+var _odoPh = null;
+var ODOPH_DAYS = 3, ODOPH_MAX = 1600;
+function odoPhCaption(a){ return a ? ('찍은 날 '+(a.taken ? attMd(a.taken) : attMd(a.date))+' · 적은 km '+(a.odo>0 ? fmtNum(a.odo)+'km' : '—')+(a.taken && a.taken!==a.date ? ' ('+attMd(a.date)+' 계기판)' : '')) : ''; }
+function odoPhLaterKey(){ return 'tkd_odoph_later__' + getFbOrgId(); }
+function odoPhInWindow(ds){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(ds || ''))) return false;
+  var y = Number(ds.slice(0, 4)), m = Number(ds.slice(5, 7)), d = Number(ds.slice(8)), last = new Date(y, m, 0).getDate();
+  return d >= last - ODOPH_DAYS;
+}
+function odoPhRec(carId, ds){ return loadCarlog().records.find(function(r){ return r.type === 'odo' && String(r.carId) === String(carId) && r.date === ds; }); }
+/* 그 달 운행기록부에 넣을 사진 — 사진 붙은 계기판 기록 가운데 가장 늦은 날(같은 날이면 나중에 찍은 것) */
+function odoPhAuto(carId, ym){
+  var best = null;
+  loadCarlog().records.forEach(function(r){
+    if(r.type !== 'odo' || String(r.carId) !== String(carId) || String(r.date || '').slice(0, 7) !== ym || !r.photo || !r.photo.url) return;
+    if(!best || r.date > best.date || (r.date === best.date && Number(r.photo.at || 0) > Number(best.photo.at || 0))) best = r;
+  });
+  return best ? { url: best.photo.url, date: best.date, taken: best.photo.d || '', odo: Number(best.odo) || 0 } : null;
+}
+/* 퇴근 계기판 저장 바로 뒤에 부른다 — 말일 3일 전~말일 · 그날 「나중에」 안 눌렀을 때 · 그날 이미 찍었으면 안 물음 */
+function odoPhAfterSave(carId, ds, km){
+  try{
+    if(typeof isHelperAcct === 'function' && isHelperAcct()) return;
+    if(!odoPhInWindow(ds)) return;
+    var later = ''; try{ later = localStorage.getItem(odoPhLaterKey()) || ''; }catch(e){}
+    if(later === todayStr()) return;
+    var rec = odoPhRec(carId, ds); if(rec && rec.photo && rec.photo.url && rec.photo.d === todayStr()) return;
+    odoPhOpen(carId, ds, km, 'ask');
+  }catch(e){}
+}
+/* 차계부 계기판 줄의 📷 — 언제든 */
+function odoPhStart(carId, ds){ var rec = odoPhRec(carId, ds); odoPhOpen(carId, ds, rec ? Number(rec.odo) || 0 : 0, 'ask', true); }
+function odoPhClose(){
+  if(_odoPh && _odoPh.stream){ camStop(_odoPh.stream); }
+  var m = document.getElementById('odoph-modal'); if(m) m.remove();
+  _odoPh = null;
+}
+function odoPhLater(){ try{ localStorage.setItem(odoPhLaterKey(), todayStr()); }catch(e){} odoPhClose(); }
+function odoPhOpen(carId, ds, km, stage, any){
+  odoPhClose();
+  _odoPh = { carId: String(carId), ds: ds, km: Number(km) || 0, stage: stage || 'ask', any: !!any, img: null, rot: 0, crop: null, data: '', stream: null, msg: '' };
+  document.body.insertAdjacentHTML('beforeend', '<div id="odoph-modal" style="position:fixed;inset:0;z-index:10060;background:rgba(16,24,40,.6);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow-y:auto;"><div id="odoph-box" style="margin:auto;background:#fff;border-radius:16px;padding:16px;width:100%;max-width:420px;box-sizing:border-box;"></div></div>');
+  odoPhPaint();
+}
+function odoPhKmHtml(){ var P = _odoPh; return '<div style="text-align:center;background:#F0F9FF;border:1px solid #B9E6FE;border-radius:12px;padding:10px;margin-bottom:10px;"><div style="font-size:11px;color:#026AA2;font-weight:700;">' + (P.any ? attMd(P.ds) + ' 적은 계기판' : '방금 적은 계기판') + ' — 사진과 견줘 보세요</div><div id="odoph-km" style="font-size:28px;font-weight:800;color:#0B4A6F;font-variant-numeric:tabular-nums;">' + (P.km > 0 ? fmtNum(P.km) + ' km' : '—') + '</div></div>'; }
+function odoPhPaint(){
+  var P = _odoPh, box = document.getElementById('odoph-box'); if(!P || !box) return;
+  var B = 'border:none;border-radius:11px;font-weight:800;cursor:pointer;padding:12px;font-size:14px;';
+  var inputs = '<input type="file" id="odoph-cam" accept="image/*" capture="environment" onchange="odoPhPicked(this)" style="display:none;"/><input type="file" id="odoph-pick" accept="image/*" onchange="odoPhPicked(this)" style="display:none;"/>';
+  var h = '';
+  if(P.stage === 'ask'){
+    h += '<div style="font-size:16px;font-weight:800;color:#1D2939;margin-bottom:4px;">📷 이 달 마지막 계기판 사진을 남길까요?</div>'
+      + '<div style="font-size:12px;color:#667085;line-height:1.5;margin-bottom:10px;">찍은 사진은 ' + Number(P.ds.slice(5, 7)) + '월 운행기록부 맨 아래 「월말 계기판 사진」에 저절로 들어가요 · 더 늦은 날 다시 찍으면 그 사진으로 바뀌어요</div>'
+      + odoPhKmHtml()
+      + '<div style="display:flex;flex-direction:column;gap:6px;">'
+      + '<button type="button" id="odoph-shot" onclick="odoPhShoot()" style="' + B + 'background:#0E7090;color:#fff;">📷 찍기</button>'
+      + '<button type="button" onclick="odoPhAlbum()" style="' + B + 'background:#fff;color:#0E7090;border:1.5px solid #0E7090;">🖼 사진첩에서 고르기</button>'
+      + '<button type="button" id="odoph-later" onclick="' + (P.any ? 'odoPhClose()' : 'odoPhLater()') + '" style="' + B + 'background:#F2F4F7;color:#667085;">' + (P.any ? '닫기' : '나중에') + '</button></div>';
+  } else if(P.stage === 'cam'){
+    h += '<div style="font-size:15px;font-weight:800;margin-bottom:8px;">📷 계기판을 화면에 맞춰 찍어요</div>'
+      + '<div style="position:relative;background:#000;border-radius:10px;overflow:hidden;"><video id="odoph-video" autoplay playsinline muted style="width:100%;display:block;max-height:60vh;object-fit:contain;"></video><div id="odoph-cammsg" style="position:absolute;left:8px;right:8px;top:45%;text-align:center;color:#fff;font-size:13px;font-weight:700;">카메라를 켜는 중…</div></div>'
+      + '<div style="display:flex;gap:6px;margin-top:8px;"><button type="button" onclick="odoPhCamStop();_odoPh.stage=\'ask\';odoPhPaint()" style="' + B + 'flex:1;background:#F2F4F7;color:#667085;">돌아가기</button><button type="button" id="odoph-snap" onclick="odoPhSnap()" style="' + B + 'flex:2;background:#0E7090;color:#fff;">찍기</button></div>';
+  } else if(P.stage === 'edit'){
+    h += '<div style="font-size:15px;font-weight:800;margin-bottom:6px;">✂ 사진 다듬기</div>'
+      + odoPhKmHtml()
+      + '<div style="font-size:11px;color:#667085;margin-bottom:6px;">손가락으로 네모를 그리면 그만큼 잘라요 · 숫자를 고치거나 덧그리지는 않아요(증빙)</div>'
+      + '<div style="text-align:center;"><canvas id="odoph-canvas" style="max-width:100%;touch-action:none;border-radius:8px;background:#101828;"></canvas></div>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;"><button type="button" id="odoph-rot" onclick="odoPhRotate()" style="' + B + 'flex:1;padding:9px;background:#F2F4F7;color:#344054;font-size:13px;">⟳ 90도 돌리기</button><button type="button" onclick="odoPhCropClear()" style="' + B + 'flex:1;padding:9px;background:#F2F4F7;color:#344054;font-size:13px;">자르기 풀기</button><button type="button" onclick="odoPhRetake()" style="' + B + 'flex:1;padding:9px;background:#F2F4F7;color:#344054;font-size:13px;">다시 찍기</button></div>'
+      + '<div style="display:flex;gap:6px;"><button type="button" onclick="odoPhClose()" style="' + B + 'flex:1;background:#F2F4F7;color:#667085;">닫기</button><button type="button" id="odoph-use" onclick="odoPhUse()" style="' + B + 'flex:2;background:#0E7090;color:#fff;">이 사진 쓰기</button></div>';
+  } else if(P.stage === 'up'){
+    h += '<div style="text-align:center;padding:24px 0;font-size:14px;font-weight:700;color:#344054;">사진을 올리는 중…</div>';
+  } else if(P.stage === 'fail'){
+    h += '<div style="font-size:15px;font-weight:800;color:#B42318;margin-bottom:6px;">사진을 올리지 못했어요</div>'
+      + '<div style="font-size:12px;color:#475467;line-height:1.6;margin-bottom:10px;">계기판 km(' + (P.km > 0 ? fmtNum(P.km) + 'km' : '—') + ')는 저장됐어요. 인터넷을 확인하고 「다시 올리기」를 눌러요 — 창을 닫으면 다듬은 사진은 사라져요</div>'
+      + '<div style="display:flex;gap:6px;"><button type="button" onclick="odoPhClose()" style="' + B + 'flex:1;background:#F2F4F7;color:#667085;">닫기</button><button type="button" id="odoph-retry" onclick="odoPhUpload()" style="' + B + 'flex:2;background:#0E7090;color:#fff;">다시 올리기</button></div>';
+  }
+  box.innerHTML = h + inputs;
+  if(P.stage === 'edit') odoPhDraw(true);
+}
+/* 찍기 — 앱 안(안드로이드 앱은 파일 고르기로 카메라가 안 열림 · 94-C 와 같은 까닭)은 앱 안 카메라(camStart) · 폰 브라우저는 폰의 원래 카메라(capture) */
+function odoPhShoot(){
+  var P = _odoPh; if(!P) return;
+  if(typeof isNativeApp === 'function' && isNativeApp()){ P.stage = 'cam'; odoPhPaint(); odoPhCamLive(); return; }
+  var el = document.getElementById('odoph-cam'); if(el) el.click();
+}
+function odoPhAlbum(){ var el = document.getElementById('odoph-pick'); if(el) el.click(); }
+function odoPhCamLive(){
+  var P = _odoPh; if(!P) return;
+  camStart({ audio:false, video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 }, height:{ ideal:1080 } } }, CAM_WAIT_MS).then(function(r){
+    if(!_odoPh || _odoPh !== P || P.stage !== 'cam'){ if(r.stream) camStop(r.stream); return; }
+    if(!r.stream){ var m = document.getElementById('odoph-cammsg'); if(m) m.textContent = camWhyText(r.why) + ' — 「돌아가기」에서 사진첩으로 골라도 돼요'; return; }
+    P.stream = r.stream; var v = document.getElementById('odoph-video'); if(!v){ odoPhCamStop(); return; }
+    v.srcObject = r.stream; try{ var pp = v.play(); if(pp && pp.catch) pp.catch(function(){}); }catch(e){}
+    var mm = document.getElementById('odoph-cammsg'); if(mm) mm.style.display = 'none';
+  });
+}
+function odoPhCamStop(){ if(_odoPh && _odoPh.stream){ camStop(_odoPh.stream); _odoPh.stream = null; } }
+function odoPhSnap(){
+  var P = _odoPh, v = document.getElementById('odoph-video'); if(!P || !v || !v.videoWidth) return;
+  var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+  odoPhCamStop(); odoPhLoad(c.toDataURL('image/jpeg', 0.92));
+}
+function odoPhPicked(el){
+  var f = el && el.files && el.files[0]; if(el) el.value = '';
+  if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(e){ odoPhLoad(e.target.result); };
+  rd.onerror = function(){ showToast('사진을 읽지 못했어요'); };
+  rd.readAsDataURL(f);
+}
+function odoPhLoad(src){
+  var P = _odoPh; if(!P) return;
+  var im = new Image();
+  im.onload = function(){ if(_odoPh !== P) return; P.img = im; P.rot = 0; P.crop = null; P.stage = 'edit'; odoPhPaint(); };
+  im.onerror = function(){ showToast('사진을 읽지 못했어요'); };
+  im.src = src;
+}
+function odoPhRetake(){ var P = _odoPh; if(!P) return; P.img = null; P.crop = null; P.stage = 'ask'; odoPhPaint(); }
+function odoPhRotDims(){ var P = _odoPh, w = P.img.naturalWidth || P.img.width, h = P.img.naturalHeight || P.img.height; return (P.rot % 180) ? { w: h, h: w, iw: w, ih: h } : { w: w, h: h, iw: w, ih: h }; }
+/* 돌린 그림을 캔버스에 — scale 배 */
+function odoPhPaintRot(ctx, s){
+  var P = _odoPh, D = odoPhRotDims();
+  ctx.save(); ctx.scale(s, s);
+  if(P.rot === 90){ ctx.translate(D.w, 0); } else if(P.rot === 180){ ctx.translate(D.w, D.h); } else if(P.rot === 270){ ctx.translate(0, D.h); }
+  ctx.rotate(P.rot * Math.PI / 180); ctx.drawImage(P.img, 0, 0, D.iw, D.ih); ctx.restore();
+}
+function odoPhDraw(bind){
+  var P = _odoPh, cv = document.getElementById('odoph-canvas'); if(!P || !P.img || !cv) return;
+  var D = odoPhRotDims(), maxW = Math.min(360, (window.innerWidth || 360) - 56), maxH = Math.max(220, Math.round((window.innerHeight || 640) * 0.5));
+  var s = Math.min(maxW / D.w, maxH / D.h, 1); cv.width = Math.max(1, Math.round(D.w * s)); cv.height = Math.max(1, Math.round(D.h * s)); P.view = s;
+  var ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height); odoPhPaintRot(ctx, s);
+  var c = P.crop || P.dragBox;
+  if(c){
+    var x = c.x * cv.width, y = c.y * cv.height, w = c.w * cv.width, h = c.h * cv.height;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, cv.width, y); ctx.fillRect(0, y + h, cv.width, cv.height - y - h); ctx.fillRect(0, y, x, h); ctx.fillRect(x + w, y, cv.width - x - w, h);
+    ctx.strokeStyle = '#FDB022'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, Math.max(0, w - 2), Math.max(0, h - 2));
+  }
+  if(bind){
+    var pt = function(e){ var r = cv.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) }; };
+    cv.onpointerdown = function(e){ if(!_odoPh) return; _odoPh.drag = pt(e); _odoPh.dragBox = null; try{ cv.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); };
+    cv.onpointermove = function(e){ var Q = _odoPh; if(!Q || !Q.drag) return; var p = pt(e); Q.dragBox = { x: Math.min(Q.drag.x, p.x), y: Math.min(Q.drag.y, p.y), w: Math.abs(p.x - Q.drag.x), h: Math.abs(p.y - Q.drag.y) }; odoPhDraw(false); };
+    cv.onpointerup = cv.onpointercancel = function(){ var Q = _odoPh; if(!Q || !Q.drag) return; var b = Q.dragBox; Q.drag = null; Q.dragBox = null; if(b && b.w * cv.width >= 20 && b.h * cv.height >= 20) Q.crop = b; odoPhDraw(false); };
+  }
+}
+function odoPhRotate(){ var P = _odoPh; if(!P || !P.img) return; P.rot = (P.rot + 90) % 360; P.crop = null; odoPhDraw(false); }
+function odoPhCropClear(){ var P = _odoPh; if(!P) return; P.crop = null; odoPhDraw(false); }
+/* 다듬은 그림 — 긴 쪽 1600 · JPEG(숨은 자료 없이 다시 그림) */
+function odoPhOutput(){
+  var P = _odoPh; if(!P || !P.img) return '';
+  var D = odoPhRotDims(), c = P.crop || { x: 0, y: 0, w: 1, h: 1 };
+  var cw = c.w * D.w, ch = c.h * D.h, s = Math.min(1, ODOPH_MAX / Math.max(cw, ch));
+  var full = document.createElement('canvas'); full.width = Math.max(1, Math.round(D.w * s)); full.height = Math.max(1, Math.round(D.h * s));
+  odoPhPaintRot(full.getContext('2d'), s);
+  var out = document.createElement('canvas'); out.width = Math.max(1, Math.round(cw * s)); out.height = Math.max(1, Math.round(ch * s));
+  out.getContext('2d').drawImage(full, Math.round(c.x * D.w * s), Math.round(c.y * D.h * s), out.width, out.height, 0, 0, out.width, out.height);
+  var q = 0.85, url = out.toDataURL('image/jpeg', q);
+  while(url.length > 4 * 1024 * 1024 && q > 0.4){ q -= 0.15; url = out.toDataURL('image/jpeg', q); }
+  return url;
+}
+function odoPhUse(){ var P = _odoPh; if(!P) return; P.data = odoPhOutput(); if(!P.data){ showToast('사진을 만들지 못했어요'); return; } odoPhUpload(); }
+function odoPhUpload(){
+  var P = _odoPh; if(!P || !P.data) return;
+  P.stage = 'up'; odoPhPaint();
+  uploadDriveLogPhoto(P.data, function(url, why){
+    if(_odoPh !== P) return;
+    if(!url){ if(why === 'blocked'){ odoPhClose(); return; } P.stage = 'fail'; odoPhPaint(); return; }
+    var d = loadCarlog(), rec = d.records.find(function(r){ return r.type === 'odo' && String(r.carId) === P.carId && r.date === P.ds; });
+    if(!rec){ P.stage = 'fail'; odoPhPaint(); showToast('그날 계기판 기록이 없어 사진을 붙이지 못했어요'); return; }
+    rec.photo = { url: url, d: todayStr(), at: Date.now() };
+    saveCarlog(d);
+    odoPhClose();
+    try{ showToast('✅ 계기판 사진을 남겼어요 — ' + Number(P.ds.slice(5, 7)) + '월 운행기록부에 들어가요'); }catch(e){}
+    try{ if(document.getElementById('dcarlog-modal')) renderDriverCarlog(); }catch(e){}
+    odoPhAdminRefresh();
+  });
+}
+/* 관리자 차계부 창이 열려 있으면 다시 그림 — 기사 폰은 그 창이 없다(맨 앞 기사 가드 · reach257 이 막힌 문으로 셈) */
+function odoPhAdminRefresh(){ if(currentMode==='driver') return; try{ if(document.getElementById('carlog-modal')) renderCarlogModal(); }catch(e){} }
+/* 계기판 줄의 📷 단추 — 퇴근 km 가 있는 줄만 · 도우미는 차계부 보기만이라 단추 없음 */
+function odoPhRowBtn(r){
+  if(!r || r.type !== 'odo' || !(Number(r.odo) > 0)) return '';
+  if(typeof isHelperAcct === 'function' && isHelperAcct()) return '';
+  return ' <span class="odoph-row" onclick="event.stopPropagation();odoPhStart(' + jsArg(String(r.carId)) + ',' + jsArg(r.date) + ')" style="cursor:pointer;font-weight:700;color:#0E7090;">📷' + (r.photo && r.photo.url ? '✓' : '') + '</span>';
+}
+/* 새 달 3일까지 — 지난달 사진이 없으면 한 줄(지난달 마지막 계기판 줄에 붙임 · 찍은 날은 오늘 그대로) */
+function odoPhPrevNote(carId){
+  try{
+    if(typeof isHelperAcct === 'function' && isHelperAcct()) return '';
+    var t = todayStr(); if(Number(t.slice(8)) > 3) return '';
+    var y = Number(t.slice(0, 4)), m = Number(t.slice(5, 7)) - 1; if(m < 1){ m = 12; y--; }
+    var ym = y + '-' + String(m).padStart(2, '0');
+    if(odoPhAuto(carId, ym)) return '';
+    try{ if(driveLogManualGet(String(carId), ym).odoPhoto) return ''; }catch(e){}
+    var last = null; loadCarlog().records.forEach(function(r){ if(r.type === 'odo' && String(r.carId) === String(carId) && String(r.date || '').slice(0, 7) === ym && Number(r.odo) > 0 && (!last || r.date > last.date)) last = r; });
+    if(!last) return '';
+    return '<div class="odoph-prev" style="padding:8px 10px;background:#F0F9FF;border:1px solid #B9E6FE;border-radius:9px;font-size:12px;font-weight:700;color:#026AA2;margin-bottom:8px;">📷 ' + m + '월 마지막 계기판 사진이 없어요 — <span onclick="odoPhStart(' + jsArg(String(carId)) + ',' + jsArg(last.date) + ')" style="text-decoration:underline;cursor:pointer;">' + attMd(last.date) + ' 계기판 줄에 남기기</span></div>';
+  }catch(e){ return ''; }
 }
 /* 인쇄/PDF — 증명서에서 쓰는 saveHtmlAsPdf 재사용. 사진은 base64로 바꿔 포함 */
 function dlvPrint(){
@@ -26978,6 +27198,7 @@ function renderDriverCarlog(){
     +'<div style="font-size:11px;color:#98A2B3;margin-bottom:10px;">'
     + (isHelperAcct() ? '동승 도우미는 보기만 할 수 있어요. 기록은 그 차량 기사나 관리자가 남겨요.'
                       : '배정 차량에 바로 기록돼요. (수정·삭제는 관리자에게 요청)')+'</div>';
+  h+=odoPhPrevNote(car.id);   /* ★★ 99-E */
   /* ★ 43-B: 동승 도우미는 **입력 칸을 아예 그리지 않는다**(사장님 결정 ② — 보기만).
      이것은 **화면에서 가리는 것**이다 — 규칙은 그 차량 기사와 도우미를 같게 본다
      (`carState` 쓰기가 열려 있다). 그래서 아래 saveDriverCarlogEntry 에서도 한 번 더 막는다. */
@@ -27013,7 +27234,7 @@ function renderDriverCarlog(){
                   : (_os>0 ? ('출근 '+_os.toLocaleString()+'km') : (_oe||0).toLocaleString()+'km');
       h+='<div style="border:1px dashed #EAECF0;border-radius:8px;padding:5px 10px;margin-bottom:5px;display:flex;justify-content:space-between;">'
         +'<span style="font-size:11px;color:#475467;">📏 계기판 '+_odoTxt+'</span>'
-        +'<span style="font-size:10px;color:#98A2B3;">'+r.date+'</span></div>';
+        +'<span style="font-size:10px;color:#98A2B3;">'+r.date+odoPhRowBtn(r)+'</span></div>';
       return;
     }
     var ico=r.type==='fuel'?'⛽':r.type==='repair'?'🔧':'💳';
@@ -31703,7 +31924,7 @@ function showAddrResults(results, targetInput, targetResult, addrOnly){
     'pv-modal', 'dlv-modal', 'sup-modal', 'sup-alert-modal',
     'prod-modal', 'settle-modal', 'receipt-modal', 'prn-guide',
     'cert-modal', 'cert-preview', 'enroll-modal', 'payreport-modal',
-    'carlog-modal', 'dcarlog-modal', 'bc-modal', 'ledger-modal', 'lg-dup-modal', 'lg-bill-modal', 'lg-billask-modal',
+    'carlog-modal', 'dcarlog-modal', 'bc-modal', 'ledger-modal', 'lg-dup-modal', 'lg-bill-modal', 'lg-billask-modal', 'odoph-modal',
     'signup-modal', 'pwr-modal', 'pwchg-modal', 'wd-modal', 'mcp-modal',
     'install-guide-modal', 'helper-modal', 'drop-pend-modal', 'att-time-modal',
     'drv-set-modal',   /* ★ 77-G2: 기사 ⚙ 설정(위치 잠시 멈춤·동의 철회) */
