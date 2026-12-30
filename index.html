@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 468;
+const APP_VERSION = 469;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8827,7 +8827,9 @@ var HELP_QA=[
   {role:'all', keys:['코스야','너는누구','도우미','챗봇','이름','ai답변','ai단추','그대로물어'], t:'저는 코스예요',
    a:'1. 저는 코스로드 도우미 「코스」예요 🧭\n2. 앱 사용법을 물어보면 어느 화면에서 어떤 순서로 하는지 알려드려요\n3. 궁금한 낱말만 쳐도 돼요 — 「엑셀」, 「계기판」, 「미납」처럼요\n4. 준비된 문답에 없는 질문이면 AI로 직접 답해드려요 (하루 사용 횟수에 제한이 있어요). 「차량」·「회원」처럼 흔한 낱말 하나만 걸린 질문도 엉뚱한 문답 대신 AI가 답해요 (v358)\n4-1. AI가 답하는 범위는 셋이에요 — <b>앱 사용법</b> · <b>통학·운송 안전·운행 상식</b>(눈길·빗길 운전, 통학차량 안전 수칙, 승하차 안전, 차량 점검, 차 안에 아이 남기지 않기 등) · <b>업체 운영 일반 상식</b>(세무·급여·4대보험·자동차·복지·지원 제도·법 일반) (v362). 해마다 바뀌는 숫자(최저임금·요율·세율·과태료·지원금)는 바뀌었을 수 있어 관계 기관(국세청·고용노동부·근로복지공단 등)이나 세무사·노무사 확인을 권해요. 개별 사안의 결론은 내리지 않아요. 그 밖의 잡담은 정중히 사양해요\n4-2. 준비된 문답으로 답한 뒤에도 아래 <b>「🤖 코스에게 그대로 물어보기」</b>를 누르면 같은 질문을 AI에게 다시 물을 수 있어요 (누를 때만 AI가 써져요)\n4-3. 예시 단추와 답은 <b>지금 업종</b>에 맞춰 나와요 (v361) — 다른 업종에만 있는 기능(예: 학원에서 「거래명세서」)을 물으면 「그 기능은 물류 업종용이에요」처럼 한 줄로 알려 드려요\n5. AI 답변이 화면과 다르거나 제가 모르는 건 「✉ 문의 보내기」로 남겨 주세요 — 프리존이 직접 답해드려요'},
   {role:'admin', keys:['운행장부','장부','운임','건당','수입','받을돈','미수','수수료'], biz:['cargo'], t:'운행 장부 (개인화물)',
-   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 큰 숫자 = <b>오늘 / 이번 달 들어온 돈</b>(입금일 기준) · 그 아래 <b>이번 달 일한 금액</b>(내린 날 기준 · 건수·운임·뗀 돈·든 돈·남은 돈)과 <b>못 받은 돈</b>(달과 상관없이) · 목록은 「일한 것」·「들어온 돈」·「맡긴 곳별」 · 한 건에 <b>싣는 날·내리는 날</b>(밤에 싣고 다음 날 내리면 「다음 날」 단추 · 다르면 목록에 「12/30 → 12/31」)\n3-1. 「📅 날짜 선택 ▼ 달력 열기」 = 달력 — 칸에는 <b>금액만</b> — <b>내린 날</b> 칸에 일한 것 「11만」 · <b>입금일</b> 칸에 초록 「+3만」 · 아직 못 받은 건은 <b>받을 날</b> 칸에 빨강 「받을 8만」(다 받으면 사라짐 · 한 날에 여러 건이면 갈래마다 합계 한 줄) · 날짜를 누르면 그날 일한 것·입금·받을 돈이 아래에(줄을 누르면 그 건 · 한 번 더 누르면 풀림)\n4. 받은 돈은 <b>입금 줄</b>(입금일·금액)로 적어요 — 나눠 받았으면 줄을 더하고 「다 받음」은 남은 돈을 오늘 입금으로 · 입금일을 안 적으면 오늘(노랑 점선) · 뗀 돈은 받은 돈이 아니에요 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요(명세서에 적어 둔 수금은 날짜·금액 그대로 장부 입금 줄로 옮겨요 · 월말 정산은 장부 입금으로 한 번만 셈) · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 운임은 <b>세금계산서 작성일자의 달</b>(계산서에 적힌 날 · 끊은 날 아님 · 카드·현금영수증 등 「안 끊는 거래」는 내린 날) · 뗀 돈·든 돈은 내린 날 · 계산서를 「아직」으로 둔 건은 「계산서 안 끊은 건 ○건」으로 먼저 물어요(내리는 날로 넣기 / 이번엔 빼기 · 안 끊은 운임도 신고에서 빠지면 안 돼요 · 신고는 세무사와 확인) — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요) · 장부를 서버에서 다 못 읽었으면 「장부를 다 읽은 뒤에 해 주세요 · 다시 읽기」로 멈춰요\n7-1. 건마다 <b>세금계산서</b>(면세는 계산서) 칸 — 아직 / 끊음 + 작성일자 / 안 끊는 거래 · 목록에서 ☑ 고르고 「🧾 계산서 끊음」으로 여러 건을 한 번에(작성일자 처음 값 = 내린 날이 한 날이면 그 날, 여러 날이면 그 달 말일 · 「아직으로 되돌리기」로 취소) · 내린 달 다음 달 10일 5일 전부터 「계산서 안 끊은 건」 띠 · 홈택스 발행은 홈택스에서 해요\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요 — 붙여서 먼저 적은 건이 있으면 「이미 적은 건이 있어요 — 이 건인가요?」로 물어 그 건에 이어요(두 번 안 적게 · 이름이 달라도 싣는 날~내리는 날 다음 날 안의 건이면 보여 줘요 — 「같은 지역」·「오늘 내리는 다른 건」 표시 · 저절로 잇지 않아요)(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n9-2. 자정을 넘겨 일해도 운행 화면은 그 운행 날 그대로예요(출발 알림·첫 완료부터 그날 곳을 다 마치거나 다음 날 낮 12시까지 · 앱을 껐다 켜도 같음) · 완료·장부 날짜는 실제 누른 날로 적혀요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
+   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 큰 숫자 = <b>오늘 / 이번 달 들어온 돈</b>(입금일 기준) · 그 아래 <b>이번 달 일한 금액</b>(내린 날 기준 · 건수·운임·뗀 돈·든 돈·남은 돈)과 <b>못 받은 돈</b>(달과 상관없이) · 목록은 「일한 것」·「들어온 돈」·「맡긴 곳별」 · 한 건에 <b>싣는 날·내리는 날</b>(밤에 싣고 다음 날 내리면 「다음 날」 단추 · 다르면 목록에 「12/30 → 12/31」)\n3-1. 「📅 날짜 선택 ▼ 달력 열기」 = 달력 — 칸에는 <b>금액만</b> — <b>내린 날</b> 칸에 일한 것 「11만」 · <b>입금일</b> 칸에 초록 「+3만」 · 아직 못 받은 건은 <b>받을 날</b> 칸에 빨강 「받을 8만」(다 받으면 사라짐 · 한 날에 여러 건이면 갈래마다 합계 한 줄) · 날짜를 누르면 그날 일한 것·입금·받을 돈이 아래에(줄을 누르면 그 건 · 한 번 더 누르면 풀림)\n4. 받은 돈은 <b>입금 줄</b>(입금일·금액)로 적어요 — 나눠 받았으면 줄을 더하고 「다 받음」은 남은 돈을 오늘 입금으로 · 입금일을 안 적으면 오늘(노랑 점선) · 뗀 돈은 받은 돈이 아니에요 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요) · 「더 적기」에 <b>든 돈 증빙</b>(세금계산서·카드·현금영수증·간이·없음)과 <b>운임에서 미리 떼인 세금</b>(있을 때만) 칸이 있어요\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요(명세서에 적어 둔 수금은 날짜·금액 그대로 장부 입금 줄로 옮겨요 · 월말 정산은 장부 입금으로 한 번만 셈) · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 운임은 <b>세금계산서 작성일자의 달</b>(계산서에 적힌 날 · 끊은 날 아님 · 카드·현금영수증 등 「안 끊는 거래」는 내린 날) · 뗀 돈·든 돈은 내린 날 · 계산서를 「아직」으로 둔 건은 「계산서 안 끊은 건 ○건」으로 먼저 물어요(내리는 날로 넣기 / 이번엔 빼기 · 안 끊은 운임도 신고에서 빠지면 안 돼요 · 신고는 세무사와 확인) — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요) · 장부를 서버에서 다 못 읽었으면 「장부를 다 읽은 뒤에 해 주세요 · 다시 읽기」로 멈춰요\n7-1. 건마다 <b>세금계산서</b>(면세는 계산서) 칸 — 아직 / 끊음 + 작성일자 / 안 끊는 거래 · 목록에서 ☑ 고르고 「🧾 계산서 끊음」으로 여러 건을 한 번에(작성일자 처음 값 = 내린 날이 한 날이면 그 날, 여러 날이면 그 달 말일 · 「아직으로 되돌리기」로 취소) · 내린 달 다음 달 10일 5일 전부터 「계산서 안 끊은 건」 띠 · 홈택스 발행은 홈택스에서 해요\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요 — 붙여서 먼저 적은 건이 있으면 「이미 적은 건이 있어요 — 이 건인가요?」로 물어 그 건에 이어요(두 번 안 적게 · 이름이 달라도 싣는 날~내리는 날 다음 날 안의 건이면 보여 줘요 — 「같은 지역」·「오늘 내리는 다른 건」 표시 · 저절로 잇지 않아요)(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n9-2. 자정을 넘겨 일해도 운행 화면은 그 운행 날 그대로예요(출발 알림·첫 완료부터 그날 곳을 다 마치거나 다음 날 낮 12시까지 · 앱을 껐다 켜도 같음) · 완료·장부 날짜는 실제 누른 날로 적혀요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
+  {role:'admin', keys:['증빙','영수증','세금계산서받은','사업용카드','현금영수증','간이영수증','공급가액','유가보조금','차산것','셀프신고','신고자료'], biz:['cargo'], t:'셀프 신고 적는 칸 (개인화물)',
+   a:'1. 신고를 내가(세무서·홈택스에서) 할 때 쓸 자료를 미리 적어 두는 칸이에요 — 세금을 정해 주거나 대신 신고하지 않아요\n2. 한 돈은 <b>한 곳에만</b> 적어요: 기름값·정비비 = ⛽ 차계부 · 통행료·주차·알선 수수료·산재 = 장부 건 · 보험료·통신비·지입료·협회비·할부 이자·차 산 것 = 세무관리 지출 · 운임 = 장부 건\n3. 쓴 돈에는 <b>「🧾 증빙」 단추 한 번</b> — 세금계산서 / 사업용 카드 / 현금영수증(사업자용) / 간이영수증 / 없음 · 전에 고른 것을 기억해요 · 차계부(주유·정비·기타) · 장부 「든 돈 증빙」 · 세무관리 지출에 있어요\n4. 「증빙 더 적기」 — 공급가액·부가세(세금계산서·카드·현금영수증이면 금액의 1/11 을 저절로 · 고칠 수 있어요) · 산 곳 상호·사업자번호(선택) · 📷 영수증 사진(카드번호는 가리고)\n5. 세무관리 지출의 항목 단추: 보험료·할부 이자 = 부가세 없음 · 지입료·협회비·그 밖 = 부가세가 있는지 골라요 · 「차·장비 산 것」 = 산 날·산 값을 한 번(할부 원금은 경비가 아니라 적지 않아요 · 이자만 「할부 이자」) · 팔면 「판 것 적기」\n6. 수입의 「⛽ 유가보조금 받은 돈」은 운임 매출에 섞지 않고 따로 적어요 · 기름값은 보조금을 빼지 않은 금액 그대로\n7. 운임에서 세금을 미리 떼였으면 장부 건 「운임에서 미리 떼인 세금」에(있을 때만) — 받을 돈에서 빠지고 세무 지출로는 안 가요\n8. 증빙을 안 고른 옛 기록은 그대로예요 — 다음 회차의 「🧾 신고 자료」에서 「증빙 안 고른 지출」로 보여요 (100-A2)'},
   {role:'admin', keys:['무료','6개월','무료기간','이용료','자동결제','바로시작'], biz:['cargo'], t:'개인화물·용달 무료 기간',
    a:'1. 개인화물·용달은 이 혜택이 열려 있을 때 가입하면(가입 창에 「🎁 6개월 무료」가 보이면 열린 것) 국세청 사업자 확인이 되는 대로 <b>승인을 기다리지 않고 바로</b> 시작해요 — <b>6개월 무료 · 모든 기능 · 자동 결제 없음</b>\n2. 그 뒤 이용료는 <b>무료 기간이 끝나기 30일 전까지</b> 알려 드려요 — 앱 위 띠와 30일·7일·1일 전 알림(문자·알림톡은 보내지 않아요)\n3. 사업자등록번호마다 <b>한 번</b>이에요 — 탈퇴 뒤 다시 가입하거나 다른 번호로 가입해도 다시 드리지 않아요\n4. 무료 기간에는 경로 셈(최적화·순서)이 하루 5번, 알림톡·문자가 하루 10건까지예요(기본 값) — 넘어도 장부·T맵 열기는 그대로 돼요\n5. 끝나면 자료는 지우지 않고 <b>보기만</b> 돼요(장부 보기·엑셀 받기 됨) — 이용료를 내면 그대로 이어서 써요 (97-B)'},
   {role:'all', keys:['개인화물','1인차주','차주','혼자','지입'], biz:['cargo'], t:'개인화물·용달 (1인 차주) — 혼자 쓰기',
@@ -20983,6 +20985,7 @@ function renderTax(){
     if(isCargo()) h += '<select id="tax-vat-type" title="수입 과세·면세" style="flex:0 0 70px;padding:8px 4px;border:1.5px solid #EAECF0;border-radius:8px;font-size:12px;"><option>과세</option><option>면세</option></select>';   /* ★ 100-A2: 개인화물만 */
     h += '<button id="tax-add-btn" onclick="addTaxRecordUnified()" style="padding:8px 18px;background:#12B76A;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">추가</button>';
     h += '</div>';
+    if(isCargo()) h += taxCargoFormHtml();   /* ★★ 100-A2 ㉡: 개인화물 — 새 항목 · 증빙 · 유가보조금 */
     h += '<div style="font-size:10px;color:#7C3AED;margin-top:6px;">'+(taxSelDate?('📅 '+taxSelDate+'로 기록돼요'):(todayStr().slice(0,7)===(taxViewYear2+'-'+String(taxViewMonth2).padStart(2,'0'))?'📅 위 「📅 달력」에서 날짜를 고르면 그날로 기록돼요 (안 고르면 오늘)':'📅 '+taxViewMonth2+'월은 이번 달이 아니라 <b>날짜를 골라야</b> 적혀요 — 위 「📅 달력」에서 날을 눌러 주세요'))+'</div>';   /* ★ 100-A2 */
     h += '</div>';
     }
@@ -21014,7 +21017,7 @@ function renderTax(){
         h += '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F2F4F7;">';
         h += '<span style="font-size:11px;background:'+(rec.type==='income'?'#ECFDF3':'#FEF3F2')+';color:'+(rec.type==='income'?'#12B76A':'#F04438')+';padding:2px 7px;border-radius:10px;font-weight:700;white-space:nowrap;">'+(rec.type==='income'?'수입':'지출')+'</span>';
         h += '<div style="flex:1;"><div style="font-size:13px;font-weight:600;">'+r.name+'</div>';
-        h += '<div style="font-size:10px;color:#98A2B3;">'+(r.date?r.date+' · ':'')+r.category+(r.taxType?' · '+r.taxType:'')+(_misOf(r)?' · <b style="color:#B54708;">⚠ 다른 달 날짜</b>':'')+'</div></div>';
+        h += '<div style="font-size:10px;color:#98A2B3;">'+(r.date?r.date+' · ':'')+r.category+(r.taxType?' · '+r.taxType:'')+(_misOf(r)?' · <b style="color:#B54708;">⚠ 다른 달 날짜</b>':'')+(isCargo()?taxCargoRowTail(rec):'')+'</div></div>';
         h += '<div style="font-size:13px;font-weight:700;color:'+(rec.type==='income'?'#12B76A':'#F04438')+';">'+(rec.type==='income'?'+':'-')+r.amount.toLocaleString()+'원</div>';
         h += '<button onclick="deleteTaxRecord(\''+rec.type+'\','+rec.idx+')" style="padding:3px 7px;border:1px solid #EAECF0;border-radius:5px;font-size:10px;color:#98A2B3;background:white;cursor:pointer;">삭제</button>';
         h += '</div>';
@@ -21149,9 +21152,170 @@ function updateTaxInputStyle(){
   sel.style.color = isIncome ? '#12B76A' : '#F04438';
   sel.style.borderColor = isIncome ? '#12B76A' : '#F04438';
   nameEl.placeholder = isIncome ? ('항목명 ('+T('수강료')+', 기타수입...)') : '항목명 (임대료, 인건비...)';
-  var vt = document.getElementById('tax-vat-type'); if(vt) vt.style.display = isIncome ? '' : 'none';   /* ★ 100-A2: 과세/면세는 수입일 때만 */
+  var vt = document.getElementById('tax-vat-type'); if(vt) vt.style.display = (isIncome && String(nameEl.value || '').trim() !== TAX_SUBSIDY) ? '' : 'none';   /* ★ 100-A2: 과세/면세는 수입일 때만(유가보조금은 둘 다 아님) */
+  var ce = document.getElementById('tax-cargo-exp'), ci = document.getElementById('tax-cargo-inc');   /* ★ 100-A2 ㉡ */
+  if(ce) ce.style.display = isIncome ? 'none' : ''; if(ci) ci.style.display = isIncome ? '' : 'none';
 }
 
+/* ══ ★★ 100-A2 ㉡(사장님 12-30 「원본 표 그대로」): 셀프 신고 적는 칸 — 증빙 · 공급가액·부가세 · 산 곳 · 영수증 사진 (개인화물만) ══
+   · 쓰는 곳 셋: 차계부(주유·정비·기타) · 장부 건의 든 돈(통행료·주차·기타) · 세무관리 지출 — 원본 표(결과_100A1 4절)대로 한 돈은 한 곳에만
+   · 처음 화면은 금액 그대로 + 증빙 단추 한 번 · 공급가액·부가세·산 곳·사업자번호·사진은 「증빙 더 적기」 · 전에 고른 증빙을 기억(기기 칸)
+   · 부가세 처음 값: 증빙이 세금계산서·사업용 카드·현금영수증이면 금액의 1/11 · 그 밖은 0 · 사람이 고치면 그 값(man) · 항목이 「부가세 없음」이면 0 · 「그 밖」은 사람이 고름
+   · 고르지 않으면 칸 자체를 안 둠(옛 기록과 같은 모양) — ③ 신고 자료가 「증빙 안 고른 지출」로 보임
+   · 세금 계산·홈택스 연결 0 · 카드번호·주민번호 칸 0 · 사업자번호는 「산 곳」(상대 가게) 것만 · 선택
+   ★ 로그아웃 짝: 메모리 _evDraft(적던 칸 · 저장·닫기 뒤 비움 · 새로 받기가 비움) · 기기 칸 tkd_ev_last__<업체>(마지막 고른 증빙 하나 · 기기 편의 · 업체 꼬리) */
+var EV_KINDS = [['tax','세금계산서','계산서'],['card','사업용 카드','카드'],['cash','현금영수증(사업자용)','현금영수증'],['simple','간이영수증','간이'],['none','없음','증빙 없음']];
+var EV_VAT_KINDS = { tax:1, card:1, cash:1 };
+/* 세무관리 지출 새 항목 — vm: ev(증빙대로) · none(부가세 없음 · 0) · ask(사람이 고름) */
+var TAX_CARGO_ITEMS = [['보험료','none'],['지입료·협회비','ask'],['통신비','ev'],['할부 이자','none'],['차·장비 산 것','ev'],['그 밖','ask']];
+var TAX_ASSET = '차·장비 산 것', TAX_SUBSIDY = '유가보조금';
+var _evDraft = {};
+function evLastKey(){ return 'tkd_ev_last__' + getFbOrgId(); }
+function evLast(){ try{ var v = localStorage.getItem(evLastKey()); return EV_KINDS.some(function(x){ return x[0] === v; }) ? v : ''; }catch(e){ return ''; } }
+function evKindOk(k){ return EV_KINDS.some(function(x){ return x[0] === k; }); }
+/* 적는 칸 준비 — 같은 기록(tag)이면 그대로 두고, 다른 기록이면 새로(고치기 = 그 기록의 증빙 · 새로 = 마지막 고른 증빙) */
+function evEnsure(pfx, tag, ev){
+  var d = _evDraft[pfx];
+  if(d && d.tag === tag) return d;
+  ev = ev || null;
+  _evDraft[pfx] = d = { tag: tag, k: ev && evKindOk(ev.k) ? ev.k : (ev ? '' : (String(tag).indexOf('new') === 0 ? evLast() : '')),
+    man: !!(ev && ev.man), sup: ev && ev.man ? lgNum0(ev.sup) : '', vat: ev && ev.man ? lgNum0(ev.vat) : '', shop: (ev && ev.shop) || '', bno: (ev && ev.bno) || '', photo: (ev && ev.photo) || null, vm: 'ev', vy: (ev && ev.vy) || '' };
+  return d;
+}
+function lgNum0(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+function evDone(pfx){ delete _evDraft[pfx]; }
+function evVatOf(d, amount){
+  amount = Math.max(0, Number(amount) || 0);
+  if(d.man) return { sup: lgNum0(d.sup), vat: lgNum0(d.vat) };
+  var has = !!EV_VAT_KINDS[d.k] && d.vm !== 'none' && !(d.vm === 'ask' && d.vy !== 'y');
+  var vat = has ? Math.round(amount / 11) : 0;
+  return { sup: amount - vat, vat: vat };
+}
+/* 저장할 값 — 증빙을 안 골랐으면 null(칸 없음) · 「그 밖」은 부가세 있음/없음을 골라야 함 */
+function evRead(pfx, amount){
+  var d = _evDraft[pfx]; if(!d) return null;
+  if(d.vm === 'ask' && !d.vy && d.k) return { err: '부가세가 있는 지출인지 골라 주세요(「부가세 있음」·「없음」)' };
+  if(!d.k) return null;
+  var sv = evVatOf(d, amount), o = { k: d.k, sup: sv.sup, vat: sv.vat };
+  if(d.man) o.man = 1;
+  if(d.vm === 'ask' && d.vy) o.vy = d.vy;
+  if(String(d.shop || '').trim()) o.shop = String(d.shop).trim().slice(0, 40);
+  var bn = String(d.bno || '').replace(/[^0-9]/g, ''); if(bn) o.bno = bn.slice(0, 10);
+  if(d.photo && d.photo.url) o.photo = d.photo;
+  return o;
+}
+function evShort(k){ var x = EV_KINDS.find(function(e){ return e[0] === k; }); return x ? x[2] : ''; }
+function evTagHtml(ev){ if(!ev || !evKindOk(ev.k)) return ''; return '<span class="ev-tag" style="font-size:9px;background:#EEF4FF;color:#3538CD;padding:1px 6px;border-radius:6px;font-weight:800;">🧾' + evShort(ev.k) + (ev.vat ? ' · 부가세 ' + fmtNum(ev.vat) : '') + (ev.photo ? ' · 📷' : '') + '</span>'; }
+/* 첫 화면 — 증빙 단추 한 번(고른 것만 진하게) · 「그 밖」이면 부가세 있음/없음 */
+function evBarHtml(pfx, lbl){
+  var d = _evDraft[pfx] || { k: '', vm: 'ev', vy: '' };
+  var h = '<div id="ev-bar-' + pfx + '" class="ev-bar" data-lbl="' + escapeMasterHtml(lbl || '') + '" style="margin:6px 0 2px;"><div style="font-size:11px;font-weight:800;color:#3538CD;margin-bottom:3px;">🧾 ' + (lbl || '증빙') + ' <span style="font-weight:500;color:#98A2B3;">— 하나 누르기(신고 자료에 쓰여요)</span></div><div style="display:flex;gap:4px;flex-wrap:wrap;">';
+  EV_KINDS.forEach(function(x){ var on = d.k === x[0]; h += '<button type="button" data-ev="' + x[0] + '" onclick="evPick(' + jsArg(pfx) + ',' + jsArg(x[0]) + ')" style="padding:6px 8px;border-radius:8px;border:1.5px solid ' + (on ? '#444CE7' : '#EAECF0') + ';background:' + (on ? '#EEF4FF' : '#fff') + ';color:' + (on ? '#3538CD' : '#667085') + ';font-size:11px;font-weight:' + (on ? '800' : '600') + ';">' + (on ? '✓ ' : '') + x[2] + '</button>'; });
+  h += '</div>';
+  if(d.vm === 'ask') h += '<div style="display:flex;gap:4px;margin-top:4px;align-items:center;font-size:11px;color:#475467;font-weight:700;">부가세가 있는 지출인가요? ' + [['y','있음'],['n','없음']].map(function(x){ var on = d.vy === x[0]; return '<button type="button" data-evy="' + x[0] + '" onclick="evPickVy(' + jsArg(pfx) + ',' + jsArg(x[0]) + ')" style="padding:5px 9px;border-radius:8px;border:1.5px solid ' + (on ? '#444CE7' : '#EAECF0') + ';background:' + (on ? '#EEF4FF' : '#fff') + ';color:' + (on ? '#3538CD' : '#667085') + ';font-size:11px;font-weight:800;">' + (on ? '✓ ' : '') + x[1] + '</button>'; }).join('') + '</div>';
+  if(d.vm === 'none') h += '<div style="font-size:10px;color:#98A2B3;margin-top:3px;">이 항목은 부가세 없는 지출로 적어요(부가세 0)</div>';
+  return h + '</div>';
+}
+function evPick(pfx, k){
+  var d = _evDraft[pfx]; if(!d || !evKindOk(k)) return;
+  d.k = k; try{ localStorage.setItem(evLastKey(), k); }catch(e){}
+  evRepaint(pfx);
+}
+function evPickVy(pfx, v){ var d = _evDraft[pfx]; if(!d) return; d.vy = v === 'y' ? 'y' : 'n'; evRepaint(pfx); }
+function evRepaint(pfx){
+  var b = document.getElementById('ev-bar-' + pfx); if(b) b.outerHTML = evBarHtml(pfx, b.getAttribute('data-lbl') || undefined);
+  var hint = document.getElementById('ev-hint-' + pfx); if(hint) hint.textContent = evHintText(pfx);
+}
+function evHintText(pfx){
+  var d = _evDraft[pfx] || {}; if(d.man) return '직접 적은 값으로 저장해요';
+  if(!d.k) return '증빙을 고르면 부가세를 저절로 채워요';
+  if(d.vm === 'none' || (d.vm === 'ask' && d.vy === 'n')) return '부가세 없는 지출 — 공급가액 = 금액 · 부가세 0';
+  return EV_VAT_KINDS[d.k] ? '비워 두면 금액의 1/11 을 부가세로 저절로 채워요(고칠 수 있어요)' : '이 증빙은 부가세 0 으로 적어요(고칠 수 있어요)';
+}
+/* 「증빙 더 적기」 — 공급가액·부가세 · 산 곳 · 사업자번호 · 영수증 사진 */
+function evMoreHtml(pfx, extra){
+  var d = _evDraft[pfx] || {};
+  var ipt = 'width:100%;padding:8px;border:1.5px solid #EAECF0;border-radius:8px;font-size:13px;box-sizing:border-box;margin:3px 0 6px;';
+  var fld = function(lbl, html){ return '<label style="display:block;font-size:11px;font-weight:700;color:#475467;">' + lbl + html + '</label>'; };
+  return '<details id="ev-more-' + pfx + '" style="margin:4px 0 6px;"><summary style="font-size:12px;font-weight:700;color:#3538CD;cursor:pointer;padding:4px 0;">증빙 더 적기 — 공급가액·부가세 · 산 곳 · 영수증 사진</summary>'
+    + '<div style="display:flex;gap:6px;"><div style="flex:1;">' + fld('공급가액', '<input id="ev-sup-' + pfx + '" inputmode="numeric" oninput="fmtAmountInput(this);evField(' + jsArg(pfx) + ',\'sup\',this)" value="' + (d.man ? fmtNum(d.sup) : '') + '" placeholder="비우면 저절로" style="' + ipt + '"/>') + '</div>'
+    + '<div style="flex:1;">' + fld('부가세', '<input id="ev-vat-' + pfx + '" inputmode="numeric" oninput="fmtAmountInput(this);evField(' + jsArg(pfx) + ',\'vat\',this)" value="' + (d.man ? fmtNum(d.vat) : '') + '" placeholder="비우면 저절로" style="' + ipt + '"/>') + '</div></div>'
+    + '<div id="ev-hint-' + pfx + '" style="font-size:10px;color:#98A2B3;margin:-3px 0 6px;">' + evHintText(pfx) + '</div>'
+    + '<div style="display:flex;gap:6px;"><div style="flex:3;">' + fld('산 곳 상호', '<input id="ev-shop-' + pfx + '" oninput="evField(' + jsArg(pfx) + ',\'shop\',this)" value="' + escapeMasterHtml(d.shop || '') + '" placeholder="예) ○○주유소" style="' + ipt + '"/>') + '</div>'
+    + '<div style="flex:2;">' + fld('사업자번호(선택)', '<input id="ev-bno-' + pfx + '" data-bizno inputmode="numeric" oninput="evField(' + jsArg(pfx) + ',\'bno\',this)" value="' + escapeMasterHtml(d.bno ? fmtBizNo(d.bno) : '') + '" placeholder="000-00-00000" style="' + ipt + '"/>') + '</div></div>'
+    + '<div style="display:flex;gap:6px;align-items:center;"><button type="button" onclick="evPhoto(' + jsArg(pfx) + ')" style="padding:8px 10px;border:1.5px solid #444CE7;background:#fff;color:#3538CD;border-radius:8px;font-size:12px;font-weight:800;">📷 영수증 사진</button><span id="ev-ph-' + pfx + '" style="font-size:11px;color:#475467;">' + (d.photo && d.photo.url ? '✓ 사진 있음' : '') + '</span></div>'
+    + '<div style="font-size:10px;color:#98A2B3;margin-top:4px;">카드번호가 보이면 자르기로 빼고 남겨 주세요 · 카드번호는 적지 않아요</div>'
+    + (extra || '') + '</details>';
+}
+function evField(pfx, k, el){
+  var d = _evDraft[pfx]; if(!d) return;
+  if(k === 'sup' || k === 'vat'){
+    var sE = document.getElementById('ev-sup-' + pfx), vE = document.getElementById('ev-vat-' + pfx);
+    var sv = String((sE && sE.value) || '').trim(), vv = String((vE && vE.value) || '').trim();
+    d.man = !!(sv || vv); d.sup = numOf(sE); d.vat = numOf(vE);
+    var hint = document.getElementById('ev-hint-' + pfx); if(hint) hint.textContent = evHintText(pfx);
+    return;
+  }
+  d[k] = String(el.value || '');
+}
+/* 영수증 사진 — 99-E 의 찍기·다듬기 한 벌(계기판 아닌 갈래) · 올린 주소만 적는 칸에 · 그 기록은 「저장」 때 같이 */
+function evPhoto(pfx){
+  if(!_evDraft[pfx]) return;
+  odoPhOpen('', todayStr(), 0, 'ask', true, { mode: 'rc', onUrl: function(url){
+    var d = _evDraft[pfx]; if(!d) return;
+    d.photo = { url: url, at: Date.now() };
+    var l = document.getElementById('ev-ph-' + pfx); if(l) l.textContent = '✓ 사진 있음 — 「저장」 때 같이 남아요';
+  } });
+}
+/* 세무관리 개인화물 항목 단추 — 이름을 채우고 부가세 방식(vm)을 정함 */
+function taxCargoItem(name){
+  var nm = document.getElementById('tax-name'); if(nm) nm.value = name;
+  var d = evEnsure('tx', 'new-tx', null), it = TAX_CARGO_ITEMS.find(function(x){ return x[0] === name; });
+  d.vm = it ? it[1] : 'ev'; d.vy = '';
+  var a = document.getElementById('tax-asset-box'); if(a) a.style.display = name === TAX_ASSET ? '' : 'none';
+  evRepaint('tx');
+}
+function taxCargoIncome(name){
+  var nm = document.getElementById('tax-name'); if(nm) nm.value = name;
+  var vt = document.getElementById('tax-vat-type'); if(vt) vt.style.display = name === TAX_SUBSIDY ? 'none' : '';
+  var n = document.getElementById('tax-sub-note'); if(n) n.style.display = name === TAX_SUBSIDY ? '' : 'none';
+}
+function taxCargoFormHtml(){
+  var d = evEnsure('tx', 'new-tx', null);
+  var chip = 'padding:5px 8px;border-radius:8px;border:1.5px solid #EAECF0;background:#fff;color:#344054;font-size:11px;font-weight:700;';
+  var h = '<div id="tax-cargo-exp" style="margin-top:6px;display:none;">'
+    + '<div style="display:flex;gap:4px;flex-wrap:wrap;">' + TAX_CARGO_ITEMS.map(function(x){ return '<button type="button" data-taxitem="' + x[0] + '" onclick="taxCargoItem(' + jsArg(x[0]) + ')" style="' + chip + '">' + x[0] + '</button>'; }).join('') + '</div>'
+    + '<div style="font-size:10px;color:#98A2B3;margin-top:3px;line-height:1.5;">기름값·정비비는 ⛽ 차계부에 · 통행료·주차는 장부 건에 적어요(한 돈은 한 곳에만 · 신고 자료가 두 번 세지 않게)</div>'
+    + evBarHtml('tx')
+    + evMoreHtml('tx', '<div id="tax-asset-box" style="display:' + (String(((document.getElementById('tax-name') || {}).value) || '') === TAX_ASSET ? '' : 'none') + ';border-top:1px dashed #E4E7EC;margin-top:6px;padding-top:6px;">'
+        + '<div style="font-size:11px;font-weight:800;color:#344054;margin-bottom:3px;">🚚 차·장비 — 판 날 · 판 금액(팔았을 때)</div>'
+        + '<div style="display:flex;gap:6px;"><input id="tax-sell-date" type="date" style="flex:1;padding:8px;border:1.5px solid #EAECF0;border-radius:8px;font-size:12px;min-width:0;"/><input id="tax-sell-amt" inputmode="numeric" oninput="fmtAmountInput(this)" placeholder="판 금액" style="flex:1;padding:8px;border:1.5px solid #EAECF0;border-radius:8px;font-size:12px;min-width:0;"/></div>'
+        + '<div style="font-size:10px;color:#98A2B3;margin-top:3px;line-height:1.5;">산 날(위 날짜)·산 값 전체를 한 번 적어요 · 할부로 샀어도 다달이 내는 <b>할부 원금은 경비가 아니라 적지 않아요</b>(이자만 「할부 이자」)</div></div>')
+    + '</div>'
+    + '<div id="tax-cargo-inc" style="margin-top:6px;"><div style="display:flex;gap:4px;"><button type="button" data-taxinc="' + TAX_SUBSIDY + '" onclick="taxCargoIncome(' + jsArg(TAX_SUBSIDY) + ')" style="' + chip + '">⛽ 유가보조금 받은 돈</button></div>'
+    + '<div id="tax-sub-note" style="display:none;font-size:10px;color:#98A2B3;margin-top:3px;line-height:1.5;">유가보조금은 운임·부가세 매출에 섞지 않고 따로 적어요(소득세 자료의 기타 수입) · 기름값은 보조금을 빼지 않은 금액 그대로 차계부에 적어요</div></div>';
+  return h;
+}
+/* 차·장비 판 것 적기 — 산 줄에 판 날·판 금액 */
+function taxAssetSell(idx){
+  var key = taxViewYear2+'_'+String(taxViewMonth2).padStart(2,'0'), d0 = loadTaxData(), pick = ((d0[key] && d0[key].expense) || [])[idx];
+  if(!pick || !pick.asset){ showToast('목록이 바뀌었어요 — 다시 확인해 주세요'); renderTax(); return; }
+  var sd = prompt('판 날 (예: ' + todayStr() + ')', (pick.asset.sellDate || todayStr())); if(sd == null) return;
+  sd = String(sd).trim(); if(sd && !/^\d{4}-\d{2}-\d{2}$/.test(sd)){ alert('날짜는 2027-01-15 처럼 넣어 주세요.'); return; }
+  var sa = prompt('판 금액(원)', pick.asset.sellAmt ? String(pick.asset.sellAmt) : ''); if(sa == null) return;
+  var data = loadTaxData(), list = (data[key] && data[key].expense) || [], at = taxRowFind(list, pick);
+  if(at < 0){ showToast('목록이 바뀌었어요 — 다시 확인해 주세요'); renderTax(); return; }
+  var a = Object.assign({}, list[at].asset || {});
+  if(sd){ a.sellDate = sd; a.sellAmt = Math.max(0, Math.round(numOf(String(sa)))); } else { delete a.sellDate; delete a.sellAmt; }
+  list[at].asset = a; saveTaxData(data); renderTax();
+}
+function taxCargoRowTail(rec){   /* ★ 100-A2 ㉡: 개인화물 세무 목록 줄 꼬리 — 증빙 · 차·장비 판 것 */
+  var r = rec.data || {}, t = '';
+  if(r.ev) t += ' ' + evTagHtml(r.ev);
+  if(r.asset) t += ' · 🚚 차·장비' + (r.asset.sellDate ? ' · 판 날 ' + r.asset.sellDate + ' ' + fmtNum(r.asset.sellAmt || 0) + '원' : '') + ' <span onclick="taxAssetSell(' + rec.idx + ')" style="color:#7C3AED;cursor:pointer;font-weight:700;">판 것 적기</span>';
+  if(r.taxType === '보조금') t += ' · 매출에 안 섞음';
+  return t;
+}
 function addTaxRecordUnified(){
   var typeEl = document.getElementById('tax-type-select');
   var nameEl = document.getElementById('tax-name');
@@ -21173,17 +21337,28 @@ function addTaxRecordUnified(){
     return;
   }
   var recDate = taxSelDate || _today;
-  var _vtEl = document.getElementById('tax-vat-type');   /* ★ 100-A2: 개인화물만 과세/면세를 고름(다른 업종은 칸이 없어 종전대로 과세) */
+  var _vtEl = document.getElementById('tax-vat-type');
+  /* ★★ 100-A2 ㉡: 개인화물 지출의 증빙 · 차·장비 · 유가보조금 */
+  var _cg = isCargo(), _ev = null, _asset = null;
+  if(_cg && type === 'expense'){
+    var _dtx = _evDraft.tx; if(_dtx){ var _it = TAX_CARGO_ITEMS.find(function(x){ return x[0] === name; }); _dtx.vm = _it ? _it[1] : 'ev'; }
+    _ev = evRead('tx', amount); if(_ev && _ev.err){ evRepaint('tx'); alert(_ev.err); return; }
+    if(name === TAX_ASSET){
+      var _sd = String(((document.getElementById('tax-sell-date') || {}).value) || ''), _sa = numOf(document.getElementById('tax-sell-amt'));
+      _asset = {}; if(/^\d{4}-\d{2}-\d{2}$/.test(_sd)){ _asset.sellDate = _sd; _asset.sellAmt = Math.max(0, Math.round(_sa)); }
+    }
+  }   /* ★ 100-A2: 개인화물만 과세/면세를 고름(다른 업종은 칸이 없어 종전대로 과세) */
   try{   /* ★ 90-A: 한쪽 배열만 있는 달도 채워 쓰고 · 오류면 알린다 */
     var data = loadTaxData();
     var key = recDate.slice(0,4)+'_'+recDate.slice(5,7);
     var mv = taxMonth(data, key);
     if(type === 'income'){
-      var _ri={name:recordName, amount:amount, category:name, date:recDate, taxType:((isCargo() && _vtEl && _vtEl.value==='면세') ? '면세' : '과세')}; if(method) _ri.method=method; mv.income.push(_ri);   /* ★ 92-O: 결제수단 칸 */
+      var _ri={name:recordName, amount:amount, category:name, date:recDate, taxType:((isCargo() && name===TAX_SUBSIDY) ? '보조금' : ((isCargo() && _vtEl && _vtEl.value==='면세') ? '면세' : '과세'))}; if(method) _ri.method=method; mv.income.push(_ri);   /* ★ 92-O: 결제수단 칸 · ★ 100-A2 ㉡: 유가보조금은 매출(과세·면세)에 안 섞음 */
     } else {
-      var _re={name:recordName, amount:amount, category:name, date:recDate}; if(method) _re.method=method; mv.expense.push(_re);
+      var _re={name:recordName, amount:amount, category:name, date:recDate}; if(method) _re.method=method; if(_ev) _re.ev=_ev; if(_asset) _re.asset=_asset; mv.expense.push(_re);
     }
     saveTaxData(data);
+    if(_cg) evDone('tx');
   }catch(e){ alert('저장하지 못했어요 — 새로고침 후 다시 해 주세요.\n(오류: '+((e&&e.message)||e)+')'); return; }
   nameEl.value = '';
   amountEl.value = '';
@@ -25501,6 +25676,7 @@ var carlogOdoWhen='end';
 function openCarlog(){
   if(!carlogSelCar || !cars.find(function(c){return c.id===carlogSelCar;})) carlogSelCar=(cars[0]||{}).id||'';
   carlogType='fuel'; carlogEditId=null; carlogOdoWhen='end';
+  try{ evDone('cl'); }catch(e){}   /* ★ 100-A2 ㉡: 차계부를 새로 열면 적던 증빙 칸을 비움 */
   renderCarlogModal();
 }
 function setCarlogType(t){ carlogType=t; renderCarlogModal(); }
@@ -25585,7 +25761,7 @@ function renderCarlogModal(){
     h+='<input id="cl-odo" type="text" inputmode="numeric" oninput="fmtAmountInput(this)" placeholder="'+(carlogType==='odo'?((carlogOdoWhen==='start'?'출근':'퇴근')+' 계기판 km'):'계기판km(선택)')+'" value="'+_odoVal+'" style="flex:1.2;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;min-width:0;"/>';
   }
   h+='<button onclick="saveCarlogEntry()" style="padding:8px 14px;background:#0E7090;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;">'+(editRec?'수정':'저장')+'</button>';
-  h+='</div></div>';
+  h+='</div>'+((isCargo() && carlogType!=='odo') ? (function(){ evEnsure('cl', editRec ? 'ed-'+editRec.id : 'new-'+carlogSelCar, editRec ? (editRec.ev||{}) : null); return evBarHtml('cl')+evMoreHtml('cl'); })() : '')+'</div>';   /* ★★ 100-A2 ㉡: 개인화물 증빙 */
   // 기록 목록 (월 구분 + 월 합계)
   var recs=carlogRecords(carlogSelCar);
   var byMonth={};
@@ -25627,7 +25803,7 @@ function renderCarlogModal(){
       +(r.type==='fuel'&&r.liters?' '+fmtNum(r.liters)+'L':'')
       +(eff!==null?' <span style="font-size:10px;background:#ECFDF3;color:#027A48;padding:1px 6px;border-radius:6px;font-weight:800;">'+fmtNum(eff)+'km/L</span>':'')
       +(r.by==='driver'?' <span style="font-size:9px;color:#98A2B3;">기사</span>':'')+'</div>'
-      +'<div style="font-size:10px;color:#98A2B3;">'+r.date+(r.odo?' · '+Number(r.odo).toLocaleString()+'km':'')+'</div></div>'
+      +'<div style="font-size:10px;color:#98A2B3;">'+r.date+(r.odo?' · '+Number(r.odo).toLocaleString()+'km':'')+((isCargo()&&r.ev)?' '+evTagHtml(r.ev):'')+'</div></div>'
       +'<div style="text-align:right;flex-shrink:0;margin-left:6px;"><div style="font-size:13px;font-weight:800;color:#0E7090;">'+(Number(r.amount)||0).toLocaleString()+'원</div>'
       +'<div style="margin-top:2px;"><span onclick="editCarlogEntry(\''+r.id+'\')" style="font-size:10px;color:#7C3AED;cursor:pointer;font-weight:700;">수정</span>'
       +' <span onclick="carlogDeleteRecord(\''+r.id+'\', renderCarlogModal)" style="font-size:10px;color:#F04438;cursor:pointer;font-weight:700;">삭제</span></div></div></div>';
@@ -25708,6 +25884,7 @@ function saveCarlogEntry(){
     rec.item=(((document.getElementById('cl-item-text')||{}).value)||'').trim();
     if(!rec.item){ alert('내용을 입력해주세요.'); return; }
   }
+  if(isCargo()){ var _clev=evRead('cl', amount); if(_clev && _clev.err){ alert(_clev.err); return; } if(_clev) rec.ev=_clev; }   /* ★★ 100-A2 ㉡ */
   if(carlogEditId){
     var d=loadCarlog();
     var ex=d.records.find(function(r){ return r.id===carlogEditId; });
@@ -25716,6 +25893,7 @@ function saveCarlogEntry(){
   } else {
     carlogAddRecord(rec);
   }
+  if(isCargo()) evDone('cl');
   renderCarlogModal();
 }
 function editCarlogEntry(id){
@@ -26573,28 +26751,30 @@ function odoPhClose(){
   _odoPh = null;
 }
 function odoPhLater(){ try{ localStorage.setItem(odoPhLaterKey(), todayStr()); }catch(e){} odoPhClose(); }
-function odoPhOpen(carId, ds, km, stage, any){
+function odoPhOpen(carId, ds, km, stage, any, opt){
   odoPhClose();
   _odoPh = { carId: String(carId), ds: ds, km: Number(km) || 0, stage: stage || 'ask', any: !!any, img: null, rot: 0, crop: null, data: '', stream: null, msg: '' };
+  if(opt && opt.mode === 'rc'){ _odoPh.mode = 'rc'; _odoPh.onUrl = opt.onUrl; }   /* ★★ 100-A2 ㉡: 영수증 사진 — 같은 찍기·다듬기 · 올린 주소는 부른 쪽(적는 칸)으로 */
   document.body.insertAdjacentHTML('beforeend', '<div id="odoph-modal" style="position:fixed;inset:0;z-index:10060;background:rgba(16,24,40,.6);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow-y:auto;"><div id="odoph-box" style="margin:auto;background:#fff;border-radius:16px;padding:16px;width:100%;max-width:420px;box-sizing:border-box;"></div></div>');
   odoPhPaint();
 }
-function odoPhKmHtml(){ var P = _odoPh; return '<div style="text-align:center;background:#F0F9FF;border:1px solid #B9E6FE;border-radius:12px;padding:10px;margin-bottom:10px;"><div style="font-size:11px;color:#026AA2;font-weight:700;">' + (P.any ? attMd(P.ds) + ' 적은 계기판' : '방금 적은 계기판') + ' — 사진과 견줘 보세요</div><div id="odoph-km" style="font-size:28px;font-weight:800;color:#0B4A6F;font-variant-numeric:tabular-nums;">' + (P.km > 0 ? fmtNum(P.km) + ' km' : '—') + '</div></div>'; }
+function odoPhKmHtml(){ var P = _odoPh; if(P.mode === 'rc') return '<div style="background:#FFFAEB;border:1px solid #FEDF89;border-radius:12px;padding:9px 10px;margin-bottom:10px;font-size:12px;color:#92400E;line-height:1.5;">💳 카드번호가 보이면 가리고 찍거나, 다듬기에서 잘라 빼 주세요</div>'; return '<div style="text-align:center;background:#F0F9FF;border:1px solid #B9E6FE;border-radius:12px;padding:10px;margin-bottom:10px;"><div style="font-size:11px;color:#026AA2;font-weight:700;">' + (P.any ? attMd(P.ds) + ' 적은 계기판' : '방금 적은 계기판') + ' — 사진과 견줘 보세요</div><div id="odoph-km" style="font-size:28px;font-weight:800;color:#0B4A6F;font-variant-numeric:tabular-nums;">' + (P.km > 0 ? fmtNum(P.km) + ' km' : '—') + '</div></div>'; }
 function odoPhPaint(){
   var P = _odoPh, box = document.getElementById('odoph-box'); if(!P || !box) return;
   var B = 'border:none;border-radius:11px;font-weight:800;cursor:pointer;padding:12px;font-size:14px;';
   var inputs = '<input type="file" id="odoph-cam" accept="image/*" capture="environment" onchange="odoPhPicked(this)" style="display:none;"/><input type="file" id="odoph-pick" accept="image/*" onchange="odoPhPicked(this)" style="display:none;"/>';
   var h = '';
   if(P.stage === 'ask'){
-    h += '<div style="font-size:16px;font-weight:800;color:#1D2939;margin-bottom:4px;">📷 이 달 마지막 계기판 사진을 남길까요?</div>'
-      + '<div style="font-size:12px;color:#667085;line-height:1.5;margin-bottom:10px;">찍은 사진은 ' + Number(P.ds.slice(5, 7)) + '월 운행기록부 맨 아래 「월말 계기판 사진」에 저절로 들어가요 · 더 늦은 날 다시 찍으면 그 사진으로 바뀌어요</div>'
+    h += (P.mode === 'rc' ? '<div style="font-size:16px;font-weight:800;color:#1D2939;margin-bottom:4px;">📷 영수증 사진</div>'
+      + '<div style="font-size:12px;color:#667085;line-height:1.5;margin-bottom:10px;">찍은 사진은 이 지출 기록에 붙어요 · 「저장」을 눌러야 남아요</div>' : '<div style="font-size:16px;font-weight:800;color:#1D2939;margin-bottom:4px;">📷 이 달 마지막 계기판 사진을 남길까요?</div>'
+      + '<div style="font-size:12px;color:#667085;line-height:1.5;margin-bottom:10px;">찍은 사진은 ' + Number(P.ds.slice(5, 7)) + '월 운행기록부 맨 아래 「월말 계기판 사진」에 저절로 들어가요 · 더 늦은 날 다시 찍으면 그 사진으로 바뀌어요</div>')
       + odoPhKmHtml()
       + '<div style="display:flex;flex-direction:column;gap:6px;">'
       + '<button type="button" id="odoph-shot" onclick="odoPhShoot()" style="' + B + 'background:#0E7090;color:#fff;">📷 찍기</button>'
       + '<button type="button" onclick="odoPhAlbum()" style="' + B + 'background:#fff;color:#0E7090;border:1.5px solid #0E7090;">🖼 사진첩에서 고르기</button>'
       + '<button type="button" id="odoph-later" onclick="' + (P.any ? 'odoPhClose()' : 'odoPhLater()') + '" style="' + B + 'background:#F2F4F7;color:#667085;">' + (P.any ? '닫기' : '나중에') + '</button></div>';
   } else if(P.stage === 'cam'){
-    h += '<div style="font-size:15px;font-weight:800;margin-bottom:8px;">📷 계기판을 화면에 맞춰 찍어요</div>'
+    h += '<div style="font-size:15px;font-weight:800;margin-bottom:8px;">' + (P.mode === 'rc' ? '📷 영수증을 화면에 맞춰 찍어요' : '📷 계기판을 화면에 맞춰 찍어요') + '</div>'
       + '<div style="position:relative;background:#000;border-radius:10px;overflow:hidden;"><video id="odoph-video" autoplay playsinline muted style="width:100%;display:block;max-height:60vh;object-fit:contain;"></video><div id="odoph-cammsg" style="position:absolute;left:8px;right:8px;top:45%;text-align:center;color:#fff;font-size:13px;font-weight:700;">카메라를 켜는 중…</div></div>'
       + '<div style="display:flex;gap:6px;margin-top:8px;"><button type="button" onclick="odoPhCamStop();_odoPh.stage=\'ask\';odoPhPaint()" style="' + B + 'flex:1;background:#F2F4F7;color:#667085;">돌아가기</button><button type="button" id="odoph-snap" onclick="odoPhSnap()" style="' + B + 'flex:2;background:#0E7090;color:#fff;">찍기</button></div>';
   } else if(P.stage === 'edit'){
@@ -26608,7 +26788,7 @@ function odoPhPaint(){
     h += '<div style="text-align:center;padding:24px 0;font-size:14px;font-weight:700;color:#344054;">사진을 올리는 중…</div>';
   } else if(P.stage === 'fail'){
     h += '<div style="font-size:15px;font-weight:800;color:#B42318;margin-bottom:6px;">사진을 올리지 못했어요</div>'
-      + '<div style="font-size:12px;color:#475467;line-height:1.6;margin-bottom:10px;">계기판 km(' + (P.km > 0 ? fmtNum(P.km) + 'km' : '—') + ')는 저장됐어요. 인터넷을 확인하고 「다시 올리기」를 눌러요 — 창을 닫으면 다듬은 사진은 사라져요</div>'
+      + '<div style="font-size:12px;color:#475467;line-height:1.6;margin-bottom:10px;">' + (P.mode === 'rc' ? '적던 칸은 그대로예요' : '계기판 km(' + (P.km > 0 ? fmtNum(P.km) + 'km' : '—') + ')는 저장됐어요') + '. 인터넷을 확인하고 「다시 올리기」를 눌러요 — 창을 닫으면 다듬은 사진은 사라져요</div>'
       + '<div style="display:flex;gap:6px;"><button type="button" onclick="odoPhClose()" style="' + B + 'flex:1;background:#F2F4F7;color:#667085;">닫기</button><button type="button" id="odoph-retry" onclick="odoPhUpload()" style="' + B + 'flex:2;background:#0E7090;color:#fff;">다시 올리기</button></div>';
   }
   box.innerHTML = h + inputs;
@@ -26701,6 +26881,7 @@ function odoPhUpload(){
   uploadDriveLogPhoto(P.data, function(url, why){
     if(_odoPh !== P) return;
     if(!url){ if(why === 'blocked'){ odoPhClose(); return; } P.stage = 'fail'; odoPhPaint(); return; }
+    if(P.mode === 'rc'){ var cb = P.onUrl; odoPhClose(); try{ if(cb) cb(url); }catch(e){} try{ showToast('📷 영수증 사진을 올렸어요 — 「저장」을 눌러야 남아요'); }catch(e){} return; }   /* ★★ 100-A2 ㉡ */
     var d = loadCarlog(), rec = d.records.find(function(r){ return r.type === 'odo' && String(r.carId) === P.carId && r.date === P.ds; });
     if(!rec){ P.stage = 'fail'; odoPhPaint(); showToast('그날 계기판 기록이 없어 사진을 붙이지 못했어요'); return; }
     rec.photo = { url: url, d: todayStr(), at: Date.now() };
@@ -28798,7 +28979,7 @@ var _lgRows = null, _lgLoaded = false, _lgBusy = false, _lgView = { ym:'', by:'d
 function lgN(v){ var n = Number(v); return isFinite(n) ? Math.round(n) : 0; }
 function lgAddOn(r){ return LG_ADD.reduce(function(s, c){ return s + lgN(r && r[c[0]]); }, 0); }
 function lgGross(r){ var f = lgN(r && r.fare) + lgAddOn(r); return (r && r.vat === 'add') ? f + Math.round(f * 0.1) : f; }
-function lgTaken(r){ return lgN(r && r.fee) + lgN(r && r.ins); }
+function lgTaken(r){ return lgN(r && r.fee) + lgN(r && r.ins) + lgN(r && r.wht); }   /* ★ 100-A2 ㉡: 운임에서 미리 떼인 세금(있을 때만)도 받지 못한 돈 — 세무 지출로는 안 감(lgTaxRows) */
 function lgSpent(r){ return LG_COST.reduce(function(s, c){ return s + lgN(r && r[c[0]]); }, 0); }
 function lgLeft(r){ return lgGross(r) - lgTaken(r) - lgSpent(r); }
 /* ★★ 99-B(사장님 12-30 15:16 「입금일 기준요」): 받은 돈 = 입금 줄 목록 pays [{id, date, amt, at}] — 나눠 받은 날이 다 남는다
@@ -29211,7 +29392,9 @@ function lgOpen(id, pre, after){
     + '<div style="font-size:12px;font-weight:800;color:#039855;margin:2px 0 2px;">더 받는 돈 <span style="font-weight:500;color:#98A2B3;">— 운임에 더해 받음 · 부가세 같게</span></div>'
     + '<div style="display:flex;gap:8px;">' + LG_ADD.map(function(c){ return '<div style="flex:1;">' + f(c[1], inp(c[0], '0', true)) + '</div>'; }).join('') + '</div>'
     + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + f('알선 수수료', inp('fee', '0', true)) + '</div><div style="flex:1;">' + f('산재 등', inp('ins', '0', true)) + '</div></div>'
+    + f('운임에서 미리 떼인 세금 <span style="font-weight:500;color:#98A2B3;">(있을 때만)</span>', inp('wht', '0', true))   /* ★★ 100-A2 ㉡ */
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + LG_COST.map(function(c){ return '<div style="flex:1 1 40%;">' + f(c[1], inp(c[0], '0', true)) + '</div>'; }).join('') + '</div>'
+    + (function(){ evEnsure('lgc', (id ? 'ed-' + id : 'new-' + (r.id || '')), id ? (r.costEv || {}) : null); return evBarHtml('lgc', '든 돈 증빙(통행료·주차·기타)') + evMoreHtml('lgc'); })()   /* ★★ 100-A2 ㉡ */
     + '<div style="font-size:11px;color:#98A2B3;margin:-4px 0 8px;">기름값·정비비는 ⛽ 차계부에 적고 장부에서 「차계부 빼기」를 켜요(두 번 빼지 않게)</div>'
     + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + f('<span id="lg-bill-lbl">' + lgBillWord(r) + '</span>', '<select id="lg-bst" onchange="lgBstSync()" style="' + ipt + '">' + [['none','아직'],['done','끊음'],['skip','안 끊는 거래']].map(function(x){ return '<option value="' + x[0] + '"' + (lgBillSt(r) === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>') + '</div>'
     + '<div style="flex:1;" id="lg-bdate-box">' + f('작성일자', '<input id="lg-bdate" type="date" value="' + lgEsc(lgBillSt(r) === 'done' ? r.bill.date : '') + '" style="' + ipt + '"/>') + '</div></div>'
@@ -29615,7 +29798,7 @@ function lgPasteNextOpen(rest){
   if(['goods', 'weight', 'fee', 'memo'].some(function(k){ return pre[k] != null; })){ var dt = document.querySelector('#ledger-modal details'); if(dt) dt.open = true; }
 }
 function lgFillRoute(id){ var x = lgAll()[id]; if(!x) return; ['client', 'from', 'to', 'goods', 'weight'].forEach(function(k){ var e = document.getElementById('lg-' + k); if(e && x[k]) e.value = x[k]; }); var v = document.getElementById('lg-vat'); if(v && x.vat) v.value = x.vat; var fe = document.getElementById('lg-fare'); if(fe && !numOf(fe) && lgN(x.fare)) fe.value = fmtNum(lgN(x.fare)); }
-function closeLedgerModal(){ _lgPasteRest = null; window.__lgPasteNow = null; window._lgPayEdit = null; var m = document.getElementById('ledger-modal'); if(m) m.remove(); var a = _lgAfter; _lgAfter = null; if(a){ try{ a(); }catch(e){} } }
+function closeLedgerModal(){ try{ evDone('lgc'); }catch(e){} _lgPasteRest = null; window.__lgPasteNow = null; window._lgPayEdit = null; var m = document.getElementById('ledger-modal'); if(m) m.remove(); var a = _lgAfter; _lgAfter = null; if(a){ try{ a(); }catch(e){} } }
 /* ★★ 99-B: 창의 입금 줄 — 메모리 window._lgPayEdit(창을 닫으면 비움) · 지운 줄은 저장된 줄이면 del 표시로 남김 */
 function lgPaysInit(r){
   var src = (r && Array.isArray(r.pays)) ? r.pays : lgPays(r || {});
@@ -29715,6 +29898,9 @@ function lgRowFromModal(){
   if(Array.isArray(window._lgPayEdit)){ r.pays = lgPaysFromModal(); r.recv = lgRecvSummary(r); }
   var mem = (members || []).find(function(m){ return String(m.name) === r.client; }); if(mem) r.memberId = mem.id; else if(pre.memberId && !r.client) r.memberId = pre.memberId;
   if(pre.stop) r.stop = pre.stop; if(pre.inv) r.inv = pre.inv;
+  /* ★★ 100-A2 ㉡: 미리 떼인 세금 · 든 돈 증빙 — 없으면 칸 없음(옛 건과 같은 모양) */
+  if(document.getElementById('lg-wht')){ var _w = n('wht'); if(_w > 0) r.wht = _w; else delete r.wht; }
+  if(_evDraft.lgc){ var _ce = lgSpent(r) > 0 ? evRead('lgc', lgSpent(r)) : null; if(_ce && !_ce.err) r.costEv = _ce; else delete r.costEv; }
   return r;
 }
 function lgSaveModal(){
@@ -29969,7 +30155,7 @@ function lgTaxRows(ym, withNone){
   var mon = lgMonthList(ym), inc = lgLive(lgAll()).filter(function(r){ return !(withNone === false && lgBillSt(r) === 'none') && lgYm(lgTaxDate(r)) === ym; });
   var tx = inc.filter(function(r){ return r.vat !== 'free'; }), fr = inc.filter(function(r){ return r.vat === 'free'; });
   var out = [];
-  var a = lgSum(tx).gross, b = lgSum(fr).gross, e = lgSum(mon).taken + lgSum(mon).spent;
+  var a = lgSum(tx).gross, b = lgSum(fr).gross, e = lgSum(mon).taken + lgSum(mon).spent - mon.reduce(function(s, r){ return s + lgN(r.wht); }, 0);   /* ★ 100-A2 ㉡: 미리 떼인 세금은 경비가 아님 */
   if(a) out.push({ kind:'income', part:'tax', amount:a, name:'운행 장부 운임(' + ym + ')', taxType:'과세' });
   if(b) out.push({ kind:'income', part:'free', amount:b, name:'운행 장부 운임 면세(' + ym + ')', taxType:'면세' });
   if(e) out.push({ kind:'expense', part:'cost', amount:e, name:'운행 장부 뗀 돈·든 돈(' + ym + ')' });
