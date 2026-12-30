@@ -15,7 +15,9 @@ let pass = 0, fail = 0;
 const ck = (label, got, want) => { const ok = String(got) === String(want); if (ok) pass++; else fail++; console.log('  ' + (ok ? '✔' : '✘') + ' ' + String(label).padEnd(64) + String(got).slice(0, 170) + (ok ? '' : '  (기대 ' + want + ')')); };
 const OLD_REF = process.env.COS_RUN96A_OLD || require('../thisref.js').thisRef(452) || 'eb10861';
 const fileNew = COS_ROOT + '/_run96a_new.html', fileOld = COS_ROOT + '/_run96a_old.html';
-fs.writeFileSync(fileNew, fs.readFileSync(COS_ROOT + '/index.html'));
+/* ★ 99-B: 새 쪽도 고정 — 99-B 가 첫 화면 숫자·받은 돈 칸을 바꿨다 · 뒤 회차(96-B·97-B)가 더한 칸까지 재므로 마지막으로 통과한 v462(dae35a6) · 지금 판은 COS_RUN96A_NEW=worktree */
+const NEW_REF = process.env.COS_RUN96A_NEW || require('../thisref.js').thisRef(462) || 'dae35a6';
+fs.writeFileSync(fileNew, (NEW_REF && NEW_REF !== 'worktree') ? execSync('git show ' + NEW_REF + ':index.html', { cwd: COS_ROOT, maxBuffer: 64 << 20 }) : fs.readFileSync(COS_ROOT + '/index.html'));
 fs.writeFileSync(fileOld, execSync('git show ' + OLD_REF + ':index.html', { cwd: COS_ROOT, maxBuffer: 64 << 20 }));
 const SHOT = process.env.COS_RUN96A_SHOT || '';
 const XLSX_JS = fs.readFileSync(COS_ROOT + '/tests/fixtures/vendor/xlsx-0.18.5.full.min.js');

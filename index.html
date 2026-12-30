@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 462;
+const APP_VERSION = 463;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8825,7 +8825,7 @@ var HELP_QA=[
   {role:'all', keys:['코스야','너는누구','도우미','챗봇','이름','ai답변','ai단추','그대로물어'], t:'저는 코스예요',
    a:'1. 저는 코스로드 도우미 「코스」예요 🧭\n2. 앱 사용법을 물어보면 어느 화면에서 어떤 순서로 하는지 알려드려요\n3. 궁금한 낱말만 쳐도 돼요 — 「엑셀」, 「계기판」, 「미납」처럼요\n4. 준비된 문답에 없는 질문이면 AI로 직접 답해드려요 (하루 사용 횟수에 제한이 있어요). 「차량」·「회원」처럼 흔한 낱말 하나만 걸린 질문도 엉뚱한 문답 대신 AI가 답해요 (v358)\n4-1. AI가 답하는 범위는 셋이에요 — <b>앱 사용법</b> · <b>통학·운송 안전·운행 상식</b>(눈길·빗길 운전, 통학차량 안전 수칙, 승하차 안전, 차량 점검, 차 안에 아이 남기지 않기 등) · <b>업체 운영 일반 상식</b>(세무·급여·4대보험·자동차·복지·지원 제도·법 일반) (v362). 해마다 바뀌는 숫자(최저임금·요율·세율·과태료·지원금)는 바뀌었을 수 있어 관계 기관(국세청·고용노동부·근로복지공단 등)이나 세무사·노무사 확인을 권해요. 개별 사안의 결론은 내리지 않아요. 그 밖의 잡담은 정중히 사양해요\n4-2. 준비된 문답으로 답한 뒤에도 아래 <b>「🤖 코스에게 그대로 물어보기」</b>를 누르면 같은 질문을 AI에게 다시 물을 수 있어요 (누를 때만 AI가 써져요)\n4-3. 예시 단추와 답은 <b>지금 업종</b>에 맞춰 나와요 (v361) — 다른 업종에만 있는 기능(예: 학원에서 「거래명세서」)을 물으면 「그 기능은 물류 업종용이에요」처럼 한 줄로 알려 드려요\n5. AI 답변이 화면과 다르거나 제가 모르는 건 「✉ 문의 보내기」로 남겨 주세요 — 프리존이 직접 답해드려요'},
   {role:'admin', keys:['운행장부','장부','운임','건당','수입','받을돈','미수','수수료'], biz:['cargo'], t:'운행 장부 (개인화물)',
-   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 <b>오늘 / 이번 달</b> — 건수·운임·뗀 돈·든 돈·<b>남은 돈</b> · 날짜별 → 건별 · 「맡긴 곳별」은 맡긴 곳마다 합계와 <b>못 받은 돈</b>\n4. 받은 돈은 안 받음·일부·받음 + 받은 날 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요 · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
+   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 큰 숫자 = <b>오늘 / 이번 달 들어온 돈</b>(입금일 기준) · 그 아래 <b>이번 달 일한 금액</b>(내린 날 기준 · 건수·운임·뗀 돈·든 돈·남은 돈)과 <b>못 받은 돈</b>(달과 상관없이) · 목록은 「일한 것」·「들어온 돈」·「맡긴 곳별」 · 한 건에 <b>싣는 날·내리는 날</b>(밤에 싣고 다음 날 내리면 「다음 날」 단추 · 다르면 목록에 「12/30 → 12/31」)\n4. 받은 돈은 <b>입금 줄</b>(입금일·금액)로 적어요 — 나눠 받았으면 줄을 더하고 「다 받음」은 남은 돈을 오늘 입금으로 · 입금일을 안 적으면 오늘(노랑 점선) · 뗀 돈은 받은 돈이 아니에요 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요 · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달(<b>내린 날</b> 기준 — 세금은 일이 끝난 날로 보는 것이 보통 · 신고는 세무사와 확인) 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요 — 붙여서 먼저 적은 건이 있으면 「이미 적은 건이 있어요 — 이 건인가요?」로 물어 그 건에 이어요(두 번 안 적게)(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
   {role:'admin', keys:['무료','6개월','무료기간','이용료','자동결제','바로시작'], biz:['cargo'], t:'개인화물·용달 무료 기간',
    a:'1. 개인화물·용달은 이 혜택이 열려 있을 때 가입하면(가입 창에 「🎁 6개월 무료」가 보이면 열린 것) 국세청 사업자 확인이 되는 대로 <b>승인을 기다리지 않고 바로</b> 시작해요 — <b>6개월 무료 · 모든 기능 · 자동 결제 없음</b>\n2. 그 뒤 이용료는 <b>무료 기간이 끝나기 30일 전까지</b> 알려 드려요 — 앱 위 띠와 30일·7일·1일 전 알림(문자·알림톡은 보내지 않아요)\n3. 사업자등록번호마다 <b>한 번</b>이에요 — 탈퇴 뒤 다시 가입하거나 다른 번호로 가입해도 다시 드리지 않아요\n4. 무료 기간에는 경로 셈(최적화·순서)이 하루 5번, 알림톡·문자가 하루 10건까지예요(기본 값) — 넘어도 장부·T맵 열기는 그대로 돼요\n5. 끝나면 자료는 지우지 않고 <b>보기만</b> 돼요(장부 보기·엑셀 받기 됨) — 이용료를 내면 그대로 이어서 써요 (97-B)'},
   {role:'all', keys:['개인화물','1인차주','차주','혼자','지입'], biz:['cargo'], t:'개인화물·용달 (1인 차주) — 혼자 쓰기',
@@ -23145,7 +23145,7 @@ function buildSettlementData(ym){
     }
     /* ★ 97-C 다: 개인화물 — 받은 돈은 이어진 장부 건의 받은 날(없으면 그 건 날짜)이 그 달인 것 · 뗀 돈은 명세서가 그 달일 때(lgInvSplit 와 같은 셈) */
     if(kind==='sale' && lgInvOn(iv) && lgInvRows(iv).length){
-      lgInvRows(iv).forEach(function(r){ if(String(((r.recv||{}).date) || r.date || '').slice(0,7)===ym) slot(iv.memberId, mname).paid += lgRecvAmt(r); });
+      lgInvRows(iv).forEach(function(r){ lgPays(r).forEach(function(p){ if(lgPayDate(r, p).slice(0,7)===ym) slot(iv.memberId, mname).paid += lgN(p.amt); }); });   /* ★ 99-B: 입금 줄마다 그 입금일 달 */
       if(mo===ym){ var _sp9 = lgInvSplit(iv, invCollected(iv)); if(_sp9) slot(iv.memberId, mname).taken += _sp9.taken; }
     }
     /* 입금: 매출 명세서의 수금 기록 중 해당 월 date (과거 명세서 수금 포함) */
@@ -28504,9 +28504,38 @@ function lgGross(r){ var f = lgN(r && r.fare) + lgAddOn(r); return (r && r.vat =
 function lgTaken(r){ return lgN(r && r.fee) + lgN(r && r.ins); }
 function lgSpent(r){ return LG_COST.reduce(function(s, c){ return s + lgN(r && r[c[0]]); }, 0); }
 function lgLeft(r){ return lgGross(r) - lgTaken(r) - lgSpent(r); }
-function lgRecvAmt(r){ var v = (r && r.recv) || {}; return v.st === 'all' ? (lgGross(r) - lgTaken(r)) : (v.st === 'part' ? lgN(v.amt) : 0); }
+/* ★★ 99-B(사장님 12-30 15:16 「입금일 기준요」): 받은 돈 = 입금 줄 목록 pays [{id, date, amt, at}] — 나눠 받은 날이 다 남는다
+   · 지운 줄은 del 표시로 남긴다(두 기기 판을 합칠 때 되살아나지 않게) · 옛 recv(받음·일부 + 날짜 하나)는 한 줄로 읽음(받음 = 받을 돈 전부)
+   · 저장할 때 recv 도 요약으로 같이 적는다(옛 앱이 읽게) · 뗀 돈(수수료·산재)은 받은 돈이 아니다 */
+function lgRecvOld(r){ var v = (r && r.recv) || {}; return v.st === 'all' ? (lgGross(r) - lgTaken(r)) : (v.st === 'part' ? lgN(v.amt) : 0); }
+function lgPays(r){
+  if(r && Array.isArray(r.pays)) return r.pays.filter(function(p){ return p && !p.del && lgN(p.amt) > 0; });
+  var a = lgRecvOld(r); if(!(a > 0)) return [];
+  var d = String((r.recv || {}).date || '');
+  return [{ id:'r0', date: /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '', amt: a, old: 1 }];
+}
+function lgRecvAmt(r){ return lgPays(r).reduce(function(s, p){ return s + lgN(p.amt); }, 0); }
+function lgRecvSummary(r){   /* 옛 앱용 요약 */
+  var ps = lgPays(r), sum = ps.reduce(function(s, p){ return s + lgN(p.amt); }, 0), due = lgGross(r) - lgTaken(r);
+  var last = ps.map(function(p){ return String(p.date || ''); }).sort().pop() || '';
+  return sum <= 0 ? { st:'none' } : (sum >= due ? { st:'all', date: last } : { st:'part', amt: sum, date: last });
+}
 function lgOwed(r){ return Math.max(0, lgGross(r) - lgTaken(r) - lgRecvAmt(r)); }
 function lgYm(d){ return String(d || '').slice(0, 7); }
+/* ★★ 99-B 기준 두 곳 — 일한 날(내리는 날) · 들어온 날(입금일) · 곳곳에서 날짜를 직접 견주지 않고 이 둘만 부른다
+   · 내리는 날 칸(ddate)이 없는 옛 건은 싣는 날과 같다 · 입금일이 없는 옛 받은 돈은 일한 날로 셈 */
+function lgDropDate(r){ var d = String((r && r.ddate) || ''); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : String((r && r.date) || ''); }
+function lgWorkDate(r){ return lgDropDate(r); }
+function lgPayDate(r, p){ var d = String((p && p.date) || ''); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : lgWorkDate(r); }
+function lgPaysIn(list, from, to){   /* 그 기간에 들어온 입금 줄 [{r, p, d}] */
+  var out = [];
+  (list || []).forEach(function(r){ lgPays(r).forEach(function(p){ var d = lgPayDate(r, p); if(d >= from && d <= to) out.push({ r: r, p: p, d: d }); }); });
+  return out;
+}
+function lgPaysSum(list){ return (list || []).reduce(function(s, x){ return s + lgN(x.p.amt); }, 0); }
+function lgCrossMonth(r){ return lgYm(r.date) !== lgYm(lgDropDate(r)); }
+function lgMd(d){ return String(d || '').slice(5).replace('-', '/'); }
+function lgDateSpan(r){ var a = String((r && r.date) || ''), b = lgDropDate(r); return a === b ? lgMd(a) : lgMd(a) + ' → ' + lgMd(b); }
 function lgDocKey(ym){ return 'ledger_' + String(ym || '').replace('-', ''); }
 function lgKey(){ return 'tkd_ledger__' + getFbOrgId(); }
 function lgQKey(){ return 'tkd_ledger_q__' + getFbOrgId(); }
@@ -28521,8 +28550,19 @@ function lgQSave(q){ _lgQ = q; var ok = lgWriteLocal(lgQKey(), q); _lgQLocalFail
 /* 두 판을 건마다 합친다 — at 이 크거나 같은 쪽(같으면 들어온 쪽) */
 function lgMergeRows(base, inc){
   var out = Object.assign({}, base || {});
-  Object.keys(inc || {}).forEach(function(id){ var a = out[id], b = inc[id]; if(!b) return; if(!a || lgN(b.at) >= lgN(a.at)) out[id] = b; });
+  Object.keys(inc || {}).forEach(function(id){
+    var a = out[id], b = inc[id]; if(!b) return;
+    var w = (!a || lgN(b.at) >= lgN(a.at)) ? b : a, l = w === b ? a : b;
+    /* ★ 99-B: 두 기기에서 같은 건에 입금 줄을 따로 더해도 둘 다 남게 — 줄마다 at 이 큰 쪽(지움 표시 포함) · 이긴 판에 입금 줄이 없으면(옛 앱) 그대로 */
+    if(l && Array.isArray(w.pays) && Array.isArray(l.pays)){ var mp = lgMergePays(w.pays, l.pays); if(JSON.stringify(mp) !== JSON.stringify(w.pays)) w = Object.assign({}, w, { pays: mp }); }
+    out[id] = w;
+  });
   return out;
+}
+function lgMergePays(a, b){
+  var m = {};
+  [].concat(a || [], b || []).forEach(function(p){ if(!p || !p.id) return; var o = m[p.id]; if(!o || lgN(p.at) > lgN(o.at)) m[p.id] = p; });
+  return Object.keys(m).map(function(k){ return m[k]; }).sort(function(x, y){ return String(x.date || '').localeCompare(String(y.date || '')) || lgN(x.at) - lgN(y.at) || String(x.id).localeCompare(String(y.id)); });
 }
 function lgLive(rows){ return Object.keys(rows || {}).map(function(k){ return rows[k]; }).filter(function(r){ return r && !r.del && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')); }); }
 function lgSum(list){
@@ -28636,7 +28676,7 @@ function lgDemoRows(){
   return o;
 }
 /* ── 화면 ── */
-function lgMonthList(ym){ return lgLive(lgAll()).filter(function(r){ return lgYm(r.date) === ym; }); }
+function lgMonthList(ym){ return lgLive(lgAll()).filter(function(r){ return lgYm(lgWorkDate(r)) === ym; }); }   /* ★ 99-B: 그 달에 일한 것(내린 날) */
 function lgFmtW(n){ return fmtNum(lgN(n)) + '원'; }
 /* ★ 96-B ③: 그 건의 명세서가 아직 있나 — 지운 명세서면 다시 고를 수 있음 · 명세서를 아직 못 읽은 때(첫 동기화 전)는 풀지 않음 */
 function lgInvAlive(r){
@@ -28659,17 +28699,21 @@ function renderLedger(){
   var c = document.getElementById('admin-content'); if(!c) return;
   if(!_lgView.ym) _lgView.ym = lgYm(todayStr());
   if(!_lgLoaded){ c.innerHTML = '<div style="padding:24px;text-align:center;color:#98A2B3;">📒 장부를 불러오는 중…</div>'; lgPull().then(function(ok){ if(!ok) _lgLoaded = true; if(!ok) showToast('장부를 서버에서 다 읽지 못했어요 — 이 기기에 있는 것만 보여요'); if(currentAdminTab === 'ledger') renderLedger(); }); return; }
-  var t = todayStr(), ym = _lgView.ym, all = lgLive(lgAll()), mon = lgMonthList(ym), day = all.filter(function(r){ return r.date === t; });
-  var sd = lgSum(day), sm = lgSum(mon), cl = lgCarlogOn(), clCost = cl ? lgCarlogCost(ym + '-01', ym + '-31') : 0, clDay = cl ? lgCarlogCost(t, t) : 0;
+  var t = todayStr(), ym = _lgView.ym, all = lgLive(lgAll()), mon = lgMonthList(ym);
+  var sm = lgSum(mon), cl = lgCarlogOn(), clCost = cl ? lgCarlogCost(ym + '-01', ym + '-31') : 0;
+  var inDay = lgPaysIn(all, t, t), inMon = lgPaysIn(all, ym + '-01', ym + '-31'), owedAll = lgSum(all).owed;   /* ★★ 99-B: 큰 숫자 = 들어온 돈(입금일) */
   var od = lgOverdue(all, t), uw = lgUnwritten(ym), q = Object.keys(lgQueue()).length;
-  var card = function(tt, s, cc){ return '<div style="flex:1 1 150px;background:#fff;border:1px solid #EAECF0;border-radius:12px;padding:12px;">'
-    + '<div style="font-size:12px;font-weight:800;color:#475467;margin-bottom:6px;">' + tt + ' · ' + fmtNum(s.n) + '건</div>'
-    + '<div style="font-size:12px;color:#667085;line-height:1.7;">운임 ' + lgFmtW(s.gross) + '<br>뗀 돈 ' + lgFmtW(s.taken) + ' · 든 돈 ' + lgFmtW(s.spent) + (cl ? '<br>차계부 ' + lgFmtW(cc) : '') + '</div>'
-    + '<div style="font-size:16px;font-weight:800;color:#039855;margin-top:4px;">남은 돈 ' + lgFmtW(s.left - cc) + '</div></div>'; };
+  var card = function(tt, list){ return '<div class="lg-in" style="flex:1 1 150px;background:#fff;border:1px solid #EAECF0;border-radius:12px;padding:12px;">'
+    + '<div style="font-size:12px;font-weight:800;color:#475467;margin-bottom:4px;">' + tt + ' 들어온 돈 · ' + fmtNum(list.length) + '번</div>'
+    + '<div style="font-size:20px;font-weight:800;color:#039855;">' + lgFmtW(lgPaysSum(list)) + '</div></div>'; };
   var h = '<div style="padding:12px 16px 90px;" id="ledger-wrap">' + cargoCarHintHtml().replace('margin:0 16px 10px;', 'margin:0 0 10px;');   /* ★ 97-B: 첫 화면이 장부라 「내 차를 먼저」 띠도 여기 */
   h += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><div style="font-size:17px;font-weight:800;">📒 운행 장부</div>'
     + '<div style="display:flex;align-items:center;gap:6px;"><button class="lg-ym" onclick="lgYmMove(-1)" style="padding:6px 10px;border:1px solid #D0D5DD;background:#fff;border-radius:8px;">◀</button><b style="font-size:14px;">' + ym.slice(0, 4) + '년 ' + Number(ym.slice(5, 7)) + '월</b><button class="lg-ym" onclick="lgYmMove(1)" style="padding:6px 10px;border:1px solid #D0D5DD;background:#fff;border-radius:8px;">▶</button></div></div>';
-  h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' + card('오늘', sd, clDay) + card('이번 달', sm, clCost) + '</div>';
+  h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' + card('오늘', inDay) + card('이번 달', inMon) + '</div>';
+  h += '<div id="lg-work" style="background:#F9FAFB;border:1px solid #EAECF0;border-radius:12px;padding:10px 12px;margin-bottom:4px;font-size:12px;color:#475467;line-height:1.7;">'
+    + '<b>이번 달 일한 금액</b> · ' + fmtNum(sm.n) + '건 · 운임 ' + lgFmtW(sm.gross) + ' · 뗀 돈 ' + lgFmtW(sm.taken) + ' · 든 돈 ' + lgFmtW(sm.spent) + (cl ? ' · 차계부 ' + lgFmtW(clCost) : '') + ' · <b style="color:#039855;">남은 돈 ' + lgFmtW(sm.left - clCost) + '</b>'
+    + '<br><b style="color:#B42318;">못 받은 돈 ' + lgFmtW(owedAll) + '</b> <span style="color:#98A2B3;">(달과 상관없이)</span></div>';
+  h += '<div style="font-size:11px;color:#98A2B3;margin:0 0 8px;line-height:1.5;">들어온 돈 = 그날·그달에 입금된 돈(입금일) · 일한 금액 = 내린 날 기준 · 못 받은 돈 = 아직 안 들어온 돈 전체</div>';
   var bs = lgBySrc(mon).filter(function(x){ return x.n; });
   if(bs.length && !(bs.length === 1 && bs[0].src === '')) h += '<div id="lg-bysrc" style="font-size:12px;color:#475467;background:#F9FAFB;border:1px solid #EAECF0;border-radius:10px;padding:8px 10px;margin-bottom:8px;line-height:1.7;"><b>이번 달 받은 곳별</b> — ' + bs.map(function(x){ return x.label + ' ' + fmtNum(x.n) + '건 ' + lgFmtW(x.gross); }).join(' · ') + '</div>';
   h += '<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#475467;margin:2px 0 10px;"><input type="checkbox" id="lg-carlog"' + (cl ? ' checked' : '') + ' onchange="lgCarlogToggle(this.checked)"/> ⛽ 차계부 기름값·정비비를 남은 돈에서 빼기 <b style="color:' + (cl ? '#039855' : '#98A2B3') + ';">(' + (cl ? '켬' : '끔') + ')</b></label>';
@@ -28683,12 +28727,14 @@ function renderLedger(){
     + '<button onclick="lgOpen()" style="flex:1 1 120px;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;">＋ 한 건 적기</button>'
     + '<button onclick="lgAgain()" style="flex:1 1 120px;padding:12px;background:#fff;color:var(--primary);border:1.5px solid var(--primary);border-radius:10px;font-size:13px;font-weight:700;">↻ 지난 건 그대로</button></div>';
   h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">'
-    + '<button onclick="lgViewBy(\'date\')" style="padding:7px 12px;border-radius:16px;border:1px solid #D0D5DD;background:' + (_lgView.by === 'date' ? '#344054;color:#fff' : '#fff;color:#344054') + ';font-size:12px;font-weight:700;">날짜별</button>'
+    + '<button onclick="lgViewBy(\'date\')" style="padding:7px 12px;border-radius:16px;border:1px solid #D0D5DD;background:' + (_lgView.by === 'date' ? '#344054;color:#fff' : '#fff;color:#344054') + ';font-size:12px;font-weight:700;">일한 것</button>'
+    + '<button onclick="lgViewBy(\'income\')" style="padding:7px 12px;border-radius:16px;border:1px solid #D0D5DD;background:' + (_lgView.by === 'income' ? '#344054;color:#fff' : '#fff;color:#344054') + ';font-size:12px;font-weight:700;">들어온 돈</button>'
     + '<button onclick="lgViewBy(\'client\')" style="padding:7px 12px;border-radius:16px;border:1px solid #D0D5DD;background:' + (_lgView.by === 'client' ? '#344054;color:#fff' : '#fff;color:#344054') + ';font-size:12px;font-weight:700;">맡긴 곳별</button>'
     + '<button onclick="lgExcel()" style="padding:7px 12px;border-radius:16px;border:1px solid #D0D5DD;background:#fff;font-size:12px;font-weight:700;">⬇ 엑셀</button>'
     + '<button onclick="lgTaxImport()" style="padding:7px 12px;border-radius:16px;border:1px solid #D0D5DD;background:#fff;font-size:12px;font-weight:700;">📊 세무로 가져오기</button>'
     + '<button onclick="lgInvoiceGo()" style="padding:7px 12px;border-radius:16px;border:1px solid #D0D5DD;background:#fff;font-size:12px;font-weight:700;">🧾 고른 건으로 거래명세서</button></div>';
-  if(!mon.length) h += '<div style="padding:30px 10px;text-align:center;color:#98A2B3;font-size:13px;">이 달에 적은 건이 없어요 — 「＋ 한 건 적기」로 날짜와 운임만 넣어도 돼요</div>';
+  if(_lgView.by === 'income') h += lgIncomeListHtml(inMon, ym);   /* ★ 99-B */
+  else if(!mon.length) h += '<div style="padding:30px 10px;text-align:center;color:#98A2B3;font-size:13px;">이 달에 적은 건이 없어요 — 「＋ 한 건 적기」로 날짜와 운임만 넣어도 돼요</div>';
   else if(_lgView.by === 'client'){
     lgByClient(mon).forEach(function(g){ h += '<div style="background:#fff;border:1px solid #EAECF0;border-radius:12px;padding:12px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;"><b>' + lgEsc(g.client) + '</b><span style="font-size:12px;color:#667085;">' + fmtNum(g.n) + '건</span></div>'
       + '<div style="font-size:12px;color:#667085;margin-top:4px;">운임 ' + lgFmtW(g.gross) + ' · 뗀 돈 ' + lgFmtW(g.taken) + ' · 든 돈 ' + lgFmtW(g.spent) + ' · 남은 돈 ' + lgFmtW(g.left) + '</div>'
@@ -28696,22 +28742,36 @@ function renderLedger(){
     var allOwed = lgByClient(all).filter(function(g){ return g.owed > 0; });
     if(allOwed.length) h += '<div style="font-size:12px;color:#475467;margin:10px 0 4px;font-weight:800;">전체 못 받은 돈(달과 상관없이)</div>' + allOwed.map(function(g){ return '<div style="font-size:12px;color:#B42318;">' + lgEsc(g.client) + ' ' + lgFmtW(g.owed) + '</div>'; }).join('');
   } else {
-    var days = {}; mon.forEach(function(r){ (days[r.date] = days[r.date] || []).push(r); });
+    var days = {}; mon.forEach(function(r){ var wd = lgWorkDate(r); (days[wd] = days[wd] || []).push(r); });   /* ★ 99-B: 일한 날(내린 날)로 묶음 */
     Object.keys(days).sort().reverse().forEach(function(d){
       var s = lgSum(days[d]);
       h += '<div style="font-size:12px;font-weight:800;color:#475467;margin:12px 0 6px;">' + d.slice(5).replace('-', '/') + ' · ' + fmtNum(s.n) + '건 · 남은 돈 ' + lgFmtW(s.left) + '</div>';
       days[d].sort(function(a, b){ return lgN(b.at) - lgN(a.at); }).forEach(function(r){
-        var st = (r.recv || {}).st || 'none', stTxt = st === 'all' ? '<span style="color:#039855;">받음</span>' : (st === 'part' ? '<span style="color:#B54708;">일부 ' + lgFmtW(lgRecvAmt(r)) + '</span>' : '<span style="color:#B42318;">안 받음</span>');
+        var rcv = lgRecvAmt(r), stTxt = rcv > 0 && lgOwed(r) <= 0 ? '<span style="color:#039855;">받음</span>' : (rcv > 0 ? '<span style="color:#B54708;">일부 ' + lgFmtW(rcv) + '</span>' : '<span style="color:#B42318;">안 받음</span>');   /* ★ 99-B: 입금 줄로 셈 */
         h += '<div class="lg-row" style="display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #EAECF0;border-radius:12px;padding:10px 12px;margin-bottom:6px;">'
           + '<input type="checkbox" class="lg-pick" data-id="' + lgEsc(r.id) + '"' + (_lgView.pick[r.id] ? ' checked' : '') + (lgInvAlive(r) ? ' disabled title="이미 거래명세서로 만들었어요"' : '') + ' onchange="lgPick(this)" style="margin-top:3px;"/>'
           + '<div style="flex:1;min-width:0;cursor:pointer;" onclick="lgOpen(' + jsArg(r.id) + ')"><div style="display:flex;justify-content:space-between;gap:6px;"><b style="font-size:14px;">' + lgEsc(r.client || '맡긴 곳 없음') + '</b><b style="font-size:14px;">' + lgFmtW(lgGross(r)) + '</b></div>'
           + '<div style="font-size:12px;color:#667085;margin-top:2px;">' + (r.from || r.to ? lgEsc(r.from) + ' → ' + lgEsc(r.to) : '') + (r.goods ? ' · ' + lgEsc(r.goods) : '') + (lgSrcOf(r) ? ' · ' + lgEsc(LG_SRC.filter(function(x){ return x[0] === lgSrcOf(r); })[0][1]) : '') + '</div>'
-          + '<div style="font-size:12px;margin-top:2px;">' + stTxt + ' · 남은 돈 ' + lgFmtW(lgLeft(r)) + (r.due ? ' · 받을 날 ' + r.due.slice(5) : '') + (lgInvAlive(r) ? ' · 🧾' : '') + '</div></div></div>';
+          + '<div style="font-size:12px;margin-top:2px;">' + (lgDropDate(r) !== r.date ? '<span class="lg-span" style="color:#175CD3;font-weight:700;">🚚 ' + lgDateSpan(r) + '</span>' + (lgCrossMonth(r) ? ' <span class="lg-cross" style="padding:0 5px;border-radius:6px;background:#FFFAEB;color:#B54708;font-size:11px;font-weight:700;">달이 넘어가요</span>' : '') + ' · ' : '') + stTxt + ' · 남은 돈 ' + lgFmtW(lgLeft(r)) + (r.due ? ' · 받을 날 ' + r.due.slice(5) : '') + (lgInvAlive(r) ? ' · 🧾' : '') + '</div></div></div>';
       });
     });
   }
   h += '</div>';
   c.innerHTML = h;
+}
+/* ★ 99-B: 「들어온 돈」 목록 — 입금일로 묶음 · 다른 달에 일한 건은 일한 날을 함께 */
+function lgIncomeListHtml(inMon, ym){
+  if(!inMon.length) return '<div style="padding:30px 10px;text-align:center;color:#98A2B3;font-size:13px;">이 달에 들어온 돈이 없어요 — 건을 열어 「받은 돈」에 입금 줄을 적어요</div>';
+  var g = {}, h = ''; inMon.forEach(function(x){ (g[x.d] = g[x.d] || []).push(x); });
+  Object.keys(g).sort().reverse().forEach(function(d){
+    h += '<div style="font-size:12px;font-weight:800;color:#475467;margin:12px 0 6px;">' + lgMd(d) + ' · ' + fmtNum(g[d].length) + '번 · 들어온 돈 ' + lgFmtW(lgPaysSum(g[d])) + '</div>';
+    g[d].forEach(function(x){ var r = x.r, wd = lgWorkDate(r);
+      h += '<div class="lg-inrow" onclick="lgOpen(' + jsArg(r.id) + ')" style="cursor:pointer;background:#fff;border:1px solid #EAECF0;border-radius:12px;padding:10px 12px;margin-bottom:6px;">'
+        + '<div style="display:flex;justify-content:space-between;gap:6px;"><b style="font-size:14px;">' + lgEsc(r.client || '맡긴 곳 없음') + '</b><b style="font-size:14px;color:#039855;">' + lgFmtW(x.p.amt) + '</b></div>'
+        + '<div style="font-size:12px;color:#667085;margin-top:2px;">' + (r.from || r.to ? lgEsc(r.from) + ' → ' + lgEsc(r.to) + ' · ' : '') + (lgYm(wd) !== ym ? '<span style="color:#175CD3;font-weight:700;">일한 날 ' + lgDateSpan(r) + '</span> · ' : '') + (lgOwed(r) > 0 ? '<span style="color:#B42318;">남은 돈 ' + lgFmtW(lgOwed(r)) + '</span>' : '<span style="color:#039855;">다 받음</span>') + (x.p.old && !x.p.date ? ' · 입금일 모름(일한 날로 셈)' : '') + '</div></div>';
+    });
+  });
+  return h;
 }
 function lgYmMove(d){ var y = Number(_lgView.ym.slice(0, 4)), m = Number(_lgView.ym.slice(5, 7)) + d; if(m < 1){ m = 12; y--; } if(m > 12){ m = 1; y++; } _lgView.ym = y + '-' + String(m).padStart(2, '0'); _lgView.pick = {}; renderLedger(); }
 function lgViewBy(b){ _lgView.by = b; renderLedger(); }
@@ -28729,6 +28789,7 @@ function lgOpen(id, pre, after){
   var _lgBase = { date: todayStr(), vat: (_lgLast && LG_VAT[_lgLast.vat]) ? _lgLast.vat : 'add', recv:{ st:'none' } };
   if(_lgLast && lgSrcOf(_lgLast)) _lgBase.src = lgSrcOf(_lgLast);
   var r = id ? Object.assign({}, lgAll()[id] || {}) : Object.assign(_lgBase, pre || {});
+  var _dd = (r.ddate && r.ddate !== r.date) ? r.ddate : String(r.date || ''), _ddf = (r.ddate && r.ddate !== r.date) ? '' : '1';   /* ★ 99-B: 내리는 날 — 처음엔 싣는 날을 따라감 */
   if(id && !lgAll()[id]) return;
   _lgAfter = typeof after === 'function' ? after : null;
   var old = document.getElementById('ledger-modal'); if(old) old.remove();
@@ -28746,7 +28807,9 @@ function lgOpen(id, pre, after){
       + '<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" id="lg-paste-clip" onclick="lgPasteClip()" style="display:none;padding:6px 10px;border:1px solid #D0D5DD;background:#fff;border-radius:8px;font-size:12px;">📋 복사한 글 넣기</button><button type="button" onclick="lgPasteClear()" style="padding:6px 10px;border:1px solid #D0D5DD;background:#fff;border-radius:8px;font-size:12px;">글 지우기</button></div>'
       + '<div id="lg-paste-note" style="font-size:12px;color:#344054;line-height:1.6;margin-top:6px;"></div></div></div>')   /* ★★ 99-A */
     + (routes.length ? '<div style="font-size:12px;color:#475467;font-weight:700;margin-bottom:4px;">자주 쓰는 구간</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' + routes.map(function(x){ return '<button type="button" onclick="lgFillRoute(' + jsArg(x.id) + ')" style="padding:6px 10px;border:1px solid #D0D5DD;background:#F9FAFB;border-radius:14px;font-size:12px;">' + lgEsc((x.client ? x.client + ' · ' : '') + (x.from || '') + '→' + (x.to || '')) + '</button>'; }).join('') + '</div>' : '')
-    + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + f('날짜 *', '<input id="lg-date" type="date" value="' + lgEsc(r.date) + '" style="' + ipt + '"/>') + '</div><div style="flex:1;">' + f('운임 *', inp('fare', '예) 180,000', true)) + '</div></div>'
+    + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + f('싣는 날 *', '<input id="lg-date" type="date" value="' + lgEsc(r.date) + '" onchange="lgDdFollow()" style="' + ipt + '"/>') + '</div><div style="flex:1;">' + f('운임 *', inp('fare', '예) 180,000', true)) + '</div></div>'
+    + '<div style="display:flex;gap:8px;align-items:flex-end;"><div style="flex:1;">' + f('내리는 날', '<input id="lg-ddate" type="date" value="' + lgEsc(_dd) + '" data-follow="' + _ddf + '" onchange="lgDdChanged()" style="' + ipt + '"/>') + '</div><button type="button" onclick="lgDdNext()" style="flex:0 0 auto;margin-bottom:10px;padding:10px 12px;border:1px solid #D0D5DD;background:#fff;border-radius:10px;font-size:13px;font-weight:700;">다음 날</button></div>'
+    + '<div id="lg-dd-note" style="font-size:12px;font-weight:700;margin:-6px 0 8px;"></div>'   /* ★★ 99-B */
     + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + f('부가세', '<select id="lg-vat" style="' + ipt + '">' + Object.keys(LG_VAT).map(function(k){ return '<option value="' + k + '"' + ((r.vat || 'add') === k ? ' selected' : '') + '>' + LG_VAT[k] + '</option>'; }).join('') + '</select>') + '</div>'
     + '<div style="flex:1;">' + f('받은 곳', '<select id="lg-src" style="' + ipt + '"><option value="">안 고름</option>' + LG_SRC.map(function(x){ return '<option value="' + x[0] + '"' + (lgSrcOf(r) === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>') + '</div></div>'
     + f('맡긴 곳 (알선업체·화주)', '<input id="lg-client" list="lg-dl-client" value="' + lgEsc(r.client) + '" placeholder="예) ○○로지스" style="' + ipt + '"/>' + dl('lg-dl-client', clients))
@@ -28759,9 +28822,7 @@ function lgOpen(id, pre, after){
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + LG_COST.map(function(c){ return '<div style="flex:1 1 40%;">' + f(c[1], inp(c[0], '0', true)) + '</div>'; }).join('') + '</div>'
     + '<div style="font-size:11px;color:#98A2B3;margin:-4px 0 8px;">기름값·정비비는 ⛽ 차계부에 적고 장부에서 「차계부 빼기」를 켜요(두 번 빼지 않게)</div>'
     + f('받을 날', '<input id="lg-due" type="date" value="' + lgEsc(r.due) + '" style="' + ipt + '"/>')
-    + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + f('받은 돈', '<select id="lg-rst" style="' + ipt + '"><option value="none"' + (rv.st === 'none' ? ' selected' : '') + '>안 받음</option><option value="part"' + (rv.st === 'part' ? ' selected' : '') + '>일부</option><option value="all"' + (rv.st === 'all' ? ' selected' : '') + '>받음</option></select>') + '</div>'
-    + '<div style="flex:1;">' + f('일부 금액', '<input id="lg-ramt" inputmode="numeric" oninput="fmtAmountInput(this)" value="' + (lgN(rv.amt) ? fmtNum(lgN(rv.amt)) : '') + '" style="' + ipt + '"/>') + '</div>'
-    + '<div style="flex:1;">' + f('받은 날', '<input id="lg-rdate" type="date" value="' + lgEsc(rv.date) + '" style="' + ipt + '"/>') + '</div></div>'
+    + '<div id="lg-pays-box"></div>'   /* ★★ 99-B: 입금 줄 */
     + f('메모', '<input id="lg-memo" value="' + lgEsc(r.memo) + '" style="' + ipt + '"/>')
     + '</details>'
     + '<input type="hidden" id="lg-id" value="' + lgEsc(r.id || (id ? '' : lgNewId())) + '"/>'   /* ★ 96-C ①: 새 건 아이디는 창을 열 때 하나 — 두 번 눌러도 같은 건 */
@@ -28773,6 +28834,7 @@ function lgOpen(id, pre, after){
   document.body.insertAdjacentHTML('beforeend', h);
   ['vat', 'src', 'date'].forEach(function(k){ var e = document.getElementById('lg-' + k); if(e){ e.setAttribute('data-init', e.value); e.addEventListener('change', function(){ e.removeAttribute('data-need'); e.removeAttribute('data-auto'); lgPasteMark(e, false); var b = k === 'vat' && document.getElementById('lg-paste-vatpick'); if(b) b.remove(); }); } });   /* ★ 99-A: 붙인 글이 바꿔도 되는 처음 값 */
   window.__lgPre = { stop: r.stop || null, memberId: r.memberId || '', inv: r.inv || '', id: r.id || '' };
+  lgPaysInit(r); lgDdNote();   /* ★★ 99-B */
 }
 /* ══ ★★ 99-A(사장님 12-30 11:38): 운행 장부 「10초 적기」 — 오더 글을 붙이면 칸이 채워짐 ══
    · **폰 안에서 규칙으로만** 센다(인공지능·서버·바깥 전송 0) · 붙인 원문은 창의 글 칸에만 — 기기 칸·서버·기록·오류 보고 0 · 창을 닫으면 사라짐
@@ -28835,9 +28897,9 @@ function lgParseOne(t, today){
            .replace(/\d{4}\s*년/g, ' ').replace(/\d{4}-\d{1,2}-\d{1,2}/g, ' ')
            .replace(/\d+\s*-\s*\d+/g, ' ').replace(/\d{7,}/g, ' ');                       /* 번지·긴 번호 */
   /* ② 날짜 — ★ 99-A2: 싣는 날을 날짜로 · 붙여 쓴 「내일상차」·「익일착」도 읽음 · 내리는 날만 있으면 비우고 「날짜를 확인해 주세요」 · 날이 여럿이면 비우고 알림 */
-  var dates = [], DW = { '오늘':0, '금일':0, '당일':0, '내일':1, '익일':1, '모레':2 }, dx;
+  var dates = [], DW = { '오늘':0, '금일':0, '당일':0, '내일':1, '낼':1, '익일':1, '모레':2 }, dx, relDrop = [];
   var roleAt = function(i, len){
-    var aft = m.slice(i + len, i + len + 8), bef = m.slice(Math.max(0, i - 8), i);
+    var aft = m.slice(i + len, i + len + 16).replace(/^\s*(?:저녁|아침|오전|오후|새벽|밤|낮|점심)\s*/, ''), bef = m.slice(Math.max(0, i - 8), i);   /* ★ 99-B: 「오늘 저녁 상차」 */
     /* 앞의 이름표(「하차일 1/3」·「상차: 내일」)가 먼저 · 그다음 바로 뒤 낱말(「내일상차」·「익일착」) · 앞 낱말만 있는 것(「오늘상차 내일…」)은 안 봄 */
     var lab = /(상차|출발|하차|도착)\s*(?:(?:일자|일|날)\s*[:=]?|[:=])\s*$/.exec(bef);
     if(lab) return /상차|출발/.test(lab[1]) ? 'pick' : 'drop';
@@ -28845,8 +28907,21 @@ function lgParseOne(t, today){
     if(/^\s*(?:하차|하\)|도착|착(?!불)|배송)/.test(aft)) return 'drop';
     return '';
   };
-  var DRX = /(^|[^가-힣])(오늘|금일|당일|내일|익일|모레)(?=$|[^가-힣]|상차|상\)|출발|싣|픽업|하차|하\)|도착|착(?!불)|배송)/g;
-  while((dx = DRX.exec(m))){ var di = dx.index + dx[1].length; dates.push({ d: lgDayAdd(today, DW[dx[2]]), role: roleAt(di, dx[2].length) }); }
+  /* ★★ 99-B 줄임말 — 「당상익착」 = 오늘 싣고 다음 날 내림(앞 글자 = 싣는 날 · 뒤 글자 = 싣는 날에서 며칠) · 모르는 글자는 비우고 알림 */
+  var AB_P = { '당':0, '금':0, '익':1, '내':1, '낼':1, '모':2 }, AB_D = { '당':0, '금':0, '익':1, '내':1, '모':2 }, ab;
+  var ABX = /(^|[^가-힣])([가-힣])상([가-힣])착(?![가-힣])/g;
+  while((ab = ABX.exec(m))){
+    if(AB_P[ab[2]] != null && AB_D[ab[3]] != null){ var abp = lgDayAdd(today, AB_P[ab[2]]); dates.push({ d: abp, role:'pick' }); relDrop.push(AB_D[ab[3]]); }
+    else notes.push('「' + ab[2] + '상' + ab[3] + '착」은 모르는 줄임말이에요 — 날짜를 확인해 주세요');
+  }
+  var RDX = /(^|[^가-힣])(당|익|내|모)착(?![가-힣])/g;   /* 「익착」 = 싣는 날 다음 날 */
+  while((ab = RDX.exec(m))) relDrop.push(AB_D[ab[2]]);
+  var DRX = /(^|[^가-힣])(오늘|금일|당일|내일|낼|익일|모레)(?=$|[^가-힣]|상차|상\)|출발|싣|픽업|하차|하\)|도착|착(?!불)|배송)/g;
+  while((dx = DRX.exec(m))){
+    var di = dx.index + dx[1].length, rl = roleAt(di, dx[2].length);
+    if(rl === 'drop' && (dx[2] === '익일' || dx[2] === '당일')){ relDrop.push(dx[2] === '익일' ? 1 : 0); continue; }   /* 「익일착」 = 싣는 날 다음 날 */
+    dates.push({ d: lgDayAdd(today, DW[dx[2]]), role: rl });
+  }
   var MDX = /(\d{1,2})\s*월\s*(\d{1,2})\s*일|(^|[^\d.,])(\d{1,2})\s*\/\s*(\d{1,2})(?![\d.,]|\s*(?:만|천|원|톤|kg))/g;
   while((dx = MDX.exec(m))){
     var mo = Number(dx[1] || dx[4]), dd = Number(dx[2] || dx[5]), at = dx.index + (dx[3] ? dx[3].length : 0);
@@ -28863,7 +28938,13 @@ function lgParseOne(t, today){
   else if(dPick.length > 1) notes.push('싣는 날이 여럿으로 보여요(' + dPick.map(mdOf).join(' · ') + ') — 날짜를 확인해 주세요');
   else if(dAny.length === 1) f.date = dAny[0];
   else if(dAny.length > 1) notes.push('날짜가 여럿으로 보여요(' + dAny.map(mdOf).join(' · ') + ') — 날짜를 확인해 주세요');
-  else if(dDrop.length) notes.push('날짜를 확인해 주세요 — 붙인 글에는 내리는 날(' + dDrop.map(mdOf).join(' · ') + ')만 있어요');
+  /* ★★ 99-B 내리는 날 — 날짜로 적힌 것 + 「익착·익일착」(싣는 날 기준 · 싣는 날을 모르면 오늘 기준) */
+  var dBase = f.date || today;
+  relDrop.forEach(function(o){ var x = lgDayAdd(dBase, o); if(dDrop.indexOf(x) < 0) dDrop.push(x); });
+  if(dDrop.length === 1 && dDrop[0] >= dBase) f.ddate = dDrop[0];
+  else if(dDrop.length === 1) notes.push('내리는 날(' + mdOf(dDrop[0]) + ')이 싣는 날보다 앞이에요 — 날짜를 확인해 주세요');
+  else if(dDrop.length > 1) notes.push('내리는 날이 여럿으로 보여요(' + dDrop.map(mdOf).join(' · ') + ') — 날짜를 확인해 주세요');
+  if(f.ddate && !dPick.length && !dAny.length) notes.push('날짜를 확인해 주세요 — 붙인 글에는 내리는 날(' + mdOf(f.ddate) + ')만 있어요');
   m = m.replace(/\d{1,2}\s*월\s*\d{1,2}\s*일/g, ' ').replace(/(^|[^\d.,])\d{1,2}\s*\/\s*\d{1,2}(?![\d.,]|\s*(?:만|천|원))/g, '$1 ');
   /* ③ 무게 — ★ 99-A2: 톤은 「무게·중량」 글이 붙을 때만(그냥 「5톤」·「1톤 카고」·「1톤 차」는 차 크기라 안 채움) · kg·파렛트는 그대로 */
   var wm = /(?:무게|중량)\s*[:=)]?\s*(\d+(?:\.\d+)?)\s*(톤|t(?![a-zA-Z])|T(?![a-zA-Z]))/.exec(m) || /(\d+(?:,\d{3})*(?:\.\d+)?)\s*(kg|KG|킬로)/.exec(m);
@@ -28952,6 +29033,18 @@ function lgParseOne(t, today){
   var gm = /(?:화물|품목|물품|짐)\s*[:=)]\s*([^\n,\/|]{1,24})/.exec(t);
   if(gm){ var g = lgPlaceClean(gm[1], 'right') || String(gm[1]).replace(/<[^>]*>/g, ' ').replace(/[\[\]{}()<>"'\u0060]/g, '').trim(); g = g.replace(/0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}/g, '').trim(); if(g && !/\d{3,}/.test(g)) f.goods = g.slice(0, 24); }
   /* ⑧ 메모 — 왕복 · 받을 날 글(인수증 뒤 며칠 등) · 전화번호 0 */
+  /* ★ 99-B: 시각은 메모에만 — 「18:00 상차 · 08:00 하차」 · 시각 바로 뒤 상차·하차(앞이 줄 처음·날짜·구분 기호일 때) 또는 상차·하차 바로 뒤 시각 */
+  var tms = [], tx;
+  var hm = function(w, h, mm, m2, half){ var H = Number(h), M = mm != null ? Number(mm) : (m2 != null ? Number(m2) : (half ? 30 : 0)); if((w === '오후' || w === '저녁' || w === '밤') && H < 12) H += 12; if(w === '낮' && H < 6) H += 12; return (H > 24 || M > 59) ? '' : String(H).padStart(2, '0') + ':' + String(M).padStart(2, '0'); };
+  var TA = /(?:(오전|오후|아침|저녁|밤|새벽|낮)\s*)?(\d{1,2})\s*(?::\s*(\d{2})|시(?:\s*(\d{1,2})\s*분|\s*(반))?)\s*(상차|하차|도착|출발|착(?!불))/g;
+  while((tx = TA.exec(t))){
+    var before = t.slice(0, tx.index);
+    if(!/(^|[\n\/|,·]|오늘|금일|당일|내일|낼|익일|모레|\d{1,2}\s*\/\s*\d{1,2}|\d{1,2}\s*월\s*\d{1,2}\s*일)\s*$/.test(before)) continue;
+    var v1 = hm(tx[1], tx[2], tx[3], tx[4], tx[5]); if(v1) tms.push({ i: tx.index, s: v1 + ' ' + (/상차|출발/.test(tx[6]) ? '상차' : '하차') });
+  }
+  var TB = /(상차|하차)\s*(?:시간|시각)?\s*[:=]?\s*(?:(오전|오후|아침|저녁|밤|새벽|낮)\s*)?(\d{1,2})\s*(?::\s*(\d{2})|시(?:\s*(\d{1,2})\s*분|\s*(반))?)(?![가-힣\d])/g;   /* 「하차2 시흥」의 「2 시」는 시각이 아님 */
+  while((tx = TB.exec(t))){ var v2 = hm(tx[2], tx[3], tx[4], tx[5], tx[6]); if(v2) tms.push({ i: tx.index, s: v2 + ' ' + tx[1] }); }
+  tms.sort(function(a, b){ return a.i - b.i; }).forEach(function(x){ if(memo.indexOf(x.s) < 0) memo.push(x.s); });
   if(/왕복/.test(m)) memo.push('왕복');
   var dueM = /인수증[^\n,\/|]{0,24}?(?:입금|지급|결제|\d+\s*일\s*(?:후|뒤|이내))/.exec(m) || /(?:익월|다음\s*달)\s*(?:말|\d{1,2}\s*일)?\s*(?:입금|지급|결제)?|월말\s*(?:입금|지급|결제)|\d{1,3}\s*일\s*(?:후|뒤|이내)\s*(?:입금|지급|결제)/.exec(m);
   if(dueM) memo.push(dueM[0].replace(/\s+/g, ' ').trim());
@@ -29005,12 +29098,12 @@ function lgPasteMark(e, on){   /* on: true = 붙인 글이 채움(초록) · 'in
   e.style.background = c[0]; e.style.borderColor = c[1]; e.style.borderStyle = on === 'init' ? 'dashed' : '';
 }
 /* ★ 99-A2: 날짜·부가세·받은 곳이 붙인 글이 아니라 처음 값이면 노랑 점선 — 고른 칸 이름들을 돌려준다 */
-var LG_PASTE_INIT = { date:'날짜', vat:'부가세', src:'받은 곳' };
+var LG_PASTE_INIT = { date:'싣는 날', ddate:'내리는 날', vat:'부가세', src:'받은 곳' };
 function lgPasteInitMark(on){
   var out = [];
   Object.keys(LG_PASTE_INIT).forEach(function(k){
     var e = document.getElementById('lg-' + k); if(!e || e.getAttribute('data-auto') != null || e.getAttribute('data-need')) return;
-    var isInit = e.value === e.getAttribute('data-init');
+    var isInit = k === 'ddate' ? e.getAttribute('data-follow') === '1' : e.value === e.getAttribute('data-init');
     if(on && isInit){ lgPasteMark(e, 'init'); out.push(LG_PASTE_INIT[k]); } else lgPasteMark(e, false);
   });
   return out;
@@ -29041,11 +29134,18 @@ function lgPasteApply(mode){   /* mode: 'one' = 한 건으로 · 'many' = 여러
   if(vs0){ if(r.f.vat && (vs0.value === vs0.getAttribute('data-init') || vs0.getAttribute('data-auto') != null)){ vs0.value = r.f.vat; vs0.setAttribute('data-auto', r.f.vat); lgPasteMark(vs0, true); set++; }
            else if(!r.f.vat && vs0.getAttribute('data-auto') != null){ vs0.value = vs0.getAttribute('data-init'); vs0.removeAttribute('data-auto'); lgPasteMark(vs0, false); }
            else if(r.f.vat && vs0.value !== r.f.vat) conf.push('vat'); }
+  /* ★ 99-B: 내리는 날 — 붙인 글에 있으면 채움(초록) · 없으면 싣는 날을 따라감 */
+  var dd0 = document.getElementById('lg-ddate');
+  if(dd0){
+    if(r.f.ddate){ if(dd0.getAttribute('data-follow') === '1' || dd0.getAttribute('data-auto') != null || dd0.value === r.f.ddate){ dd0.value = r.f.ddate; dd0.setAttribute('data-auto', r.f.ddate); dd0.removeAttribute('data-follow'); lgPasteMark(dd0, true); set++; } else conf.push('ddate'); }
+    else if(dd0.getAttribute('data-auto') != null){ dd0.removeAttribute('data-auto'); dd0.setAttribute('data-follow', '1'); lgPasteMark(dd0, false); }
+    lgDdFollow();
+  }
   var text = String(ta.value).trim();
   lgPasteVatNeed(!!(text && r.pick && r.pick.vat && vs0 && vs0.getAttribute('data-auto') == null && vs0.value === vs0.getAttribute('data-init')));
   if(['goods', 'weight', 'fee', 'memo'].some(function(k){ return r.f[k] != null; })){ var dt = document.querySelector('#ledger-modal details'); if(dt) dt.open = true; }
   window.__lgPasteNow = r;   /* 고르기·묻기 단추가 쓰는 칸 값(원문 아님) — 창을 닫으면 버림 */
-  var NAME = { date:'날짜', fare:'운임', from:'싣는 곳', to:'내리는 곳', goods:'화물', weight:'무게', fee:'알선 수수료', memo:'메모', vat:'부가세' };
+  var NAME = { date:'싣는 날', ddate:'내리는 날', fare:'운임', from:'싣는 곳', to:'내리는 곳', goods:'화물', weight:'무게', fee:'알선 수수료', memo:'메모', vat:'부가세' };
   var h = '';
   var inits = lgPasteInitMark(!!text);
   if(!text){ note.innerHTML = ''; _lgPasteRest = null; return; }
@@ -29077,10 +29177,10 @@ function lgPasteUse(k){ var r = window.__lgPasteNow; if(!r || r.f[k] == null) re
 function lgPasteNextOpen(rest){
   if(!rest || !rest.length) return;
   var nb = rest[0], f = nb.f || {}, left = rest.slice(1), pre = {};
-  LG_PASTE_KEYS.forEach(function(k){ if(f[k] != null) pre[k] = f[k]; }); if(f.vat) pre.vat = f.vat;
+  LG_PASTE_KEYS.forEach(function(k){ if(f[k] != null) pre[k] = f[k]; }); if(f.vat) pre.vat = f.vat; if(f.ddate) pre.ddate = f.ddate;
   lgOpen('', pre);
   _lgPasteRest = left.length ? left : null;
-  LG_PASTE_KEYS.concat(['vat']).forEach(function(k){ if(pre[k] != null){ var e = document.getElementById('lg-' + k); if(e){ e.setAttribute('data-auto', e.value); lgPasteMark(e, true); } } });
+  LG_PASTE_KEYS.concat(['vat', 'ddate']).forEach(function(k){ if(pre[k] != null){ var e = document.getElementById('lg-' + k); if(e){ e.setAttribute('data-auto', e.value); e.removeAttribute('data-follow'); lgPasteMark(e, true); } } });
   if(nb.vatPick && !pre.vat) lgPasteVatNeed(true);
   var inits = lgPasteInitMark(true);
   var b = document.getElementById('lg-paste-box');
@@ -29091,7 +29191,90 @@ function lgPasteNextOpen(rest){
   if(['goods', 'weight', 'fee', 'memo'].some(function(k){ return pre[k] != null; })){ var dt = document.querySelector('#ledger-modal details'); if(dt) dt.open = true; }
 }
 function lgFillRoute(id){ var x = lgAll()[id]; if(!x) return; ['client', 'from', 'to', 'goods', 'weight'].forEach(function(k){ var e = document.getElementById('lg-' + k); if(e && x[k]) e.value = x[k]; }); var v = document.getElementById('lg-vat'); if(v && x.vat) v.value = x.vat; var fe = document.getElementById('lg-fare'); if(fe && !numOf(fe) && lgN(x.fare)) fe.value = fmtNum(lgN(x.fare)); }
-function closeLedgerModal(){ _lgPasteRest = null; window.__lgPasteNow = null; var m = document.getElementById('ledger-modal'); if(m) m.remove(); var a = _lgAfter; _lgAfter = null; if(a){ try{ a(); }catch(e){} } }
+function closeLedgerModal(){ _lgPasteRest = null; window.__lgPasteNow = null; window._lgPayEdit = null; var m = document.getElementById('ledger-modal'); if(m) m.remove(); var a = _lgAfter; _lgAfter = null; if(a){ try{ a(); }catch(e){} } }
+/* ★★ 99-B: 창의 입금 줄 — 메모리 window._lgPayEdit(창을 닫으면 비움) · 지운 줄은 저장된 줄이면 del 표시로 남김 */
+function lgPaysInit(r){
+  var src = (r && Array.isArray(r.pays)) ? r.pays : lgPays(r || {});
+  window._lgPayEdit = src.map(function(p){ var o = Object.assign({}, p, { saved: 1 }); return o; });
+  lgPaysRender();
+}
+function lgPaysFromModal(){
+  return (window._lgPayEdit || []).filter(function(p){ return p.del ? p.saved : true; }).map(function(p){
+    var o = { id: p.id, date: String(p.date || ''), amt: lgN(p.amt), at: lgN(p.at) || Date.now() };
+    if(p.del) o.del = 1;
+    if(p.old) o.old = 1;
+    if(!o.del && !o.date && !p.old) o.date = todayStr();   /* 입금일을 안 적은 새 줄은 오늘 */
+    return o;
+  }).filter(function(o){ return o.del || o.amt > 0 || !(window._lgPayEdit || []).some(function(p){ return p.id === o.id && !p.saved && !p.touched; }); });
+}
+function lgPayDue(){ try{ var r = lgRowFromModal(); return lgGross(r) - lgTaken(r); }catch(e){ return 0; } }
+function lgPaysRender(){
+  var b = document.getElementById('lg-pays-box'); if(!b) return;
+  var L = window._lgPayEdit || [], rows = '';
+  L.forEach(function(p, i){
+    if(p.del) return;
+    rows += '<div class="lg-pay" style="display:flex;gap:6px;align-items:center;margin:4px 0;">'
+      + '<input type="date" id="lg-pay-d-' + i + '" value="' + lgEsc(p.date) + '" onchange="lgPayEd(' + i + ',\'date\',this.value)" style="flex:1 1 0;min-width:0;padding:8px;border:1.5px ' + (p.autoDate ? 'dashed #FEC84B;background:#FFFAEB' : 'solid #EAECF0') + ';border-radius:10px;font-size:13px;box-sizing:border-box;"/>'
+      + '<input id="lg-pay-a-' + i + '" inputmode="numeric" value="' + (lgN(p.amt) ? fmtNum(lgN(p.amt)) : '') + '" placeholder="금액" oninput="fmtAmountInput(this);lgPayEd(' + i + ',\'amt\',numOf(this))" style="flex:1 1 0;min-width:0;padding:8px;border:1.5px solid #EAECF0;border-radius:10px;font-size:13px;box-sizing:border-box;"/>'
+      + '<button type="button" onclick="lgPayDel(' + i + ')" style="flex:0 0 auto;padding:7px 9px;border:1px solid #FDA29B;background:#fff;color:#B42318;border-radius:8px;font-size:12px;">지우기</button></div>'
+      + (p.old && !p.date ? '<div style="font-size:11px;color:#98A2B3;margin:-2px 0 4px;">입금일을 적지 않은 옛 기록이에요 — 일한 날 달로 셈해요</div>' : '')
+      + (p.autoDate ? '<div style="font-size:11px;color:#B54708;margin:-2px 0 4px;">🟡 입금일은 처음 값(오늘)이에요 — 다르면 고쳐 주세요</div>' : '');
+  });
+  b.innerHTML = '<div style="font-size:12px;font-weight:800;color:#039855;margin:2px 0;">받은 돈 <span style="font-weight:500;color:#98A2B3;">— 나눠 받았으면 입금 줄을 더해요 · 뗀 돈은 받은 돈이 아니에요</span></div>'
+    + (rows || '<div style="font-size:12px;color:#98A2B3;margin:4px 0;">아직 받은 돈이 없어요</div>')
+    + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px;"><button type="button" onclick="lgPayAdd()" style="padding:7px 10px;border:1px solid #D0D5DD;background:#fff;border-radius:8px;font-size:12px;font-weight:700;">＋ 입금 줄</button>'
+    + '<button type="button" onclick="lgPayAll()" style="padding:7px 10px;border:1px solid #32D583;background:#F6FEF9;color:#027A48;border-radius:8px;font-size:12px;font-weight:700;">다 받음(남은 돈을 오늘 입금으로)</button></div>'
+    + '<div id="lg-pay-sum" style="font-size:12px;color:#475467;margin-bottom:10px;"></div>';
+  lgPaySum();
+}
+function lgPaySum(){
+  var e = document.getElementById('lg-pay-sum'); if(!e) return;
+  var sum = (window._lgPayEdit || []).filter(function(p){ return !p.del; }).reduce(function(s, p){ return s + lgN(p.amt); }, 0), due = lgPayDue();
+  e.innerHTML = '받을 돈 ' + lgFmtW(due) + ' · 받은 돈 ' + lgFmtW(sum) + ' · ' + (sum > due ? '<b style="color:#B42318;">받을 돈보다 ' + lgFmtW(sum - due) + ' 많아요</b>' : '<b style="color:' + (due - sum > 0 ? '#B42318' : '#039855') + ';">남은 돈 ' + lgFmtW(due - sum) + '</b>');
+}
+function lgPayEd(i, k, v){
+  var p = (window._lgPayEdit || [])[i]; if(!p) return;
+  p.at = Date.now(); p.touched = 1;
+  if(k === 'amt'){ p.amt = lgN(v); lgPaySum(); return; }
+  p.date = String(v || ''); delete p.autoDate; lgPaysRender();
+}
+function lgPayAdd(amt){
+  if(!Array.isArray(window._lgPayEdit)) window._lgPayEdit = [];
+  window._lgPayEdit.push({ id: lgNewId(), date: todayStr(), amt: lgN(amt), at: Date.now(), autoDate: 1, touched: amt ? 1 : 0 });
+  lgPaysRender();
+  if(!amt){ var L = window._lgPayEdit, a = document.getElementById('lg-pay-a-' + (L.length - 1)); if(a) try{ a.focus(); }catch(e){} }
+}
+function lgPayAll(){
+  var sum = (window._lgPayEdit || []).filter(function(p){ return !p.del; }).reduce(function(s, p){ return s + lgN(p.amt); }, 0), left = lgPayDue() - sum;
+  if(!(left > 0)){ showToast('남은 돈이 없어요'); return; }
+  lgPayAdd(left);
+}
+function lgPayDel(i){
+  var L = window._lgPayEdit || [], p = L[i]; if(!p) return;
+  if(p.saved){ p.del = 1; p.at = Date.now(); } else L.splice(i, 1);
+  lgPaysRender();
+}
+/* 내리는 날 — 싣는 날을 따라감(사람이 고르거나 붙인 글이 채우면 멈춤) · 「다음 날」 */
+function lgDdFollow(){
+  var a = document.getElementById('lg-date'), b = document.getElementById('lg-ddate'); if(!a || !b) return;
+  if(b.getAttribute('data-follow') === '1' || !b.value) b.value = a.value;
+  lgDdNote();
+}
+function lgDdChanged(){
+  var b = document.getElementById('lg-ddate'); if(!b) return;
+  b.removeAttribute('data-follow'); b.removeAttribute('data-auto'); lgPasteMark(b, false); lgDdNote();
+}
+function lgDdNext(){
+  var a = document.getElementById('lg-date'), b = document.getElementById('lg-ddate'); if(!a || !b || !/^\d{4}-\d{2}-\d{2}$/.test(a.value)) return;
+  b.value = lgDayAdd(a.value, 1); b.removeAttribute('data-follow'); b.removeAttribute('data-auto'); lgPasteMark(b, false); lgDdNote();
+}
+function lgDdNote(){
+  var a = document.getElementById('lg-date'), b = document.getElementById('lg-ddate'), n = document.getElementById('lg-dd-note'); if(!a || !b || !n) return;
+  var x = a.value, y = b.value;
+  if(y && x && y < x){ n.style.color = '#B42318'; n.textContent = '⚠ 내리는 날이 싣는 날보다 앞이에요 — 저장되지 않아요'; }
+  else if(y && x && lgYm(x) !== lgYm(y)){ n.style.color = '#B54708'; n.textContent = '달이 넘어가요 — 싣는 날 ' + lgMd(x) + ' · 내리는 날 ' + lgMd(y) + '(일한 금액은 내린 날 달로 셈)'; }
+  else n.textContent = '';
+}
 function lgRowFromModal(){
   var g = function(k){ var e = document.getElementById('lg-' + k); return e ? String(e.value || '').trim() : ''; };
   var n = function(k){ return lgN(numOf(document.getElementById('lg-' + k))); };
@@ -29103,9 +29286,10 @@ function lgRowFromModal(){
   LG_ADD.forEach(function(c){ r[c[0]] = n(c[0]); });
   r.src = g('src'); if(!r.src) delete r.src;
   Object.keys(base).forEach(function(k){ if(!(k in r) && k !== 'src' && k !== 'at' && k !== 'memberId') r[k] = base[k]; });
+  var dd = g('ddate'); if(/^\d{4}-\d{2}-\d{2}$/.test(dd) && dd !== r.date) r.ddate = dd; else delete r.ddate;   /* ★ 99-B: 싣는 날과 같으면 칸을 두지 않음(옛 건과 같은 모양) */
+  if(Array.isArray(window._lgPayEdit)){ r.pays = lgPaysFromModal(); r.recv = lgRecvSummary(r); }
   var mem = (members || []).find(function(m){ return String(m.name) === r.client; }); if(mem) r.memberId = mem.id; else if(pre.memberId && !r.client) r.memberId = pre.memberId;
   if(pre.stop) r.stop = pre.stop; if(pre.inv) r.inv = pre.inv;
-  if(r.recv.st === 'all' && !r.recv.date) r.recv.date = todayStr();
   return r;
 }
 function lgSaveModal(){
@@ -29116,7 +29300,10 @@ function lgSaveModal(){
   var r = lgRowFromModal();
   if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)){ alert('날짜를 넣어 주세요.'); return; }
   if(!(r.fare > 0)){ alert('운임을 넣어 주세요.'); return; }
-  if(r.recv.st === 'part' && !(r.recv.amt > 0)){ alert('일부 받은 금액을 넣어 주세요.'); return; }
+  if(r.ddate && r.ddate < r.date){ alert('내리는 날이 싣는 날보다 앞이에요 — 날짜를 확인해 주세요.'); return; }   /* ★ 99-B */
+  if(Array.isArray(r.pays) && r.pays.some(function(p){ return !p.del && !(lgN(p.amt) > 0); })){ alert('입금 줄의 금액을 넣어 주세요.'); return; }
+  var pSum = lgRecvAmt(r), pDue = lgGross(r) - lgTaken(r);
+  if(pSum > pDue && !confirm('받은 돈 합(' + lgFmtW(pSum) + ')이 받을 돈(' + lgFmtW(pDue) + ')보다 많아요 — 그대로 저장할까요?')) return;
   var isNew = !!(md0 && md0.getAttribute('data-new') === '1');   /* ★ 96-C ①: 새 건인지는 창이 안다(한 번 저장한 뒤 또 눌러도 「고칠까요?」로 안 감) */
   var go = function(){
     var m = document.getElementById('ledger-modal');
@@ -29157,16 +29344,62 @@ function lgDelAsk(id){
 function lgAgain(){
   var last = lgLive(lgAll()).sort(function(a, b){ return lgN(b.at) - lgN(a.at); })[0];
   if(!last){ lgOpen(); return; }
-  var p = Object.assign({}, last); delete p.id; delete p.at; delete p.inv; delete p.stop; delete p.extNo; p.date = todayStr(); p.recv = { st:'none' }; p.due = '';
+  var p = Object.assign({}, last); delete p.id; delete p.at; delete p.inv; delete p.stop; delete p.extNo; delete p.ddate; delete p.pays; p.date = todayStr(); p.recv = { st:'none' }; p.due = '';
   lgOpen('', p);
 }
 /* 운행 완료에서 — 그 곳으로 「운임 적기」(안 적어도 완료는 이미 됨 · 닫으면 다음 일) */
 function lgOpenFromStop(memberId, date, after){
+  var m = (members || []).find(function(x){ return String(x.id) === String(memberId); }) || {}, d = date || todayStr();
+  var cand = lgDupCands(memberId, m, d);   /* ★★ 99-B: 붙여서 먼저 적은 건이 있으면 새 건을 열기 전에 묻는다(저절로 합치지 않음) */
+  if(cand.length){ lgDupAsk(memberId, d, after, cand); return; }
+  lgOpenFromStopNew(memberId, d, after);
+}
+function lgOpenFromStopNew(memberId, date, after){
   var m = (members || []).find(function(x){ return String(x.id) === String(memberId); }) || {};
   var last = lgLive(lgAll()).filter(function(r){ return r.to === m.name || (r.stop && String(r.stop.id) === String(memberId)); }).sort(function(a, b){ return lgN(b.at) - lgN(a.at); })[0];
   var p = { date: date || todayStr(), to: m.name || '', stop: { id: memberId, date: date || todayStr() }, vat:'add', recv:{ st:'none' } };
   if(last){ ['client', 'from', 'goods', 'weight', 'vat', 'fare', 'src'].forEach(function(k){ if(last[k]) p[k] = last[k]; }); }
   lgOpen('', p, after);
+}
+/* 같은 내리는 곳(또는 맡긴 곳) · 아직 완료와 안 이어짐 · 싣는 날이 최근 3일 안 */
+function lgDupCands(memberId, m, d){
+  var from = lgDayAdd(d, -3), nm = String((m && m.name) || '');
+  return lgLive(lgAll()).filter(function(r){
+    if(r.stop) return false;
+    var same = (nm && (r.to === nm || r.client === nm)) || (r.memberId != null && String(r.memberId) === String(memberId));
+    return same && r.date >= from && r.date <= d;
+  }).sort(function(a, b){ return lgN(b.at) - lgN(a.at); }).slice(0, 5);
+}
+var _lgDup = null;   /* ★ 로그아웃 짝: 메모리 — 창을 닫으면 비움 */
+function lgDupAsk(memberId, d, after, cand){
+  _lgDup = { memberId: memberId, d: d, after: typeof after === 'function' ? after : null, ids: cand.map(function(r){ return r.id; }) };
+  var old = document.getElementById('lg-dup-modal'); if(old) old.remove();
+  var h = '<div id="lg-dup-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9998;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;">'
+    + '<div style="margin:auto;background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%;box-sizing:border-box;">'
+    + '<div style="font-size:17px;font-weight:800;margin-bottom:6px;">📒 이미 적은 건이 있어요 — 이 건인가요?</div>'
+    + '<div style="font-size:12px;color:#667085;margin-bottom:10px;">고르면 그 건에 이 완료를 이어요(새 건을 만들지 않아요)</div>';
+  cand.forEach(function(r, i){
+    h += '<div class="lg-dup-row" style="border:1px solid #EAECF0;border-radius:12px;padding:10px 12px;margin-bottom:8px;">'
+      + '<div style="display:flex;justify-content:space-between;gap:6px;"><b style="font-size:14px;">' + lgEsc(r.client || r.to || '맡긴 곳 없음') + '</b><b style="font-size:14px;">' + lgFmtW(lgGross(r)) + '</b></div>'
+      + '<div style="font-size:12px;color:#667085;margin:2px 0 6px;">' + lgDateSpan(r) + (r.from || r.to ? ' · ' + lgEsc(r.from) + ' → ' + lgEsc(r.to) : '') + '</div>'
+      + '<button type="button" onclick="lgDupPick(' + i + ')" style="width:100%;padding:10px;border:none;background:var(--primary);color:#fff;border-radius:10px;font-weight:800;">이 건이에요</button></div>';
+  });
+  h += '<div style="display:flex;gap:8px;margin-top:4px;"><button type="button" onclick="closeLgDup()" style="flex:1;padding:12px;border:1.5px solid #D0D5DD;background:#fff;border-radius:10px;font-weight:700;">나중에</button>'
+    + '<button type="button" onclick="lgDupNew()" style="flex:2;padding:12px;border:1.5px solid var(--primary);background:#fff;color:var(--primary);border-radius:10px;font-weight:800;">새로 적기</button></div></div></div>';
+  document.body.insertAdjacentHTML('beforeend', h);
+}
+function closeLgDup(){ var m = document.getElementById('lg-dup-modal'); if(m) m.remove(); var a = _lgDup && _lgDup.after; _lgDup = null; if(a){ try{ a(); }catch(e){} } }
+function lgDupNew(){ var x = _lgDup; var m = document.getElementById('lg-dup-modal'); if(m) m.remove(); _lgDup = null; if(x) lgOpenFromStopNew(x.memberId, x.d, x.after); }
+function lgDupPick(i){
+  var x = _lgDup; if(!x) return;
+  var r = lgAll()[x.ids[i]]; var m = document.getElementById('lg-dup-modal'); if(m) m.remove(); _lgDup = null;
+  var done = function(){ if(x.after){ try{ x.after(); }catch(e){} } };
+  if(!r || r.del){ done(); return; }
+  var t = Object.assign({}, r, { stop: { id: x.memberId, date: x.d } });
+  var cur = lgDropDate(t);
+  if(cur !== x.d && x.d >= t.date && confirm('내리는 날을 오늘(' + lgMd(x.d) + ')로 바꿀까요? (지금 ' + lgMd(cur) + ')')){ if(x.d === t.date) delete t.ddate; else t.ddate = x.d; }
+  lgPut(t).then(function(){ showToast('✅ 그 건에 완료를 이었어요'); if(currentAdminTab === 'ledger') renderLedger(); });
+  done();
 }
 function lgAfterDone(memberId){   /* sendDeliveryDone 끝 — 개인화물 차주 운행 탭만 · 장부 창을 닫은 뒤 T맵 */
   if(!(typeof isSoloDrive === 'function' && isSoloDrive()) || isDemoMode() || isReadOnlyMode()) return false;
@@ -29190,7 +29423,7 @@ function lgInvoiceGo(){
   invEditId = null; invoiceKind = 'sale'; invoiceSelMember = mem.id; invoiceDate = rows[rows.length - 1].date;
   invoiceItems = [];
   rows.forEach(function(r){
-    var sp = r.date.slice(5).replace('-', '/');
+    var sp = lgDateSpan(r);   /* ★ 99-B: 내리는 날이 다르면 「12/30 → 12/31」 */
     invoiceItems.push({ name: ((r.from || r.to) ? (r.from || '') + '→' + (r.to || '') : '운송') + (r.goods ? ' ' + r.goods : ''), spec: sp, unit: '건', qty: 1, price: lgN(r.fare), taxType: r.vat || 'add' });
     LG_ADD.forEach(function(c){ if(lgN(r[c[0]])) invoiceItems.push({ name: c[1], spec: sp, unit: '건', qty: 1, price: lgN(r[c[0]]), taxType: r.vat || 'add' }); });   /* ★ 96-B ⑤: 더 받는 돈도 같은 부가세 줄로 */
   });
@@ -29266,15 +29499,18 @@ function lgTaxImport(){
     saveTaxData(data);
     showToast('📊 ' + Number(ym.slice(5, 7)) + '월 장부 합계를 세무관리에 넣었어요');
   };
-  if(diff.length || gone.length) lgConfirm('장부 금액이 달라졌어요 — ' + diff.map(function(w){ return w.name + ' ' + fmtNum(lgN(find(w).amount)) + ' → ' + fmtNum(w.amount) + '원'; }).concat(gone.map(function(x){ return x.name + ' → 0원'; })).join(' · ') + ' — 세무관리를 바꿀까요?', apply, '바꾸기');
-  else apply();
+  /* ★★ 99-B: 세무로는 일한 날(내린 날) 달 기준 — 창에 그 뜻과 달이 넘어가는 건 수를 한 줄씩 · 과세 금액을 장부가 정하지 않음 */
+  var crossN = lgMonthList(ym).filter(lgCrossMonth).length;
+  var tail = ' · 이 합계는 내린 날(일이 끝난 날) 기준이에요. 세금은 돈 받은 날이 아니라 일이 끝난 날로 보는 것이 보통이에요. 신고는 세무사와 확인하세요' + (crossN ? ' · 싣는 달과 내리는 달이 다른 건 ' + fmtNum(crossN) + '건은 내린 달로 셈했어요' : '');
+  if(diff.length || gone.length) lgConfirm('장부 금액이 달라졌어요 — ' + diff.map(function(w){ return w.name + ' ' + fmtNum(lgN(find(w).amount)) + ' → ' + fmtNum(w.amount) + '원'; }).concat(gone.map(function(x){ return x.name + ' → 0원'; })).join(' · ') + ' — 세무관리를 바꿀까요?' + tail, apply, '바꾸기');
+  else lgConfirm(Number(ym.slice(5, 7)) + '월 장부 합계를 세무관리에 넣을까요? (' + want.map(function(w){ return w.name + ' ' + fmtNum(w.amount) + '원'; }).join(' · ') + ')' + tail, apply, '넣기');
 }
 /* 엑셀 — 그 달 · 합계 줄은 수식(SUM) */
 function lgExcel(){
-  var ym = _lgView.ym, rows = lgMonthList(ym).sort(function(a, b){ return a.date.localeCompare(b.date) || lgN(a.at) - lgN(b.at); });
+  var ym = _lgView.ym, rows = lgMonthList(ym).sort(function(a, b){ return lgWorkDate(a).localeCompare(lgWorkDate(b)) || a.date.localeCompare(b.date) || lgN(a.at) - lgN(b.at); });
   if(!rows.length){ alert('이 달에 적은 건이 없어요.'); return; }
-  var head = ['날짜', '맡긴 곳', '싣는 곳', '내리는 곳', '화물', '무게', '운임', '더 받는 돈', '부가세', '받을 총액', '뗀 돈', '든 돈', '남은 돈', '받은 돈', '받은 날', '받을 날', '메모', '받은 곳', '바깥 번호'];
-  var aoa = [head].concat(rows.map(function(r){ return [r.date, r.client || null, r.from || null, r.to || null, r.goods || null, r.weight || null, lgN(r.fare), lgAddOn(r), LG_VAT[r.vat] || '', lgGross(r), lgTaken(r), lgSpent(r), lgLeft(r), lgRecvAmt(r), (r.recv && r.recv.date) || null, r.due || null, r.memo || null, (LG_SRC.filter(function(x){ return x[0] === lgSrcOf(r); })[0] || [0, null])[1], r.extNo || null]; }));
+  var head = ['싣는 날', '맡긴 곳', '싣는 곳', '내리는 곳', '화물', '무게', '운임', '더 받는 돈', '부가세', '받을 총액', '뗀 돈', '든 돈', '남은 돈', '받은 돈', '받은 날', '받을 날', '메모', '받은 곳', '바깥 번호', '내리는 날'];   /* ★ 99-B: 내리는 날은 다를 때만 · 받은 날은 입금 줄마다 */
+  var aoa = [head].concat(rows.map(function(r){ return [r.date, r.client || null, r.from || null, r.to || null, r.goods || null, r.weight || null, lgN(r.fare), lgAddOn(r), LG_VAT[r.vat] || '', lgGross(r), lgTaken(r), lgSpent(r), lgLeft(r), lgRecvAmt(r), lgPays(r).map(function(p){ return p.date || '(입금일 없음)'; }).join(' · ') || null, r.due || null, r.memo || null, (LG_SRC.filter(function(x){ return x[0] === lgSrcOf(r); })[0] || [0, null])[1], r.extNo || null, lgDropDate(r) !== r.date ? lgDropDate(r) : null]; }));
   var n = rows.length + 1, sumRow = ['합계', null, null, null, null, null];
   ['G', 'H', 'I', 'J', 'K', 'L', 'M', 'N'].forEach(function(col){ sumRow.push(col === 'I' ? null : { t:'n', f:'SUM(' + col + '2:' + col + n + ')' }); });
   aoa.push(sumRow);
@@ -31250,7 +31486,7 @@ function showAddrResults(results, targetInput, targetResult, addrOnly){
     'pv-modal', 'dlv-modal', 'sup-modal', 'sup-alert-modal',
     'prod-modal', 'settle-modal', 'receipt-modal', 'prn-guide',
     'cert-modal', 'cert-preview', 'enroll-modal', 'payreport-modal',
-    'carlog-modal', 'dcarlog-modal', 'bc-modal', 'ledger-modal',
+    'carlog-modal', 'dcarlog-modal', 'bc-modal', 'ledger-modal', 'lg-dup-modal',
     'signup-modal', 'pwr-modal', 'pwchg-modal', 'wd-modal', 'mcp-modal',
     'install-guide-modal', 'helper-modal', 'drop-pend-modal', 'att-time-modal',
     'drv-set-modal',   /* ★ 77-G2: 기사 ⚙ 설정(위치 잠시 멈춤·동의 철회) */
