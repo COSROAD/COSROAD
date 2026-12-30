@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 463;
+const APP_VERSION = 464;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8825,7 +8825,7 @@ var HELP_QA=[
   {role:'all', keys:['코스야','너는누구','도우미','챗봇','이름','ai답변','ai단추','그대로물어'], t:'저는 코스예요',
    a:'1. 저는 코스로드 도우미 「코스」예요 🧭\n2. 앱 사용법을 물어보면 어느 화면에서 어떤 순서로 하는지 알려드려요\n3. 궁금한 낱말만 쳐도 돼요 — 「엑셀」, 「계기판」, 「미납」처럼요\n4. 준비된 문답에 없는 질문이면 AI로 직접 답해드려요 (하루 사용 횟수에 제한이 있어요). 「차량」·「회원」처럼 흔한 낱말 하나만 걸린 질문도 엉뚱한 문답 대신 AI가 답해요 (v358)\n4-1. AI가 답하는 범위는 셋이에요 — <b>앱 사용법</b> · <b>통학·운송 안전·운행 상식</b>(눈길·빗길 운전, 통학차량 안전 수칙, 승하차 안전, 차량 점검, 차 안에 아이 남기지 않기 등) · <b>업체 운영 일반 상식</b>(세무·급여·4대보험·자동차·복지·지원 제도·법 일반) (v362). 해마다 바뀌는 숫자(최저임금·요율·세율·과태료·지원금)는 바뀌었을 수 있어 관계 기관(국세청·고용노동부·근로복지공단 등)이나 세무사·노무사 확인을 권해요. 개별 사안의 결론은 내리지 않아요. 그 밖의 잡담은 정중히 사양해요\n4-2. 준비된 문답으로 답한 뒤에도 아래 <b>「🤖 코스에게 그대로 물어보기」</b>를 누르면 같은 질문을 AI에게 다시 물을 수 있어요 (누를 때만 AI가 써져요)\n4-3. 예시 단추와 답은 <b>지금 업종</b>에 맞춰 나와요 (v361) — 다른 업종에만 있는 기능(예: 학원에서 「거래명세서」)을 물으면 「그 기능은 물류 업종용이에요」처럼 한 줄로 알려 드려요\n5. AI 답변이 화면과 다르거나 제가 모르는 건 「✉ 문의 보내기」로 남겨 주세요 — 프리존이 직접 답해드려요'},
   {role:'admin', keys:['운행장부','장부','운임','건당','수입','받을돈','미수','수수료'], biz:['cargo'], t:'운행 장부 (개인화물)',
-   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 큰 숫자 = <b>오늘 / 이번 달 들어온 돈</b>(입금일 기준) · 그 아래 <b>이번 달 일한 금액</b>(내린 날 기준 · 건수·운임·뗀 돈·든 돈·남은 돈)과 <b>못 받은 돈</b>(달과 상관없이) · 목록은 「일한 것」·「들어온 돈」·「맡긴 곳별」 · 한 건에 <b>싣는 날·내리는 날</b>(밤에 싣고 다음 날 내리면 「다음 날」 단추 · 다르면 목록에 「12/30 → 12/31」)\n4. 받은 돈은 <b>입금 줄</b>(입금일·금액)로 적어요 — 나눠 받았으면 줄을 더하고 「다 받음」은 남은 돈을 오늘 입금으로 · 입금일을 안 적으면 오늘(노랑 점선) · 뗀 돈은 받은 돈이 아니에요 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요 · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달(<b>내린 날</b> 기준 — 세금은 일이 끝난 날로 보는 것이 보통 · 신고는 세무사와 확인) 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요 — 붙여서 먼저 적은 건이 있으면 「이미 적은 건이 있어요 — 이 건인가요?」로 물어 그 건에 이어요(두 번 안 적게)(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
+   a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 큰 숫자 = <b>오늘 / 이번 달 들어온 돈</b>(입금일 기준) · 그 아래 <b>이번 달 일한 금액</b>(내린 날 기준 · 건수·운임·뗀 돈·든 돈·남은 돈)과 <b>못 받은 돈</b>(달과 상관없이) · 목록은 「일한 것」·「들어온 돈」·「맡긴 곳별」 · 한 건에 <b>싣는 날·내리는 날</b>(밤에 싣고 다음 날 내리면 「다음 날」 단추 · 다르면 목록에 「12/30 → 12/31」)\n3-1. 「📅 날짜 선택 ▼ 달력 열기」 = 달력 — <b>내린 날</b> 칸에 맡긴 곳 운임 · <b>입금일</b> 칸에 초록 「✓ 입금완료/일부입금」 · 아직 못 받은 건은 <b>받을 날</b> 칸에 빨강 「받을 돈」(다 받으면 사라짐) · 날짜를 누르면 그날 일한 것·입금·받을 돈이 아래에(줄을 누르면 그 건 · 한 번 더 누르면 풀림)\n4. 받은 돈은 <b>입금 줄</b>(입금일·금액)로 적어요 — 나눠 받았으면 줄을 더하고 「다 받음」은 남은 돈을 오늘 입금으로 · 입금일을 안 적으면 오늘(노랑 점선) · 뗀 돈은 받은 돈이 아니에요 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요)\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요 · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달(<b>내린 날</b> 기준 — 세금은 일이 끝난 날로 보는 것이 보통 · 신고는 세무사와 확인) 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요)\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요 — 붙여서 먼저 적은 건이 있으면 「이미 적은 건이 있어요 — 이 건인가요?」로 물어 그 건에 이어요(두 번 안 적게)(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
   {role:'admin', keys:['무료','6개월','무료기간','이용료','자동결제','바로시작'], biz:['cargo'], t:'개인화물·용달 무료 기간',
    a:'1. 개인화물·용달은 이 혜택이 열려 있을 때 가입하면(가입 창에 「🎁 6개월 무료」가 보이면 열린 것) 국세청 사업자 확인이 되는 대로 <b>승인을 기다리지 않고 바로</b> 시작해요 — <b>6개월 무료 · 모든 기능 · 자동 결제 없음</b>\n2. 그 뒤 이용료는 <b>무료 기간이 끝나기 30일 전까지</b> 알려 드려요 — 앱 위 띠와 30일·7일·1일 전 알림(문자·알림톡은 보내지 않아요)\n3. 사업자등록번호마다 <b>한 번</b>이에요 — 탈퇴 뒤 다시 가입하거나 다른 번호로 가입해도 다시 드리지 않아요\n4. 무료 기간에는 경로 셈(최적화·순서)이 하루 5번, 알림톡·문자가 하루 10건까지예요(기본 값) — 넘어도 장부·T맵 열기는 그대로 돼요\n5. 끝나면 자료는 지우지 않고 <b>보기만</b> 돼요(장부 보기·엑셀 받기 됨) — 이용료를 내면 그대로 이어서 써요 (97-B)'},
   {role:'all', keys:['개인화물','1인차주','차주','혼자','지입'], biz:['cargo'], t:'개인화물·용달 (1인 차주) — 혼자 쓰기',
@@ -28497,7 +28497,7 @@ function lgNewId(){
   var r = ''; try{ var a = new Uint32Array(2); crypto.getRandomValues(a); r = a[0].toString(36) + a[1].toString(36); }catch(e){ r = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
   return 'L' + Date.now().toString(36) + r.slice(0, 10);
 }
-var _lgRows = null, _lgLoaded = false, _lgBusy = false, _lgView = { ym:'', by:'date', pick:{} };
+var _lgRows = null, _lgLoaded = false, _lgBusy = false, _lgView = { ym:'', by:'date', pick:{}, cal:false, sel:null };   /* ★ 99-C: cal 달력 열림 · sel 고른 날(메모리) */
 function lgN(v){ var n = Number(v); return isFinite(n) ? Math.round(n) : 0; }
 function lgAddOn(r){ return LG_ADD.reduce(function(s, c){ return s + lgN(r && r[c[0]]); }, 0); }
 function lgGross(r){ var f = lgN(r && r.fare) + lgAddOn(r); return (r && r.vat === 'add') ? f + Math.round(f * 0.1) : f; }
@@ -28714,6 +28714,7 @@ function renderLedger(){
     + '<b>이번 달 일한 금액</b> · ' + fmtNum(sm.n) + '건 · 운임 ' + lgFmtW(sm.gross) + ' · 뗀 돈 ' + lgFmtW(sm.taken) + ' · 든 돈 ' + lgFmtW(sm.spent) + (cl ? ' · 차계부 ' + lgFmtW(clCost) : '') + ' · <b style="color:#039855;">남은 돈 ' + lgFmtW(sm.left - clCost) + '</b>'
     + '<br><b style="color:#B42318;">못 받은 돈 ' + lgFmtW(owedAll) + '</b> <span style="color:#98A2B3;">(달과 상관없이)</span></div>';
   h += '<div style="font-size:11px;color:#98A2B3;margin:0 0 8px;line-height:1.5;">들어온 돈 = 그날·그달에 입금된 돈(입금일) · 일한 금액 = 내린 날 기준 · 못 받은 돈 = 아직 안 들어온 돈 전체</div>';
+  h += lgCalBlockHtml(ym);   /* ★ 99-C: 장부 달력 */
   var bs = lgBySrc(mon).filter(function(x){ return x.n; });
   if(bs.length && !(bs.length === 1 && bs[0].src === '')) h += '<div id="lg-bysrc" style="font-size:12px;color:#475467;background:#F9FAFB;border:1px solid #EAECF0;border-radius:10px;padding:8px 10px;margin-bottom:8px;line-height:1.7;"><b>이번 달 받은 곳별</b> — ' + bs.map(function(x){ return x.label + ' ' + fmtNum(x.n) + '건 ' + lgFmtW(x.gross); }).join(' · ') + '</div>';
   h += '<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#475467;margin:2px 0 10px;"><input type="checkbox" id="lg-carlog"' + (cl ? ' checked' : '') + ' onchange="lgCarlogToggle(this.checked)"/> ⛽ 차계부 기름값·정비비를 남은 돈에서 빼기 <b style="color:' + (cl ? '#039855' : '#98A2B3') + ';">(' + (cl ? '켬' : '끔') + ')</b></label>';
@@ -28773,7 +28774,88 @@ function lgIncomeListHtml(inMon, ym){
   });
   return h;
 }
-function lgYmMove(d){ var y = Number(_lgView.ym.slice(0, 4)), m = Number(_lgView.ym.slice(5, 7)) + d; if(m < 1){ m = 12; y--; } if(m > 12){ m = 1; y++; } _lgView.ym = y + '-' + String(m).padStart(2, '0'); _lgView.pick = {}; renderLedger(); }
+/* ★★ 99-C(사장님 12-30 15:19 「물류와 같은 개념이죠」): 장부 달력 — 본보기는 물류 수납 달력(renderLogiCalendar) · 물류 코드는 안 건드리고 장부 것을 따로 둔다
+   · 셈은 99-B 두 기준만: 일한 것 = 내리는 날(lgWorkDate · 맡긴 곳 색) · 들어온 돈 = 입금일(lgPayDate · 초록 ✓ · 나눠 받으면 받은 날마다)
+   · 받을 돈 = 아직 못 받은 돈이 남은 건만 받을 날 칸에 빨강(다 받으면 사라짐 · 물류엔 없음) · 지운 건은 lgLive 가 뺀다
+   · 열림·고른 날은 메모리(_lgView.cal·_lgView.sel) — 달을 옮기면 고른 날 풀림 */
+function lgCalData(ym){
+  var all = lgLive(lgAll()), work = {}, pay = {}, owe = {};
+  lgMonthList(ym).forEach(function(r){ var d = lgWorkDate(r); (work[d] = work[d] || []).push(r); });
+  lgPaysIn(all, ym + '-01', ym + '-31').forEach(function(x){ (pay[x.d] = pay[x.d] || []).push(x); });
+  all.forEach(function(r){ var d = String(r.due || ''); if(/^\d{4}-\d{2}-\d{2}$/.test(d) && lgYm(d) === ym && lgOwed(r) > 0) (owe[d] = owe[d] || []).push(r); });
+  return { work: work, pay: pay, owe: owe };
+}
+function lgCalColor(r){ var nm = String((r && r.client) || ''), m = nm ? (members || []).filter(function(x){ return x && x.name === nm; })[0] : null; return memberColor(m ? ('m' + m.id) : (nm || '맡긴 곳 없음')); }
+/* 그 입금 줄까지 합쳐 다 받았나 — 입금일 차례로 셈(물류 「수금완료」와 같은 뜻) */
+function lgPayDone(r, p){
+  var due = lgGross(r) - lgTaken(r), cum = 0, ps = lgPays(r).slice().sort(function(a, b){ var x = lgPayDate(r, a), y = lgPayDate(r, b); return x < y ? -1 : (x > y ? 1 : 0); });
+  for(var i = 0; i < ps.length; i++){ cum += lgN(ps[i].amt); if(ps[i] === p) break; }
+  return due > 0 && cum >= due;
+}
+function lgCalHtml(ym, cd){
+  var y = Number(ym.slice(0, 4)), mo = Number(ym.slice(5, 7));
+  var startDow = new Date(y, mo - 1, 1).getDay(), daysInMonth = new Date(y, mo, 0).getDate(), sel = _lgView.sel;
+  var ln = function(cls, amt, clr, txt){ return '<div class="' + cls + '" data-amt="' + lgN(amt) + '" style="font-size:10px;font-weight:700;color:' + clr + ';line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + txt + '</div>'; };
+  var c = '<div id="lg-cal" style="background:white;border-radius:12px;border:1px solid #EAECF0;padding:8px;">';
+  c += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;">';
+  ['일','월','화','수','목','금','토'].forEach(function(d, i){ c += '<div style="text-align:center;font-size:10px;font-weight:700;color:' + (i === 0 ? '#F04438' : (i === 6 ? '#1570EF' : '#98A2B3')) + ';padding:3px 0;">' + d + '</div>'; });
+  c += '</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;">';
+  for(var i = 0; i < startDow; i++) c += '<div></div>';
+  for(var d = 1; d <= daysInMonth; d++){
+    var ds = ym + '-' + String(d).padStart(2, '0'), W = cd.work[ds] || [], P = cd.pay[ds] || [], O = cd.owe[ds] || [];
+    var any = W.length || P.length || O.length, isSel = sel === ds;
+    c += '<div class="lg-cd" data-d="' + ds + '" onclick="lgCalPick(' + jsArg(ds) + ')" style="min-height:58px;max-height:92px;min-width:0;display:flex;flex-direction:column;border:1px solid ' + (isSel ? '#7C3AED' : '#F2F4F7') + ';border-radius:7px;padding:3px;cursor:pointer;background:' + (isSel ? '#7C3AED' : (any ? '#F9FAFB' : 'white')) + ';overflow:hidden;">';
+    c += '<div style="font-size:13px;font-weight:700;color:' + (isSel ? 'white' : calDayColor(ds, '#344054')) + ';flex-shrink:0;">' + d + '</div>';
+    if(any){
+      c += '<div style="flex:1;overflow-y:auto;min-height:0;">';
+      W.forEach(function(r){ c += ln('lg-cw', lgGross(r), isSel ? 'white' : lgCalColor(r), lgEsc(r.client || '맡긴 곳 없음') + ' ' + fmtNum(lgGross(r))); });
+      P.forEach(function(x){ c += ln('lg-cp', x.p.amt, isSel ? '#D1FADF' : '#027A48', '✓ ' + lgEsc(x.r.client || '맡긴 곳 없음') + ' ' + (lgPayDone(x.r, x.p) ? '입금완료' : '일부입금') + ' ' + fmtNum(lgN(x.p.amt))); });
+      O.forEach(function(r){ c += ln('lg-co', lgOwed(r), isSel ? '#FEE4E2' : '#D92D20', lgEsc(r.client || '맡긴 곳 없음') + ' 받을 돈 ' + fmtNum(lgOwed(r))); });
+      c += '</div>';
+    }
+    c += '</div>';
+  }
+  return c + '</div></div>';
+}
+function lgCalBlockHtml(ym){
+  var cd = lgCalData(ym), sel = _lgView.sel, h = '';
+  h += '<div id="lg-calbar" onclick="lgCalToggle()" style="display:flex;justify-content:space-between;align-items:center;background:white;border:1px solid #EAECF0;border-radius:10px;padding:11px 14px;cursor:pointer;margin-bottom:8px;">'
+    + '<span style="font-size:13px;font-weight:700;color:#344054;">📅 ' + (sel ? (sel + ' 선택됨') : '날짜 선택') + '</span>'
+    + '<span style="font-size:12px;color:#98A2B3;">' + (_lgView.cal ? '▲ 닫기' : '▼ 달력 열기') + '</span></div>';
+  if(_lgView.cal){
+    h += lgCalHtml(ym, cd);
+    h += '<div onclick="lgCalToggle()" style="text-align:center;background:white;border:1px solid #EAECF0;border-radius:10px;padding:9px;cursor:pointer;margin:6px 0 8px;font-size:12px;font-weight:700;color:#7C3AED;">▲ 달력 접기</div>';
+  }
+  var W = (sel && cd.work[sel]) || [], P = (sel && cd.pay[sel]) || [], O = (sel && cd.owe[sel]) || [];
+  if(sel && (W.length || P.length || O.length)){
+    var md = lgMd(sel), row = function(r, right, sub){ return '<div class="lg-sel-row" onclick="lgOpen(' + jsArg(r.id) + ')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F2F4F7;"><div style="min-width:0;"><div style="font-size:13px;font-weight:800;color:#1D2939;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + lgEsc(r.client || '맡긴 곳 없음') + '</div><div style="font-size:10px;color:#98A2B3;">' + sub + '</div></div><div style="white-space:nowrap;">' + right + '</div></div>'; };
+    h += '<div id="lg-cal-sel" style="margin:6px 0 10px;">';
+    if(W.length){
+      h += '<div style="font-size:13px;font-weight:800;color:#344054;margin:6px 0;">' + md + ' 일한 것 · ' + fmtNum(W.length) + '건 · 운임 ' + lgFmtW(lgSum(W).gross) + '</div><div style="background:white;border-radius:12px;border:1px solid #EAECF0;padding:0 12px;">';
+      W.forEach(function(r){ h += row(r, '<b style="font-size:13px;">' + lgFmtW(lgGross(r)) + '</b>', (r.from || r.to ? lgEsc(r.from) + ' → ' + lgEsc(r.to) + ' · ' : '') + (lgDropDate(r) !== r.date ? '🚚 ' + lgDateSpan(r) + ' · ' : '') + (lgOwed(r) > 0 ? '남은 돈 ' + lgFmtW(lgOwed(r)) : '다 받음')); });
+      h += '</div>';
+    }
+    if(P.length){
+      h += '<div style="font-size:13px;font-weight:800;color:#027A48;margin:12px 0 6px;">' + md + ' 입금 · 합계 ' + lgFmtW(lgPaysSum(P)) + '</div><div style="background:white;border-radius:12px;border:1px solid #A6F4C5;padding:0 12px;">';
+      P.forEach(function(x){ var dn = lgPayDone(x.r, x.p);
+        h += row(x.r, '<span style="font-size:10px;font-weight:700;color:#027A48;background:#ECFDF3;padding:3px 8px;border-radius:6px;margin-right:6px;">' + (dn ? '입금완료' : '일부입금') + '</span><b style="font-size:13px;color:#027A48;">' + lgFmtW(x.p.amt) + '</b>',
+          (lgWorkDate(x.r) !== sel ? '<span style="color:#175CD3;font-weight:700;">일한 날 ' + lgDateSpan(x.r) + '</span>' : '그날 일한 건') + (dn ? '' : ' · 남은 돈 ' + lgFmtW(lgOwed(x.r))) + (x.p.old && !x.p.date ? ' · 입금일 모름(일한 날로 셈)' : '')); });
+      h += '</div>';
+    }
+    if(O.length){
+      h += '<div style="font-size:13px;font-weight:800;color:#B42318;margin:12px 0 6px;">' + md + ' 받을 돈 · ' + lgFmtW(lgSum(O).owed) + '</div><div style="background:white;border-radius:12px;border:1px solid #FDA29B;padding:0 12px;">';
+      O.forEach(function(r){ h += row(r, '<b style="font-size:13px;color:#B42318;">' + lgFmtW(lgOwed(r)) + '</b>', '일한 날 ' + lgDateSpan(r) + (lgRecvAmt(r) > 0 ? ' · 받은 돈 ' + lgFmtW(lgRecvAmt(r)) : '')); });
+      h += '</div>';
+    }
+    h += '</div>';
+  } else if(_lgView.cal){
+    h += '<div style="text-align:center;color:#98A2B3;font-size:12px;padding:6px 0 12px;">날짜를 누르면 그날 일한 것·입금·받을 돈이 보여요</div>';
+  }
+  return h;
+}
+function lgCalToggle(){ _lgView.cal = !_lgView.cal; renderLedger(); }
+function lgCalPick(d){ _lgView.sel = (_lgView.sel === d) ? null : d; renderLedger(); }
+function lgYmMove(d){ var y = Number(_lgView.ym.slice(0, 4)), m = Number(_lgView.ym.slice(5, 7)) + d; if(m < 1){ m = 12; y--; } if(m > 12){ m = 1; y++; } _lgView.ym = y + '-' + String(m).padStart(2, '0'); _lgView.pick = {}; _lgView.sel = null; renderLedger(); }   /* ★ 99-C: 고른 날 풀림 */
 function lgViewBy(b){ _lgView.by = b; renderLedger(); }
 function lgPick(el){ var id = el.getAttribute('data-id'); if(el.checked) _lgView.pick[id] = 1; else delete _lgView.pick[id]; }
 function lgCarlogToggle(on){
