@@ -761,7 +761,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 471;
+const APP_VERSION = 472;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8828,8 +8828,10 @@ var HELP_QA=[
    a:'1. 저는 코스로드 도우미 「코스」예요 🧭\n2. 앱 사용법을 물어보면 어느 화면에서 어떤 순서로 하는지 알려드려요\n3. 궁금한 낱말만 쳐도 돼요 — 「엑셀」, 「계기판」, 「미납」처럼요\n4. 준비된 문답에 없는 질문이면 AI로 직접 답해드려요 (하루 사용 횟수에 제한이 있어요). 「차량」·「회원」처럼 흔한 낱말 하나만 걸린 질문도 엉뚱한 문답 대신 AI가 답해요 (v358)\n4-1. AI가 답하는 범위는 셋이에요 — <b>앱 사용법</b> · <b>통학·운송 안전·운행 상식</b>(눈길·빗길 운전, 통학차량 안전 수칙, 승하차 안전, 차량 점검, 차 안에 아이 남기지 않기 등) · <b>업체 운영 일반 상식</b>(세무·급여·4대보험·자동차·복지·지원 제도·법 일반) (v362). 해마다 바뀌는 숫자(최저임금·요율·세율·과태료·지원금)는 바뀌었을 수 있어 관계 기관(국세청·고용노동부·근로복지공단 등)이나 세무사·노무사 확인을 권해요. 개별 사안의 결론은 내리지 않아요. 그 밖의 잡담은 정중히 사양해요\n4-2. 준비된 문답으로 답한 뒤에도 아래 <b>「🤖 코스에게 그대로 물어보기」</b>를 누르면 같은 질문을 AI에게 다시 물을 수 있어요 (누를 때만 AI가 써져요)\n4-3. 예시 단추와 답은 <b>지금 업종</b>에 맞춰 나와요 (v361) — 다른 업종에만 있는 기능(예: 학원에서 「거래명세서」)을 물으면 「그 기능은 물류 업종용이에요」처럼 한 줄로 알려 드려요\n5. AI 답변이 화면과 다르거나 제가 모르는 건 「✉ 문의 보내기」로 남겨 주세요 — 프리존이 직접 답해드려요'},
   {role:'admin', keys:['운행장부','장부','운임','건당','수입','받을돈','미수','수수료'], biz:['cargo'], t:'운행 장부 (개인화물)',
    a:'1. 관리 → <b>「📒 운행 장부」</b> — 「＋ 한 건 적기」에 <b>날짜와 운임</b>만 넣어도 돼요 · 맨 위 <b>「📋 오더 글 붙이기」</b>에 받은 오더 글을 붙이면 싣는 곳·내리는 곳·운임·날짜·화물·무게·수수료·부가세가 초록 칸으로 채워져요(폰 안에서만 셈 · 붙인 글은 저장 안 함 · 모르는 칸은 비워 두고 「운임 15 → 15만원인가요?」처럼 물어요 · 확인하고 「저장」 · 날짜·부가세·받은 곳이 붙인 글에 없으면 노랑 점선(처음 값) · 부가세 글 뜻을 모르면 골라 달라고 해요 · 빈 줄로 나뉜 글은 「한 건인가요, n건인가요?」 · 「5톤 카고」 같은 차 크기는 무게로 안 채워요) · 부가세·받은 곳 처음 값은 지난 건 그대로(부가세 별도·포함·면세 고름 · 「더 적기」에 맡긴 곳·싣는 곳·내리는 곳·화물·무게·<b>더 받는 돈(대기료·수작업비 — 운임과 같은 부가세로 받을 총액에 더함)</b>·알선 수수료·산재·통행료·주차·기타·받을 날·받은 돈·메모)\n2. 「↻ 지난 건 그대로」 = 가장 최근 건을 날짜만 오늘로 · 「자주 쓰는 구간」 단추로 맡긴 곳·구간을 바로 채워요\n3. 맨 위 큰 숫자 = <b>오늘 / 이번 달 들어온 돈</b>(입금일 기준) · 그 아래 <b>이번 달 일한 금액</b>(내린 날 기준 · 건수·운임·뗀 돈·든 돈·남은 돈)과 <b>못 받은 돈</b>(달과 상관없이) · 목록은 「일한 것」·「들어온 돈」·「맡긴 곳별」 · 한 건에 <b>싣는 날·내리는 날</b>(밤에 싣고 다음 날 내리면 「다음 날」 단추 · 다르면 목록에 「12/30 → 12/31」)\n3-1. 「📅 날짜 선택 ▼ 달력 열기」 = 달력 — 칸에는 <b>금액만</b> — <b>내린 날</b> 칸에 일한 것 「11만」 · <b>입금일</b> 칸에 초록 「+3만」 · 아직 못 받은 건은 <b>받을 날</b> 칸에 빨강 「받을 8만」(다 받으면 사라짐 · 한 날에 여러 건이면 갈래마다 합계 한 줄) · 날짜를 누르면 그날 일한 것·입금·받을 돈이 아래에(줄을 누르면 그 건 · 한 번 더 누르면 풀림)\n4. 받은 돈은 <b>입금 줄</b>(입금일·금액)로 적어요 — 나눠 받았으면 줄을 더하고 「다 받음」은 남은 돈을 오늘 입금으로 · 입금일을 안 적으면 오늘(노랑 점선) · 뗀 돈은 받은 돈이 아니에요 · <b>받을 날이 지나면</b> 장부 위에 「⏰ 받을 날 지난 것 — ○일 지남」\n5. 「⛽ 차계부 기름값·정비비 빼기」를 켜면 남은 돈에서 차계부의 주유·정비비를 빼요(기름값은 장부의 든 돈에 넣지 마세요 — 두 번 빠져요) · 「더 적기」에 <b>통행료·주차·기타 증빙</b>(칸마다 따로 · 통행료는 부가세 0 — 민자도로만 고름)과 <b>운임에서 미리 떼인 세금</b>(있을 때만) 칸이 있어요\n6. 목록에서 ☑ 고르고 「🧾 고른 건으로 거래명세서」 — 같은 맡긴 곳만 · 거래처관리에 있는 곳이어야 해요 · 만든 건에는 🧾 가 붙고 다시 못 골라요(그 명세서를 지우면 다시 고를 수 있어요) · 개인화물의 받을 돈은 장부 하나예요(수납 탭 없음) — 명세서의 수금액·전잔액도 그 명세서에 이어진 장부 건의 받은 돈으로 셈해요 · 장부에서 만들지 않은 명세서는 「📒 장부에 없는 명세서」로 보이고 「장부에 넣기」로 넣어요(명세서에 적어 둔 수금은 날짜·금액 그대로 장부 입금 줄로 옮겨요 · 월말 정산은 장부 입금으로 한 번만 셈) · 명세서·영수증·월말 정산에는 <b>「받은 돈」과 「뗀 돈(수수료·산재)」이 따로</b> 찍혀요(둘의 합이 수금 · 잔액은 같음)\n7. 「📊 세무로 가져오기」 = 그 달 합계를 세무관리 수입(과세·면세)·지출 한 줄씩 — 운임은 <b>세금계산서 작성일자의 달</b>(계산서에 적힌 날 · 끊은 날 아님 · 카드·현금영수증 등 「안 끊는 거래」는 내린 날) · 뗀 돈·든 돈은 내린 날 · 계산서를 「아직」으로 둔 건은 「계산서 안 끊은 건 ○건」으로 먼저 물어요(내리는 날로 넣기 / 이번엔 빼기 · 안 끊은 운임도 신고에서 빠지면 안 돼요 · 신고는 세무사와 확인) — 두 번 눌러도 한 줄 · 장부를 고친 뒤 누르면 「달라졌어요」로 물어요 (세금 계산이 아니라 합계예요) · 장부를 서버에서 다 못 읽었으면 「장부를 다 읽은 뒤에 해 주세요 · 다시 읽기」로 멈춰요\n7-1. 건마다 <b>세금계산서</b>(면세는 계산서) 칸 — 아직 / 끊음 + 작성일자 / 안 끊는 거래 · 목록에서 ☑ 고르고 「🧾 계산서 끊음」으로 여러 건을 한 번에(작성일자 처음 값 = 내린 날이 한 날이면 그 날, 여러 날이면 그 달 말일 · 「아직으로 되돌리기」로 취소) · 내린 달 다음 달 10일 5일 전부터 「계산서 안 끊은 건」 띠 · 홈택스 발행은 홈택스에서 해요\n8. 「⬇ 엑셀」 = 그 달 건별 + 합계 줄(수식)\n9. 운행 탭에서 「납품완료」를 누르면 그 곳으로 <b>「💰 운임 적기」</b>가 열려요 — 붙여서 먼저 적은 건이 있으면 「이미 적은 건이 있어요 — 이 건인가요?」로 물어 그 건에 이어요(두 번 안 적게 · 이름이 달라도 싣는 날~내리는 날 다음 날 안의 건이면 보여 줘요 — 「같은 지역」·「오늘 내리는 다른 건」 표시 · 저절로 잇지 않아요)(「나중에」로 닫아도 완료는 돼요 · 장부 위에 「운임 안 적은 완료 ○건」)\n9-1. 건마다 <b>받은 곳</b>(소속 사무실 · 개별 콜 · 직접 거래)을 고를 수 있어요(안 골라도 저장) — 장부 위에 「이번 달 받은 곳별」 합계 · 장부는 차주 것이라 사무실에 보이지 않아요\n9-2. 자정을 넘겨 일해도 운행 화면은 그 운행 날 그대로예요(출발 알림·첫 완료부터 그날 곳을 다 마치거나 다음 날 낮 12시까지 · 앱을 껐다 켜도 같음) · 완료·장부 날짜는 실제 누른 날로 적혀요\n10. 끊긴 곳에서 적은 건은 이 기기에 남았다가 이어지면 올라가요 · 두 기기에서 함께 적어도 한 건도 안 잃어요 · 고치기·지우기는 한 번 물어요 · 장부는 저절로 지우지 않아요 (96-A)'},
-  {role:'admin', keys:['증빙','영수증','세금계산서받은','사업용카드','현금영수증','간이영수증','공급가액','유가보조금','차산것','셀프신고','신고자료'], biz:['cargo'], t:'셀프 신고 적는 칸 (개인화물)',
+  {role:'admin', keys:['증빙','영수증','세금계산서받은','사업용카드','현금영수증','간이영수증','공급가액','유가보조금','차산것','셀프신고'], biz:['cargo'], t:'셀프 신고 적는 칸 (개인화물)',
    a:'1. 신고를 내가(세무서·홈택스에서) 할 때 쓸 자료를 미리 적어 두는 칸이에요 — 세금을 정해 주거나 대신 신고하지 않아요\n2. 한 돈은 <b>한 곳에만</b> 적어요: 기름값·정비비 = ⛽ 차계부 · 통행료·주차·알선 수수료·산재 = 장부 건 · 보험료·통신비·지입료·협회비·할부 이자·차 산 것 = 세무관리 지출 · 운임 = 장부 건\n3. 쓴 돈에는 <b>「🧾 증빙」 단추 한 번</b> — 세금계산서 / 사업용 카드 / 현금영수증(사업자용) / 간이영수증 / 없음 · <b>누른 것만 적혀요</b>(전에 고른 것은 점선으로 보여 주기만 — 안 누르면 「증빙 안 고름」) · 차계부(주유·정비·기타) · 장부 「통행료·주차·기타 증빙」(칸마다 따로) · 세무관리 지출에 있어요\n4. 「증빙 더 적기」 — 공급가액·부가세(세금계산서·카드·현금영수증이면 금액의 1/11 을 저절로 · 한쪽만 적으면 다른 쪽은 금액에서 빼서 · 둘 다 적고 합이 금액과 다르면 물어요) · 2027년 1월 16일부터 산 곳 상호·사업자번호(선택) · 📷 영수증 사진(카드번호는 가리고)\n4-1. <b>통행료·하이패스는 부가세 0</b> 으로 적어요 — 한국도로공사 고속도로 통행료는 부가세가 없어요 · 민자도로 영수증·계산서에 부가세가 적혀 있으면 「민자도로 부가세가 적힌 영수증·계산서가 있어요」를 눌러요(1/11 처음 값)\n5. 세무관리 지출의 항목 단추: 보험료·할부 이자 = 부가세 없음 · 지입료·협회비·그 밖 = 부가세가 있는지 골라요 · 「차·장비 산 것」 = 산 날·산 값을 한 번(할부 원금은 경비가 아니라 적지 않아요 · 이자만 「할부 이자」) · 팔면 「판 것 적기」\n6. 수입의 「⛽ 유가보조금 받은 돈」은 운임 매출에 섞지 않고 따로 적어요 · 기름값은 보조금을 빼지 않은 금액 그대로\n7. 운임에서 세금을 미리 떼였으면 장부 건 「운임에서 미리 떼인 세금」에(있을 때만) — 받을 돈에서 빠지고 세무 지출로는 안 가요\n8. 증빙을 안 고른 옛 기록은 그대로예요 — 다음 회차의 「🧾 신고 자료」에서 「증빙 안 고른 지출」로 보여요 (100-A2)'},
+  {role:'admin', keys:['신고자료','부가세자료','간편장부','빠진것','점검','홈택스','신고정리','계정과목'], biz:['cargo'], t:'신고 자료 보기 (개인화물)',
+   a:'1. 세무관리 → <b>「🧾 신고 자료」</b>(또는 📆 세무일정의 부가세·종합소득세 줄 「🧾 신고 자료」) — 세무서·홈택스에서 <b>스스로 신고할 때 보는 정리 자료</b>예요 · 신고서가 아니고 낼 세금도 정하지 않아요\n2. <b>가. 부가세 자료</b>(1기 1~6월 · 2기 7~12월 · 간이 1년) — 매출 (1) 세금계산서 발급분 · (3)/(4) 카드·현금영수증·기타 · 면세 수입 / 매입 (10)·(11) 세금계산서 받은 것 · (14) 카드·현금영수증 받은 것 · 받은 부가세와 낸 부가세를 나란히만 보여 줘요 · 칸 번호는 바뀔 수 있어 칸 이름으로 찾아요\n3. <b>나. 간편장부</b>(1년) — ①일자 ②계정과목 ③거래내용 ④거래처 ⑤수입 ⑥비용 ⑦자산 증감 ⑧비고 · 맨 위 계정과목별 합계 · 「세무사·세무서 확인」 표시가 붙은 계정은 꼭 물어보세요 · 운임에서 미리 떼인 세금은 경비가 아니라 「이미 낸 세금」으로 따로\n4. <b>다. 빠진 것 점검</b> — 계산서 안 끊은 운임 · 증빙 안 고른 지출 · 사업자번호 없는 거래처 · 기름 기록 없는 달 · 두 번 적힌 것 같은 지출 · 과세 종류 안 고름 · 달과 날짜가 다른 옛 줄 · 누르면 그 기록으로 가요\n5. <b>라. 가져갈 것</b> — 📄 인쇄/PDF · ⬇ 엑셀(부가세 · 간편장부 · 빠진 것) · 챙길 것(신분증 · 사업자등록증 · 국세청 안내문 · 종이 계산서 · 영수증) · 홈택스 열기\n6. 홈택스가 전자세금계산서·등록한 사업용 카드는 불러와 줘요 — <b>홈택스 숫자와 견주고 빠진 것만 더하세요</b>(그대로 더하면 두 번 들어가요) · 장부를 다 못 읽었으면 자료를 만들지 않아요'},
   {role:'admin', keys:['무료','6개월','무료기간','이용료','자동결제','바로시작'], biz:['cargo'], t:'개인화물·용달 무료 기간',
    a:'1. 개인화물·용달은 이 혜택이 열려 있을 때 가입하면(가입 창에 「🎁 6개월 무료」가 보이면 열린 것) 국세청 사업자 확인이 되는 대로 <b>승인을 기다리지 않고 바로</b> 시작해요 — <b>6개월 무료 · 모든 기능 · 자동 결제 없음</b>\n2. 그 뒤 이용료는 <b>무료 기간이 끝나기 30일 전까지</b> 알려 드려요 — 앱 위 띠와 30일·7일·1일 전 알림(문자·알림톡은 보내지 않아요)\n3. 사업자등록번호마다 <b>한 번</b>이에요 — 탈퇴 뒤 다시 가입하거나 다른 번호로 가입해도 다시 드리지 않아요\n4. 무료 기간에는 경로 셈(최적화·순서)이 하루 5번, 알림톡·문자가 하루 10건까지예요(기본 값) — 넘어도 장부·T맵 열기는 그대로 돼요\n5. 끝나면 자료는 지우지 않고 <b>보기만</b> 돼요(장부 보기·엑셀 받기 됨) — 이용료를 내면 그대로 이어서 써요 (97-B)'},
   {role:'all', keys:['개인화물','1인차주','차주','혼자','지입'], biz:['cargo'], t:'개인화물·용달 (1인 차주) — 혼자 쓰기',
@@ -20860,6 +20862,7 @@ function taxSchedTabHtml(){
     if(sub.length) h += '<div style="font-size:10px;color:#98A2B3;margin-top:2px;line-height:1.5;">'+sub.join(' · ')+'</div>';
     h += '</div>';
     h += '<button type="button" onclick="taxToggleDone(\''+it.id+'\')" style="flex-shrink:0;padding:5px 9px;background:'+(done?'#ECFDF3':'white')+';border:1px solid '+(done?'#A6F4C5':'#D0D5DD')+';border-radius:7px;font-size:11px;font-weight:700;color:'+(done?'#027A48':'#344054')+';cursor:pointer;white-space:nowrap;">'+(done?'✓ 끝냄':'끝냄')+'</button>';
+    h += rpSchedBtn(it);   /* ★★ 100-A3 ㉢ */
     if(it.custom) h += '<button type="button" onclick="taxCustomDel(\''+it.cid+'\')" title="지우기" style="flex-shrink:0;padding:5px 7px;background:white;border:1px solid #FECDCA;border-radius:7px;font-size:11px;color:#F04438;cursor:pointer;">🗑</button>';
     h += '</div>';
   });
@@ -20881,18 +20884,23 @@ function renderTax(){
 
   // 탭 바만 고정 (요약·입력은 아래로 흘려보내 폰에서 목록 공간 확보)
   h += '<div style="position:sticky;top:0;z-index:97;background:var(--gray-100);">';
-  h += '<div style="display:flex;border-bottom:1px solid #EAECF0;background:white;">';
+  if(isCargo()) h += '<style>.tax-tabs5>button{padding:11px 2px!important;white-space:nowrap;letter-spacing:-.3px;}</style>';   /* ★ 100-A3 ㉢: 탭 다섯이 360px 한 줄에 */
+  h += '<div'+(isCargo()?' class="tax-tabs5"':'')+' style="display:flex;border-bottom:1px solid #EAECF0;background:white;">';
   h += '<button onclick=\"taxTab=\'monthly\';renderTax();\" style="flex:1;padding:11px;font-size:12px;font-weight:'+(taxTab==='monthly'?'700':'500')+';border:none;background:none;cursor:pointer;color:'+(taxTab==='monthly'?'var(--admin)':'#475467')+';border-bottom:2px solid '+(taxTab==='monthly'?'var(--admin)':'transparent')+';">📅 월별현황</button>';
   h += '<button onclick=\"taxTab=\'records\';renderTax();\" style="flex:1;padding:11px;font-size:12px;font-weight:'+(taxTab==='records'?'700':'500')+';border:none;background:none;cursor:pointer;color:'+(taxTab==='records'?'var(--admin)':'#475467')+';border-bottom:2px solid '+(taxTab==='records'?'var(--admin)':'transparent')+';">📋 수입/지출</button>';
   h += '<button onclick=\"taxTab=\'tax\';renderTax();\" style="flex:1;padding:11px;font-size:12px;font-weight:'+(taxTab==='tax'?'700':'500')+';border:none;background:none;cursor:pointer;color:'+(taxTab==='tax'?'var(--admin)':'#475467')+';border-bottom:2px solid '+(taxTab==='tax'?'var(--admin)':'transparent')+';">🧾 세금계산</button>';
   /* ★ 84-A: 넷째 세부 탭 — 세무 일정 */
   h += '<button onclick=\"taxTab=\'sched\';renderTax();\" style="flex:1;padding:11px;font-size:12px;font-weight:'+(taxTab==='sched'?'700':'500')+';border:none;background:none;cursor:pointer;color:'+(taxTab==='sched'?'var(--admin)':'#475467')+';border-bottom:2px solid '+(taxTab==='sched'?'var(--admin)':'transparent')+';">📆 세무일정</button>';
+  /* ★★ 100-A3 ㉢: 다섯째 세부 탭 — 개인화물만 「🧾 신고 자료」(다른 업종은 탭 줄 바이트 그대로) */
+  if(isCargo()) h += '<button id="tax-tab-report" onclick=\"taxTab=\'report\';renderTax();\" style="flex:1;padding:11px 2px;font-size:12px;font-weight:'+(taxTab==='report'?'700':'500')+';border:none;background:none;cursor:pointer;color:'+(taxTab==='report'?'var(--admin)':'#475467')+';border-bottom:2px solid '+(taxTab==='report'?'var(--admin)':'transparent')+';">🧾 신고 자료</button>';
   h += '</div>';
   h += '</div>';   // sticky 끝 — 여기부터는 일반 흐름
   h += taxSchedBandHtml();   /* ★ 84-A: 다가오는 세무 일정 띠(D-7 이내·지남) — 네 세부 탭 모두 */
   h += '<div style="padding:12px 16px 0;">';
 
-  if(taxTab==='sched'){
+  if(taxTab==='report' && isCargo()){
+    h += rpTabHtml();   /* ★★ 100-A3 ㉢ */
+  } else if(taxTab==='sched'){
     h += taxSchedTabHtml();   /* ★ 84-A */
   } else if(taxTab==='monthly'){
     // 연간 월별 현황
@@ -21538,6 +21546,369 @@ function exportTaxSummary(){
   var ws=xlsxNumFmt(XLSX.utils.aoa_to_sheet(rows));
   XLSX.utils.book_append_sheet(wb,ws,taxViewYear2+'년 세무요약');
   XLSX.writeFile(wb,taxViewYear2+'년_세무요약.xlsx');
+}
+
+/* ══ ★★ 100-A3 ㉢(컨트롤 12-31 02:55 · 100A_셀프신고_자료.md ③): 「🧾 신고 자료」 — 개인화물만 · 세무관리 다섯째 세부 탭
+   · 신고를 **돕는 정리 자료**(신고서 아님) — 낼 세금 계산 0 · 홈택스 연결·대신 신고 0 · 「돌려받아요」 말 0
+   · 원본은 결과_100A1 4절 표 그대로 한 번씩만: 운임·뗀 돈·통행료·주차·든 돈 기타 = **장부 건** · 기름·정비·차계부 기타 = **차계부** · 그 밖 경비·차·장비·유가보조금 = **세무관리 줄**
+     ★ 세무관리의 「운행 장부 …(YYYY-MM)」 합계 줄(source 'ledger')은 **쓰지 않는다** · 장부에 이어진 명세서의 수금 줄도 쓰지 않는다(장부가 원본)
+   · 날짜 = 거래한 날 — 운임은 lgTaxDate(계산서 작성일자 → 없으면 내린 날) · 든 돈·뗀 돈은 내린 날 · 세무관리 줄은 **그 줄의 날짜**(달 칸과 달라도 날짜로 셈 · 점검에 보임)
+   · 통행료 부가세 = 적힌 증빙 값(㉠ 처음 값 0 · 민자도로를 고른 것만 1/11) · 유가보조금 = 부가세 자료 0 · 간편장부 「기타 수입」 · 미리 떼인 세금 = 경비 아님 · 「이미 낸 세금」 따로
+   · 서식 칸 번호는 **표 하나**(RP_FORM) — 공개된 옛 서식(2014~2020) 기준 · 간이과세는 번호 없이 이름만
+   · 장부를 다 못 읽었으면 만들지 않음(100-A2 문지기 _lgPartial 그대로)
+   ★ 로그아웃 짝: 메모리 _rpView(고른 해·기간)·_rpChecks(점검 줄 이동) — 새로 받기가 비움 · 기기 칸·서버 칸 0 · 리스너·타이머 0 */
+var RP_FORM = [
+  ['s1',   '(1)',  '과세 · 세금계산서 발급분'],
+  ['s3',   '(3)',  '과세 · 신용카드·현금영수증 발행분'],
+  ['s4',   '(4)',  '과세 · 기타(정규영수증 외 매출분)'],
+  ['p10',  '(10)', '세금계산서 수취분 · 일반매입'],
+  ['p11',  '(11)', '세금계산서 수취분 · 고정자산 매입'],
+  ['p14',  '(14)', '그 밖의 공제매입세액(신용카드·현금영수증 받은 것)']
+];
+/* 우리 항목 → 간편장부 계정과목 — 한 표 · 셋째 칸 1 = 「세무사·세무서 확인」 */
+var RP_ACCT = {
+  fare:     ['매출(운송 수입)', 0],
+  incOther: ['매출(세무관리에 적은 수입)', 1],
+  subsidy:  ['기타 수입(유가보조금)', 1],
+  fuel:     ['차량유지비 — 유류비', 0],
+  repair:   ['차량유지비 — 수선비', 0],
+  cletc:    ['차량유지비 — 그 밖(차계부 기타)', 1],
+  toll:     ['차량유지비 — 통행료', 1],
+  park:     ['차량유지비 — 주차료', 1],
+  lgetc:    ['그 밖의 경비(장부 든 돈 기타)', 1],
+  fee:      ['지급수수료(알선 수수료)', 0],
+  ins:      ['보험료(산재)', 1],
+  '보험료':   ['보험료', 0],
+  '지입료·협회비': ['지급수수료(지입료·협회비)', 1],
+  '통신비':   ['통신비', 0],
+  '할부 이자': ['이자비용(할부 이자)', 0],
+  '그 밖':    ['그 밖의 경비', 1],
+  taxOther: ['그 밖의 경비(세무관리에 적은 지출)', 1],
+  asset:    ['사업용 자산(차·장비) 산 것', 1],
+  assetOut: ['사업용 자산(차·장비) 판 것', 1]
+};
+var _rpView = null, _rpChecks = [];
+function rpDefault(){
+  var t = todayStr(), y = +t.slice(0, 4), m = +t.slice(5, 7), P = taxProfile();
+  if(P.kind === 'simple' || P.kind === 'exempt') return { y: y - 1, p: 'yr' };
+  return m <= 6 ? { y: y - 1, p: 'h2' } : { y: y, p: 'h1' };
+}
+function rpViewNow(){ if(!_rpView) _rpView = rpDefault(); return _rpView; }
+function rpRange(v){ return v.p === 'h1' ? [v.y + '-01-01', v.y + '-06-30'] : (v.p === 'h2' ? [v.y + '-07-01', v.y + '-12-31'] : [v.y + '-01-01', v.y + '-12-31']); }
+function rpPeriodWord(v){ return v.y + '년 ' + (v.p === 'h1' ? '1기(1~6월)' : (v.p === 'h2' ? '2기(7~12월)' : '1년(1~12월)')); }
+function rpYmd(d){ return /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? String(d) : ''; }
+/* 부가세 자료 칸 — 지출: 증빙 종류 · 부가세가 0 이면 공제 칸에 넣지 않음 */
+function rpBuyLine(ev, asset){
+  if(!ev || !evKindOk(ev.k)) return 'unset';
+  if(ev.k === 'simple') return 'simple';
+  if(ev.k === 'none') return 'noev';
+  if(!(lgN(ev.vat) > 0)) return 'zero';
+  return ev.k === 'tax' ? (asset ? 'p11' : 'p10') : (asset ? 'p14a' : 'p14');
+}
+function rpEvWord(ev){ return (ev && evKindOk(ev.k)) ? (EV_KINDS.find(function(x){ return x[0] === ev.k; }) || [])[1] : '증빙 안 고름'; }
+function rpCost(ev, amt){ return (ev && EV_VAT_KINDS[ev.k] && lgN(ev.vat) > 0) ? { sup: lgN(ev.sup), vat: lgN(ev.vat) } : { sup: amt, vat: 0 }; }
+/* 한 해 모으기 — 원본 셋에서 한 번씩 · 날짜 = 거래한 날 */
+function rpCollect(y){
+  var Y = String(y), inY = function(d){ return String(d || '').slice(0, 4) === Y; }, out = [];
+  lgLive(lgAll()).forEach(function(r){
+    var f = lgN(r.fare) + lgAddOn(r), td = lgTaxDate(r), wd = lgWorkDate(r), route = [vs(r.from), vs(r.to)].filter(Boolean).join('→');
+    if(f > 0 && inY(td)){
+      var free = r.vat === 'free', vat = free ? 0 : (r.vat === 'add' ? Math.round(f * 0.1) : f - Math.round(f / 1.1)), sup = r.vat === 'add' ? f : f - vat, st = lgBillSt(r);
+      out.push({ k: 'fare', side: 'in', src: 'ledger', id: r.id, date: td, label: '운임' + (route ? ' ' + route : ''), client: vs(r.client), mid: r.memberId || '', amt: sup + vat, sup: sup, vat: vat,
+        line: free ? 'free' : (st === 'done' ? 's1' : 's34'), bill: st, evw: st === 'done' ? lgBillWord(r) + ' ' + r.bill.date : (st === 'skip' ? '계산서 안 끊음(카드·현금영수증 등)' : '계산서 아직') });
+    }
+    if(!inY(wd)) return;
+    if(lgN(r.fee) > 0) out.push({ k: 'fee', side: 'out', src: 'ledger', id: r.id, date: wd, label: '알선 수수료' + (route ? ' · ' + route : ''), client: vs(r.client), amt: lgN(r.fee), sup: lgN(r.fee), vat: 0, line: 'taken', evw: '장부 뗀 돈' });
+    if(lgN(r.ins) > 0) out.push({ k: 'ins', side: 'out', src: 'ledger', id: r.id, date: wd, label: '산재' + (route ? ' · ' + route : ''), client: vs(r.client), amt: lgN(r.ins), sup: lgN(r.ins), vat: 0, line: 'taken', evw: '장부 뗀 돈' });
+    if(lgN(r.wht) > 0) out.push({ k: 'wht', side: 'paid', src: 'ledger', id: r.id, date: wd, label: '운임에서 미리 떼인 세금' + (route ? ' · ' + route : ''), client: vs(r.client), amt: lgN(r.wht), sup: 0, vat: 0, line: 'paid', evw: '장부' });
+    LG_COST.forEach(function(c){
+      var a = lgN(r[c[0]]); if(!(a > 0)) return;
+      var ev = (r.costEv || {})[c[0]] || null, cv = rpCost(ev, a);
+      out.push({ k: c[0] === 'etc' ? 'lgetc' : c[0], side: 'out', src: 'ledger', id: r.id, date: wd, label: c[1] + (route ? ' · ' + route : ''), client: (ev && ev.shop) || '', amt: a, sup: cv.sup, vat: cv.vat, ev: ev, line: rpBuyLine(ev, false), evw: rpEvWord(ev) });
+    });
+  });
+  (loadCarlog().records || []).forEach(function(r){
+    if(!r || (r.type !== 'fuel' && r.type !== 'repair' && r.type !== 'etc')) return;
+    var a = Math.round(Number(r.amount) || 0), d = rpYmd(r.date); if(!(a > 0) || !inY(d)) return;
+    var ev = r.ev || null, cv = rpCost(ev, a);
+    out.push({ k: r.type === 'etc' ? 'cletc' : r.type, side: 'out', src: 'carlog', id: r.id, car: r.carId, ctype: r.type, date: d,
+      label: r.type === 'fuel' ? '주유' + (r.liters ? ' ' + fmtNum(r.liters, 2) + 'L' : '') : (vs(r.item) || (r.type === 'repair' ? '정비' : '기타')), client: (ev && ev.shop) || '',
+      amt: a, sup: cv.sup, vat: cv.vat, ev: ev, line: rpBuyLine(ev, false), evw: rpEvWord(ev) });
+  });
+  var data = loadTaxData(), invs = null, linked = function(id){ if(!invs) invs = loadInvoices() || []; var iv = invs.find(function(x){ return x.id === id; }); return !!(iv && lgInvOn(iv) && lgInvRows(iv).length > 0); };
+  Object.keys(data || {}).forEach(function(K){
+    if(!/^\d{4}_\d{2}$/.test(K)) return;
+    var md = data[K] || {};
+    [['income', 'in'], ['expense', 'out']].forEach(function(g){
+      (Array.isArray(md[g[0]]) ? md[g[0]] : []).forEach(function(r, i){
+        if(!r || r.source === 'ledger') return;
+        if(g[0] === 'income' && r.source === 'payment' && r.linkInvId != null && linked(r.linkInvId)) return;
+        var d = rpYmd(r.date) || (K.slice(0, 4) + '-' + K.slice(5, 7) + '-01'), a = Math.round(Number(r.amount) || 0);
+        var mis = !r.source && rpYmd(r.date) && d.slice(0, 7) !== K.slice(0, 4) + '-' + K.slice(5, 7), base = { src: 'tax', tk: K, tt: g[0], ti: i, mis: mis, label: vs(r.name) || vs(r.category) };
+        if(g[0] === 'expense' && r.asset && r.asset.sellDate && inY(r.asset.sellDate) && lgN(r.asset.sellAmt) > 0)
+          out.push(Object.assign({}, base, { k: 'assetOut', side: 'assetOut', date: r.asset.sellDate, label: (vs(r.category) || '차·장비') + ' 판 것', amt: lgN(r.asset.sellAmt), sup: lgN(r.asset.sellAmt), vat: 0, line: 'sale', evw: '판 금액' }));
+        if(!(a > 0) || !inY(d)) return;
+        if(g[0] === 'income'){
+          if(r.taxType === '보조금') out.push(Object.assign(base, { k: 'subsidy', side: 'in', date: d, amt: a, sup: a, vat: 0, line: 'subsidy', evw: '유가보조금' }));
+          else if(r.taxType === '면세') out.push(Object.assign(base, { k: 'incOther', side: 'in', date: d, amt: a, sup: a, vat: 0, line: 'free', evw: '면세' + (r.method ? ' · ' + r.method : '') }));
+          else { var iv0 = a - Math.round(a / 1.1); out.push(Object.assign(base, { k: 'incOther', side: 'in', date: d, amt: a, sup: a - iv0, vat: iv0, line: 's34', evw: '과세' + (r.method ? ' · ' + r.method : '') })); }
+          return;
+        }
+        var ev = r.ev || null, cv = rpCost(ev, a), cat = String(r.category || '').trim();
+        var k = r.asset ? 'asset' : (evIsToll(cat) ? 'toll' : (RP_ACCT[cat] && TAX_CARGO_ITEMS.some(function(x){ return x[0] === cat; }) ? cat : 'taxOther'));
+        out.push(Object.assign(base, { k: k, side: r.asset ? 'asset' : 'out', date: d, client: (ev && ev.shop) || '', amt: a, sup: cv.sup, vat: cv.vat, ev: ev, line: rpBuyLine(ev, !!r.asset), evw: rpEvWord(ev) }));
+      });
+    });
+  });
+  out.sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+  return out;
+}
+/* 가. 부가세 자료 — 그 기간 · 칸마다 건수·공급가액·세액 */
+function rpVat(items, from, to){
+  var L = {}, add = function(k, it){ var o = L[k] || (L[k] = { n: 0, sup: 0, vat: 0, amt: 0, list: [] }); o.n++; o.sup += it.sup; o.vat += it.vat; o.amt += it.amt; o.list.push(it); };
+  items.forEach(function(it){ if(it.date >= from && it.date <= to) add(it.line, it); });
+  var g = function(k){ return L[k] || { n: 0, sup: 0, vat: 0, amt: 0, list: [] }; };
+  var salesVat = g('s1').vat + g('s34').vat, buyVat = g('p10').vat + g('p11').vat + g('p14').vat + g('p14a').vat;
+  return { L: L, g: g, salesVat: salesVat, buyVat: buyVat };
+}
+/* 나. 간편장부 — 한 해 · ⑤ 수입 ⑥ 비용 ⑦ 자산 증감 */
+function rpBook(items){
+  var rows = items.filter(function(it){ return it.side === 'in' || it.side === 'out' || it.side === 'asset' || it.side === 'assetOut'; });
+  var acc = {};
+  rows.forEach(function(it){
+    var a = RP_ACCT[it.k] || ['그 밖', 1], o = acc[a[0]] || (acc[a[0]] = { name: a[0], chk: a[1], col: it.side === 'in' ? 5 : (it.side === 'out' ? 6 : 7), amt: 0, vat: 0, n: 0 });
+    o.n++; o.amt += it.side === 'assetOut' ? -it.sup : it.sup; o.vat += it.vat;
+  });
+  var tot = { in5: 0, in5v: 0, out6: 0, out6v: 0, as7: 0, as7v: 0 };
+  rows.forEach(function(it){ if(it.side === 'in'){ tot.in5 += it.sup; tot.in5v += it.vat; } else if(it.side === 'out'){ tot.out6 += it.sup; tot.out6v += it.vat; } else { tot.as7 += it.side === 'assetOut' ? -it.sup : it.sup; tot.as7v += it.vat; } });
+  return { rows: rows, acc: Object.keys(acc).map(function(k){ return acc[k]; }).sort(function(a, b){ return a.col - b.col || b.amt - a.amt; }), tot: tot,
+    paid: items.filter(function(it){ return it.side === 'paid'; }) };
+}
+/* 다. 빠진 것 점검 — 누르면 그 기록으로 */
+function rpCheck(items, from, to){
+  var inR = function(it){ return it.date >= from && it.date <= to; }, C = [];
+  var put = function(key, title, tip, list){ C.push({ key: key, title: title, tip: tip, list: list }); };
+  put('bill', '계산서 안 끊은 운임', '세금계산서(면세는 계산서)를 「아직」으로 둔 건 — 끊었으면 장부 건에 작성일자를 적어요',
+    items.filter(function(it){ return inR(it) && it.k === 'fare' && it.bill === 'none'; }).map(function(it){ return { t: it.date + ' · ' + (it.client || '맡긴 곳 없음') + ' · ' + fmtNum(it.amt) + '원', go: { ledger: it.id } }; }));
+  put('ev', '증빙 안 고른 지출', '「🧾 증빙」을 안 누른 지출 — 부가세 자료에 안 들어가요',
+    items.filter(function(it){ return inR(it) && (it.side === 'out' || it.side === 'asset') && it.line === 'unset'; }).map(function(it){ return { t: it.date + ' · ' + it.label + ' · ' + fmtNum(it.amt) + '원', go: rpGoOf(it) }; }));
+  var seenC = {}, noBiz = [];
+  items.forEach(function(it){
+    if(!inR(it) || it.k !== 'fare' || !it.client || seenC[it.client]) return; seenC[it.client] = 1;
+    var m = (members || []).find(function(x){ return it.mid !== '' && String(x.id) === String(it.mid); }) || (members || []).find(function(x){ return vs(x.name) === it.client; });
+    if(!m || !String(m.bizNo || '').replace(/[^0-9]/g, '')) noBiz.push({ t: it.client + (m ? '' : ' · 거래처 목록에 없음'), go: m ? { member: m.id } : { ledger: it.id } });
+  });
+  put('biz', '사업자번호 없는 거래처', '세금계산서를 끊을 거래처는 사업자등록번호가 있어야 해요', noBiz);
+  var mons = {}, fuel = {}, tm = todayStr().slice(0, 7);
+  items.forEach(function(it){ if(!inR(it)) return; var ym = it.date.slice(0, 7); if(it.k === 'fare') mons[ym] = 1; if(it.k === 'fuel') fuel[ym] = 1; });
+  put('fuel', '기름 기록 없는 달', '운행한 달인데 차계부에 ⛽ 주유가 없어요', Object.keys(mons).sort().filter(function(ym){ return !fuel[ym] && ym <= tm; }).map(function(ym){ return { t: (+ym.slice(0, 4)) + '년 ' + (+ym.slice(5, 7)) + '월', go: { carlog: '' } }; }));
+  var grp = {};
+  items.forEach(function(it){ if(!inR(it) || !(it.side === 'out' || it.side === 'asset') || it.line === 'taken') return; var g = it.date + '|' + it.amt; (grp[g] = grp[g] || []).push(it); });
+  var dup = [];
+  Object.keys(grp).sort().forEach(function(g){ var L = grp[g]; if(L.length < 2) return; L.forEach(function(it){ dup.push({ t: it.date + ' · ' + it.label + ' · ' + fmtNum(it.amt) + '원 · ' + (it.src === 'carlog' ? '차계부' : (it.src === 'tax' ? '세무관리' : '장부')), go: rpGoOf(it) }); }); });
+  put('dup', '두 번 적힌 것 같은 지출', '같은 날·같은 금액 — 한 돈은 한 곳에만(기름·정비 = 차계부 · 통행료·주차 = 장부 건)', dup);
+  var P = taxProfile();
+  put('kind', '과세 종류(일반·간이) 안 고름', '업종으로 짐작했어요 — 세무일정에서 「어떤 사업자인가요」를 골라 저장해 주세요', P.ok ? [] : [{ t: '지금 짐작: ' + ((TAX_KINDS.find(function(k){ return k[0] === P.kind; }) || [])[1] || ''), go: { sched: 1 } }]);
+  put('mis', '달과 날짜가 다른 옛 줄', '날짜를 안 고르고 적어 다른 달 칸에 들어간 세무관리 줄 — 신고 자료는 줄의 날짜로 셈했어요',
+    items.filter(function(it){ return inR(it) && it.mis; }).map(function(it){ return { t: it.date + ' · ' + it.label + ' · ' + fmtNum(it.amt) + '원 (' + (+it.tk.slice(5, 7)) + '월 칸)', go: { tax: it.tk } }; }));
+  return C;
+}
+function rpGoOf(it){ return it.src === 'carlog' ? { carlog: it.id } : (it.src === 'tax' ? { tax: it.tk } : { ledger: it.id }); }
+function rpGo(i){
+  var g = (_rpChecks[i] || {}).go; if(!g) return;
+  if(g.ledger){ lgOpen(g.ledger); return; }
+  if(g.member != null){ openEditModal(g.member); return; }
+  if(g.carlog != null){
+    try{ evDone('cl'); }catch(e){}
+    var rec = g.carlog ? (loadCarlog().records || []).find(function(r){ return r.id === g.carlog; }) : null;
+    if(!rec){ openCarlog(); return; }
+    carlogSelCar = rec.carId || carlogSelCar; carlogType = rec.type; carlogEditId = rec.id; renderCarlogModal(); return;
+  }
+  if(g.tax){ taxTab = 'records'; taxViewYear2 = +g.tax.slice(0, 4); taxViewMonth2 = +g.tax.slice(5, 7); taxSelDate = null; renderTax(); return; }
+  if(g.sched){ taxTab = 'sched'; renderTax(); }
+}
+/* 장부를 다 읽었나 — 못 읽었으면 만들지 않음 */
+function rpReady(){ return !!((_lgLoaded || isDemoMode()) && !_lgPartial); }
+function rpPull(){
+  showToast('📒 장부를 읽는 중이에요');
+  lgPull().then(function(ok){ if(ok) _lgLoaded = true; if(currentAdminTab === 'tax' && taxTab === 'report') renderTax(); showToast(ok ? '✅ 장부를 다 읽었어요' : '장부를 다 읽지 못했어요 — 연결을 확인하고 다시 해 주세요'); });
+}
+function rpSet(y, p){ _rpView = { y: y, p: p }; renderTax(); }
+/* 모든 것을 한 번에 — 화면·인쇄·엑셀이 같은 값 */
+function rpData(){
+  var v = rpViewNow(), P = taxProfile(), simple = P.kind === 'simple', R = rpRange(v);
+  var items = rpCollect(v.y);
+  return { v: v, P: P, simple: simple, from: R[0], to: R[1], items: items, vat: rpVat(items, R[0], R[1]), book: rpBook(items), checks: rpCheck(items, R[0], R[1]) };
+}
+var RP_NOTE = '신고를 돕는 정리 자료예요. 신고서가 아니에요 · 다르면 세무서나 세무사와 확인하세요';
+var RP_HT = '홈택스가 전자세금계산서·등록한 사업용 카드는 불러와 줘요 — <b>홈택스 숫자와 견주고 빠진 것만 더하세요</b> · 이 자료를 그대로 더하면 <b>두 번 들어가요</b>';
+var RP_BRING = ['신분증', '사업자등록증', '국세청 안내문(받았으면)', '종이로 받은 세금계산서·계산서', '영수증(카드 전표·현금영수증·간이영수증)', '이 정리 자료(인쇄 또는 PDF)'];
+/* 부가세 칸 표 — [칸 키, 이름, 묶음] · 화면·인쇄·엑셀 한 벌 */
+function rpVatRows(D){
+  var g = D.vat.g, num = function(k){ if(D.simple) return ''; var f = RP_FORM.find(function(x){ return x[0] === k; }); return f ? f[1] : ''; }, nm = function(k){ var f = RP_FORM.find(function(x){ return x[0] === k; }); return f ? f[2] : ''; };
+  var s34 = g('s34');
+  return [
+    { grp: '매출', no: num('s1'), name: nm('s1'), o: g('s1') },
+    { grp: '매출', no: D.simple ? '' : '(3) 또는 (4)', name: '과세 · 카드·현금영수증 발행분 또는 기타 — 장부가 둘을 가르지 않아요(받은 방법대로 나눠 적어요)', o: s34 },
+    { grp: '매출', no: '', name: '면세 수입(계산서·면세 운임) — 부가세 0', o: g('free') },
+    { grp: '매입', no: num('p10'), name: nm('p10'), o: g('p10') },
+    { grp: '매입', no: num('p11'), name: nm('p11'), o: g('p11') },
+    { grp: '매입', no: num('p14'), name: nm('p14') + ' · 일반', o: g('p14') },
+    { grp: '매입', no: num('p14'), name: nm('p14') + ' · 고정자산', o: g('p14a') }
+  ];
+}
+function rpOutRows(D){
+  var g = D.vat.g;
+  return [
+    ['간이영수증', g('simple')], ['증빙 없음', g('noev')], ['증빙 안 고름', g('unset')], ['부가세 0 인 지출(통행료·보험료·이자 등)', g('zero')],
+    ['장부 뗀 돈(알선 수수료·산재)', g('taken')], ['차·장비 판 것 — 부가세 신고 대상일 수 있어요(세무사·세무서 확인)', g('sale')], ['유가보조금 — 부가세 자료에 안 넣어요(간편장부 기타 수입)', g('subsidy')]
+  ].filter(function(x){ return x[1].n > 0; });
+}
+function rpTabHtml(){
+  if(!rpReady()){
+    return '<div id="rp-wait" style="background:#FFFAEB;border:1px solid #FEDF89;border-radius:12px;padding:14px;margin-bottom:10px;font-size:12px;color:#92400E;line-height:1.6;">📒 장부를 서버에서 다 읽은 뒤에 신고 자료를 만들어요 — 일부만 읽은 채로 만들면 운임·든 돈이 빠져 틀린 자료가 돼요'
+      + '<button type="button" onclick="rpPull()" style="display:block;width:100%;margin-top:8px;padding:10px;border:none;background:var(--primary);color:#fff;border-radius:9px;font-size:13px;font-weight:800;">장부 다시 읽기</button></div>';
+  }
+  var D = rpData(), v = D.v, now = +todayStr().slice(0, 4), h = '', th = 'padding:6px 4px;font-size:11px;color:#475467;text-align:left;border-bottom:1px solid #EAECF0;white-space:nowrap;', td = 'padding:6px 4px;font-size:12px;border-bottom:1px solid #F2F4F7;vertical-align:top;', tr = 'text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;';
+  var chip = function(on){ return 'padding:7px 10px;border-radius:9px;border:1.5px solid ' + (on ? 'var(--admin)' : '#EAECF0') + ';background:' + (on ? '#F3EEFF' : '#fff') + ';color:' + (on ? 'var(--admin)' : '#475467') + ';font-size:12px;font-weight:' + (on ? '800' : '600') + ';'; };
+  h += '<div id="rp-box">';
+  h += '<div style="background:#EEF4FF;border:1px solid #C7D7FE;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:11px;color:#3538CD;line-height:1.6;">🧾 ' + RP_NOTE + '<br>' + RP_HT + '</div>';
+  h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"><select onchange="rpSet(parseInt(this.value),' + jsArg(v.p) + ')" style="padding:7px 8px;border:1.5px solid #EAECF0;border-radius:9px;font-size:12px;">';
+  for(var y = now - 1; y <= now; y++) h += '<option value="' + y + '"' + (y === v.y ? ' selected' : '') + '>' + y + '년</option>';
+  h += '</select>' + [['h1', '1기 1~6월'], ['h2', '2기 7~12월'], ['yr', '1년']].map(function(x){ return '<button type="button" data-rpp="' + x[0] + '" onclick="rpSet(' + v.y + ',' + jsArg(x[0]) + ')" style="' + chip(v.p === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  h += '<div style="font-size:11px;color:#98A2B3;margin:-4px 0 10px;">부가세 자료 = ' + rpPeriodWord(v) + (D.simple ? ' · 간이과세는 1년을 골라요' : '') + ' · 간편장부 = ' + v.y + '년 1년</div>';
+  /* 가. 부가세 자료 */
+  h += '<div style="background:#fff;border:1px solid #EAECF0;border-radius:12px;padding:12px;margin-bottom:10px;">';
+  h += '<div style="font-size:14px;font-weight:800;color:#1D2939;margin-bottom:2px;">가. 부가세 자료 <span style="font-size:11px;font-weight:600;color:#98A2B3;">' + rpPeriodWord(v) + '</span></div>';
+  if(D.P.kind === 'exempt') h += '<div style="font-size:11px;color:#B54708;margin-bottom:6px;">면세사업자로 골라 두었어요 — 부가세 신고 대신 「사업장현황신고」(수입금액)를 해요 · 아래 면세 수입 줄을 보세요</div>';
+  if(D.simple) h += '<div style="font-size:11px;color:#B54708;margin-bottom:6px;">간이과세 신고서는 칸 이름으로만 보여 줘요(칸 번호는 확인 전이에요)</div>';
+  h += '<div style="overflow-x:auto;"><table id="rp-vat" style="width:100%;border-collapse:collapse;"><tr><th style="' + th + '">칸</th><th style="' + th + '">이름</th><th style="' + th + tr + '">건수</th><th style="' + th + tr + '">공급가액</th><th style="' + th + tr + '">세액</th></tr>';
+  var lastG = '';
+  rpVatRows(D).forEach(function(r){
+    if(r.grp !== lastG){ lastG = r.grp; h += '<tr><td colspan="5" style="padding:8px 4px 2px;font-size:11px;font-weight:800;color:' + (r.grp === '매출' ? '#027A48' : '#B42318') + ';">' + (r.grp === '매출' ? '매출(받은 돈)' : '매입(낸 돈 · 공제 받을 수 있는 것)') + '</td></tr>'; }
+    h += '<tr class="rp-vrow"><td style="' + td + 'font-weight:800;color:#344054;width:34px;">' + (r.no || '—') + '</td><td style="' + td + 'font-size:11px;">' + r.name + '</td><td style="' + td + tr + '">' + fmtNum(r.o.n) + '</td><td style="' + td + tr + '">' + fmtNum(r.o.sup) + '</td><td style="' + td + tr + 'font-weight:700;">' + fmtNum(r.o.vat) + '</td></tr>';
+  });
+  h += '</table></div>';
+  h += '<div id="rp-side" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px;"><div style="background:#ECFDF3;border-radius:10px;padding:10px;text-align:center;"><div style="font-size:10px;color:#027A48;">받은 부가세(매출)</div><div style="font-size:16px;font-weight:800;color:#027A48;font-variant-numeric:tabular-nums;">' + fmtNum(D.vat.salesVat) + '원</div></div>'
+    + '<div style="background:#FEF3F2;border-radius:10px;padding:10px;text-align:center;"><div style="font-size:10px;color:#B42318;">낸 부가세(매입 · 위 칸)</div><div style="font-size:16px;font-weight:800;color:#B42318;font-variant-numeric:tabular-nums;">' + fmtNum(D.vat.buyVat) + '원</div></div></div>';
+  h += '<div style="font-size:10px;color:#98A2B3;margin-top:6px;line-height:1.5;">두 숫자를 나란히만 보여 줘요 — 낼 세금은 홈택스·세무서에서 정해요</div>';
+  var outs = rpOutRows(D);
+  if(outs.length){
+    h += '<div style="font-size:12px;font-weight:800;color:#344054;margin:10px 0 4px;">부가세 자료에 안 들어간 것</div>';
+    outs.forEach(function(x){ h += '<div class="rp-out" style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#475467;padding:4px 0;border-bottom:1px dashed #F2F4F7;"><span style="min-width:0;">' + x[0] + ' · ' + fmtNum(x[1].n) + '건</span><span style="' + tr + '">' + fmtNum(x[1].amt) + '원</span></div>'; });
+  }
+  h += '<details style="margin-top:8px;"><summary style="font-size:11px;font-weight:700;color:#3538CD;cursor:pointer;">칸 번호 표 — 번호는 바뀔 수 있어요 · 칸 이름으로 찾으세요</summary><div style="font-size:11px;color:#475467;line-height:1.7;margin-top:4px;">'
+    + RP_FORM.map(function(f){ return '<div>' + f[1] + ' ' + f[2] + '</div>'; }).join('') + '<div style="color:#98A2B3;">일반과세자 부가가치세 신고서 · 공개된 옛 서식(2014~2020) 기준 · 간이과세 서식은 번호 없이 이름만</div></div></details>';
+  h += '</div>';
+  /* 나. 간편장부 */
+  var B = D.book;
+  h += '<div style="background:#fff;border:1px solid #EAECF0;border-radius:12px;padding:12px;margin-bottom:10px;">';
+  h += '<div style="font-size:14px;font-weight:800;color:#1D2939;margin-bottom:6px;">나. 소득세 자료 — 간편장부 <span style="font-size:11px;font-weight:600;color:#98A2B3;">' + v.y + '년 1년 · 거래한 날 기준</span></div>';
+  if(D.P.kind === 'corp') h += '<div style="font-size:11px;color:#B54708;margin-bottom:6px;">법인은 간편장부가 아니에요 — 세무사와 확인해 주세요</div>';
+  h += '<div id="rp-tot" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px;">'
+    + [['⑤ 수입', B.tot.in5, B.tot.in5v, '#027A48'], ['⑥ 비용', B.tot.out6, B.tot.out6v, '#B42318'], ['⑦ 자산 증감', B.tot.as7, B.tot.as7v, '#344054']].map(function(x){ return '<div style="background:#F9FAFB;border-radius:9px;padding:8px 6px;text-align:center;"><div style="font-size:10px;color:#667085;">' + x[0] + '</div><div style="font-size:13px;font-weight:800;color:' + x[3] + ';font-variant-numeric:tabular-nums;">' + fmtNum(x[1]) + '</div><div style="font-size:9px;color:#98A2B3;">부가세 ' + fmtNum(x[2]) + '</div></div>'; }).join('') + '</div>';
+  h += '<div style="overflow-x:auto;"><table id="rp-acc" style="width:100%;border-collapse:collapse;"><tr><th style="' + th + '">계정과목(1년 합계)</th><th style="' + th + '">칸</th><th style="' + th + tr + '">금액</th><th style="' + th + tr + '">부가세</th></tr>';
+  B.acc.forEach(function(a){ h += '<tr class="rp-arow"><td style="' + td + '">' + a.name + (a.chk ? ' <span style="font-size:9px;color:#B54708;font-weight:800;white-space:nowrap;">세무사·세무서 확인</span>' : '') + '</td><td style="' + td + '">' + ['', '', '', '', '', '⑤', '⑥', '⑦'][a.col] + '</td><td style="' + td + tr + '">' + fmtNum(a.amt) + '</td><td style="' + td + tr + '">' + fmtNum(a.vat) + '</td></tr>'; });
+  if(!B.acc.length) h += '<tr><td colspan="4" style="' + td + 'color:#98A2B3;text-align:center;">이 해에 적은 수입·지출이 없어요</td></tr>';
+  h += '</table></div>';
+  if(B.paid.length) h += '<div id="rp-paid" style="background:#F9FAFB;border-radius:9px;padding:8px 10px;margin-top:8px;font-size:11px;color:#344054;line-height:1.6;"><b>이미 낸 세금</b>(운임에서 미리 떼인 세금 · 경비 아님) — ' + fmtNum(B.paid.length) + '건 · ' + fmtNum(B.paid.reduce(function(s, x){ return s + x.amt; }, 0)) + '원 · 원천징수 영수증과 견주세요</div>';
+  h += '<details style="margin-top:8px;"><summary style="font-size:11px;font-weight:700;color:#3538CD;cursor:pointer;">우리 항목 → 계정과목 표</summary><div style="font-size:11px;color:#475467;line-height:1.7;margin-top:4px;">'
+    + Object.keys(RP_ACCT).map(function(k){ var a = RP_ACCT[k]; return '<div>' + ({ fare: '장부 운임', incOther: '세무관리 수입', subsidy: '유가보조금', fuel: '차계부 주유', repair: '차계부 정비', cletc: '차계부 기타', toll: '통행료', park: '주차', lgetc: '장부 든 돈 기타', fee: '알선 수수료', ins: '산재', taxOther: '세무관리 그 밖 지출', asset: '차·장비 산 것', assetOut: '차·장비 판 것' }[k] || k) + ' → ' + a[0] + (a[1] ? ' <b style="color:#B54708;">(세무사·세무서 확인)</b>' : '') + '</div>'; }).join('') + '</div></details>';
+  h += '<details style="margin-top:6px;"><summary style="font-size:11px;font-weight:700;color:#3538CD;cursor:pointer;">간편장부 줄 ' + fmtNum(B.rows.length) + '개 보기</summary><div style="overflow-x:auto;margin-top:4px;"><table id="rp-book" style="border-collapse:collapse;min-width:620px;"><tr>' + ['①일자', '②계정과목', '③거래내용', '④거래처', '⑤수입', '⑤부가세', '⑥비용', '⑥부가세', '⑦자산', '⑦부가세', '⑧비고'].map(function(x){ return '<th style="' + th + '">' + x + '</th>'; }).join('') + '</tr>'
+    + B.rows.map(function(it){ var c = it.side === 'in' ? 5 : (it.side === 'out' ? 6 : 7), am = it.side === 'assetOut' ? -it.sup : it.sup, cell = function(n){ return '<td style="' + td + tr + '">' + (c === n ? fmtNum(am) : '') + '</td><td style="' + td + tr + '">' + (c === n ? fmtNum(it.vat) : '') + '</td>'; };
+      return '<tr class="rp-brow"><td style="' + td + 'white-space:nowrap;">' + it.date + '</td><td style="' + td + '">' + (RP_ACCT[it.k] || ['그 밖'])[0] + '</td><td style="' + td + '">' + lgEsc(it.label) + '</td><td style="' + td + '">' + lgEsc(it.client || '') + '</td>' + cell(5) + cell(6) + cell(7) + '<td style="' + td + '">' + lgEsc(it.evw || '') + '</td></tr>'; }).join('') + '</table></div></details>';
+  h += '</div>';
+  /* 다. 빠진 것 점검 */
+  _rpChecks = [];
+  h += '<div style="background:#fff;border:1px solid #EAECF0;border-radius:12px;padding:12px;margin-bottom:10px;"><div style="font-size:14px;font-weight:800;color:#1D2939;margin-bottom:6px;">다. 빠진 것 점검 <span style="font-size:11px;font-weight:600;color:#98A2B3;">' + rpPeriodWord(v) + ' · 누르면 그 기록으로</span></div>';
+  D.checks.forEach(function(c){
+    var n = c.list.length;
+    h += '<details class="rp-chk" data-k="' + c.key + '"' + (n ? '' : '') + ' style="border-top:1px solid #F2F4F7;padding:6px 0;"><summary style="font-size:12px;font-weight:700;color:' + (n ? '#B54708' : '#027A48') + ';cursor:pointer;">' + (n ? '⚠ ' : '✓ ') + c.title + ' · ' + fmtNum(n) + '</summary><div style="font-size:10px;color:#98A2B3;margin:3px 0;">' + c.tip + '</div>';
+    c.list.slice(0, 50).forEach(function(x){ var i = _rpChecks.push(x) - 1; h += '<div class="rp-go" onclick="rpGo(' + i + ')" style="font-size:12px;color:#344054;padding:6px 8px;margin:2px 0;background:#F9FAFB;border-radius:7px;cursor:pointer;">' + lgEsc(x.t) + ' ›</div>'; });
+    if(n > 50) h += '<div style="font-size:11px;color:#98A2B3;">… 그 밖 ' + fmtNum(n - 50) + '개(엑셀에 다 있어요)</div>';
+    h += '</details>';
+  });
+  h += '</div>';
+  /* 라. 가져갈 것 */
+  h += '<div style="background:#fff;border:1px solid #EAECF0;border-radius:12px;padding:12px;margin-bottom:10px;"><div style="font-size:14px;font-weight:800;color:#1D2939;margin-bottom:8px;">라. 가져갈 것</div>'
+    + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><button type="button" id="rp-print" onclick="rpPrint()" style="flex:1 1 120px;padding:11px;border:none;background:#475467;color:#fff;border-radius:9px;font-size:13px;font-weight:800;">📄 인쇄/PDF</button>'
+    + '<button type="button" id="rp-xlsx" onclick="rpExcel()" style="flex:1 1 120px;padding:11px;border:none;background:var(--success);color:#fff;border-radius:9px;font-size:13px;font-weight:800;">⬇ 엑셀</button></div>'
+    + '<div style="font-size:12px;font-weight:700;color:#344054;margin-bottom:2px;">챙길 것</div><div style="font-size:12px;color:#475467;line-height:1.8;">' + RP_BRING.map(function(x){ return '☐ ' + x; }).join('<br>') + '</div>'
+    + '<a href="https://hometax.go.kr" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:8px;padding:11px;background:#1A6BFF;color:#fff;border-radius:9px;font-size:13px;font-weight:800;text-decoration:none;">🌐 홈택스 열기</a>'
+    + '<div style="font-size:11px;color:#98A2B3;margin-top:8px;line-height:1.6;">' + RP_NOTE + '</div></div>';
+  h += '</div>';
+  return h;
+}
+/* 세무일정 줄에서 바로 — 부가세(1기·2기·간이)·종합소득세·사업장현황신고 */
+var RP_SCHED = { vatG1: ['h2', -1], vatG7: ['h1', 0], vatS1: ['yr', -1], inc: ['yr', -1], biz: ['yr', -1] };
+function rpSchedBtn(it){
+  var s = RP_SCHED[it && it.code]; if(!s || !isCargo()) return '';
+  return '<button type="button" class="rp-sched" onclick="rpFromSched(' + jsArg(it.code) + ',' + (+String(it.base).slice(0, 4)) + ')" style="flex-shrink:0;padding:5px 8px;background:#EEF4FF;border:1px solid #C7D7FE;border-radius:7px;font-size:11px;font-weight:700;color:#3538CD;cursor:pointer;white-space:nowrap;">🧾 신고 자료</button>';
+}
+function rpFromSched(code, y){ var s = RP_SCHED[code]; if(!s) return; _rpView = { y: y + s[1], p: s[0] }; taxTab = 'report'; renderTax(); var sc = document.getElementById('admin-content'); if(sc) sc.scrollTop = 0; }
+/* 인쇄/PDF — 큰 글씨 · 첫 쪽 합계 · 다음 쪽 명세 · 모든 쪽 아래 한 줄 */
+function rpDocHtml(D){
+  var v = D.v, B = D.book, e = function(s){ return escapeMasterHtml(vs(s)); };
+  var css = '<style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#111;margin:0;word-break:keep-all;overflow-wrap:anywhere;}'
+    + '.pg{padding:14mm 12mm 22mm;box-sizing:border-box;}.pg+.pg{page-break-before:always;}h1{font-size:22px;margin:0 0 4px;}h2{font-size:18px;margin:16px 0 6px;border-bottom:2px solid #111;padding-bottom:3px;}'
+    + '.sub{font-size:13px;color:#444;margin-bottom:8px;}table{width:100%;border-collapse:collapse;font-size:14px;}th,td{border:1px solid #999;padding:5px 6px;text-align:left;vertical-align:top;}th{background:#F2F2F2;}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}'
+    + '.big td{font-size:16px;}.small{font-size:11px;}.chk{color:#B54708;font-weight:700;font-size:11px;}'
+    + '.foot{position:fixed;left:0;right:0;bottom:0;padding:6px 12mm;font-size:11px;color:#333;border-top:1px solid #999;background:#fff;}'
+    + '@media screen{.foot{position:static;margin-top:14px;}}@media print{.no-print{display:none !important;}}</style>';
+  var vatT = '<table class="big"><tr><th>칸</th><th>이름</th><th>건수</th><th>공급가액</th><th>세액</th></tr>' + rpVatRows(D).map(function(r){ return '<tr><td>' + (r.no || '—') + '</td><td>' + r.name + '</td><td class="n">' + fmtNum(r.o.n) + '</td><td class="n">' + fmtNum(r.o.sup) + '</td><td class="n">' + fmtNum(r.o.vat) + '</td></tr>'; }).join('') + '</table>';
+  var side = '<table class="big" style="margin-top:6px;"><tr><th>받은 부가세(매출)</th><td class="n">' + fmtNum(D.vat.salesVat) + '원</td><th>낸 부가세(매입)</th><td class="n">' + fmtNum(D.vat.buyVat) + '원</td></tr></table><div class="small">두 숫자를 나란히만 적었어요 — 낼 세금은 홈택스·세무서에서 정해요 · 칸 번호는 바뀔 수 있어요 · 칸 이름으로 찾으세요' + (D.simple ? ' · 간이과세는 이름만' : '') + '</div>';
+  var outs = rpOutRows(D), outT = outs.length ? '<h2>부가세 자료에 안 들어간 것</h2><table><tr><th>무엇</th><th>건수</th><th>금액</th></tr>' + outs.map(function(x){ return '<tr><td>' + x[0] + '</td><td class="n">' + fmtNum(x[1].n) + '</td><td class="n">' + fmtNum(x[1].amt) + '</td></tr>'; }).join('') + '</table>' : '';
+  var accT = '<table class="big"><tr><th>계정과목</th><th>칸</th><th>금액</th><th>부가세</th></tr>' + B.acc.map(function(a){ return '<tr><td>' + a.name + (a.chk ? ' <span class="chk">세무사·세무서 확인</span>' : '') + '</td><td>' + ['', '', '', '', '', '⑤', '⑥', '⑦'][a.col] + '</td><td class="n">' + fmtNum(a.amt) + '</td><td class="n">' + fmtNum(a.vat) + '</td></tr>'; }).join('')
+    + '<tr><th colspan="2">⑤ 수입 합계</th><td class="n">' + fmtNum(B.tot.in5) + '</td><td class="n">' + fmtNum(B.tot.in5v) + '</td></tr><tr><th colspan="2">⑥ 비용 합계</th><td class="n">' + fmtNum(B.tot.out6) + '</td><td class="n">' + fmtNum(B.tot.out6v) + '</td></tr><tr><th colspan="2">⑦ 자산 증감</th><td class="n">' + fmtNum(B.tot.as7) + '</td><td class="n">' + fmtNum(B.tot.as7v) + '</td></tr></table>'
+    + (B.paid.length ? '<div class="sub" style="margin-top:6px;"><b>이미 낸 세금</b>(운임에서 미리 떼인 세금 · 경비 아님) ' + fmtNum(B.paid.length) + '건 · ' + fmtNum(B.paid.reduce(function(s, x){ return s + x.amt; }, 0)) + '원</div>' : '');
+  var chkT = '<table><tr><th>빠진 것 점검</th><th>개수</th></tr>' + D.checks.map(function(c){ return '<tr><td>' + c.title + '</td><td class="n">' + fmtNum(c.list.length) + '</td></tr>'; }).join('') + '</table>';
+  var bring = '<div class="sub" style="font-size:14px;line-height:1.8;"><b>챙길 것</b><br>' + RP_BRING.map(function(x){ return '☐ ' + x; }).join('<br>') + '</div>';
+  var head = '<h1>🧾 신고 정리 자료 — ' + e(orgSettings && orgSettings.name || '') + '</h1><div class="sub">부가세 자료 ' + rpPeriodWord(v) + ' · 간편장부 ' + v.y + '년 1년 · 만든 날 ' + todayStr() + '</div><div class="sub">' + RP_HT + '</div>';
+  var p1 = '<div class="pg">' + head + '<h2>가. 부가세 자료</h2>' + vatT + side + '<h2>나. 간편장부 — 계정과목별 1년 합계</h2>' + accT + '</div>';
+  var p2 = '<div class="pg"><h2>다. 빠진 것 점검</h2>' + chkT + outT + bring + '</div>';
+  var detV = D.items.filter(function(it){ return it.date >= D.from && it.date <= D.to && /^(s1|s34|free|p10|p11|p14|p14a)$/.test(it.line); });
+  var p3 = '<div class="pg"><h2>부가세 자료 명세 — ' + rpPeriodWord(v) + '</h2><table><tr><th>날짜</th><th>칸</th><th>내용</th><th>거래처·산 곳</th><th>공급가액</th><th>세액</th><th>증빙</th></tr>'
+    + detV.map(function(it){ var f = RP_FORM.find(function(x){ return x[0] === (it.line === 'p14a' ? 'p14' : it.line); }); return '<tr><td>' + it.date + '</td><td>' + (D.simple ? '' : (it.line === 's34' ? '(3)/(4)' : (it.line === 'free' ? '면세' : (f ? f[1] : '')))) + '</td><td>' + e(it.label) + '</td><td>' + e(it.client) + '</td><td class="n">' + fmtNum(it.sup) + '</td><td class="n">' + fmtNum(it.vat) + '</td><td>' + e(it.evw) + '</td></tr>'; }).join('') + '</table>'
+    + '<h2>간편장부 명세 — ' + v.y + '년</h2><table class="small"><tr><th>①일자</th><th>②계정과목</th><th>③거래내용</th><th>④거래처</th><th>⑤수입</th><th>⑥비용</th><th>⑦자산</th><th>부가세</th><th>⑧비고</th></tr>'
+    + B.rows.map(function(it){ var c = it.side === 'in' ? 5 : (it.side === 'out' ? 6 : 7), am = fmtNum(it.side === 'assetOut' ? -it.sup : it.sup); return '<tr><td>' + it.date + '</td><td>' + (RP_ACCT[it.k] || ['그 밖'])[0] + '</td><td>' + e(it.label) + '</td><td>' + e(it.client) + '</td><td class="n">' + (c === 5 ? am : '') + '</td><td class="n">' + (c === 6 ? am : '') + '</td><td class="n">' + (c === 7 ? am : '') + '</td><td class="n">' + fmtNum(it.vat) + '</td><td>' + e(it.evw) + '</td></tr>'; }).join('') + '</table></div>';
+  var foot = '<div class="foot">' + RP_NOTE + '</div>';
+  return '<html><head><meta charset="utf-8"><title>신고 정리 자료</title>' + css + '</head><body>'
+    + '<div class="no-print" style="position:sticky;top:0;display:flex;justify-content:flex-end;gap:8px;background:#F2F4F7;border-bottom:1px solid #D0D5DD;padding:8px 12px;"><span style="margin-right:auto;font-size:12px;color:#667085;">PDF로 저장: 버튼 → 대상을 \'PDF로 저장\'</span><button onclick="window.print()" style="padding:8px 16px;font-weight:700;">📄 PDF / 🖨 인쇄</button><button onclick="window.close()" style="padding:8px 16px;">✕ 닫기</button></div>'
+    + p1 + p2 + p3 + foot + '</body></html>';
+}
+function rpPrint(){
+  if(!rpReady()){ rpPull(); return; }
+  var w = window.open('', '_blank');
+  if(!w){ alert('팝업이 차단되었습니다. 팝업을 허용해주세요.'); return; }
+  w.document.write(rpDocHtml(rpData())); w.document.close();
+}
+/* 엑셀 — 부가세 · 간편장부 · 빠진 것 세 시트 · 값은 숫자(표시 형식만) */
+function rpExcelBook(D){
+  var XLSX = window.XLSX; if(!XLSX) return null;
+  var v = D.v, B = D.book, wb = XLSX.utils.book_new();
+  var s1 = [['신고 정리 자료 — ' + RP_NOTE], ['부가세 자료 ' + rpPeriodWord(v) + ' · 칸 번호는 바뀔 수 있어요 · 칸 이름으로 찾으세요'], [], ['칸', '이름', '건수', '공급가액', '세액']];
+  rpVatRows(D).forEach(function(r){ s1.push([r.no || '', r.name, r.o.n, r.o.sup, r.o.vat]); });
+  s1.push([], ['받은 부가세(매출)', D.vat.salesVat], ['낸 부가세(매입)', D.vat.buyVat], [], ['부가세 자료에 안 들어간 것', '', '건수', '금액']);
+  rpOutRows(D).forEach(function(x){ s1.push([x[0], '', x[1].n, x[1].amt]); });
+  s1.push([], ['날짜', '칸', '내용', '거래처·산 곳', '공급가액', '세액', '증빙']);
+  D.items.filter(function(it){ return it.date >= D.from && it.date <= D.to && /^(s1|s34|free|p10|p11|p14|p14a)$/.test(it.line); }).forEach(function(it){ var f = RP_FORM.find(function(x){ return x[0] === (it.line === 'p14a' ? 'p14' : it.line); }); s1.push([it.date, D.simple ? '' : (it.line === 's34' ? '(3)/(4)' : (it.line === 'free' ? '면세' : (f ? f[1] : ''))), it.label, it.client || '', it.sup, it.vat, it.evw || '']); });
+  var s2 = [['간편장부 ' + v.y + '년 — ' + RP_NOTE], [], ['계정과목(1년 합계)', '칸', '금액', '부가세', '확인']];
+  B.acc.forEach(function(a){ s2.push([a.name, ['', '', '', '', '', '⑤', '⑥', '⑦'][a.col], a.amt, a.vat, a.chk ? '세무사·세무서 확인' : '']); });
+  s2.push(['⑤ 수입 합계', '', B.tot.in5, B.tot.in5v], ['⑥ 비용 합계', '', B.tot.out6, B.tot.out6v], ['⑦ 자산 증감', '', B.tot.as7, B.tot.as7v]);
+  if(B.paid.length) s2.push(['이미 낸 세금(미리 떼인 세금 · 경비 아님)', '', B.paid.reduce(function(s, x){ return s + x.amt; }, 0)]);
+  s2.push([], ['①일자', '②계정과목', '③거래내용', '④거래처', '⑤수입 금액', '⑤수입 부가세', '⑥비용 금액', '⑥비용 부가세', '⑦자산 금액', '⑦자산 부가세', '⑧비고(증빙)']);
+  B.rows.forEach(function(it){ var c = it.side === 'in' ? 5 : (it.side === 'out' ? 6 : 7), am = it.side === 'assetOut' ? -it.sup : it.sup; s2.push([it.date, (RP_ACCT[it.k] || ['그 밖'])[0], it.label, it.client || '', c === 5 ? am : '', c === 5 ? it.vat : '', c === 6 ? am : '', c === 6 ? it.vat : '', c === 7 ? am : '', c === 7 ? it.vat : '', it.evw || '']); });
+  var s3 = [['빠진 것 점검 ' + rpPeriodWord(v)], [], ['점검', '내용', '개수']];
+  D.checks.forEach(function(c){ s3.push([c.title, c.tip, c.list.length]); c.list.forEach(function(x){ s3.push(['', x.t, '']); }); });
+  s3.push([], ['챙길 것'].concat([RP_BRING.join(' · ')]), [RP_NOTE]);
+  [['부가세', s1], ['간편장부', s2], ['빠진 것', s3]].forEach(function(x){ var ws = xlsxNumFmt(XLSX.utils.aoa_to_sheet(x[1])); ws['!cols'] = [{ wch: 12 }, { wch: 30 }, { wch: 22 }, { wch: 16 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 18 }]; XLSX.utils.book_append_sheet(wb, ws, x[0]); });
+  return wb;
+}
+function rpExcel(){
+  if(!rpReady()){ rpPull(); return; }
+  if(!window.XLSX){ alert('잠시 후 다시 시도해주세요.'); return; }
+  var D = rpData(), wb = rpExcelBook(D);
+  window.XLSX.writeFile(wb, D.v.y + '년_' + (D.v.p === 'h1' ? '1기' : (D.v.p === 'h2' ? '2기' : '1년')) + '_신고자료.xlsx');
 }
 
 
