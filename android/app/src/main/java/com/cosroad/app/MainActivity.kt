@@ -22,6 +22,7 @@ import android.provider.MediaStore
 import android.util.Base64
 import android.graphics.Color
 import android.util.Log
+import android.view.MotionEvent
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -96,6 +97,11 @@ class MainActivity : Activity() {
         st.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         st.userAgentString = st.userAgentString + " CosroadAndroid/" + BuildConfig.VERSION_CODE
         applyTextZoom()
+        /* ★★ 101-A(사장님 12-31): 두 손가락 확대 — 웹에서 viewport 의 maximum-scale 을 풀어도 WebView 는 기본이 확대 꺼짐이라 막혀 있었다.
+           확대 단추(+/-)는 안 보인다. 막을 곳은 웹이 viewport 로 정한다(출석 기기·아이폰은 maximum-scale=1 그대로 → 확대 안 됨). */
+        st.setSupportZoom(true)
+        st.builtInZoomControls = true
+        st.displayZoomControls = false
         CookieManager.getInstance().setAcceptCookie(true)
 
         web.addJavascriptInterface(Bridge(), "CosroadNative")
@@ -103,7 +109,7 @@ class MainActivity : Activity() {
         web.webChromeClient = Chrome()
         web.setDownloadListener { url, _, cd, mime, _ -> downloadHttp(url, cd, mime) }
 
-        swipe.setOnChildScrollUpCallback { _, _ -> scrollUp || web.scrollY > 0 }
+        swipe.setOnChildScrollUpCallback { _, _ -> scrollUp || multiTouch || web.scrollY > 0 }
         swipe.setOnRefreshListener { web.reload() }
 
         LiveState.onEnded = { why -> main.post { liveEnded(why) } }
@@ -113,6 +119,18 @@ class MainActivity : Activity() {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
         }
         if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(startUrl)
+    }
+
+    /** ★★ 101-A: 두 손가락으로 확대하는 동안은 끌어서 새로고침을 안 한다 — 맨 위에서 손가락을 벌리면 한 손가락이 아래로 움직여
+        새로고침이 시작될 수 있다. 화면(뷰)보다 먼저 받는 자리라 새로고침 판정(움직임) 전에 손가락 수가 적힌다 · 손을 다 떼면 풂 */
+    @Volatile private var multiTouch = false
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> multiTouch = false
+            MotionEvent.ACTION_POINTER_DOWN -> multiTouch = true
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> multiTouch = false
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
