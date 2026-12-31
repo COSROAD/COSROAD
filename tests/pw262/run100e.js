@@ -58,7 +58,7 @@ async function seed(p) {
       L1: { id: 'L1', date: '2026-02-03', client: '바른로지스', memberId: 3, from: '인천', to: '대전', fare: 200000, vat: 'add', bill: { st: 'done', date: '2026-02-03' }, fee: 20000, ins: 1000, toll: 11000, park: 3000, costEv: { toll: { k: 'card', sup: 11000, vat: 0 } }, at: 1 },
       L2: { id: 'L2', date: '2026-06-30', ddate: '2026-07-01', client: '새마유통', from: '평택', to: '수원', fare: 110000, vat: 'inc', bill: { st: 'skip' }, etc: 5500, wht: 3300, costEv: { etc: { k: 'cash', sup: 5000, vat: 500 } }, at: 2 },
       L3: { id: 'L3', date: '2026-08-10', client: '바른로지스', memberId: 3, from: '김포', to: '부천', fare: 50000, vat: 'free', at: 3 },
-      L4: { id: 'L4', date: '2026-12-28', client: '바른로지스', memberId: 3, from: '인천', to: '천안', fare: 100000, vat: 'add', bill: { st: 'done', date: '2027-01-05' }, toll: 2200, costEv: { toll: { k: 'card', sup: 2000, vat: 200, vy: 'y' } }, at: 4 },
+      L4: { id: 'L4', date: '2026-12-27', client: '바른로지스', memberId: 3, from: '인천', to: '천안', fare: 100000, vat: 'add', bill: { st: 'done', date: '2027-01-05' }, toll: 2200, costEv: { toll: { k: 'card', sup: 2000, vat: 200, vy: 'y' } }, at: 4 },
       L5: { id: 'L5', date: '2026-09-09', client: '지운건', fare: 999999, vat: 'add', del: true, at: 5 }
     };
     localStorage.setItem('tkd_carlog', JSON.stringify({ plans: {}, records: [

@@ -48,6 +48,8 @@ bash runall41.sh
 - **얕은 클론(`--depth`)에서는 안 된다** — 묶음은 옛 판 소스를 `git show <커밋>:index.html` 로
   그때그때 떠서 「그 회차에 무엇이 바뀌었나」를 잰다. 전체 역사가 있어야 한다.
 - 저장소 루트는 각 파일 맨 위 `COS_ROOT` 한 줄로 찾는다 — **절대경로를 적지 않는다.**
+- `pw262/run100f.js`(100-A4 인쇄물)는 크롬이 뽑은 PDF 를 쪽마다 읽으려고 **python + PyMuPDF** 가 필요하다
+  (`pip install pymupdf` · 다른 곳에 깔았으면 `COS_PYLIB=<그 폴더>`) — 없으면 그 묶음은 「도구 없음」으로 실패한다.
 - `l_app256c.js` 의 다섯 칸은 그 컴퓨터의 `.claude/settings.local.json` 을 본다.
   그 파일은 `.gitignore` 에 있어 **새로 받은 저장소에는 없다 → 건너뛴다**(실패가 아니다).
 
