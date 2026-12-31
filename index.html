@@ -13,7 +13,20 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+/* ★★ 101-A(사장님 12-31): 안드로이드 크롬은 `maximum-scale=1` 이면 **두 손가락 확대가 막힌다** → 뺐다.
+   아이폰은 전 그대로 둔다(사파리는 그 값을 확대에는 안 쓰고, 빼면 작은 입력란을 누를 때마다 화면이 저절로 커진다).
+   출석 전용 기기(kiosk)는 여럿이 만지므로 확대를 막는다. */
+function viewZoomSet(lock){
+  try{
+    var m=document.querySelector('meta[name="viewport"]'), n=navigator;
+    var ios=/iPhone|iPad|iPod/.test(n.userAgent||'') || (n.platform==='MacIntel' && n.maxTouchPoints>1);
+    if(m) m.setAttribute('content','width=device-width, initial-scale=1.0'+((lock||ios)?', maximum-scale=1.0':''));
+  }catch(e){}
+}
+viewZoomSet(false);
+</script>
 <title>COSROAD 코스로드</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="COSROAD">
@@ -27,6 +40,10 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{max-width:100%;overflow-x:hidden;}
+/* ★★ 101-A: 손가락으로 누르는 「수정·삭제·✕」 — 글자만 있던 자리를 손끝 크기로(한 벌) */
+.tb{display:inline-flex !important;align-items:center;justify-content:center;box-sizing:border-box;min-width:46px;min-height:38px;padding:0 10px !important;font-size:13px !important;font-weight:700;line-height:1.2;border:1px solid #D0D5DD;border-radius:8px;background:#fff;cursor:pointer;flex-shrink:0;white-space:nowrap;}
+.tb-x{min-width:38px;padding:0 !important;font-size:16px !important;}
+.tb-row{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-shrink:0;}
 /* 데모 투어: 버튼 하이라이트 + 손가락 */
 .tour-highlight{position:relative;z-index:99999!important;animation:tourPulse 1.2s ease-in-out infinite;border-radius:10px;outline:3px solid #7C3AED;outline-offset:2px;box-shadow:0 0 0 6px rgba(124,58,237,.25),0 0 20px rgba(124,58,237,.5)!important;}
 @keyframes tourPulse{0%,100%{outline-color:#7C3AED;box-shadow:0 0 0 6px rgba(124,58,237,.25),0 0 20px rgba(124,58,237,.5);}50%{outline-color:#A855F7;box-shadow:0 0 0 10px rgba(124,58,237,.12),0 0 28px rgba(124,58,237,.7);}}
@@ -761,7 +778,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 473;
+const APP_VERSION = 474;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -3849,7 +3866,7 @@ function pvFormHtml(D, mode, opts){
   if(!D.holidays.length) h+='<span style="font-size:'+FS+'px;color:#98A2B3;">'+(scr?'지정한 날짜가 없어요':'(지정 없음)')+'</span>';
   D.holidays.forEach(function(dt){
     h+='<span style="display:inline-flex;align-items:center;gap:5px;border:1px solid #FDA29B;background:#FEF3F2;color:#B42318;border-radius:8px;padding:4px 9px;font-size:'+FS+'px;font-weight:700;">'+esc(dt)
-      +(scr?'<span onclick="pvRemoveHoliday(\''+esc(dt)+'\')" style="cursor:pointer;color:#F04438;font-weight:800;">×</span>':'')+'</span>';
+      +(scr?'<span class="tb tb-x" onclick="pvRemoveHoliday(\''+esc(dt)+'\')" style="cursor:pointer;color:#F04438;font-weight:800;">×</span>':'')+'</span>';
   });
   if(scr){
     h+='<input id="pv-hol" type="date" min="'+D.ym+'-01" max="'+D.ym+'-'+String(D.lastDay).padStart(2,'0')+'" style="padding:5px 8px;border:1px solid #EAECF0;border-radius:8px;font-size:12px;"/>'
@@ -5678,6 +5695,7 @@ function onKioskLoggedIn(){
   var old=document.getElementById('kiosk-screen'); if(old) old.remove();
   var el=document.createElement('div');
   el.id='kiosk-screen';
+  try{ viewZoomSet(true); }catch(e){}   /* ★ 101-A: 출석 기기는 확대 막음(전 그대로) */
   el.style.cssText='position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,#1A6BFF,#0E7090);'
     +'display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:18px 14px;box-sizing:border-box;';
   el.innerHTML=
@@ -9935,6 +9953,31 @@ function camStart(constraints, waitMs){
   });
 }
 function camStop(st){ try{ if(st) st.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} }
+/* ★★ 101-A(사장님 12-31): 앱 안 카메라에 후레쉬가 없었다 — 폰 카메라 앱의 후레쉬 설정은 앱 안 카메라에 안 온다.
+   세 카메라(사고·배송·계기판) 한 벌: 처음엔 꺼짐 · 누르면 켜 둠(찍는 순간만 번쩍이는 것이 아니라 계속 켜짐) · 카메라를 닫으면 같이 꺼짐.
+   못 켜는 폰은 단추에 「후레쉬 안 됨」. */
+function camTorchHtml(id){ return '<button type="button" id="'+id+'" class="cam-torch" aria-pressed="false" style="display:none;position:absolute;right:10px;top:10px;z-index:2;min-height:44px;padding:0 14px;border:none;border-radius:22px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;font-weight:800;cursor:pointer;">🔦 후레쉬 켜기</button>'; }
+function camTorchInit(id, stream, on0){
+  var b=document.getElementById(id), t=null; try{ t=stream.getVideoTracks()[0]; }catch(e){}
+  if(!b || !t) return;
+  var on=false, busy=false;
+  var paint=function(){ b.textContent=on ? '🔦 후레쉬 끄기' : '🔦 후레쉬 켜기'; b.setAttribute('aria-pressed', on?'true':'false'); b.style.background=on?'#FEC84B':'rgba(0,0,0,.6)'; b.style.color=on?'#1D2939':'#fff'; };
+  var no=function(){ on=false; paint(); b.textContent='후레쉬 안 됨'; b.disabled=true; b.style.opacity='.7'; };
+  var can=function(){ try{ var c=t.getCapabilities ? t.getCapabilities() : null; return !!(c && (c.torch===true || (c.torch && c.torch.length))); }catch(e){ return false; } };
+  var set=function(v){
+    if(busy) return; busy=true;
+    Promise.resolve().then(function(){ return t.applyConstraints({ advanced:[{ torch:v }] }); }).then(function(){ busy=false; on=v; paint(); }, function(){ busy=false; no(); });
+  };
+  b.onclick=function(ev){ if(ev) ev.stopPropagation(); set(!on); };
+  /* 어떤 폰은 켠 직후에는 할 수 있는 일을 아직 안 알려 준다 → 몇 번 다시 본다 */
+  var n=0, look=function(){
+    if(!document.body.contains(b) || t.readyState==='ended') return;
+    if(can()){ paint(); b.style.display=''; if(on0) set(true); return; }
+    if(++n<5){ setTimeout(look, 400); return; }
+    b.style.display=''; no();
+  };
+  look();
+}
 var _accCam = null;
 function accCamStop(){ if(_accCam){ camStop(_accCam.stream); _accCam.stream=null; } var m=document.getElementById('acc-cam-modal'); if(m) m.remove(); _accCam=null; }
 /* from: 'start'(사고 화면에서 · 기록 칸 아직 없음) · 'form'(기록 칸의 「찍기」·「카메라가 안 열리나요?」) */
@@ -9952,6 +9995,7 @@ function accCamOpen(ki, from){
     +'<div style="position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;">'
     +'<video id="acc-cam-video" autoplay playsinline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="width:100%;height:100%;object-fit:contain;background:#000;"></video>'
     +'<div id="acc-cam-msg" style="position:absolute;left:12px;right:12px;top:45%;text-align:center;font-size:14px;font-weight:700;">카메라를 켜는 중…</div>'
+    +camTorchHtml('acc-cam-torch')
     +'<div id="acc-cam-flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s;"></div></div>'
     +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 22px;">'
     +'<button type="button" id="acc-cam-next" onclick="accCamNext()" style="'+B+'min-width:84px;height:44px;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;">다음 ›</button>'
@@ -9972,6 +10016,7 @@ function accCamLive(){
     var v=document.getElementById('acc-cam-video'); if(!v){ accCamStop(); return; }
     v.srcObject=r.stream; try{ var pp=v.play(); if(pp && pp.catch) pp.catch(function(){}); }catch(e){}
     var m=document.getElementById('acc-cam-msg'); if(m) m.style.display='none';
+    camTorchInit('acc-cam-torch', r.stream);
   });
 }
 /* 못 열면 막힌 화면에 두지 않고 기록 칸 + 까닭 */
@@ -12318,7 +12363,7 @@ function dlvCamOpen(memberId){
     +'<div style="position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;">'
     +'<video id="dlv-cam-video" autoplay playsinline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="width:100%;height:100%;object-fit:contain;background:#000;"></video>'
     +'<img id="dlv-cam-prev" alt="찍은 사진" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;"/>'
-    +'<div id="dlv-cam-msg" style="position:absolute;left:12px;right:12px;top:42%;text-align:center;font-size:14px;font-weight:700;">카메라를 켜는 중…</div></div>'
+    +'<div id="dlv-cam-msg" style="position:absolute;left:12px;right:12px;top:42%;text-align:center;font-size:14px;font-weight:700;">카메라를 켜는 중…</div>'+camTorchHtml('dlv-cam-torch')+'</div>'
     +(grp.length ? '<label id="dlv-cam-grp" style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;padding:10px 14px 0;"><input type="checkbox" id="dlv-cam-grp-on" checked style="width:20px;height:20px;"/> 같은 곳에 '+fmtNum(grp.length)+'개가 더 있어요 — 함께 완료</label>' : '')
     +'<div id="dlv-cam-bar" style="display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 16px 8px;">'
     +'<button type="button" id="dlv-cam-shot" onclick="dlvCamShot()" aria-label="찍기" style="'+B+'width:76px;height:76px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.35);"></button></div>'
@@ -12340,6 +12385,7 @@ function dlvCamLive(){
     var v=document.getElementById('dlv-cam-video'); if(!v){ dlvCamStop(); return; }
     v.srcObject=r.stream; try{ var pp=v.play(); if(pp && pp.catch) pp.catch(function(){}); }catch(e){}
     var msg=document.getElementById('dlv-cam-msg'); if(msg) msg.style.display='none';
+    camTorchInit('dlv-cam-torch', r.stream);
   });
 }
 function dlvCamFail(why){
@@ -14576,8 +14622,8 @@ function renderNotice(){
       h += '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">';
       h += '<button onclick="sendNoticeSms('+n.id+')" style="font-size:11px;color:#12B76A;background:#ECFDF3;border:1px solid #A6F4C5;border-radius:6px;padding:3px 10px;cursor:pointer;font-weight:700;">📩 '+(n.sent?'다시 보내기':'문자 보내기')+'</button>';
       h += '<button onclick="openNoticeShare('+n.id+')" style="font-size:11px;color:var(--kakao-ink);background:var(--kakao);border:none;border-radius:6px;padding:3px 10px;cursor:pointer;font-weight:800;">💬 카톡 공유</button>';
-      h += '<button onclick="startNoticeEdit('+n.id+')" style="font-size:11px;color:#475467;background:none;border:1px solid #EAECF0;border-radius:6px;padding:3px 8px;cursor:pointer;">수정</button>';
-      h += '<button onclick="deleteNotice('+n.id+')" style="font-size:11px;color:#98A2B3;background:none;border:1px solid #EAECF0;border-radius:6px;padding:3px 8px;cursor:pointer;">삭제</button>';
+      h += '<button class="tb" onclick="startNoticeEdit('+n.id+')" style="font-size:11px;color:#475467;background:none;border:1px solid #EAECF0;border-radius:6px;padding:3px 8px;cursor:pointer;">수정</button>';
+      h += '<button class="tb" onclick="deleteNotice('+n.id+')" style="font-size:11px;color:#98A2B3;background:none;border:1px solid #EAECF0;border-radius:6px;padding:3px 8px;cursor:pointer;">삭제</button>';
       h += '</div>';
       h += '</div>';
       h += '<div style="font-size:13px;color:#1D2939;white-space:pre-wrap;line-height:1.5;margin-bottom:6px;">'+escapeNoticeHtml(n.content)+'</div>';
@@ -16646,7 +16692,7 @@ function renderSchedule(){
       ${courses.map((c,i)=>`
       <div class="setting-row">
         <span style="font-size:13px;">${c.name}</span>
-        <button onclick="deleteCourse(${i})" style="padding:4px 10px;border:1px solid var(--danger);border-radius:6px;font-size:11px;color:var(--danger);background:white;cursor:pointer;">삭제</button>
+        <button class="tb" onclick="deleteCourse(${i})" style="padding:4px 10px;border:1px solid var(--danger);border-radius:6px;font-size:11px;color:var(--danger);background:white;cursor:pointer;">삭제</button>
       </div>`).join('')}
       ${noCourseLineHtml()}
     </div>
@@ -19516,7 +19562,7 @@ function renderLogiInvoiceCard(iv){
   if(iv.payments && iv.payments.length){
     c += '<div style="background:#F9FAFB;border-radius:8px;padding:6px 8px;margin-bottom:8px;">';
     iv.payments.forEach(function(p,pi){
-      c += '<div style="display:flex;justify-content:space-between;font-size:10px;color:#475467;padding:2px 0;"><span>'+(p.date||'')+' · '+(p.method||'')+'</span><span><b>'+(Number(p.amount)||0).toLocaleString()+'</b> <span onclick="logiDelPayment(\''+iv.id+'\','+pi+')" style="color:#F04438;cursor:pointer;margin-left:4px;">✕</span></span></div>';
+      c += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#475467;padding:3px 0;"><span>'+(p.date||'')+' · '+(p.method||'')+'</span><span><b>'+(Number(p.amount)||0).toLocaleString()+'</b> <span class="tb tb-x" onclick="logiDelPayment(\''+iv.id+'\','+pi+')" style="color:#F04438;cursor:pointer;margin-left:4px;">✕</span></span></div>';
     });
     c += '</div>';
   }
@@ -19801,7 +19847,7 @@ function renderLogiPayment(cont){
         h += '<div style="display:flex;align-items:center;gap:8px;white-space:nowrap;">';
         h += '<span style="font-size:10px;font-weight:700;color:#027A48;background:#ECFDF3;padding:3px 8px;border-radius:6px;">'+_w+'</span>';
         h += '<b style="font-size:13px;color:#027A48;">'+p.amount.toLocaleString()+'원</b>';
-        h += '<span onclick="logiDelPayment(\''+p.invId+'\','+p.payIdx+')" style="color:#F04438;cursor:pointer;font-size:13px;">✕</span>';
+        h += '<span class="tb tb-x" onclick="logiDelPayment(\''+p.invId+'\','+p.payIdx+')" style="color:#F04438;cursor:pointer;font-size:13px;">✕</span>';
         h += '</div></div>';
       });
       h += '</div>';
@@ -20108,6 +20154,7 @@ function togglePayment(memberId){
     return;
   } else {
     window._payMemberId = memberId;
+    modalToTop(document.getElementById('pay-method-modal'));   /* ★ 101-A */
     document.getElementById('pay-method-modal').style.display = 'flex';
     return;
   }
@@ -21029,7 +21076,7 @@ function renderTax(){
         h += '<div style="flex:1;"><div style="font-size:13px;font-weight:600;">'+r.name+'</div>';
         h += '<div style="font-size:10px;color:#98A2B3;">'+(r.date?r.date+' · ':'')+r.category+(r.taxType?' · '+r.taxType:'')+(_misOf(r)?' · <b style="color:#B54708;">⚠ 다른 달 날짜</b>':'')+(isCargo()?taxCargoRowTail(rec):'')+'</div></div>';
         h += '<div style="font-size:13px;font-weight:700;color:'+(rec.type==='income'?'#12B76A':'#F04438')+';">'+(rec.type==='income'?'+':'-')+r.amount.toLocaleString()+'원</div>';
-        h += '<button onclick="deleteTaxRecord(\''+rec.type+'\','+rec.idx+')" style="padding:3px 7px;border:1px solid #EAECF0;border-radius:5px;font-size:10px;color:#98A2B3;background:white;cursor:pointer;">삭제</button>';
+        h += '<button class="tb" onclick="deleteTaxRecord(\''+rec.type+'\','+rec.idx+')" style="padding:3px 7px;border:1px solid #EAECF0;border-radius:5px;font-size:10px;color:#98A2B3;background:white;cursor:pointer;">삭제</button>';
         h += '</div>';
       });
     }
@@ -23228,7 +23275,7 @@ function openProductManager(){
           +'<div style="font-size:11px;color:#98A2B3;">'+(vs(p.code)?escapeMasterHtml(p.code)+' · ':'')+(specUnit?escapeMasterHtml(specUnit)+' · ':'')
           +'<span class="prod-tax-tag" style="color:'+(prodTaxType(p)==='add'?'#667085':'#B54708')+';font-weight:700;">'+PROD_TAX_LABEL[prodTaxType(p)]+(prodTaxKnown(p.tax)?'':'(「'+escapeMasterHtml(vs(p.tax))+'」)')+'</span> · '   /* ★ 92-K: 과세 보이기 */
           +'출고 <b style="color:#1570EF;">'+(Number(p.price)||0).toLocaleString()+'</b> / 입고 <b style="color:#F04438;">'+(Number(p.inPrice)||0).toLocaleString()+'</b>원</div></div>'
-          +'<button onclick="removeProduct('+idx+')" style="font-size:11px;color:#F04438;background:#FEF3F2;border:1px solid #FECDCA;border-radius:6px;padding:5px 9px;cursor:pointer;font-weight:700;flex-shrink:0;margin-left:6px;">삭제</button>'
+          +'<button class="tb" onclick="removeProduct('+idx+')" style="font-size:11px;color:#F04438;background:#FEF3F2;border:1px solid #FECDCA;border-radius:6px;padding:5px 9px;cursor:pointer;font-weight:700;flex-shrink:0;margin-left:6px;">삭제</button>'
           +'</div>';
       }
     });
@@ -25712,8 +25759,8 @@ function renderCertHistory(){
     h += '<div style="min-width:0;"><div style="font-size:13px;font-weight:700;color:#1D2939;">'+_certEsc(c.memberName)+' · '+c.year+'년</div>'
       + '<div style="font-size:11px;color:#98A2B3;">합계 '+_certComma(c.total)+'원 · '+fmtNum(c.count)+'건 · 발급 '+_certEsc(c.issuedAt)+'</div></div>';
     h += '<div style="display:flex;gap:5px;flex-shrink:0;">';
-    h += '<button onclick="reissueCertificate(\''+_certEsc(c.id)+'\')" style="font-size:11px;color:#7C3AED;background:#F4EBFF;border:1px solid #D9C7FB;border-radius:6px;padding:4px 9px;cursor:pointer;font-weight:700;">재발급</button>';
-    h += '<button onclick="deleteCertificate(\''+_certEsc(c.id)+'\')" style="font-size:11px;color:#F04438;background:#FEF3F2;border:1px solid #FECDCA;border-radius:6px;padding:4px 9px;cursor:pointer;font-weight:700;">삭제</button>';
+    h += '<button class="tb" onclick="reissueCertificate(\''+_certEsc(c.id)+'\')" style="font-size:11px;color:#7C3AED;background:#F4EBFF;border:1px solid #D9C7FB;border-radius:6px;padding:4px 9px;cursor:pointer;font-weight:700;">재발급</button>';
+    h += '<button class="tb" onclick="deleteCertificate(\''+_certEsc(c.id)+'\')" style="font-size:11px;color:#F04438;background:#FEF3F2;border:1px solid #FECDCA;border-radius:6px;padding:4px 9px;cursor:pointer;font-weight:700;">삭제</button>';
     h += '</div></div>';
   });
   box.innerHTML = h;
@@ -26152,10 +26199,10 @@ function renderCarlogModal(){
   var _lmn=new Date(); var _lmy=_lmn.getFullYear(), _lmm=_lmn.getMonth();
   if(_lmm===0){ _lmy--; _lmm=12; }
   var _lm=_lmy+'-'+String(_lmm).padStart(2,'0');
-  h+='<div style="display:flex;gap:5px;margin-bottom:8px;">'
-    +'<input id="cl-export-ym" type="month" value="'+_lm+'" style="flex:1;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:12px;min-width:0;"/>'
-    +'<button onclick="openDriveLogView(carlogSelCar,(document.getElementById(\'cl-export-ym\')||{}).value)" style="padding:8px 12px;background:#7C3AED;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">📋 운행기록부 보기</button>'
-    +'<button onclick="exportDriveLogbook(carlogSelCar,(document.getElementById(\'cl-export-ym\')||{}).value)" style="padding:8px 12px;background:#12B76A;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">📄 운행기록부 내보내기</button></div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">'
+    +'<input id="cl-export-ym" type="month" value="'+_lm+'" style="flex:1 1 100%;padding:10px;border:1px solid #EAECF0;border-radius:8px;font-size:14px;min-width:0;box-sizing:border-box;"/>'
+    +'<button onclick="openDriveLogView(carlogSelCar,(document.getElementById(\'cl-export-ym\')||{}).value)" style="flex:1;padding:11px 6px;background:#7C3AED;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">📋 운행기록부 보기</button>'
+    +'<button onclick="exportDriveLogbook(carlogSelCar,(document.getElementById(\'cl-export-ym\')||{}).value)" style="flex:1;padding:11px 6px;background:#12B76A;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">📄 운행기록부 내보내기</button></div>';
   // 입력 폼
   h+='<div style="border:1px solid #EAECF0;border-radius:10px;padding:10px;margin-bottom:12px;background:#F9FAFB;">';
   if(editRec) h+=editBandHtml('날짜·종류·금액·km', 'carlogEditId=null;renderCarlogModal();');   /* ★ 82-A ② (옛 「✏ 기록 수정 중 (취소)」 한 줄) */
@@ -26187,12 +26234,12 @@ function renderCarlogModal(){
   if(carlogType==='etc'){
     h+='<input id="cl-item-text" type="text" placeholder="'+(isCargo()?'내용 (세차·소모품 등 · 통행료는 장부 건에)':'내용 (세차·통행료 등)')+'"'+(isCargo()?' oninput="evTollSync(\'cl\',this.value)"':'')+' value="'+(editRec?escapeMasterHtml(editRec.item||''):'')+'" style="width:100%;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;box-sizing:border-box;margin-bottom:6px;"/>';
   }
-  h+='<div style="display:flex;gap:5px;">';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:6px;">';
   if(carlogType!=='odo'){
-    h+='<input id="cl-amount" type="text" inputmode="numeric" placeholder="금액(원)" value="'+(editRec&&editRec.amount?Number(editRec.amount).toLocaleString():'')+'" oninput="fmtAmountInput(this)" style="flex:1.2;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;min-width:0;"/>';
+    h+='<input id="cl-amount" type="text" inputmode="numeric" placeholder="금액(원)" value="'+(editRec&&editRec.amount?Number(editRec.amount).toLocaleString():'')+'" oninput="fmtAmountInput(this)" style="flex:1 1 40%;padding:11px 10px;border:1px solid #EAECF0;border-radius:8px;font-size:15px;min-width:0;box-sizing:border-box;"/>';
   }
   if(carlogType==='fuel'){
-    h+='<input id="cl-liters" type="number" step="0.01" placeholder="리터(L)" value="'+(editRec&&editRec.liters?editRec.liters:'')+'" style="flex:1;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;min-width:0;"/>';
+    h+='<input id="cl-liters" type="number" step="0.01" placeholder="리터(L)" value="'+(editRec&&editRec.liters?editRec.liters:'')+'" style="flex:1 1 40%;padding:11px 10px;border:1px solid #EAECF0;border-radius:8px;font-size:15px;min-width:0;box-sizing:border-box;"/>';
   }
   if(carlogType!=='etc'){
     /* 계기판 유형일 때는 고른 시점(출근/퇴근)의 값을 채워 넣는다 */
@@ -26200,9 +26247,9 @@ function renderCarlogModal(){
        읽기는 `numOf` 라 값은 전부터 맞았다 — **보이는 것만** 바뀐다(빈 값은 빈 칸 그대로). */
     var _odoRaw = (carlogType==='odo' && carlogOdoWhen==='start') ? (editRec&&editRec.odoStart?editRec.odoStart:'') : (editRec&&editRec.odo?editRec.odo:'');
     var _odoVal = _odoRaw===''? '' : fmtNum(_odoRaw);
-    h+='<input id="cl-odo" type="text" inputmode="numeric" oninput="fmtAmountInput(this)" placeholder="'+(carlogType==='odo'?((carlogOdoWhen==='start'?'출근':'퇴근')+' 계기판 km'):'계기판km(선택)')+'" value="'+_odoVal+'" style="flex:1.2;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;min-width:0;"/>';
+    h+='<input id="cl-odo" type="text" inputmode="numeric" oninput="fmtAmountInput(this)" placeholder="'+(carlogType==='odo'?((carlogOdoWhen==='start'?'출근':'퇴근')+' 계기판 km'):'계기판km(선택)')+'" value="'+_odoVal+'" style="flex:1 1 40%;padding:11px 10px;border:1px solid #EAECF0;border-radius:8px;font-size:15px;min-width:0;box-sizing:border-box;"/>';
   }
-  h+='<button onclick="saveCarlogEntry()" style="padding:8px 14px;background:#0E7090;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;">'+(editRec?'수정':'저장')+'</button>';
+  h+='<button onclick="saveCarlogEntry()" style="flex:1 1 40%;padding:11px 14px;background:#0E7090;color:white;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;">'+(editRec?'수정':'저장')+'</button>';
   h+='</div>'+((isCargo() && carlogType!=='odo') ? (function(){ var _d=evEnsure('cl', editRec ? 'ed-'+editRec.id : 'new-'+carlogSelCar, editRec ? (editRec.ev||{}) : null); if(_d.vm==='ev'||_d.vm==='toll') _d.vm=(carlogType==='etc' && evIsToll(editRec&&editRec.type==='etc'?editRec.item:''))?'toll':(carlogType==='etc'&&_d.vm==='toll'?'toll':'ev'); return evBarHtml('cl')+evMoreHtml('cl'); })() : '')+'</div>';   /* ★★ 100-A2 ㉡: 개인화물 증빙 */
   // 기록 목록 (월 구분 + 월 합계)
   var recs=carlogRecords(carlogSelCar);
@@ -26224,18 +26271,18 @@ function renderCarlogModal(){
         +'<span style="font-size:12px;font-weight:800;color:#344054;">'+mo+'</span>'
         +'<span style="font-size:10px;color:#475467;font-weight:700;">⛽'+s.fuel.toLocaleString()+' · 🔧'+s.repair.toLocaleString()+' · 💳'+s.etc.toLocaleString()+'원</span></div>';
     }
-    if(r.type==='acc'){ h+=accRecRowHtml(r, 'editCarlogEntry', currentMode==='admin' ? ' <span onclick="event.stopPropagation();carlogDeleteRecord(\''+r.id+'\', renderCarlogModal)" style="color:#F04438;cursor:pointer;">삭제</span>' : ''); return; }   /* ★ 92-R */
+    if(r.type==='acc'){ h+=accRecRowHtml(r, 'editCarlogEntry', currentMode==='admin' ? ' <span class="tb" onclick="event.stopPropagation();carlogDeleteRecord(\''+r.id+'\', renderCarlogModal)" style="color:#F04438;">삭제</span>' : ''); return; }   /* ★ 92-R */
     if(r.type==='odo'){
       /* 계기판 기록 — 지출 아님(합계 미포함), 작은 줄로만 표시.
          출근(odoStart)·퇴근(odo) 둘 다 있으면 나란히, 하나만 있으면 그것만 */
       var _os=Number(r.odoStart)||0, _oe=Number(r.odo)||0;
       var _odoTxt = (_os>0&&_oe>0) ? ('출근 '+_os.toLocaleString()+' · 퇴근 '+_oe.toLocaleString()+'km')
                   : (_os>0 ? ('출근 '+_os.toLocaleString()+'km') : (_oe||0).toLocaleString()+'km');
-      h+='<div style="display:flex;justify-content:space-between;align-items:center;border:1px dashed #EAECF0;border-radius:8px;padding:5px 10px;margin-bottom:5px;">'
-        +'<span style="font-size:11px;color:#475467;">📏 계기판 '+_odoTxt+(r.by==='driver'?' <span style="font-size:9px;color:#98A2B3;">기사</span>':'')+'</span>'
-        +'<span style="font-size:10px;color:#98A2B3;">'+r.date+odoPhRowBtn(r)
-        +' <span onclick="editCarlogEntry(\''+r.id+'\')" style="color:#7C3AED;cursor:pointer;font-weight:700;">수정</span>'
-        +' <span onclick="carlogDeleteRecord(\''+r.id+'\', renderCarlogModal)" style="color:#F04438;cursor:pointer;font-weight:700;">삭제</span></span></div>';
+      h+='<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border:1px dashed #EAECF0;border-radius:8px;padding:7px 10px;margin-bottom:5px;">'
+        +'<span style="font-size:12px;color:#475467;flex:1 1 auto;">📏 계기판 '+_odoTxt+(r.by==='driver'?' <span style="font-size:10px;color:#98A2B3;">기사</span>':'')+'<br><span style="font-size:11px;color:#98A2B3;">'+r.date+'</span></span>'
+        +'<span class="tb-row" style="margin-left:auto;">'+odoPhRowBtn(r, 1)
+        +'<span class="tb" onclick="editCarlogEntry(\''+r.id+'\')" style="color:#7C3AED;">수정</span>'
+        +'<span class="tb" onclick="carlogDeleteRecord(\''+r.id+'\', renderCarlogModal)" style="color:#F04438;">삭제</span></span></div>';
       return;
     }
     var ico=r.type==='fuel'?'⛽':r.type==='repair'?'🔧':'💳';
@@ -26247,8 +26294,8 @@ function renderCarlogModal(){
       +(r.by==='driver'?' <span style="font-size:9px;color:#98A2B3;">기사</span>':'')+'</div>'
       +'<div style="font-size:10px;color:#98A2B3;">'+r.date+(r.odo?' · '+Number(r.odo).toLocaleString()+'km':'')+((isCargo()&&r.ev)?' '+evTagHtml(r.ev):'')+'</div></div>'
       +'<div style="text-align:right;flex-shrink:0;margin-left:6px;"><div style="font-size:13px;font-weight:800;color:#0E7090;">'+(Number(r.amount)||0).toLocaleString()+'원</div>'
-      +'<div style="margin-top:2px;"><span onclick="editCarlogEntry(\''+r.id+'\')" style="font-size:10px;color:#7C3AED;cursor:pointer;font-weight:700;">수정</span>'
-      +' <span onclick="carlogDeleteRecord(\''+r.id+'\', renderCarlogModal)" style="font-size:10px;color:#F04438;cursor:pointer;font-weight:700;">삭제</span></div></div></div>';
+      +'<div class="tb-row" style="margin-top:4px;"><span class="tb" onclick="editCarlogEntry(\''+r.id+'\')" style="color:#7C3AED;">수정</span>'
+      +'<span class="tb" onclick="carlogDeleteRecord(\''+r.id+'\', renderCarlogModal)" style="color:#F04438;">삭제</span></div></div></div>';
   });
   // 소모품 교체 주기
   var plans=loadCarlog().plans[carlogSelCar]||{};
@@ -26260,7 +26307,7 @@ function renderCarlogModal(){
       +'<span style="font-size:12px;font-weight:700;color:#1D2939;">'+escapeMasterHtml(item)
       +(st?(st.status==='due'?' <span style="font-size:10px;color:#F04438;font-weight:800;">⚠ 교체 필요</span>':' <span style="font-size:10px;color:#B54708;font-weight:800;">🔔 교체 임박</span>'):'')+'</span>'
       +'<span style="font-size:11px;color:#475467;">다음 '+Number(plans[item]).toLocaleString()+'km '
-      +'<span onclick="removeCarlogPlan('+jsArg(item)+')" style="font-size:10px;color:#F04438;cursor:pointer;font-weight:700;margin-left:4px;">삭제</span></span></div>';
+      +'<span class="tb" onclick="removeCarlogPlan('+jsArg(item)+')" style="color:#F04438;margin-left:4px;">삭제</span></span></div>';
   });
   h+='<div style="display:flex;gap:5px;">'
     +'<input id="cl-plan-item" type="text" placeholder="항목 (예: 엔진오일)" style="flex:1.2;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:12px;min-width:0;"/>'
@@ -27228,11 +27275,12 @@ function odoPhPaint(){
       + odoPhKmHtml()
       + '<div style="display:flex;flex-direction:column;gap:6px;">'
       + '<button type="button" id="odoph-shot" onclick="odoPhShoot()" style="' + B + 'background:#0E7090;color:#fff;">📷 찍기</button>'
+      + (odoPhTorchOk() ? '<button type="button" id="odoph-shot-torch" onclick="odoPhShootTorch()" style="' + B + 'background:#FFFAEB;color:#93370D;border:1.5px solid #FEC84B;">🔦 어두우면 — 후레쉬 켜고 찍기</button>' : '')
       + '<button type="button" onclick="odoPhAlbum()" style="' + B + 'background:#fff;color:#0E7090;border:1.5px solid #0E7090;">🖼 사진첩에서 고르기</button>'
       + '<button type="button" id="odoph-later" onclick="' + (P.any ? 'odoPhClose()' : 'odoPhLater()') + '" style="' + B + 'background:#F2F4F7;color:#667085;">' + (P.any ? '닫기' : '나중에') + '</button></div>';
   } else if(P.stage === 'cam'){
     h += '<div style="font-size:15px;font-weight:800;margin-bottom:8px;">' + (P.mode === 'rc' ? '📷 영수증을 화면에 맞춰 찍어요' : '📷 계기판을 화면에 맞춰 찍어요') + '</div>'
-      + '<div style="position:relative;background:#000;border-radius:10px;overflow:hidden;"><video id="odoph-video" autoplay playsinline muted style="width:100%;display:block;max-height:60vh;object-fit:contain;"></video><div id="odoph-cammsg" style="position:absolute;left:8px;right:8px;top:45%;text-align:center;color:#fff;font-size:13px;font-weight:700;">카메라를 켜는 중…</div></div>'
+      + '<div style="position:relative;background:#000;border-radius:10px;overflow:hidden;"><video id="odoph-video" autoplay playsinline muted style="width:100%;display:block;max-height:60vh;object-fit:contain;"></video><div id="odoph-cammsg" style="position:absolute;left:8px;right:8px;top:45%;text-align:center;color:#fff;font-size:13px;font-weight:700;">카메라를 켜는 중…</div>' + camTorchHtml('odoph-torch') + '</div>'
       + '<div style="display:flex;gap:6px;margin-top:8px;"><button type="button" onclick="odoPhCamStop();_odoPh.stage=\'ask\';odoPhPaint()" style="' + B + 'flex:1;background:#F2F4F7;color:#667085;">돌아가기</button><button type="button" id="odoph-snap" onclick="odoPhSnap()" style="' + B + 'flex:2;background:#0E7090;color:#fff;">찍기</button></div>';
   } else if(P.stage === 'edit'){
     h += '<div style="font-size:15px;font-weight:800;margin-bottom:6px;">✂ 사진 다듬기</div>'
@@ -27257,6 +27305,9 @@ function odoPhShoot(){
   if(typeof isNativeApp === 'function' && isNativeApp()){ P.stage = 'cam'; odoPhPaint(); odoPhCamLive(); return; }
   var el = document.getElementById('odoph-cam'); if(el) el.click();
 }
+/* ★ 101-A: 폰 브라우저의 「찍기」는 폰 원래 카메라라 후레쉬를 웹에서 못 켠다 → 앱 안 카메라를 후레쉬 켠 채 여는 길 */
+function odoPhTorchOk(){ try{ return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'') && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }catch(e){ return false; } }
+function odoPhShootTorch(){ var P = _odoPh; if(!P) return; P.torch = true; P.stage = 'cam'; odoPhPaint(); odoPhCamLive(); }
 function odoPhAlbum(){ var el = document.getElementById('odoph-pick'); if(el) el.click(); }
 function odoPhCamLive(){
   var P = _odoPh; if(!P) return;
@@ -27266,6 +27317,7 @@ function odoPhCamLive(){
     P.stream = r.stream; var v = document.getElementById('odoph-video'); if(!v){ odoPhCamStop(); return; }
     v.srcObject = r.stream; try{ var pp = v.play(); if(pp && pp.catch) pp.catch(function(){}); }catch(e){}
     var mm = document.getElementById('odoph-cammsg'); if(mm) mm.style.display = 'none';
+    camTorchInit('odoph-torch', r.stream, P.torch); P.torch = false;
   });
 }
 function odoPhCamStop(){ if(_odoPh && _odoPh.stream){ camStop(_odoPh.stream); _odoPh.stream = null; } }
@@ -27354,10 +27406,10 @@ function odoPhUpload(){
 /* 관리자 차계부 창이 열려 있으면 다시 그림 — 기사 폰은 그 창이 없다(맨 앞 기사 가드 · reach257 이 막힌 문으로 셈) */
 function odoPhAdminRefresh(){ if(currentMode==='driver') return; try{ if(document.getElementById('carlog-modal')) renderCarlogModal(); }catch(e){} }
 /* 계기판 줄의 📷 단추 — 퇴근 km 가 있는 줄만 · 도우미는 차계부 보기만이라 단추 없음 */
-function odoPhRowBtn(r){
+function odoPhRowBtn(r, big){   /* ★ 101-A: big = 손끝 크기 */
   if(!r || r.type !== 'odo' || !(Number(r.odo) > 0)) return '';
   if(typeof isHelperAcct === 'function' && isHelperAcct()) return '';
-  return ' <span class="odoph-row" onclick="event.stopPropagation();odoPhStart(' + jsArg(String(r.carId)) + ',' + jsArg(r.date) + ')" style="cursor:pointer;font-weight:700;color:#0E7090;">📷' + (r.photo && r.photo.url ? '✓' : '') + '</span>';
+  return ' <span class="odoph-row'+(big?' tb':'')+'" onclick="event.stopPropagation();odoPhStart(' + jsArg(String(r.carId)) + ',' + jsArg(r.date) + ')" style="cursor:pointer;font-weight:700;color:#0E7090;">📷' + (r.photo && r.photo.url ? '✓' : '') + '</span>';
 }
 /* 새 달 3일까지 — 지난달 사진이 없으면 한 줄(지난달 마지막 계기판 줄에 붙임 · 찍은 날은 오늘 그대로) */
 function odoPhPrevNote(carId){
@@ -32294,7 +32346,24 @@ function showConfirmModal(callback, title, okLabel){
   if(okBtn) okBtn.style.background = okLabel ? '#344054' : '#F04438';
   _confirmCallback = callback;
   var modal = document.getElementById('confirm-modal');
+  modalToTop(modal);
   modal.style.display = 'flex';
+}
+/* ★★ 101-A(사장님 12-31 폰): 차계부에서 「삭제」를 누르면 확인 창이 **차계부 뒤에** 떴다(높이 값이 9999 로 같은데 차계부가 나중에 붙음).
+   전에는 품목·장부에서만 따로 맨 뒤로 옮겼다 → 여는 자리 한 곳에서 **늘 맨 위**로: 맨 뒤로 옮기고, 열린 창 가운데 더 높은 것이 있으면 그 높이로. */
+function modalToTop(el){
+  if(!el) return;
+  try{
+    var top=9999;
+    (window.BACK_PANEL_IDS||[]).forEach(function(id){
+      if(id===el.id || id==='demo-tour-overlay') return;
+      var w=document.getElementById(id);
+      if(!w || !w.getClientRects().length) return;
+      var z=parseInt(getComputedStyle(w).zIndex,10)||0; if(z>top) top=z;
+    });
+    document.body.appendChild(el);
+    el.style.zIndex=String(top);
+  }catch(e){}
 }
 function closeConfirmModal(){
   var modal = document.getElementById('confirm-modal');
