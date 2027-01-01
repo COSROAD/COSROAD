@@ -7,7 +7,7 @@
 N=0; OK=0; BAD=0
 one(){
   N=$((N+1)); printf "%-12s " "$1"
-  line=$(node $1 2>&1 | grep -E "(전부 통과|전부 확인|실패 [0-9]+건|^[[:space:]]*([^[:space:]]+ )?실패 [0-9]+|Error|error:)" | tail -1)
+  line=$(node $1 2>&1 | grep -E "(전부 통과|전부 확인|실패 [0-9]+건|실패 [0-9]+|문제 [0-9]+건|Error|error:)" | tail -1)
   if printf '%s' "$line" | grep -qE "(전부 통과|전부 확인)"; then OK=$((OK+1)); echo "$line"
   elif [ -z "$line" ]; then BAD=$((BAD+1)); echo "⚠ 안 돌았다 (출력 없음)"
   else BAD=$((BAD+1)); echo "$line"; fi

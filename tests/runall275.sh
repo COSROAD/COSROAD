@@ -8,7 +8,7 @@
 N=0; OK=0; BAD=0
 run(){
   N=$((N+1)); printf "%-18s " "$1"; shift
-  line=$(env "$@" 2>&1 | grep -E "(전부 통과|전부 확인|지우는 곳 없음|실패 [0-9]+건|^[[:space:]]*([^[:space:]]+ )?실패 [0-9]+|지운다|Error|error:)" | tail -1)
+  line=$(env "$@" 2>&1 | grep -E "(전부 통과|전부 확인|지우는 곳 없음|실패 [0-9]+건|실패 [0-9]+|문제 [0-9]+건|지운다|Error|error:)" | tail -1)
   if printf '%s' "$line" | grep -qE "(전부 통과|전부 확인|지우는 곳 없음)"; then
     OK=$((OK+1)); echo "$line"
   elif [ -z "$line" ]; then

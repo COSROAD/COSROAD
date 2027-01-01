@@ -185,7 +185,7 @@ console.log('\n════ ③ 요일 탭 · 달력 색 · 입력창 · 끌기 
   ck('★ 웹 — 입력창 포커스·손댄 동안만 overscroll contain · 밖은 그대로', /overscrollBehaviorY='contain'/.test(APP) && /overscrollBehaviorY='';/.test(APP), true);
   const KT = LF(fs.readFileSync(COS_ROOT + '/android/app/src/main/java/com/cosroad/app/MainActivity.kt', 'utf8'));
   ck('★ APK — 입력창에서 시작한 끌기 = 당기기 무시(setScrollUp true) · 당겨서 새로고침 그대로', /tn==='TEXTAREA' \|\| tn==='SELECT'/.test(KT) && /N\.setScrollUp\(up\);/.test(KT) && /SwipeRefreshLayout/.test(KT), true);
-  const G = LF(fs.readFileSync(COS_ROOT + '/android/app/build.gradle.kts', 'utf8'));
+  const G = LF((() => { const r = require('./thisref.js').thisRef(411); return r ? cp.execSync('git show ' + r + ':android/app/build.gradle.kts', { cwd: COS_ROOT }).toString() : fs.readFileSync(COS_ROOT + '/android/app/build.gradle.kts', 'utf8'); })());   /* ★ 01-01-5: 그 회차(v411) 커밋 — 뒤 판(0.6)에 거짓으로 안 깨지게 */
   ck('  APK 0.5(versionCode 6)', /versionCode = 6/.test(G) && /versionName = "0\.5/.test(G), true);
 }
 

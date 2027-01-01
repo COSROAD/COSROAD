@@ -214,7 +214,7 @@ async function printPdf(X, tag) {
       }
       ck(biz + ' = v472 바이트', got.old === got.new ? 'same ' + got.new.length : 'diff', 'same ' + got.old.length);
     }
-    ck('물류·학원·공공 문답 지식 = v472(lib/helper-kb.js 에서 cargo 줄만)', (() => { const o = execSync('git show ' + OLD_REF + ':lib/helper-kb.js', { cwd: COS_ROOT }).toString().split(/\r?\n/), n = fs.readFileSync(COS_ROOT + '/lib/helper-kb.js', 'utf8').split(/\r?\n/); return n.map((l, i) => l === o[i] ? '' : l.trim().split(':')[0]).filter(Boolean).join(','); })(), 'cargo');
+    ck('물류·학원·공공 문답 지식 = v472(lib/helper-kb.js 에서 cargo 줄만)', (() => { const o = execSync('git show ' + OLD_REF + ':lib/helper-kb.js', { cwd: COS_ROOT }).toString().split(/\r?\n/), n = ((NEW_REF && NEW_REF !== 'worktree') ? execSync('git show ' + NEW_REF + ':lib/helper-kb.js', { cwd: COS_ROOT }).toString() : fs.readFileSync(COS_ROOT + '/lib/helper-kb.js', 'utf8')).split(/\r?\n/); return n.map((l, i) => l === o[i] ? '' : l.trim().split(':')[0]).filter(Boolean).join(','); })(), 'cargo');
   } catch (e) { fail++; console.log('✘ 예외', e && e.stack ? e.stack.slice(0, 700) : e); }
   finally { await b.close(); try { fs.unlinkSync(fileNew); fs.unlinkSync(fileOld); } catch (e) {} }
   console.log(fail ? '✘ 실패 ' + fail : '✔ ' + pass + '/' + pass + ' 전부 통과');

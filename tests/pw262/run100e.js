@@ -162,7 +162,7 @@ const outOf = (p) => p.evaluate(() => { const g = rpData().vat.g; return ['simpl
       }
       ck(biz + ' 세무 네 탭 ' + (biz === 'cargo' ? '(새 탭·단추 빼고) ' : '') + '= v471 바이트', got.old === got.new ? 'same ' + got.new.length : 'diff', 'same ' + got.old.length);
     }
-    ck('물류·학원·공공 문답 지식 = v471(lib/helper-kb.js 에서 cargo 줄만 바뀜)', (() => { const o = execSync('git show ' + OLD_REF + ':lib/helper-kb.js', { cwd: COS_ROOT }).toString().split(/\r?\n/), n = fs.readFileSync(COS_ROOT + '/lib/helper-kb.js', 'utf8').split(/\r?\n/); const d = n.map((l, i) => l === o[i] ? '' : l.trim().split(':')[0]).filter(Boolean); return d.join(','); })(), 'cargo');
+    ck('물류·학원·공공 문답 지식 = v471(lib/helper-kb.js 에서 cargo 줄만 바뀜)', (() => { const o = execSync('git show ' + OLD_REF + ':lib/helper-kb.js', { cwd: COS_ROOT }).toString().split(/\r?\n/), n = ((NEW_REF && NEW_REF !== 'worktree') ? execSync('git show ' + NEW_REF + ':lib/helper-kb.js', { cwd: COS_ROOT }).toString() : fs.readFileSync(COS_ROOT + '/lib/helper-kb.js', 'utf8')).split(/\r?\n/); const d = n.map((l, i) => l === o[i] ? '' : l.trim().split(':')[0]).filter(Boolean); return d.join(','); })(), 'cargo');
     ck('쪽 오류 0(기기 A)', X.p.__errs.join(' / '), '');
     await X.ctx.close();
   } catch (e) { fail++; console.log('✘ 예외', e && e.stack ? e.stack.slice(0, 700) : e); }

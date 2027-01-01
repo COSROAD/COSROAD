@@ -283,6 +283,7 @@ const byId = (arr, id) => (Array.isArray(arr) ? arr : []).filter((x) => String(x
           return ((document.getElementById('admin-content') || {}).innerText || '')
             .replace(/\s+/g, ' ').trim(); };
         out.notice = draw('notice').slice(0, 500);
+        taxViewYear2 = 2026; taxViewMonth2 = 11;   /* ★ 01-01-5: 자료 달로(2027-01 에 빈 달이 그려져 거짓 실패) */
         out.tax = draw('tax').slice(0, 500);
         out.settings = draw('settings').slice(0, 500);
         out.수 = [loadNotices().length, Object.keys(loadTaxData()).length,
