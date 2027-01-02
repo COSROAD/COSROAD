@@ -778,7 +778,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 484;
+const APP_VERSION = 485;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -1481,6 +1481,29 @@ function _atBaseOf(key){ baseOrgGuard(); return _atBase[key]; }
 function _csSetBase(cid, obj){
   baseOrgGuard(); _baseTick();          /* v317: 업체 표시 · 기준본 셈 */
   try{ _csBase[String(cid)] = JSON.parse(JSON.stringify(obj || {})); }catch(e){}
+  _flMove(_csFlight[String(cid)], obj, carStateApply);      /* ★★ 104-A */
+}
+/* ══ ★★ 104-A(v485): **기준본은 「이 기기에 들어온 서버값 + 내가 보낸 것」이다** ═══════════════
+   약속 하나 — 언제나 「로컬 = 기준본 + 아직 안 보낸 내 변경」. 이것이 깨지면 차이표가 남의 변경을 「내가 되돌린 것」으로 센다.
+   전에는 쓰기가 끝나면 기준본을 **서버 문서 통째**(`written`)로 바꿨다. 그 안에는 입력 중이라 **미뤄 둔 남의 변경**(80-C `liveApply`)도
+   들어 있는데 로컬에는 없다 → 이어서 저장하면 남의 차계부·탑승·완료·**서버가 찍은 출퇴근**을 옛 값으로 되돌렸다.
+   또 쓰는 사이에 온 서버값(내 쓰기 **전** 것)을 「보낸 값」과 견줘 **내 변경**이 지워졌다(`tests/pw262/run104a.js` 로 재현).
+   → 쓰는 동안 들고 있는 것(`flight`) = { patch: 보낸 차이표, sent: 기준본 + patch }
+     · 서버값이 오면 기준본 = 그 값 · `sent` = 그 값 + patch (아래 `_flMove`) · 로컬 = `sent` + 「보낸 뒤 또 고친 것」(`_flSeen`)
+     · 쓰기 성공 → 기준본 = `sent` · 실패 → 기준본 그대로(다음 저장이 다시 보낸다)
+   ★ 차량 기록·직원 근태·출석 셋이 **같은 한 벌**을 쓴다(배열+id·map 꼴은 v318 의 「쓴 값을 폰에도 넣는다」가 막고 있다). */
+function _flNew(base, patch, applyFn){
+  try{ return { patch: patch, sent: applyFn(JSON.parse(JSON.stringify(base || {})), patch) }; }
+  catch(e){ return { patch: null, sent: null }; }
+}
+function _flMove(fl, got, applyFn){
+  if(!fl || !fl.patch) return;
+  try{ fl.sent = applyFn(JSON.parse(JSON.stringify(got || {})), fl.patch); }catch(e){}
+}
+/* 받은 서버값을 「내 쓰기가 들어간 모습」으로 — 쓰는 중이 아니면 그대로 */
+function _flSeen(fl, got, applyFn){
+  if(!fl || !fl.patch || !fl.sent) return got;
+  try{ return applyFn(JSON.parse(JSON.stringify(got || {})), fl.patch); }catch(e){ return got; }
 }
 function _csJson(x){ try{ return JSON.stringify(x); }catch(e){ return String(x); } }
 
@@ -1624,9 +1647,10 @@ function carStateApply(srv, p){
    「아직 안 올린 내 변경」을 **그 보낸 값 기준으로** 세기 위해서다.
    전에는 기준본(아직 옛 것)과 로컬을 견줘 **0으로 보였고**, 그래서 서버값(=내가 방금 보낸 값)이
    이겨 **그 사이 누른 두 번째 토글이 되돌아갔다**(코스로드54 조사 A · 실측). */
-var _csFlight = {};                            /* 차량 → { at, sent } */
-async function writeCarStatePatch(orgId, cid, patch){
-  var _k = String(cid);
+var _csFlight = {};                            /* 차량 → { patch, sent } — 104-A */
+/* `whole` — 「기기에만 남은 기록 올리기」만 참: 쓴 값(서버 통째)을 그 자리에서 로컬에도 넣으므로 기준본도 통째가 맞다 */
+async function writeCarStatePatch(orgId, cid, patch, whole){
+  var _k = String(cid), _fl = null;
   try{
     var { doc, runTransaction } = window._firestore;
     if(!runTransaction){                       /* 아주 옛 SDK 대비 — 그때는 종전처럼 */
@@ -1634,10 +1658,7 @@ async function writeCarStatePatch(orgId, cid, patch){
       return false;
     }
     var _at = Date.now();
-    try{
-      _csFlight[_k] = { at: _at,
-        sent: carStateApply(JSON.parse(JSON.stringify(_csBase[_k] || emptyCarState())), patch) };
-    }catch(e){ _csFlight[_k] = { at: _at, sent: null }; }
+    _fl = _csFlight[_k] = _flNew(_csBase[_k] || emptyCarState(), patch, carStateApply);
     var ref = doc(window._db,'orgs',orgId,'carState',_k);
     var _seq = _baseSeq;                       /* v317: 기준본 덮기 순서 */
     var written = await runTransaction(window._db, async function(tx){
@@ -1650,13 +1671,15 @@ async function writeCarStatePatch(orgId, cid, patch){
       tx.set(ref, { value: JSON.stringify(next), updatedAt: _at });
       return next;
     });
-    /* ★★ v317(72-C): 기다리는 사이 **리스너가 더 새 서버값으로 기준본을 바꿨으면**
-       덮지 않는다 — 덮으면 기준본이 뒤처져 다음 차이표가 남의 변경을 「지움」으로 센다. */
-    if(_baseSeq === _seq) _csSetBase(cid, written);   /* 쓴 값이 새 기준본 */
-    delete _csFlight[_k];
+    /* ★★ 104-A: 내 쓰기가 그대로 살아 있을 때만(업체·차량이 바뀌면 `_csFlight` 를 비운다) */
+    if(_csFlight[_k] === _fl){
+      delete _csFlight[_k];
+      if(whole || !_fl.sent){ if(_baseSeq === _seq) _csSetBase(cid, written); }
+      else _csSetBase(cid, _fl.sent);
+    }
     return true;
   }catch(e){
-    delete _csFlight[_k];
+    if(_csFlight[_k] === _fl) delete _csFlight[_k];
     console.log('차량 기록 합쳐 쓰기 실패:', e && e.message);
     return false;
   }
@@ -1713,11 +1736,13 @@ function _dayCellApply(srv, p){
   return srv;
 }
 var _atBase = { attendance: null, attendanceTime: null };   /* 두 키의 기준본 */
+var _atFlight = {};                                          /* ★★ 104-A: 보내고 있는 쓰기 */
 var _atSaving = { attendance: false, attendanceTime: false };
 var _atAgain  = { attendance: false, attendanceTime: false };
 function _atSetBase(key, obj){
   baseOrgGuard(); _baseTick();          /* v317 */
   try{ _atBase[key] = JSON.parse(JSON.stringify(obj || {})); }catch(e){ _atBase[key] = {}; }
+  _flMove(_atFlight[key], obj, _dayCellApply);      /* ★★ 104-A */
 }
 function _atLocal(key){
   return (key === 'attendanceTime') ? loadAttendanceTime() : loadAttendance();
@@ -1746,11 +1771,13 @@ function atRebase(key, R, L, baseOverride){
   }catch(e){ return R; }
 }
 /* 그 문서의 **바뀐 칸만** 트랜잭션으로 얹는다 — `writeStaffAttPatch` 와 **같은 꼴**이다. */
-async function writeAttendancePatch(orgId, key, patch){
+async function writeAttendancePatch(orgId, key, patch, whole){
+  var _fl = null;
   try{
     var { doc, runTransaction, getDoc } = window._firestore;
     if(!runTransaction){ console.log('runTransaction 없음 — 출석 합치기 건너뜀'); return false; }
     var ref = doc(window._db,'orgs',orgId,'data',key);
+    _fl = _atFlight[key] = _flNew(_atBase[key], patch, _dayCellApply);      /* ★★ 104-A: 백업 읽기(기다림) 앞에서 */
     try{
       var _prev = await getDoc(ref);
       if(_prev.exists()) await _backupBeforeSave(orgId, key, (_prev.data()||{}).value);
@@ -1767,11 +1794,14 @@ async function writeAttendancePatch(orgId, key, patch){
       tx.set(ref, { value: JSON.stringify(next), updatedAt: Date.now() });
       return next;
     });
-    /* ★★ v317(72-C): 기다리는 사이 **리스너가 더 새 서버값으로 기준본을 바꿨으면**
-       덮지 않는다 — 덮으면 기준본이 뒤처져 다음 차이표가 남의 변경을 「지움」으로 센다. */
-    if(_baseSeq === _seq) _atSetBase(key, written);  /* 쓴 값이 새 기준본 */
+    if(_atFlight[key] === _fl){                /* ★★ 104-A — writeCarStatePatch 와 같은 꼴 */
+      delete _atFlight[key];
+      if(whole || !_fl.sent){ if(_baseSeq === _seq) _atSetBase(key, written); }
+      else _atSetBase(key, _fl.sent);
+    }
     return true;
   }catch(e){
+    if(_atFlight[key] === _fl) delete _atFlight[key];
     console.log('출석 합쳐 쓰기 실패:', e && e.message);
     return false;
   }
@@ -1848,7 +1878,7 @@ function baseOrgGuard(){
   try{ MAP_KEYS.forEach(function(k){ _mpBase[k] = null; _mpFlight[k] = null; }); }catch(e){}
   try{ _csBase = {}; _csFlight = {}; }catch(e){}
   try{ _saBase = null; _saFlight = null; }catch(e){}
-  try{ _atBase = { attendance: null, attendanceTime: null }; }catch(e){}
+  try{ _atBase = { attendance: null, attendanceTime: null }; _atFlight = {}; }catch(e){}
   /* ★★ v329(79-G ②): 차량 사본 기준본도 버린다 — 안 버리면 **A 업체 사본과 같다고 보고
      B 업체 사본을 안 쓴다**(기사 폰에 남의 «회원» 이 그대로 남는다 · v286 와 같은 꼴). */
   try{ _cdBase = {}; }catch(e){}
@@ -2422,6 +2452,7 @@ var _saFlight = null;                  /* v284(58): 지금 보내고 있는 쓰�
 function _saSetBase(obj){
   baseOrgGuard(); _baseTick();          /* v317 */
   try{ _saBase = JSON.parse(JSON.stringify(obj || {})); }catch(e){ _saBase = {}; }
+  _flMove(_saFlight, obj, _csAttApply);      /* ★★ 104-A */
 }
 function staffAttPatch(now){
   var B = _saBaseOf();                        /* v317: 업체 표시를 지나서 읽는다 */
@@ -2433,7 +2464,8 @@ function staffAttPatchEmpty(p){
   if(!p) return true;
   return (Object.keys(p.put||{}).length + (p.drop||[]).length) === 0;
 }
-async function writeStaffAttPatch(orgId, patch){
+async function writeStaffAttPatch(orgId, patch, whole){
+  var _fl = null;
   try{
     var { doc, runTransaction, getDoc } = window._firestore;
     if(!runTransaction){
@@ -2442,8 +2474,7 @@ async function writeStaffAttPatch(orgId, patch){
     }
     var ref = doc(window._db,'orgs',orgId,'data','staffAtt');
     /* ★ v284(58): 차량 기록과 **같은 방법**으로 「보내고 있는 값」을 적어 둔다(내 메아리 가려내기) */
-    try{ _saFlight = { sent: _csAttApply(JSON.parse(JSON.stringify(_saBase || {})), patch) }; }
-    catch(e){ _saFlight = { sent: null }; }
+    _fl = _saFlight = _flNew(_saBase, patch, _csAttApply);
     /* 덮어쓰기 직전 백업 — 다른 저장과 **같은 자리·같은 꼴**(실패하면 삼킨다) */
     try{
       var _prev = await getDoc(ref);
@@ -2461,13 +2492,14 @@ async function writeStaffAttPatch(orgId, patch){
       tx.set(ref, { value: JSON.stringify(next), updatedAt: Date.now() });
       return next;
     });
-    /* ★★ v317(72-C): 기다리는 사이 **리스너가 더 새 서버값으로 기준본을 바꿨으면**
-       덮지 않는다 — 덮으면 기준본이 뒤처져 다음 차이표가 남의 변경을 「지움」으로 센다. */
-    if(_baseSeq === _seq) _saSetBase(written);      /* 쓴 값이 새 기준본 */
-    _saFlight = null;
+    if(_saFlight === _fl){                     /* ★★ 104-A — writeCarStatePatch 와 같은 꼴 */
+      _saFlight = null;
+      if(whole || !_fl.sent){ if(_baseSeq === _seq) _saSetBase(written); }
+      else _saSetBase(_fl.sent);
+    }
     return true;
   }catch(e){
-    _saFlight = null;
+    if(_saFlight === _fl) _saFlight = null;
     console.log('직원 근태 합쳐 쓰기 실패:', e && e.message);
     return false;
   }
@@ -2520,7 +2552,7 @@ function csQueueReset(){
   try{ if(typeof stopLive==='function') stopLive(currentMode==='driver' ? 'switch' : 'logout'); }catch(e){}   /* ★ 77-C: 위치 공유도 거둔다 */
   _csSaveAgain = false; _csSaveRun = null; _csSyncing = false; _csSyncDepth = 0;
   _csBase = {}; _saBase = null;              /* 기준본 — 다음 업체에 얹히지 않게 */
-  _csFlight = {}; _saFlight = null;          /* 「보낸 값」 — 앞 업체 쓰기의 메아리 기준 */
+  _csFlight = {}; _saFlight = null; _atFlight = {};   /* 「보낸 값」 — 앞 업체 쓰기의 메아리 기준 */
   try{ _xlPend = null; var _xpm=document.getElementById('excel-preview-modal'); if(_xpm) _xpm.remove(); }catch(e){}
   try{ if(typeof accClose==='function') accClose(); }catch(e){}   /* ★ 92-Q: 사고 화면·위치 메모리 */
   try{ if(typeof accRecClose==='function') accRecClose(); }catch(e){}   /* ★ 92-R: 사고 기록 작성 중 */   /* ★ 92-J: 엑셀 미리보기 한 건 — 다음 사람에게 남기지 않는다 */
@@ -2722,7 +2754,7 @@ async function uploadLeftoverOnce(drvMode, byCar, mine, srvStaffAtt, srvAtt){
       /* ★ 기사는 `att` 를 보내지 않는다(v277 — 출퇴근 원본은 서버 `punch`) */
       var q = _addsOnlyCs(S, carStatePatch(S || emptyCarState(), L, !drvMode));
       if(carStatePatchEmpty(q)) continue;
-      if(await writeCarStatePatch(orgId, cid, q)){
+      if(await writeCarStatePatch(orgId, cid, q, true)){
         n++;
         if(drvMode) out.mine = _csBase[cid];
         else { out.byCar = out.byCar || JSON.parse(JSON.stringify(byCar||{})); out.byCar[cid] = _csBase[cid]; }
@@ -2732,11 +2764,11 @@ async function uploadLeftoverOnce(drvMode, byCar, mine, srvStaffAtt, srvAtt){
     if(!drvMode){
       var qs = _addsOnlyCell(srvStaffAtt, _csAttDiff(srvStaffAtt || {}, staffAttLocal()));
       if(Object.keys(qs.put).length){
-        if(await writeStaffAttPatch(orgId, qs)){ n++; out.staffAtt = _saBase; } else { allOk = false; }
+        if(await writeStaffAttPatch(orgId, qs, true)){ n++; out.staffAtt = _saBase; } else { allOk = false; }
       }
       var qa = _addsOnlyCell(srvAtt, _dayCellDiff(srvAtt || {}, loadAttendance()));
       if(Object.keys(qa.put).length){
-        if(await writeAttendancePatch(orgId, 'attendance', qa)){ n++; out.att = _atBase.attendance; }
+        if(await writeAttendancePatch(orgId, 'attendance', qa, true)){ n++; out.att = _atBase.attendance; }
         else { allOk = false; }
       }
       /* 출석 시각은 이 자리에서 서버값을 따로 읽는다(동기화가 읽는 자리는 **아래**라 아직 없다) */
@@ -2744,7 +2776,7 @@ async function uploadLeftoverOnce(drvMode, byCar, mine, srvStaffAtt, srvAtt){
       try{ srvAtT = await loadFromFirebase('attendanceTime'); }catch(e){ srvAtT = null; }
       var qt = _addsOnlyCell(srvAtT, _dayCellDiff(srvAtT || {}, loadAttendanceTime()));
       if(Object.keys(qt.put).length){
-        if(await writeAttendancePatch(orgId, 'attendanceTime', qt)){ n++; } else { allOk = false; }
+        if(await writeAttendancePatch(orgId, 'attendanceTime', qt, true)){ n++; } else { allOk = false; }
       }
     }
     /* ★ **정말 다 썼을 때만** 표시를 찍는다 — 하나라도 실패하면 다음에 다시 한다 */
@@ -32083,7 +32115,7 @@ function attachCarDocListeners(orgId, carId){
            ★ 출퇴근(`att`)은 **서버가 원본**이라 얹지 않는다(withAtt=false · v277 과 같은 뜻). */
         var _fl = _csFlight[String(_myCar)];
         var _ov = (_fl && _fl.sent) ? (function(){ var o={}; o[String(_myCar)]=_fl.sent; return o; })() : undefined;
-        var _use = csRebase(_myCar, _got, driverCarStateLocal(_myCar), false, _ov);
+        var _use = csRebase(_myCar, _flSeen(_fl, _got, carStateApply), driverCarStateLocal(_myCar), false, _ov);   /* ★★ 104-A */
         _csSetBase(_myCar, _got);        /* v277: 받은 값이 **기준본** (얹기 뒤에 바꾼다) */
         var mg = mergeCarState({ [String(_myCar)]: _use }, {});
         localStorage.setItem('tkd_ridestate', JSON.stringify(mg.rideState||{}));
@@ -32332,7 +32364,7 @@ function startFirebaseListeners(){
                그래야 「보낸 뒤에 또 누른 것」이 안 사라진다. 없으면 기준본을 쓴다. */
             var _fl = _csFlight[d.id];
             var _ov = (_fl && _fl.sent) ? (function(){ var o={}; o[d.id]=_fl.sent; return o; })() : undefined;
-            byCar[d.id] = sp0 ? csRebase(d.id, v, (sp0.byCar||{})[d.id] || emptyCarState(), true, _ov) : v;
+            byCar[d.id] = sp0 ? csRebase(d.id, _flSeen(_fl, v, carStateApply), (sp0.byCar||{})[d.id] || emptyCarState(), true, _ov) : v;
             _csSetBase(d.id, v);             /* 받은 값이 기준본 (얹기 **뒤**에 바꾼다) */
           });
           /* 직원 근태는 지금 폰에 있는 것을 그대로 살려 합친다 */
@@ -32423,7 +32455,8 @@ function startFirebaseListeners(){
            기준본은 그 다음에 **받은 서버값**으로 바꾼다. 거꾸로 하면(기준본을 먼저 바꾸면)
            「서버값 → 로컬」 차이를 내는 셈이 되어 **서버가 방금 찍은 칸을 지운다**. */
         var _atL = loadAttendance();
-        var _atUse2 = atRebase('attendance', data, _atL, _atBase['attendance']);
+        var _atUse2 = atRebase('attendance', _flSeen(_atFlight['attendance'], data, _dayCellApply), _atL,
+          (_atFlight['attendance'] && _atFlight['attendance'].sent) ? _atFlight['attendance'].sent : _atBase['attendance'])   /* ★★ 104-A */;
         _atSetBase('attendance', data);
         localStorage.setItem('tkd_attendance', JSON.stringify(_atUse2));
       }
@@ -32438,7 +32471,7 @@ function startFirebaseListeners(){
         try{
           /* ★★ v284(58): 받은 값에 **아직 안 올린 내 변경을 얹는다**(덮지 않는다) —
              관리자가 수기로 막 바꾼 직원 근태가 내 쓰기의 메아리에 되돌아가지 않게. */
-          var _use = saRebase(data || {}, staffAttLocal(),
+          var _use = saRebase(_flSeen(_saFlight, data || {}, _csAttApply), staffAttLocal(),   /* ★★ 104-A */
             (_saFlight && _saFlight.sent) ? _saFlight.sent : undefined);
           _saSetBase(data || {});          /* 43-C: 받은 값이 기준본 (얹기 뒤에 바꾼다) */
           var _cur = loadDriverAtt();
@@ -32487,7 +32520,8 @@ function startFirebaseListeners(){
       }
       else if(key==='attendanceTime'){
         var _atTL = loadAttendanceTime();
-        var _atTUse2 = atRebase('attendanceTime', data, _atTL, _atBase['attendanceTime']);
+        var _atTUse2 = atRebase('attendanceTime', _flSeen(_atFlight['attendanceTime'], data, _dayCellApply), _atTL,
+          (_atFlight['attendanceTime'] && _atFlight['attendanceTime'].sent) ? _atFlight['attendanceTime'].sent : _atBase['attendanceTime'])   /* ★★ 104-A */;
         _atSetBase('attendanceTime', data);
         localStorage.setItem('tkd_attendance_time', JSON.stringify(_atTUse2));
       }

@@ -253,9 +253,9 @@ const srvAtt = (S) => (S.B['data/attendance'] || {})[TODAY] || {};
     ck('거꾸로 세면 **서버 칸이 사라진다**', JSON.stringify(rr.bad), '{"2":"absent"}');
     ck('★ 바른 순서면 **둘 다 남는다**', JSON.stringify(rr.good), '{"1":"present","2":"absent"}');
     ck('★ 리스너가 **그 전 기준본**을 넘긴다(소스)',
-      NEW_SRC.indexOf("atRebase('attendance', data, _atL, _atBase['attendance'])") >= 0, true);
+      /atRebase\('attendance', (data|_flSeen\(_atFlight\['attendance'\], data, _dayCellApply\)), _atL,[^;]*?_atBase\['attendance'\]\)/.test(NEW_SRC), true);   /* v485(104-A): 쓰는 중이면 「보낸 값」이 기준 */
     ck('  출석시각도 같은 꼴',
-      NEW_SRC.indexOf("atRebase('attendanceTime', data, _atTL, _atBase['attendanceTime'])") >= 0, true);
+      /atRebase\('attendanceTime', (data|_flSeen\(_atFlight\['attendanceTime'\], data, _dayCellApply\)), _atTL,[^;]*?_atBase\['attendanceTime'\]\)/.test(NEW_SRC), true);
   }
 
   console.log('\n════ ⑥ 소스 전수 — 통째 쓰기가 남아 있지 않나');
