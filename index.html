@@ -778,7 +778,7 @@ if('serviceWorker' in navigator){
 }
 // ── 앱 버전 자동 갱신 ──
 // 새 버전 배포 시: 아래 APP_VERSION 숫자를 +1, version.json의 version도 같은 숫자로 올림
-const APP_VERSION = 475;
+const APP_VERSION = 484;
 /* ★ 80-E2: 배포 기준일(KST) — 날짜 없는 옛 꺼짐(학원·공공)은 이 날 「뒤」부터 켠다(`rideRollover`).
    ★ 여기(글 맨 위)에 두는 까닭: `let members=loadMembers()` 가 **로그인 전 맨 위에서** 돌아 `rideRollover` 를
      부른다 — 아래쪽에 `var` 로 두면 그때는 아직 `undefined` 라 판정이 조용히 빠진다. */
@@ -8799,7 +8799,7 @@ var HELP_QA=[
   {role:'all', keys:['사고','교통사고','접촉사고','사고났','보험사','사고담당','사고 담당','119'], t:'사고 났어요 (🚨 사고 단추)',
    a:'1. 운행 화면 <b>요일 탭 줄 오른쪽 끝</b>의 빨간 「🚨 사고」를 누르면 사고 화면이 열려요(기사·동승 도우미·관리자 운행 화면)\n2. <b>먼저 몸부터 피하세요</b> — 비상등을 켜고 도로 밖에서 전화하세요\n3. 「119 · 다친 사람·불」 · 「112 · 경찰 신고」 · 「내 보험사」 · 「한국도로공사 1588-2504」 — 누르면 <b>폰의 전화 앱이 번호가 찍힌 채 열려요</b>. 앱이 스스로 걸거나 신고하지 않아요(<b>119 자동 신고가 아니에요</b>)\n4. 「사고 담당에게 위치 문자 보내기」 — <b>내 폰의 문자창</b>이 위치 지도 주소가 들어간 채 열려요. 확인하고 보내세요 · 위치는 우리 서버로 가지 않아요\n5. 사고 담당(이름·전화)은 관리자 <b>설정 → 업체 정보</b> · 보험사·사고 접수 전화는 <b>차량관리 → 차량 카드 「🚨 보험사 · 사고 접수 전화」</b>에 넣어요 — 비어 있으면 사고 화면에 관리자는 「내 보험사 · 번호 넣기」·「사고 담당 넣기」(그 자리로 바로 가요), 기사·도우미는 「보험사 번호가 없어요 — 관리자에게 물어보세요」가 보여요 · 사고 담당이 없어도 문자창은 받는 분 없이 열려요 (92-Q2)\n6. 학원·공공은 「지금 탄 ○○」에 기록으로 센 인원이 보여요 — 틀릴 수 있으니 차 안을 직접 세어 119에 알려 주세요\n7. 급하지 않을 때 「📸 사진 찍고 기록 남기기」 — 사고 난 곳(직접 적기 · 위치 좌표는 안 남아요) · 상대 차 번호·연락처 · 보험 접수번호 · 메모 · 사진 네 칸(멀리서 전체 · 부딪힌 곳 · 상대 차 번호판 · 도로·신호등) · 차계부에 「🚨 사고」로 남아요(관리자도 봐요) · 지우기는 관리자만 · 동승 도우미는 전화·문자까지만\n8. 폰에서 「📸 사진 찍고 기록 남기기」를 누르면 <b>카메라가 바로 열려요</b>(94-C) — 위에 「1/4 멀리서 전체」처럼 지금 찍을 칸이 보이고, 셔터를 누를 때마다 그 칸에 담겨요 · 같은 칸을 더 찍어도 되고 「다음 ›」이나 칸 이름을 눌러 옮겨요 · 「다 찍었어요」를 누르면 기록 칸이 열려요 — <b>아래 「저장」을 눌러야 남아요</b> · 처음 한 번은 폰이 카메라 허락을 물어요\n9. 카메라가 안 열리면(권한 막힘·다른 앱이 쓰는 중) 기록 칸에 까닭이 뜨고, 칸마다 「📷 찍기」·「🖼 사진첩」으로 넣어요 · 권한은 폰 설정 › 앱 › 권한 › 카메라에서 켜요 · 사진을 누르면 앱 안에서 크게 보고 좌우로 넘겨요 · 못 읽는 사진(아이폰 HEIC 등)은 「못 읽었어요 — JPG 로 바꾸거나 다시 찍어 주세요」 · 저장하지 않은 사진이 있으면 닫을 때 한 번 물어요 · 코스로드 앱(안드로이드)에서는 사진첩에서 <b>한 장씩</b> 골라요(여러 장은 브라우저에서)'},
   {role:'admin', keys:['운행기록부','세무','증빙','방문지','계기판사진'], t:'운행기록부 내보내기',
-   a:'1. 기사 출근·퇴근 체크 때 계기판 km 입력이 쌓여야 해요 (관리자는 차계부 📏 계기판으로 보완)\n1-1. 「주행 전」은 그날 출근 때 넣은 값이 우선이고, 출근 입력이 없으면 직전 기록일의 값을 자동으로 써요 — 그래서 첫 사용일도 출근 값만 넣으면 빈칸 없이 채워져요\n2. 차량 관리 → 차계부 → 「📄 운행기록부 내보내기」 → 월 선택\n3. 차종·출퇴근 거리는 차량 정보에 입력해 두면 자동 반영\n4. 엑셀 없이 보고 싶으면 「📋 운행기록부 보기」 — 완성된 양식이 화면에 그대로 떠요. 과세기간 칸(▾)을 눌러 월을 바꿔요\n5. 회색 칸(부서·방문지)만 눌러 직접 입력하면 바로 저장되고, 맨 아래 칸에 월말 계기판 사진도 넣을 수 있어요 (엑셀·인쇄에 함께 나감)\n5-1. 기사가 그 달 마지막 3일 안에 퇴근 계기판을 저장하면 「📷 이 달 마지막 계기판 사진을 남길까요?」가 떠요 — 찍고 90도 돌리기·자르기 뒤 그날 계기판 기록에 붙고 운행기록부 월말 칸에 저절로 들어가요(가장 늦은 날 사진 · 아래에 「찍은 날 · 적은 km」) · 관리자가 직접 넣은 사진이 있으면 그것이 먼저 · 차계부 계기판 줄의 📷 로 언제든 넣어요\n6. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n7. 인쇄물은 2쪽이에요 — 1쪽 운행기록, 2쪽 주유·정비 내역 + 계기판 사진(크게)\n※ 업무용 사용거리 = <b>출·퇴근용 + 일반 업무용</b>(국세청 운행기록부 서식) · 업무사용비율 = 업무용 ÷ 총 주행거리 · 개인적으로 탄 거리는 그날 <b>「개인 사용(km)」 칸</b>을 눌러 적어요(안 적으면 모두 업무용) · 이 서식은 <b>업무용 승용차</b> 비용을 위한 것이라 화물차에는 보통 필요 없어요 · 신고 전에 세무사와 확인하세요'},
+   a:'1. 기사 출근·퇴근 체크 때 계기판 km 입력이 쌓여야 해요 (관리자는 차계부 📏 계기판으로 보완)\n1-1. 「주행 전」은 그날 출근 때 넣은 값이 우선이고, 출근 입력이 없으면 직전 기록일의 값을 자동으로 써요 — 그래서 첫 사용일도 출근 값만 넣으면 빈칸 없이 채워져요\n2. 차량 관리 → 차계부 → 「📄 운행기록부 내보내기」 → 월 선택\n3. 차종·출퇴근 거리는 차량 정보에 입력해 두면 자동 반영\n4. 엑셀 없이 보고 싶으면 「📋 운행기록부 보기」 — 완성된 양식이 화면에 그대로 떠요. 과세기간 칸(▾)을 눌러 월을 바꿔요\n5. 회색 칸(부서·방문지)만 눌러 직접 입력하면 바로 저장되고, 맨 아래 칸에 월말 계기판 사진도 넣을 수 있어요 (엑셀·인쇄에 함께 나감)\n5-1. 기사가 그 달 마지막 3일 안에 퇴근 계기판을 저장하면 「📷 이 달 마지막 계기판 사진을 남길까요?」가 떠요 — 찍고 90도 돌리기·자르기 뒤 그날 계기판 기록에 붙고 운행기록부 월말 칸에 저절로 들어가요(가장 늦은 날 사진 · 아래에 「찍은 날 · 적은 km」) · 관리자가 직접 넣은 사진이 있으면 그것이 먼저 · 관리자는 「📋 운행기록부 보기」 맨 아래 칸에서 보고 넣어요(관리자 차계부에는 사진 단추가 없어요 · 개인화물은 차계부 계기판 줄의 📷) · 기사는 언제든 — 퇴근 계기판 km 를 적으면 운행 화면에 「📷 오늘 계기판 사진 남기기」, 차계부 계기판 줄에 📷 단추가 있어요(말일 무렵이 아니면 저절로 묻지는 않아요)\n6. 내보낸 엑셀의 회색 칸은 잠겨 있어요 — 흰 칸에만 입력, 잠금 해제는 엑셀 검토 → 시트 보호 해제\n7. 인쇄물은 2쪽이에요 — 1쪽 운행기록, 2쪽 주유·정비 내역 + 계기판 사진(크게)\n※ 업무용 사용거리 = <b>출·퇴근용 + 일반 업무용</b>(국세청 운행기록부 서식) · 업무사용비율 = 업무용 ÷ 총 주행거리 · 개인적으로 탄 거리는 그날 <b>「개인 사용(km)」 칸</b>을 눌러 적어요(안 적으면 모두 업무용) · 이 서식은 <b>업무용 승용차</b> 비용을 위한 것이라 화물차에는 보통 필요 없어요 · 신고 전에 세무사와 확인하세요'},
   {role:'admin', keys:['직원','직원근태','기사외','알바','휴게','휴게시간','직원출퇴근','직원급여'], noCargo:1, t:'기사 말고 직원 출퇴근은?',
    a:'1. 직원은 차량과 별개예요 — 근태 화면의 「👤 직원 근태」에서 「＋ 직원 추가」로 등록해요\n2. 넣는 값: 이름(필수)·연락처·PIN 4자리·시급·식대·공제방식(3.3%/4대보험)·「휴게시간 자동 차감」\n3. <b>PIN 이 있는 직원은 자기 폰으로 찍어요</b> (v294) — 로그인 화면 「🚐 기사 로그인」에서 업체 번호 6자리 + 자기 PIN 4자리로 들어오면 「🌅 출근」·「🌆 퇴근」만 있는 화면이 나와요 (동승 차량 배정이 없어도 돼요)\n3-1. 폰이 없거나 고장일 때는 <b>관리자 기기에서</b> 찍어요 — 직원 카드의 「출근/퇴근」 단추를 관리자가 눌러도 되고, 「🔢 PIN 출퇴근 체크」 판에서 직원이 자기 PIN 4자리를 눌러도 돼요. 이 판은 <b>기사·직원 PIN 만</b> 받아요 (v293) — «회원» 출석 PIN 을 누르면 안내만 뜨고 기록되지 않아요\n3-2. 판으로 찍어도 <b>그 사람 폰에 바로 보여요</b> (v294) — 어느 쪽으로 찍든 같은 근태로 들어가요\n3-3. <b>출퇴근 시각이 틀렸으면</b> 근태 화면 그 사람 줄의 <b>「✏ 시각」</b> — 그날 출근·퇴근 시각과, 기본 근무시간보다 1시간 넘게 일찍·늦게 일한 쪽의 「초과 인정」만 고치는 작은 창이에요 (86-B · 90-F · 기사 줄에도 있어요). 이름·연락처·PIN·시급·식대·공제·휴게·기본 근무시간은 그 창 아래 <b>「👤 직원 정보 고치기 ›」</b>(등록 창)에서 고쳐요 · 기사 정보는 차량관리에서요\n   · PIN 은 <b>저장할 때 서버가 겹치는지 봐요</b> (v323) — «회원»·기사·직원 가운데 누가 쓰는 번호면 저장을 막고 알려 줘요. 그러니 겹칠 걱정 없이 정하시면 돼요\n4. 기사와는 방식이 달라요 — 기사는 자기 폰 운행 화면의 「🌅 출근」·「🌆 퇴근」 단추로 찍어요 (기사 화면에는 PIN 판이 없어요)\n4-1. <b>동승 도우미</b>(차량에 함께 타는 직원)는 거기에 더해 그 차량의 운행·«회원» 화면도 보여요 — 출퇴근은 위 3번과 같아요 (v294부터 <b>배정이 없는 직원도</b> 자기 폰으로 출퇴근만 할 수 있어요)\n5. 휴게시간 자동 차감(기본 켬): 출퇴근 차이가 8시간 이상이면 1시간, 4시간 이상이면 30분을 빼요. 4시간 미만은 안 빼요 — 직원마다 끌 수 있어요\n6. 기사는 휴게를 빼지 않아요 (종전 그대로)\n7. 근무시간 옆에 「(휴게 1시간 제외)」처럼 작게 적어 줘요\n8. 급여상세(화면·엑셀)에 기사 다음 순서로 직원도 함께 나와요 — 기본/잔업/특근 분류·시급·공제 계산은 기사와 같아요\n9. PIN은 기사·«회원»과 겹치면 안 돼요 — 겹치면 저장할 때 알려 줘요\n9-1. <b>PIN 은 서버에만 안전하게 보관돼요</b> — 직원이 잊었으면 직원 수정 창 「🔢 PIN 설정됨」 옆 <b>「👁 PIN 보기」</b>로 10초 볼 수 있어요 (90-H · 업체 관리자·마스터만). 「예전에 정한 PIN 이라 보이지 않아요」가 나오면 새 번호로 한 번 다시 정하시면 그다음부터 보여요\n9-2. 근태 화면 위에 <b>「🔢 옛 직원 PIN 옮기기」</b> 노란 칸이 보이면 한 번 눌러 주세요 (v313부터 네 업종 모두 <b>근태 화면</b>에서 보여요 — 물류·택배는 전에 차량관리 탭에 있었어요) — 예전에 업체 자료 안에 그대로 있던 PIN 을 서버로 옮깁니다 (PIN 판 출퇴근은 그대로 돼요)\n10. 직원을 지워도 출퇴근 기록은 남아요. 화면·급여상세에서만 빠져요\n10-1. PIN 이 있는 직원을 지울 때는 <b>서버에서 PIN 을 먼저 지워요</b> (v300) — 그래야 그 사람이 더는 로그인할 수 없어요. 인터넷이 끊겼거나 서버가 응답하지 않으면 <b>삭제를 멈추고</b> 「서버에서 이 직원의 PIN 을 지우지 못해 삭제를 멈췄어요」라고 알려 드려요. 그때는 명단에 그대로 남아 있으니 <b>잠시 뒤 다시</b> 지우시면 돼요\n10-2. 이용 기간이 끝난 업체는 직원 삭제도 막혀요 — 연장하시면 바로 됩니다\n10-3. <b>동승 도우미로 배정된 직원은 먼저 배정을 해제해 주세요</b> (v304) — 「○○님은 1호차 동승 도우미예요. 차량관리에서 동승 도우미 배정을 먼저 해제해 주세요」가 떠요. 전에는 말없이 배정을 비웠는데, 어느 차량인지 보이도록 바꿨어요 (출퇴근 기록은 그대로 남아요)'},
   {role:'admin', keys:['근태','출퇴근','달력','자동퇴근','퇴근미체크','자동 퇴근','퇴근 미체크'], noCargo:1, t:'근태 달력으로 출근 현황 보기',
@@ -8953,7 +8953,7 @@ var HELP_QA=[
   {role:'driver', keys:['기사화면','내화면','오늘운행','내차량','자기차량','차량탭','다른차량','회원탭','명단','탑승','카드','완료수','요약','미완료','토글','도착예정'], t:'기사 운행 화면 사용법',
    a:'1. 오늘 돌 «회원»이 순서대로 카드로 나와요\n2. 카드의 동그란 단추를 누르면 <b>오늘 태울지(갈지) 말지</b>를 바꿔요 — 끈 것은 <b>오늘만</b>이에요. 다음 날이면 저절로 다시 켜져요 (v335)\n2-1. 위 요약 두 칸: 학원·공공 등원은 <b>탑승 예정 · 태움·뺌</b>, 하원은 <b>하차 예정 · 하차 완료</b>, 물류·택배는 <b>완료 · 미완료</b>예요. 「완료」는 <b>그날 누른 납품완료·배송완료·하차완료 수</b>예요 — 로그인만 해서는 0 이에요\n3. 이것은 <b>«출결»과 다른 기능이에요</b> — «출석» 기록은 바뀌지 않아요. 코스에서 넣고 빼는 표시일 뿐이에요\n4. 맨 위에 <b>내 차량 한 칸만</b> 보여요 — 다른 차량으로 바꿀 수 없어요. 차량이 바뀌었으면 관리자에게 말씀하세요\n4-1. 학원·공공은 <b>등원 탭과 하원 탭에 나오는 «회원»이 다를 수 있어요</b> — 등원은 다른 차량, 하원만 내 차량인 «회원»은 <b>하원 탭에만</b> 나와요 (관리자가 그렇게 배정한 거예요)\n4-2. 「«회원»」 탭에는 등원·하원 <b>어느 쪽이든</b> 내 차량인 «회원»이 모두 보여요\n5. 배정된 차량이 없으면 운행 화면·«회원» 탭에 「배정된 차량이 없어요」만 나와요 — 관리자가 차량을 배정해 주면 바로 보여요\n6. 위쪽 「📍 공유」·「🔀 최적화」·「T맵 출발 →」로 코스를 다뤄요\n6-1. 카드의 <b>「⏱ HH:MM 도착예정」</b>은 「🔀 최적화」를 누르면 <b>지점마다 T맵 실제 주행 시간</b>으로 나와요(한 곳에 1분씩 승하차를 더해요) — 최적화를 안 했으면 「도착 예정 정보 없음」이에요 (v337) · <b>앱을 다시 열거나 새로고침해도</b> 그날 셈한 도착 예정은 그대로 남아요(다음 날이면 비워요 · 91-C) · 셈한 뒤 <b>아직 출발 전이면</b> 시간이 지나는 만큼 1분마다 「지금 떠나면」으로 밀려요(T맵을 다시 부르지 않아요 · 출발 뒤 위치 공유가 없으면 지난 시각만 지금으로 올려요 · 92-B)\n7. 아래 「🌅 출근」·「🌆 퇴근」·「⛽ 차계부」를 써요\n7-1. <b>동승 도우미</b>로 들어오면 출근·퇴근 단추가 없고 차계부는 보기만이에요 — 운행은 기사와 똑같이 해요\n8. 위쪽 「👥 «회원»」 탭도 <b>내 차량 «회원»만</b> 나와요 — 검색·반 고르기도 내 차량 안에서만 찾아요\n9. 기사 화면에는 PIN 판이 없어요 — «회원» 출석 PIN 은 관리자 화면에서 써요\n10. 전부 완료하면 T맵 출발 자리에 완료 안내가 떠요\n11. 맨 위 <b>요일 단추</b>로 다른 요일을 미리 볼 수 있어요 — 요일마다 반·차량·장소가 다른 «회원»이 있으면 <b>그 요일 명단·주소</b>로 바뀌어요 (v326)\n11-1. <b>오늘이 아닌 요일에는 보내기·완료가 꺼져요</b> — 「⚠ 오늘(○요일)이 아니어서…」가 뜨고, 보기는 그대로 돼요 (「다른 요일을 보면 보내기·완료가 꺼져요」 참고)\n12. 하차 카드에 <b>🚶</b> 가 붙은 분은 <b>마중 없이 혼자 내리거나</b> 그날 <b>다른 곳에 하차</b>하는 분이에요 (「🚶 혼자 하차」 참고)\n13. 위치를 못 잡은 지점은 카드에 <b>「⚠ 위치 확인 필요」</b>로 보여요 — 최적화·T맵에서 빠져요. 관리자에게 주소를 다시 잡아 달라고 말씀하세요'},
   {role:'driver', keys:['기사차계부','내차계부','주유기록'], t:'기사 차계부 (내 차량 기록)',
-   a:'1. 운행 화면 → 「⛽ 차계부」 — 배정된 내 차량에 바로 기록돼요\n2. 주유 · 정비 · 기타를 넣을 수 있어요\n3. 잘못 넣었으면 관리자에게 요청하세요 — 기사 화면에서는 수정·삭제가 안 돼요\n4. 관리자와 같은 기록을 함께 봐요\n5. <b>동승 도우미는 보기만</b> 할 수 있어요 — 입력 칸이 없어요. 주유·정비는 그 차량 기사나 관리자가 넣어요'},
+   a:'1. 운행 화면 → 「⛽ 차계부」 — 배정된 내 차량에 바로 기록돼요\n2. 주유 · 정비 · 기타를 넣을 수 있어요\n3. 잘못 넣었으면 그 줄의 <b>「수정」</b>을 누르세요 — <b>기록마다 두 번까지</b> 고칠 수 있어요(금액·내용·리터·km · 날짜와 종류는 못 바꿔요). 삭제와 그 뒤 고칠 것은 관리자에게 요청하세요 · 「관리자 기록」은 관리자 화면에서만 고쳐요\n4. 관리자와 같은 기록을 함께 봐요\n5. <b>동승 도우미는 보기만</b> 할 수 있어요 — 입력 칸이 없어요. 주유·정비는 그 차량 기사나 관리자가 넣어요'},
   /* ── 43-B: 동승 도우미 — 관리자·도우미 **양쪽**이 찾아야 하므로 role:'all' 이다.
      ★ 검색어에 바른 낱말(동승·동승도우미·직원pin)을 넣는다. 그냥 '도우미' 는 넣지 않는다 —
        도우미 「코스」 문답(저는 코스예요)의 검색어와 겹쳐 엉뚱한 답이 먼저 나온다. */
@@ -9731,6 +9731,7 @@ function accRecOpen(id, after){
   if(id && !rec){ showToast('이 사고 기록은 이미 지워졌어요'); return; }
   var car = rec ? ((cars||[]).find(function(c){ return String(c.id)===String(rec.carId); })||null) : accCar();
   var at = new Date(_accAt || Date.now());
+  clSnapSet('acc', rec);   /* ★★ 102-C */
   _accRec = { id: rec ? rec.id : '', carId: rec ? String(rec.carId||'') : String((car&&car.id)||''),
     date: rec ? String(rec.date||'') : localDateStr(at), time: rec ? String(rec.time||'') : (String(at.getHours()).padStart(2,'0')+':'+String(at.getMinutes()).padStart(2,'0')),
     photos: rec ? (Array.isArray(rec.photos)?rec.photos.slice():[]) : [], pend:{}, bad:{}, busy:{}, camWhy:'', drv: rec ? String(rec.drv||'') : String((car&&car.driver)||''), by: rec ? (rec.by||'') : (currentMode==='driver'?'driver':'admin'), after: (typeof after==='function' ? after : null) };
@@ -9881,9 +9882,19 @@ async function accRecSave(){
   }
   var fields={ carId:R.carId, type:'acc', date:v.date, time:v.time, place:v.place, plate:v.plate, otel:v.otel, claim:v.claim, memo:v.memo, photos:R.photos.slice(), drv:R.drv, by:R.by };
   var d=loadCarlog(), ex=R.id ? d.records.find(function(r){ return r.id===R.id; }) : null;
+  /* ★★ 102-C: 사고 기록도 — 그사이 다른 기기에서 바뀌거나 지워졌으면 한 번 멈추고 알린다(적던 글·사진 그대로 · 다시 「저장」하면 지금 적은 것으로) */
+  var _stC=R.id ? clEditStale('acc', R.id) : '';
+  if(_stC){
+    clFlushFor('accrec-modal'); ex=loadCarlog().records.find(function(r){ return r.id===R.id; });   /* 바뀐 것을 먼저 들여야 다음 「저장」이 또 막히지 않는다 */
+    _clSnap.acc={ id:String(R.id), car:String(R.carId), k:clSnapKey(ex), bad:'' }; accRecRender(v);
+    msg=document.getElementById('ar-msg'); if(msg){ msg.style.color='#B42318'; msg.textContent=_stC!=='del' ? '⚠ 그사이 다른 기기에서 이 사고 기록이 바뀌었어요. 아직 저장하지 않았어요 — 지금 적은 글·사진으로 바꾸려면 다시 「저장」, 바뀐 것을 보려면 닫았다가 다시 여세요' : '⚠ 그사이 다른 기기에서 이 사고 기록을 지웠어요. 아직 저장하지 않았어요 — 다시 남기려면 「저장」을 한 번 더 누르세요'; try{ msg.scrollIntoView({block:'nearest'}); }catch(e){} }
+    return;
+  }
   if(ex) Object.assign(ex, fields);
   else { fields.id='cl'+Date.now()+Math.floor(Math.random()*1000); d.records.push(fields); R.id=fields.id; }
+  clMineNote(d);
   localStorage.setItem('tkd_carlog', JSON.stringify(d));
+  clSnapSet('acc', d.records.find(function(r){ return r.id===R.id; }));
   var ok=false; try{ ok = await saveCarState(); }catch(e){ ok=false; }
   accRecRender(v);
   msg=document.getElementById('ar-msg');
@@ -18823,7 +18834,7 @@ function driverPunchBarHtml(){
     + btn('🌅 출근'+(inOk?(' '+a.in+' ✓'):''), !inOk, "driverPunch('checkin')", '#12B76A')
     + btn((prevD && !inOk) ? ('🌆 '+prevDayLabel(prevD)+' 퇴근') : ('🌆 퇴근'+(outOk?(' '+a.out+' ✓'):'')), ((inOk&&!outOk) || (!inOk && !!prevD)), "driverPunch('checkout')", '#F04438')
     + '</div><div id="drv-punch-msg" style="font-size:11px;color:'+(odo?'#475467':'#98A2B3')+';text-align:center;padding:6px 0 0;line-height:1.5;">'
-    + msgInner + '</div>'+(isHelperAcct() ? '' : drvOdoMissHtml(cid))+'</div>';   /* ★★ 94-A: 자동 퇴근 날 계기판 */
+    + msgInner + '</div>'+(isHelperAcct() ? '' : drvOdoMissHtml(cid)+(odo ? '' : odoPhTodayHtml(cid)))+'</div>';   /* ★★ 94-A: 자동 퇴근 날 계기판 · ★★ 102-A: 오늘 계기판 사진 */
 }
 /* ★★ 80-B: 기사 화면 계기판 km 칸의 상태 — `{ cid, when:'start'|'end', date, val }`
    · 출근·퇴근이 기록된 뒤에만 세운다(`driverPunch`) · 「저장」(값 있음/없음)에서 비운다
@@ -18920,7 +18931,8 @@ function saveDriverOdo(carId, when){
   else carlogSetDailyOdo(carId, _recD, v, 'driver');
   if(when!=='start') odoPhAfterSave(carId, _recD, v);   /* ★★ 99-E: 말일 3일 전~말일이면 월말 계기판 사진 */
   if(ob){ ob.style.color='#027A48';
-          ob.textContent='📏 '+(when==='start'?'출근':'퇴근')+' 계기판 '+v.toLocaleString()+'km 저장!'; }
+          ob.textContent='📏 '+(when==='start'?'출근':'퇴근')+' 계기판 '+v.toLocaleString()+'km 저장!';
+          if(when!=='start' && !document.getElementById('odoph-today')) ob.insertAdjacentHTML('afterend', odoPhTodayHtml(carId)); }   /* ★★ 102-A */
   /* ★ 80-B: 그 줄은 저장이 리스너로 돌아와 다시 그려지면 곧 안내 글로 바뀐다 → 알림으로도 한 번 */
   try{ showToast('📏 '+(when==='start'?'출근':'퇴근')+' 계기판 '+fmtNum(v)+'km 저장했어요'); }catch(e){}
 }
@@ -26010,6 +26022,7 @@ function loadCarlog(){
     쓰기도 한 번이어야 맞다.) */
 var _carlogHold = null;
 function saveCarlog(d){
+  clMineNote(d);   /* ★★ 102-C */
   localStorage.setItem('tkd_carlog', JSON.stringify(d));
   if(_carlogHold){ _carlogHold.touched = true; return; }
   saveCarState();      /* v275: 차량별 문서로 */
@@ -26051,6 +26064,79 @@ function carlogSetDailyOdoStart(carId, date, odo, by){
 }
 
 /* 차량별 기록 최신순 (날짜 내림차순, 같은 날짜는 나중 입력이 위) */
+/* ★★ 102-C(독립 검수 2027-01-01): 수정 창을 열어 둔 사이 **다른 기기에서 그 기록이 바뀌거나 지워지면** 저장이 옛 값으로 되돌렸다(관리자 고침이 사라짐 · 지운 기록이 살아남음 · 계기판 줄이 둘).
+   → 여는 순간 그 기록의 모습을 적어 두고(_clSnap), 서버에서 온 자료를 **읽기만 해서** 견준다(clWatch). 달라졌으면 저장하지 않고 알린다. 기사·관리자·사고 기록 같은 한 벌.
+   ★ 동기화(기준본 _csBase · 보내는 중 _csFlight · 미뤄 둔 반영)는 **건드리지 않는다** — 먼저 들이는 방식은 다른 기록을 지울 수 있었다(검수 3·4차).
+   ★ 내가 방금 고친 것의 늦은 메아리는 다른 기기 것이 아니다 → 내 저장 전 모습(_clMine)을 적어 두고 거른다.
+   ★ 로그아웃 짝: 메모리 _clSnap·_clMine(새로 받기) · 새 기기 칸·리스너·타이머 0 */
+var _clSnap={}, _clMine={};
+function clSnapKey(r){
+  if(!r) return '';
+  var st=function(v){ return (v && typeof v==='object') ? (Array.isArray(v) ? '['+v.map(st).join()+']' : '{'+Object.keys(v).sort().map(function(k){ return k+':'+st(v[k]); }).join()+'}') : String(v==null?'':v); };
+  return ['id','carId','type','date','amount','liters','item','odo','odoStart','by','drvEd','time','place','plate','otel','claim','ev'].concat(r.type==='acc'?['memo','photos']:[]).map(function(k){ return st(r[k]); }).join('\u0001');
+}
+function clSnapSet(who, r){
+  if(!r){ delete _clSnap[who]; return; }
+  _clSnap[who]={ id:String(r.id), car:String(r.carId), k:clSnapKey(r), bad:'' };
+  ['carStateAll','carState'].forEach(function(k){ var f=_livePending[k]; if(f && f.raw) clWatch(f.raw); });   /* 이미 와서 기다리는 자료도 견준다 */
+}
+/* docs = { 차량 : 서버 자료 } — 읽기만 */
+function clWatch(docs){
+  try{
+    if(!docs) return;
+    var who0=Object.keys(_clSnap), mine=Object.keys(_clMine); if(!who0.length && !mine.length) return;
+    var got={}; Object.keys(docs).forEach(function(c){ (((docs[c]||{}).carlog||{}).records||[]).forEach(function(x){ if(x) got[String(x.id)]=clSnapKey(x); }); });
+    /* 내가 마지막으로 적은 모습이 서버에서 돌아왔으면 그 앞 모습은 더 늦은 메아리가 아니다 */
+    if(mine.length) loadCarlog().records.forEach(function(x){ var id=String(x.id); if(_clMine[id] && got[id]===clSnapKey(x)) delete _clMine[id]; });
+    who0.forEach(function(who){
+      var sn=_clSnap[who]; if(!docs[sn.car]) return;
+      var hit=sn.id in got, k=hit ? got[sn.id] : ''; if(k===sn.k || (_clMine[sn.id]||[]).indexOf(k)>=0) return;
+      sn.bad=hit ? 'chg' : 'del';
+    });
+  }catch(e){}
+}
+function clMineNote(d){   /* 저장 직전 — 내가 바꾸는 기록의 앞 모습 */
+  try{
+    var was={}; loadCarlog().records.forEach(function(x){ was[String(x.id)]=clSnapKey(x); });
+    (d.records||[]).forEach(function(x){ var id=String(x.id), o=was[id]||''; if(o!==clSnapKey(x)){ var a=_clMine[id]||(_clMine[id]=[]); if(a.indexOf(o)<0) a.push(o); } });
+  }catch(e){}
+}
+function clEditStale(who, id){
+  var sn=_clSnap[who]; if(!sn || sn.id!==String(id)) return '';
+  if(sn.bad) return sn.bad;
+  var x=loadCarlog().records.find(function(r){ return String(r.id)===sn.id; });
+  return clSnapKey(x)===sn.k ? '' : (x ? 'chg' : 'del');
+}
+/* 기다리는 자료에 이 기록의 더 새 계기판 사진이 있으면 그것 — 고쳐 쓰면서 남의 사진을 지우지 않게(읽기만) */
+function clHeldPhoto(r){
+  var b=(r && r.photo) || null;
+  try{ ['carStateAll','carState'].forEach(function(k){ var f=_livePending[k], doc=f && f.raw && f.raw[String(r.carId)]; (((doc||{}).carlog||{}).records||[]).forEach(function(x){ if(x && String(x.id)===String(r.id) && x.photo && x.photo.url && (Number(x.photo.at)||0)>(Number(b && b.at)||0)) b=x.photo; }); }); }catch(e){}
+  return b;
+}
+/* 고친 것을 쓰기 직전 — 이 창의 칸만 「다 적음」으로 보고 미뤄 둔 반영을 **원래 차례대로** 돌린다(칸에서 나오면 0.4초 뒤 저절로 도는 그것). 다른 칸에 적던 글이 있으면 그대로 기다린다 */
+function clFlushFor(modalId){
+  try{
+    var m=document.getElementById(modalId), ae=document.activeElement; if(!m) return;
+    if(ae && m.contains(ae) && ae.blur) ae.blur();
+    _liveDirty=_liveDirty.filter(function(e){ return !m.contains(e); });
+    liveFlush();
+  }catch(e){}
+}
+/* 막은 뒤 — 수정 칸을 닫고 다시 그린 다음, 미뤄 둔 반영을 **원래 차례대로** 돌려 본다(다른 칸에 적던 글이 있으면 전처럼 기다린다) */
+function clStaleSay(why, redraw){
+  alert(why==='del' ? '그사이 이 기록이 다른 기기에서 지워졌어요. 저장하지 않았어요.' : '그사이 이 기록이 다른 기기에서 바뀌었어요. 저장하지 않았어요 — 바뀐 값을 보고, 더 고칠 것이 있으면 「수정」을 다시 눌러 주세요.');
+  redraw(); try{ liveFlush(); }catch(e){} redraw();
+}
+/* 창을 다시 그려야 할 때(사진을 붙인 뒤) 적던 칸과 스크롤을 지킨다 */
+function clKeepForm(modalId, clRedrawFn){
+  var m=document.getElementById(modalId), v={}, top=0, sn=JSON.stringify(_clSnap), key=function(){ return [carlogEditId,carlogType,carlogOdoWhen,driverCarlogEditId,driverCarlogType].join('|'); }, k0=key();
+  if(m){ m.querySelectorAll('input[id],select[id]').forEach(function(e){ v[e.id]=e.value; }); top=m.firstElementChild ? m.firstElementChild.scrollTop : 0; }
+  clRedrawFn();
+  m=document.getElementById(modalId); if(!m || key()!==k0) return;   /* 고치던 기록이 없어졌으면 글자를 옮기지 않는다 */
+  Object.keys(v).forEach(function(id){ var e=document.getElementById(id); if(e && m.contains(e) && e.value!==v[id]){ e.value=v[id]; if(id==='cl-item') e.dispatchEvent(new Event('change')); } });
+  if(m.firstElementChild) m.firstElementChild.scrollTop=top;
+  _clSnap=JSON.parse(sn);
+}
 function carlogRecords(carId){
   return loadCarlog().records.filter(function(r){ return r.carId===carId; })
     .sort(function(a,b){ return a.date===b.date ? String(b.id).localeCompare(String(a.id)) : (a.date<b.date?1:-1); });
@@ -26168,11 +26254,13 @@ function openCarlog(){
   try{ evDone('cl'); }catch(e){}   /* ★ 100-A2 ㉡: 차계부를 새로 열면 적던 증빙 칸을 비움 */
   renderCarlogModal();
 }
+function carlogRedrawKeep(){ clKeepForm('carlog-modal', renderCarlogModal); }   /* ★★ 102-C: 다른 줄을 지워도 고치던 글자가 남게 */
 function setCarlogType(t){ carlogType=t; renderCarlogModal(); }
 function setCarlogOdoWhen(w){ carlogOdoWhen=w; renderCarlogModal(); }
 function renderCarlogModal(){
   var editRec=null;
   if(carlogEditId){ editRec=loadCarlog().records.find(function(r){ return r.id===carlogEditId; })||null; if(!editRec) carlogEditId=null; }
+  clSnapSet('adm', editRec);   /* ★★ 102-C */
   var h='<div id="carlog-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;">'
     +'<div style="margin:auto;background:white;border-radius:16px;padding:18px;max-width:400px;width:100%;box-sizing:border-box;max-height:88vh;overflow-y:auto;">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">'
@@ -26183,7 +26271,7 @@ function renderCarlogModal(){
   h+='<select onchange="carlogSelCar=this.value;carlogEditId=null;renderCarlogModal();" style="width:100%;padding:10px;border:1.5px solid #0E7090;border-radius:10px;font-size:14px;font-weight:700;color:#0E7090;box-sizing:border-box;margin-bottom:8px;">';
   cars.forEach(function(c){ h+='<option value="'+c.id+'"'+(c.id===carlogSelCar?' selected':'')+'>'+escapeMasterHtml(c.name)+(c.driver?' ('+escapeMasterHtml(c.driver)+')':'')+'</option>'; });
   h+='</select>';
-  h+=odoPhPrevNote(carlogSelCar);   /* ★★ 99-E: 새 달 3일까지 지난달 계기판 사진 없으면 한 줄 */
+  if(isCargo()) h+=odoPhPrevNote(carlogSelCar);   /* ★★ 99-E: 새 달 3일까지 지난달 계기판 사진 없으면 한 줄 · ★★ 103-A(사장님 2027-01-01 「관리자 모드 차계부에는 사진 기능은 빼도 되요」): 기사가 찍으므로 관리자 차계부는 사진 없음 · 혼자 쓰는 개인화물 차주만 그대로 */
   // 소모품 배지
   var badges=carlogPlanBadges(carlogSelCar);
   if(badges.length){
@@ -26271,7 +26359,7 @@ function renderCarlogModal(){
         +'<span style="font-size:12px;font-weight:800;color:#344054;">'+mo+'</span>'
         +'<span style="font-size:10px;color:#475467;font-weight:700;">⛽'+s.fuel.toLocaleString()+' · 🔧'+s.repair.toLocaleString()+' · 💳'+s.etc.toLocaleString()+'원</span></div>';
     }
-    if(r.type==='acc'){ h+=accRecRowHtml(r, 'editCarlogEntry', currentMode==='admin' ? ' <span class="tb" onclick="event.stopPropagation();carlogDeleteRecord(\''+r.id+'\', renderCarlogModal)" style="color:#F04438;">삭제</span>' : ''); return; }   /* ★ 92-R */
+    if(r.type==='acc'){ h+=accRecRowHtml(r, 'editCarlogEntry', currentMode==='admin' ? ' <span class="tb" onclick="event.stopPropagation();carlogDeleteRecord(\''+r.id+'\', carlogRedrawKeep)" style="color:#F04438;">삭제</span>' : ''); return; }   /* ★ 92-R */
     if(r.type==='odo'){
       /* 계기판 기록 — 지출 아님(합계 미포함), 작은 줄로만 표시.
          출근(odoStart)·퇴근(odo) 둘 다 있으면 나란히, 하나만 있으면 그것만 */
@@ -26280,9 +26368,9 @@ function renderCarlogModal(){
                   : (_os>0 ? ('출근 '+_os.toLocaleString()+'km') : (_oe||0).toLocaleString()+'km');
       h+='<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border:1px dashed #EAECF0;border-radius:8px;padding:7px 10px;margin-bottom:5px;">'
         +'<span style="font-size:12px;color:#475467;flex:1 1 auto;">📏 계기판 '+_odoTxt+(r.by==='driver'?' <span style="font-size:10px;color:#98A2B3;">기사</span>':'')+'<br><span style="font-size:11px;color:#98A2B3;">'+r.date+'</span></span>'
-        +'<span class="tb-row" style="margin-left:auto;">'+odoPhRowBtn(r, 1)
+        +'<span class="tb-row" style="margin-left:auto;">'+(isCargo() ? odoPhRowBtn(r, 1) : '')   /* ★★ 103-A */
         +'<span class="tb" onclick="editCarlogEntry(\''+r.id+'\')" style="color:#7C3AED;">수정</span>'
-        +'<span class="tb" onclick="carlogDeleteRecord(\''+r.id+'\', renderCarlogModal)" style="color:#F04438;">삭제</span></span></div>';
+        +'<span class="tb" onclick="carlogDeleteRecord(\''+r.id+'\', carlogRedrawKeep)" style="color:#F04438;">삭제</span></span></div>';
       return;
     }
     var ico=r.type==='fuel'?'⛽':r.type==='repair'?'🔧':'💳';
@@ -26295,7 +26383,7 @@ function renderCarlogModal(){
       +'<div style="font-size:10px;color:#98A2B3;">'+r.date+(r.odo?' · '+Number(r.odo).toLocaleString()+'km':'')+((isCargo()&&r.ev)?' '+evTagHtml(r.ev):'')+'</div></div>'
       +'<div style="text-align:right;flex-shrink:0;margin-left:6px;"><div style="font-size:13px;font-weight:800;color:#0E7090;">'+(Number(r.amount)||0).toLocaleString()+'원</div>'
       +'<div class="tb-row" style="margin-top:4px;"><span class="tb" onclick="editCarlogEntry(\''+r.id+'\')" style="color:#7C3AED;">수정</span>'
-      +'<span class="tb" onclick="carlogDeleteRecord(\''+r.id+'\', renderCarlogModal)" style="color:#F04438;">삭제</span></div></div></div>';
+      +'<span class="tb" onclick="carlogDeleteRecord(\''+r.id+'\', carlogRedrawKeep)" style="color:#F04438;">삭제</span></div></div></div>';
   });
   // 소모품 교체 주기
   var plans=loadCarlog().plans[carlogSelCar]||{};
@@ -26320,6 +26408,8 @@ function renderCarlogModal(){
 }
 function saveCarlogEntry(){
   if(!carlogSelCar){ alert('차량을 선택해주세요.'); return; }
+  var _stA=carlogEditId ? clEditStale('adm', carlogEditId) : ''; if(_stA){ carlogEditId=null; if(isCargo()) evDone('cl'); clStaleSay(_stA, renderCarlogModal); return; }   /* ★★ 102-C */
+  if(carlogEditId){ clFlushFor('carlog-modal'); if(!loadCarlog().records.some(function(r){ return r.id===carlogEditId; })){ carlogEditId=null; if(isCargo()) evDone('cl'); clStaleSay('del', renderCarlogModal); return; } }
   var date=((document.getElementById('cl-date')||{}).value)||todayStr();
   /* 📏 계기판: 금액 없는 일일 odo 기록 — 같은 날은 덮어쓰기 (기사 보완용) */
   if(carlogType==='odo'){
@@ -26330,30 +26420,31 @@ function saveCarlogEntry(){
        전에는 저장이 두세 번 따로 돌아, 끝나는 순서가 뒤집히면 그 기록이 사라졌다(실측). */
     _carlogHold = { touched:false };
     try{
-      var keepOdo=null, keepStart=null, keepPhoto=null;   /* ★ 99-E: 사진도 챙김(지우고 다시 넣는 수정이라) */
+      var keepOdo=null, keepStart=null, keepPhoto=null, keepEd=0, keepBy='admin';   /* ★ 99-E: 사진도 챙김(지우고 다시 넣는 수정이라) */
       if(carlogEditId){
         var d0=loadCarlog();
         var old0=d0.records.find(function(r){ return r.id===carlogEditId; });
-        if(old0){ if(Number(old0.odo)>0) keepOdo=Number(old0.odo); if(Number(old0.odoStart)>0) keepStart=Number(old0.odoStart); if(old0.photo) keepPhoto={ ph:old0.photo, date:old0.date }; }
+        if(old0){ if(Number(old0.odo)>0) keepOdo=Number(old0.odo); if(Number(old0.odoStart)>0) keepStart=Number(old0.odoStart); var _hp0=clHeldPhoto(old0); if(_hp0) keepPhoto={ ph:_hp0, date:old0.date }; if(Number(old0.drvEd)>0) keepEd=Number(old0.drvEd); if(old0.by) keepBy=old0.by; }
         d0.records=d0.records.filter(function(r){ return r.id!==carlogEditId; });
         saveCarlog(d0);
         carlogEditId=null;
       }
       if(carlogOdoWhen==='start'){
-        carlogSetDailyOdoStart(carlogSelCar, date, ov, 'admin');
-        if(keepOdo!=null) carlogSetDailyOdo(carlogSelCar, date, keepOdo, 'admin');
+        carlogSetDailyOdoStart(carlogSelCar, date, ov, keepBy);
+        if(keepOdo!=null) carlogSetDailyOdo(carlogSelCar, date, keepOdo, keepBy);
       } else {
-        carlogSetDailyOdo(carlogSelCar, date, ov, 'admin');
-        if(keepStart!=null) carlogSetDailyOdoStart(carlogSelCar, date, keepStart, 'admin');
+        carlogSetDailyOdo(carlogSelCar, date, ov, keepBy);
+        if(keepStart!=null) carlogSetDailyOdoStart(carlogSelCar, date, keepStart, keepBy);
       }
       if(keepPhoto && keepPhoto.date===date){ var _dp=loadCarlog(), _rp=_dp.records.find(function(r){ return r.type==='odo' && r.carId===carlogSelCar && r.date===date; }); if(_rp && !_rp.photo){ _rp.photo=keepPhoto.ph; saveCarlog(_dp); } }
+      if(keepEd){ var _de=loadCarlog(), _re=_de.records.find(function(r){ return r.type==='odo' && r.carId===carlogSelCar && r.date===date; }); if(_re && !_re.drvEd){ _re.drvEd=keepEd; saveCarlog(_de); } }   /* ★★ 102-B: 기사가 고친 번수도 챙김 */
     } finally {
       var _t = _carlogHold && _carlogHold.touched;
       _carlogHold = null;
       if(_t) saveCarState();            /* 모은 것을 **한 번** 올린다 */
     }
     renderCarlogModal();
-    if(carlogOdoWhen!=='start') odoPhAfterSave(carlogSelCar, date, ov);   /* ★★ 99-E */
+    if(isCargo() && carlogOdoWhen!=='start') odoPhAfterSave(carlogSelCar, date, ov);   /* ★★ 103-A: 관리자 차계부는 사진을 묻지 않음 */    /* ★★ 99-E */
     return;
   }
   var amount=Number((((document.getElementById('cl-amount')||{}).value)||'').replace(/[^0-9]/g,''))||0;
@@ -27270,7 +27361,7 @@ function odoPhPaint(){
   var h = '';
   if(P.stage === 'ask'){
     h += (P.mode === 'rc' ? '<div style="font-size:16px;font-weight:800;color:#1D2939;margin-bottom:4px;">📷 영수증 사진</div>'
-      + '<div style="font-size:12px;color:#667085;line-height:1.5;margin-bottom:10px;">찍은 사진은 이 지출 기록에 붙어요 · 「저장」을 눌러야 남아요</div>' : '<div style="font-size:16px;font-weight:800;color:#1D2939;margin-bottom:4px;">📷 이 달 마지막 계기판 사진을 남길까요?</div>'
+      + '<div style="font-size:12px;color:#667085;line-height:1.5;margin-bottom:10px;">찍은 사진은 이 지출 기록에 붙어요 · 「저장」을 눌러야 남아요</div>' : '<div style="font-size:16px;font-weight:800;color:#1D2939;margin-bottom:4px;">' + (P.any ? '📷 계기판 사진 남기기' : '📷 이 달 마지막 계기판 사진을 남길까요?') + '</div>'
       + '<div style="font-size:12px;color:#667085;line-height:1.5;margin-bottom:10px;">찍은 사진은 ' + Number(P.ds.slice(5, 7)) + '월 운행기록부 맨 아래 「월말 계기판 사진」에 저절로 들어가요 · 더 늦은 날 다시 찍으면 그 사진으로 바뀌어요</div>')
       + odoPhKmHtml()
       + '<div style="display:flex;flex-direction:column;gap:6px;">'
@@ -27399,12 +27490,24 @@ function odoPhUpload(){
     if(_phOld && isCargo()) phDropAfter([_phOld], saveCarState());
     odoPhClose();
     try{ showToast('✅ 계기판 사진을 남겼어요 — ' + Number(P.ds.slice(5, 7)) + '월 운행기록부에 들어가요'); }catch(e){}
-    try{ if(document.getElementById('dcarlog-modal')) renderDriverCarlog(); }catch(e){}
+    try{ if(document.getElementById('dcarlog-modal')) clKeepForm('dcarlog-modal', renderDriverCarlog); }catch(e){}
+    try{ if(currentMode==='driver') renderDrive(); }catch(e){}   /* ★★ 102-A: 운행 화면 단추 글(📷✓) */
     odoPhAdminRefresh();
   }, true);
 }
 /* 관리자 차계부 창이 열려 있으면 다시 그림 — 기사 폰은 그 창이 없다(맨 앞 기사 가드 · reach257 이 막힌 문으로 셈) */
-function odoPhAdminRefresh(){ if(currentMode==='driver') return; try{ if(document.getElementById('carlog-modal')) renderCarlogModal(); }catch(e){} }
+function odoPhAdminRefresh(){ if(currentMode==='driver') return; try{ if(document.getElementById('carlog-modal')) clKeepForm('carlog-modal', renderCarlogModal); }catch(e){} }
+/* ★★ 102-A(사장님 2027-01-01 「그냥 열어둬도 되지 않나요?」): 기사 계기판 사진은 **언제든** — 전에는 차계부 줄의 작은 📷 글자뿐이라 월말 물음 때만 되는 것처럼 보였다.
+   · 저절로 묻는 창은 종전대로 말일 3일 전~말일만(날마다 안 물음) · 운행 화면 = 오늘 퇴근 km 를 적은 뒤 단추 · 차계부 = 계기판 줄의 📷(손끝 크기)
+   · 새 기기 칸·전역·리스너·타이머 0 */
+function odoPhBtnHtml(id, r, txt){
+  return '<button type="button" id="'+id+'" onclick="odoPhStart('+jsArg(String(r.carId))+','+jsArg(r.date)+')" style="width:100%;min-height:42px;padding:9px;border:1.5px solid #0E7090;border-radius:10px;background:#fff;color:#0E7090;font-size:13px;font-weight:800;cursor:pointer;">'+txt+'</button>';
+}
+function odoPhTodayHtml(carId){
+  try{ var r = odoPhRec(carId, todayStr()); if(!r || !(Number(r.odo) > 0)) return '';
+    return '<div style="padding:6px 0 0;">'+odoPhBtnHtml('odoph-today', r, (r.photo && r.photo.url) ? '📷✓ 오늘 계기판 사진 있음 — 다시 찍기' : '📷 오늘 계기판 사진 남기기')+'</div>';
+  }catch(e){ return ''; }
+}
 /* 계기판 줄의 📷 단추 — 퇴근 km 가 있는 줄만 · 도우미는 차계부 보기만이라 단추 없음 */
 function odoPhRowBtn(r, big){   /* ★ 101-A: big = 손끝 크기 */
   if(!r || r.type !== 'odo' || !(Number(r.odo) > 0)) return '';
@@ -27948,48 +28051,108 @@ function showSupportAlertModal(freshItems){
   document.body.insertAdjacentHTML('beforeend', h);
 }
 
-// ── 기사(운전자) 차계부 — 본인 배정 차량 고정, 조회만(수정·삭제 없음) ──
+// ── 기사(운전자) 차계부 — 본인 배정 차량 고정 · 수정은 기록마다 두 번 · 삭제 없음(102-B) ──
 var driverCarlogType='fuel';
+/* ★★ 102-B(사장님 2027-01-01 「관리자 차계부처럼 버튼 키우고 수정 버튼은 넣고 삭제는 빼요 · 기사 모드에선 수정은 두 번만」)
+   · 기록마다 두 번(`r.drvEd` = 기사가 고친 번수 — 기록에 붙어 기기·기사가 바뀌어도 이어짐 · 바뀐 것이 없으면 안 셈 · 관리자 수정은 안 셈)
+   · 못 고치는 것: 관리자 이름으로 적힌 기록(by:'admin') · 개인화물 증빙을 붙인 기록(금액만 바뀌면 부가세가 어긋남) · 날짜·종류 · 도우미는 단추 0 · 삭제 단추 0
+   ★ 로그아웃 짝: 메모리 driverCarlogEditId(창 열 때 비움 · 새로 받기) · 새 기기 칸·리스너·타이머 0 */
+var driverCarlogEditId=null, DRV_EDIT_MAX=2;
+function drvEditLeft(r){ return Math.max(0, DRV_EDIT_MAX-(Number(r && r.drvEd)||0)); }
+function drvEditWhy(r){
+  if(!r || r.type==='acc' || isHelperAcct()) return 'no';
+  if(isCargo() && r.ev) return 'ev';
+  if(currentMode!=='driver') return '';   /* 관리자(1인 차주의 운행 탭)는 번수·이름 제한 없음 — 「기사 모드에선」 두 번 */
+  if(r.by==='admin') return 'admin';
+  return drvEditLeft(r)>0 ? '' : 'max';
+}
+function drvEditBtnHtml(r){
+  var w=drvEditWhy(r); if(w==='no') return '';
+  if(w) return '<span class="drv-noedit" style="font-size:11px;color:#98A2B3;font-weight:700;white-space:nowrap;">'+(w==='max' ? '수정 2번 씀' : (w==='ev' ? '증빙 붙은 기록' : '관리자 기록'))+'</span>';
+  return '<span class="tb drv-edit" role="button" onclick="editDriverCarlog('+jsArg(String(r.id))+')" style="color:#7C3AED;">수정</span>';
+}
+function editDriverCarlog(id){
+  var r=loadCarlog().records.find(function(x){ return x.id===id; }), w=drvEditWhy(r);
+  if(w){ if(w!=='no') alert(w==='max' ? '이 기록은 두 번 고쳐서 더 고칠 수 없어요. 관리자에게 말씀해 주세요.' : '이 기록은 관리자 화면의 「차량 관리 → 차계부」에서 고쳐 주세요.'); return; }
+  driverCarlogEditId=id; if(r.type!=='odo') driverCarlogType=r.type;
+  renderDriverCarlog();
+  try{ var b=document.querySelector('#dcarlog-modal .edit-band'); if(b && b.scrollIntoView) b.scrollIntoView({block:'nearest'}); }catch(e){}
+}
+function saveDriverCarlogEdit(){
+  if(isHelperAcct()) return;
+  var d=loadCarlog(), r=d.records.find(function(x){ return x.id===driverCarlogEditId; }), w=drvEditWhy(r);
+  if(!driverCarlogEditId) return;
+  if(w){ driverCarlogEditId=null; alert('그사이 이 기록이 바뀌거나 지워져 고칠 수 없어요. 관리자에게 말씀해 주세요.'); renderDriverCarlog(); return; }
+  var num=function(id){ return Math.trunc(numOf(document.getElementById(id)))||0; }, n={};
+  if(r.type==='odo'){
+    var st=num('dcl-odo-start'), en=num('dcl-odo');
+    if((Number(r.odoStart)>0 && !(st>0)) || (Number(r.odo)>0 && !(en>0))){ alert('적혀 있던 계기판 km 는 비울 수 없어요.'); return; }
+    if(st>0) n.odoStart=st; if(en>0) n.odo=en;
+  } else {
+    n.amount=Number((((document.getElementById('dcl-amount')||{}).value)||'').replace(/[^0-9]/g,''))||0;
+    if(!n.amount){ alert('금액을 입력해주세요.'); return; }
+    n.odo=num('dcl-odo');
+    if(r.type==='fuel'){ n.liters=Number((document.getElementById('dcl-liters')||{}).value)||0; if(!(n.liters>0)){ alert('리터를 입력해주세요.'); return; } }
+    else { n.item=(((document.getElementById('dcl-item')||{}).value)||'').trim(); if(!n.item){ alert('항목/내용을 입력해주세요.'); return; } }
+  }
+  var _stD=clEditStale('drv', driverCarlogEditId); if(_stD){ driverCarlogEditId=null; clStaleSay(_stD, renderDriverCarlog); return; }   /* ★★ 102-C */
+  clFlushFor('dcarlog-modal');
+  d=loadCarlog(); r=d.records.find(function(x){ return x.id===driverCarlogEditId; }); if(!r){ driverCarlogEditId=null; clStaleSay('del', renderDriverCarlog); return; }
+  var ch=Object.keys(n).some(function(k){ return k==='item' ? String(r.item||'')!==n.item : ((k==='odo'||k==='odoStart') ? Math.trunc(Number(r[k])||0) : (Number(r[k])||0))!==n[k]; });
+  driverCarlogEditId=null;
+  if(ch){ Object.assign(r, n); if(r.type==='odo'){ var _hp=clHeldPhoto(r); if(_hp) r.photo=_hp; } if(currentMode==='driver') r.drvEd=(Number(r.drvEd)||0)+1; saveCarlog(d); }
+  renderDriverCarlog();
+  if(ch && typeof isReadOnlyMode==='function' && isReadOnlyMode()) return;   /* 읽기 전용은 저장 안 됨 — 「고쳤어요」를 안 띄움 */
+  try{ showToast((ch && currentMode!=='driver') ? '✅ 고쳤어요' : ch ? ('✅ 고쳤어요 — 이 기록은 '+(drvEditLeft(r)>0 ? drvEditLeft(r)+'번 더 고칠 수 있어요' : '더 고칠 수 없어요')) : '바뀐 것이 없어요'); }catch(e){}
+}
 function openDriverCarlog(){
-  driverCarlogType='fuel';
+  driverCarlogType='fuel'; driverCarlogEditId=null;
   renderDriverCarlog();
 }
 function setDriverCarlogType(t){ driverCarlogType=t; renderDriverCarlog(); }
 function renderDriverCarlog(){
   var car=cars.find(function(c){ return c.id===currentCarId; })||cars[0];
   if(!car){ alert('배정된 차량이 없습니다.'); return; }
+  var ed=driverCarlogEditId ? loadCarlog().records.find(function(r){ return r.id===driverCarlogEditId && r.carId===car.id; }) : null;   /* ★★ 102-B */
+  if(!ed || drvEditWhy(ed)){ ed=null; driverCarlogEditId=null; }
+  clSnapSet('drv', ed);
   var h='<div id="dcarlog-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;">'
     +'<div style="margin:auto;background:white;border-radius:16px;padding:18px;max-width:400px;width:100%;box-sizing:border-box;max-height:88vh;overflow-y:auto;">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">'
     +'<div style="font-size:16px;font-weight:800;color:#1A1A2E;">⛽ 차계부 — '+escapeMasterHtml(car.name)+'</div>'
-    +'<button onclick="document.getElementById(\'dcarlog-modal\').remove();" style="padding:6px 12px;background:#F2F4F7;color:#475467;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">닫기</button></div>'
+    +'<button onclick="document.getElementById(\'dcarlog-modal\').remove();" style="padding:10px 16px;background:#F2F4F7;color:#475467;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">닫기</button></div>'
     +'<div style="font-size:11px;color:#98A2B3;margin-bottom:10px;">'
     + (isHelperAcct() ? '동승 도우미는 보기만 할 수 있어요. 기록은 그 차량 기사나 관리자가 남겨요.'
-                      : '배정 차량에 바로 기록돼요. (수정·삭제는 관리자에게 요청)')+'</div>';
-  h+=odoPhPrevNote(car.id);   /* ★★ 99-E */
+                      : (currentMode==='driver' ? '배정 차량에 바로 기록돼요. (수정은 기록마다 두 번까지 · 삭제는 관리자에게 요청)' : '차량에 바로 기록돼요. (삭제는 차량 관리 → 차계부에서)'))+'</div>';
   /* ★ 43-B: 동승 도우미는 **입력 칸을 아예 그리지 않는다**(사장님 결정 ② — 보기만).
      이것은 **화면에서 가리는 것**이다 — 규칙은 그 차량 기사와 도우미를 같게 본다
      (`carState` 쓰기가 열려 있다). 그래서 아래 saveDriverCarlogEntry 에서도 한 번 더 막는다. */
   if(!isHelperAcct()){
   h+='<div style="border:1px solid #EAECF0;border-radius:10px;padding:10px;margin-bottom:12px;background:#F9FAFB;">';
-  h+='<div style="display:flex;gap:5px;margin-bottom:6px;">';
-  [['fuel','⛽ 주유'],['repair','🔧 정비'],['etc','💳 기타']].forEach(function(t){
+  if(ed) h+=editBandHtml(ed.type==='odo'?'출근·퇴근 km':(ed.type==='fuel'?'금액·리터·km':'금액·내용·km'), 'driverCarlogEditId=null;renderDriverCarlog();')
+    +'<div id="dcl-left" style="font-size:12px;color:#B54708;font-weight:700;margin-bottom:8px;">'+attMd(ed.date)+' '+(ed.type==='odo'?'계기판':escapeMasterHtml(ed.item||''))+(currentMode==='driver' ? ' — 이 기록은 '+drvEditLeft(ed)+'번 고칠 수 있어요 (모두 '+DRV_EDIT_MAX+'번)' : '')+'</div>';
+  if(!ed) h+='<div style="display:flex;gap:5px;margin-bottom:6px;">';
+  if(!ed) [['fuel','⛽ 주유'],['repair','🔧 정비'],['etc','💳 기타']].forEach(function(t){
     var on=driverCarlogType===t[0];
-    h+='<button onclick="setDriverCarlogType(\''+t[0]+'\')" style="flex:1;padding:8px;border-radius:8px;border:1.5px solid '+(on?'#0E7090':'#EAECF0')+';background:'+(on?'#E0F2FE':'white')+';color:'+(on?'#0E7090':'#667085')+';font-size:12px;font-weight:700;cursor:pointer;">'+t[1]+'</button>';
+    h+='<button onclick="setDriverCarlogType(\''+t[0]+'\')" style="flex:1;padding:11px 4px;border-radius:8px;border:1.5px solid '+(on?'#0E7090':'#EAECF0')+';background:'+(on?'#E0F2FE':'white')+';color:'+(on?'#0E7090':'#667085')+';font-size:13px;font-weight:700;cursor:pointer;">'+t[1]+'</button>';
   });
-  h+='</div>';
-  if(driverCarlogType!=='fuel'){
-    h+='<input id="dcl-item" type="text" placeholder="'+(driverCarlogType==='repair'?'정비 항목 (예: 엔진오일)':(isCargo()?'내용 (세차·소모품 등 · 통행료는 장부 건에)':'내용 (세차·통행료 등)'))+'" style="width:100%;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;box-sizing:border-box;margin-bottom:6px;"/>';
+  if(!ed) h+='</div>';
+  var IN='padding:11px 10px;border:1px solid #EAECF0;border-radius:8px;font-size:15px;min-width:0;box-sizing:border-box;', isOdo=!!ed && ed.type==='odo', nv=function(v){ return Number(v)>0 ? fmtNum(Number(v)) : ''; };
+  if(!isOdo && driverCarlogType!=='fuel'){
+    h+='<input id="dcl-item" type="text" value="'+(ed?escapeMasterHtml(ed.item||''):'')+'" placeholder="'+(driverCarlogType==='repair'?'정비 항목 (예: 엔진오일)':(isCargo()?'내용 (세차·소모품 등 · 통행료는 장부 건에)':'내용 (세차·통행료 등)'))+'" style="width:100%;'+IN+'margin-bottom:6px;"/>';
   }
-  h+='<div style="display:flex;gap:5px;">';
-  h+='<input id="dcl-amount" type="text" inputmode="numeric" placeholder="금액(원)" oninput="fmtAmountInput(this)" style="flex:1.2;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;min-width:0;"/>';
-  if(driverCarlogType==='fuel'){
-    h+='<input id="dcl-liters" type="number" step="0.01" placeholder="리터(L)" style="flex:1;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;min-width:0;"/>';
+  if(isOdo) h+='<div style="font-size:12px;color:#475467;font-weight:700;margin-bottom:6px;">📏 '+attMd(ed.date)+' 계기판 — 위 출근 · 아래 퇴근</div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:6px;">';
+  if(isOdo) h+='<input id="dcl-odo-start" type="text" inputmode="numeric" value="'+nv(ed.odoStart)+'" oninput="fmtAmountInput(this)" placeholder="출근 계기판 km" style="flex:1 1 100%;'+IN+'"/>';
+  else h+='<input id="dcl-amount" type="text" inputmode="numeric" value="'+(ed?nv(ed.amount):'')+'" placeholder="금액(원)" oninput="fmtAmountInput(this)" style="flex:1 1 40%;'+IN+'"/>';
+  if(!isOdo && driverCarlogType==='fuel'){
+    h+='<input id="dcl-liters" type="number" step="0.01" value="'+(ed&&Number(ed.liters)>0?Number(ed.liters):'')+'" placeholder="리터(L)" style="flex:1 1 40%;'+IN+'"/>';
   }
-  h+='<input id="dcl-odo" type="text" inputmode="numeric" oninput="fmtAmountInput(this)" placeholder="계기판km(선택)" style="flex:1.2;padding:8px;border:1px solid #EAECF0;border-radius:8px;font-size:13px;min-width:0;"/>';
-  h+='<button onclick="saveDriverCarlogEntry()" style="padding:8px 14px;background:#0E7090;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;">저장</button>';
+  h+='<input id="dcl-odo" type="text" inputmode="numeric" value="'+(ed?nv(ed.odo):'')+'" oninput="fmtAmountInput(this)" placeholder="'+(isOdo?'퇴근 계기판 km':'계기판km(선택)')+'" style="flex:1 1 40%;'+IN+'"/>';
+  h+='<button onclick="'+(ed?'saveDriverCarlogEdit()':'saveDriverCarlogEntry()')+'" style="flex:1 1 40%;padding:11px 14px;background:#0E7090;color:white;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;">저장</button>';
   h+='</div></div>';
   }
+  h+=odoPhPrevNote(car.id);   /* ★★ 99-E · 102-C: 맨 위에서 입력 칸 아래로(사장님 「차계부 맨 위는 두지 말고」) */
   var recs=carlogRecords(car.id).filter(function(r){ return r.type!=='acc' || String(r.drv||'')===String(car.driver||''); }).slice(0,20);   /* ★ 92-R: 사고 기록은 그때 기사가 지금 기사와 같을 때만 */
   if(recs.length===0){ h+='<div style="font-size:12px;color:#98A2B3;text-align:center;padding:12px;">기록이 없습니다.</div>'; }
   recs.forEach(function(r){
@@ -28000,16 +28163,17 @@ function renderDriverCarlog(){
       var _os=Number(r.odoStart)||0, _oe=Number(r.odo)||0;
       var _odoTxt = (_os>0&&_oe>0) ? ('출근 '+_os.toLocaleString()+' · 퇴근 '+_oe.toLocaleString()+'km')
                   : (_os>0 ? ('출근 '+_os.toLocaleString()+'km') : (_oe||0).toLocaleString()+'km');
-      h+='<div style="border:1px dashed #EAECF0;border-radius:8px;padding:5px 10px;margin-bottom:5px;display:flex;justify-content:space-between;">'
-        +'<span style="font-size:11px;color:#475467;">📏 계기판 '+_odoTxt+'</span>'
-        +'<span style="font-size:10px;color:#98A2B3;">'+r.date+odoPhRowBtn(r)+'</span></div>';
+      h+='<div style="border:1px dashed #EAECF0;border-radius:8px;padding:5px 10px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;gap:6px;">'
+        +'<span style="font-size:12px;color:#475467;">📏 계기판 '+_odoTxt+'<br><span style="font-size:11px;color:#98A2B3;">'+r.date+'</span></span>'
+        +'<span class="tb-row">'+odoPhRowBtn(r, 1)+drvEditBtnHtml(r)+'</span></div>';
       return;
     }
     var ico=r.type==='fuel'?'⛽':r.type==='repair'?'🔧':'💳';
     h+='<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid #EAECF0;border-radius:8px;padding:8px 10px;margin-bottom:5px;">'
       +'<div style="min-width:0;flex:1;"><div style="font-size:12px;font-weight:700;color:#1D2939;">'+ico+' '+escapeMasterHtml(r.item||'')+(r.type==='fuel'&&r.liters?' '+fmtNum(r.liters)+'L':'')+'</div>'
       +'<div style="font-size:10px;color:#98A2B3;">'+r.date+(r.odo?' · '+Number(r.odo).toLocaleString()+'km':'')+'</div></div>'
-      +'<div style="font-size:13px;font-weight:800;color:#0E7090;flex-shrink:0;margin-left:6px;">'+(Number(r.amount)||0).toLocaleString()+'원</div></div>';
+      +'<div style="text-align:right;flex-shrink:0;margin-left:6px;"><div style="font-size:13px;font-weight:800;color:#0E7090;">'+(Number(r.amount)||0).toLocaleString()+'원</div>'
+      +'<div class="tb-row" style="margin-top:4px;">'+drvEditBtnHtml(r)+'</div></div></div>';
   });
   /* 소모품 교체 주기 — 조회 전용 (추가·삭제 없음). 항목 없으면 섹션 숨김 */
   var dPlans=loadCarlog().plans[car.id]||{};
@@ -31909,6 +32073,8 @@ function attachCarDocListeners(orgId, carId){
     _carDocUnsub.push(onSnapshot(doc(window._db, 'orgs', orgId, 'carState', _myCar), function(snap){
       if(!snap.exists()) return;
       /* ★ 80-C: 입력 중이면 반영을 미룬다(공용 한 벌) — 기사 차계부 칸·«회원» 검색 칸·계기판 칸 */
+      var _rawCs={}; try{ _rawCs[String(_myCar)]=JSON.parse(snap.data().value)||{}; }catch(e){ _rawCs=null; }
+      clWatch(_rawCs);   /* ★★ 102-C: 읽기만 */
       liveApply('carState', function(){
       try{
         var _got = JSON.parse(snap.data().value);
@@ -31929,7 +32095,7 @@ function attachCarDocListeners(orgId, carId){
         members = applyRideState(members);
         renderByTab();
       }catch(e){ console.log('차량 기록 반영 실패:', e && e.message); }
-      });
+      }, _rawCs);
     }, function(err){ console.log('차량 기록 리스너 거부:', err && err.code); }));
   }catch(e){ console.log('차량 리스너 못 붙임:', e && e.message); }
 }
@@ -32039,7 +32205,8 @@ function liveEditing(){
   _liveDirty=_liveDirty.filter(function(e){ return e && e.isConnected; });
   return _liveDirty.length>0;
 }
-function liveApply(key, fn){
+function liveApply(key, fn, raw){
+  if(raw) fn.raw=raw;   /* ★★ 102-C: 받은 자료 원본(clSnapSet 이 읽어서 견주기만 한다) */
   _liveWire();
   if(_liveBatching || !liveEditing()){ fn(); return; }
   if(!(key in _livePending)) _livePendOrder.push(key);
@@ -32149,6 +32316,8 @@ function startFirebaseListeners(){
       onSnap(collection(window._db, 'orgs', orgId, 'carState'), function(snap){
         /* ★ 80-C: 입력 중이면 반영을 미룬다(공용 한 벌) — v277 의 「다시 그리지만 않음」은
            **메모리·저장 칸은 덮었다**(그래서 저장 전 편집값이 사라질 수 있었다) */
+        var _rawAll={}; snap.forEach(function(d){ try{ _rawAll[String(d.id)]=JSON.parse((d.data()||{}).value||'{}')||{}; }catch(e){} });
+        clWatch(_rawAll);   /* ★★ 102-C: 읽기만 */
         liveApply('carStateAll', function(){
         try{
           var byCar = {};
@@ -32185,7 +32354,7 @@ function startFirebaseListeners(){
           var typing = !!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName||''));
           if(!typing) renderByTab();
         }catch(e){ console.log('차량 기록(관리자) 반영 실패:', e && e.message); }
-        });
+        }, _rawAll);
       }, function(err){ console.log('차량 기록(관리자) 리스너 거부:', err && err.code); });
     }catch(e){ console.log('차량 기록(관리자) 리스너 못 붙임:', e && e.message); }
   }
